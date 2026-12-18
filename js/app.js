@@ -135,7 +135,7 @@ function vOggi() {
  var fut = rvs.filter(function (v) { return S.items[v.key].due > t; }).sort(function (a, b) { return S.items[a.key].due.localeCompare(S.items[b.key].due); });
  var multi = SITO.materie.length > 1;
  var lab = function (v, i) { return (multi ? '<div class="pg">' + esc(SITO.byMateria[v.materia].nome) + '</div>' : '') + row(v, i === 0, true); };
- var h = SITO.materie.map(vPiano).join('') + vCalendario() + '<div class="card"><h2>Da rivedere oggi (' + due.length + ')</h2>' + (due.length ? due.map(lab).join('') : '<div class="mu">Nessun ritorno in scadenza.</div>') + '</div>';
+ var h = SITO.materie.map(vPiano).join('') + vCalendario() + '<div class="card"><h2>Da rivedere oggi (' + due.length + ')</h2><div class="sub" style="margin:4px 0 6px"><a class="pill" href="#rapido">⚡ Ripasso rapido · una domanda alla volta</a></div>' + (due.length ? due.map(lab).join('') : '<div class="mu">Nessun ritorno in scadenza.</div>') + '</div>';
  if (fut.length) h += '<div class="card"><h2>In arrivo (' + fut.length + ')</h2>' + fut.map(lab).join('') + '</div>';
  h += '<div class="card"><h2>Chiusura sessione</h2><div class="mu">A fine sessione: cosa è sicuro, cosa è da rivedere, errori ricorrenti.</div><button class="b" onclick="App.chiusura()">Genera riga di chiusura</button><pre id="chiu" style="white-space:pre-wrap"></pre></div>';
  return h;
@@ -273,11 +273,67 @@ function vDati() {
   '<div class="card"><h2>Controllo dei contenuti</h2>' + (err.length ? '<div class="warn">' + err.map(esc).join('<br>') + '</div>' : '<div class="mu">Nessun problema nei dati caricati (' + VOCI.length + ' voci).</div>') + '</div>';
 }
 
+/* ---------- ripasso rapido (una domanda alla volta, tocchi grandi: pensato per il telefono) ---------- */
+var RAP = { blocco: 'tutti', n: 10, aperte: false, mazzo: null, i: 0, sel: null, esiti: [] };
+function carteRapido() {
+ var out = [];
+ SITO.materie.forEach(function (m) { m.blocchi.forEach(function (b) {
+  if (RAP.blocco === 'tutti' || RAP.blocco === m.id + '/' + b.id) out = out.concat(RAPIDO.carte(b, function (id) { return SITO.key(m.id, id); }, RAP.aperte));
+ }); });
+ return out;
+}
+function vRapido() {
+ if (RAP.mazzo && RAP.i >= RAP.mazzo.length) return vRapidoFine();
+ if (RAP.mazzo) return vRapidoCarta();
+ var carte = carteRapido(), c = RAPIDO.conta(carte, S, R.today()), dr = c.scadute + c.future;
+ var pill = function (on, js, txt) { return '<button class="pill ' + (on ? 'on' : '') + '" onclick="' + js + '">' + txt + '</button>'; };
+ var h = '<div class="card rap"><h2>Ripasso rapido</h2><div class="mu">Una domanda alla volta, con pulsanti grandi: comodo dal telefono. Prima escono le domande da rivedere scadute, poi quelle mai fatte. Gli esiti aggiornano il ripasso come nel resto del sito.</div>' +
+  '<div class="pg" style="margin-top:12px">Blocco</div><div class="sub">' + pill(RAP.blocco === 'tutti', "App.rap('blocco','tutti')", 'Tutti');
+ SITO.materie.forEach(function (m) { m.blocchi.forEach(function (b) { var v = m.id + '/' + b.id; h += pill(RAP.blocco === v, "App.rap('blocco','" + v + "')", (SITO.materie.length > 1 ? esc(m.nome) + ' ' : '') + 'B' + b.n); }); });
+ h += '</div><div class="pg">Quante domande</div><div class="sub">' + [5, 10, 20, 40].map(function (n) { return pill(RAP.n === n, "App.rap('n'," + n + ')', n); }).join('') + '</div>' +
+  '<div class="pg">Tipo</div><div class="sub">' + pill(!RAP.aperte, "App.rap('aperte',false)", 'Solo quiz corretti dal sito') + pill(RAP.aperte, "App.rap('aperte',true)", '+ domande aperte (ti valuti tu)') + '</div>' +
+  '<div class="mu" style="margin:8px 0 12px">' + c.tot + ' domande · ' + c.scadute + ' da rivedere oggi · ' + c.nuove + ' mai fatte · ' + c.future + ' in ripasso più avanti · ' + c.sicure + ' sicure</div>' +
+  (c.tot ? '<button class="go" onclick="App.rapVia(false)">Inizia (' + Math.min(RAP.n, c.tot) + ' domande)</button>' : '<div class="warn">Nessuna domanda per questa scelta.</div>') +
+  (dr ? '<button class="go alt" onclick="App.rapVia(true)">Solo le da rivedere (' + Math.min(RAP.n, dr) + ')</button>' : '') + '</div>';
+ return h;
+}
+function vRapidoCarta() {
+ var c = RAP.mazzo[RAP.i], v = BYKEY[c.key], b = bloccoDi(v), q = b.quesiti[v.id], tx = b.testi[v.id], s = RAP.sel;
+ var h = '<div class="card rap"><div class="raptop"><span class="pg">' + (RAP.i + 1) + ' / ' + RAP.mazzo.length + ' · Blocco ' + b.n + ' · ' + esc(v.label) + '</span><button class="b" onclick="App.rapEsci()">Esci</button></div>' +
+  '<div class="bar"><i style="width:' + (100 * RAP.i / RAP.mazzo.length) + '%"></i></div>' + tag(c.key);
+ if (c.tipo === 'quiz') {
+  h += '<div class="rq">' + esc(q.t) + '</div><div class="opts">';
+  q.o.forEach(function (o, i) {
+   var cl = 'opt';
+   if (s !== null) { if (i === q.a) cl += ' good'; else if (i === s) cl += ' bad'; }
+   h += '<button class="' + cl + '" ' + (s !== null ? 'disabled' : '') + ' onclick="App.rapRisp(' + i + ')">' + esc(o) + '</button>';
+  });
+  h += '</div>';
+  if (s !== null) {
+   h += '<div class="fb ' + (s === q.a ? 'okk' : 'no') + '">' + (s === q.a ? '✅ Corretta' : '❌ Sbagliata · giusta: ' + 'abcde'[q.a] + ')') + '</div>' + (q.f ? '<div class="warn">⚠ ' + esc(q.f) + '</div>' : '') +
+    '<button class="go" onclick="App.rapAvanti()">' + (RAP.i + 1 < RAP.mazzo.length ? 'Avanti' : 'Fine') + '</button>';
+  }
+ } else {
+  h += '<div class="rq">' + esc(q ? q.t : tx.t) + '</div>';
+  if (q) h += '<div class="opts">' + q.o.map(function (o) { return '<div class="opt" style="cursor:default">' + esc(o) + '</div>'; }).join('') + '</div><div class="warn">Correzione non attivata: ' + esc(q.f || '') + '.</div>';
+  h += '<div class="mu" style="margin:8px 0">Rispondi a mente (o su un foglio), poi valuta tu.</div><div class="due"><button class="go ok" onclick="App.rapAuto(\'ok\')">✓ Sicura</button><button class="go rv" onclick="App.rapAuto(\'rv\')">? Da rivedere</button></div>' +
+   '<button class="go alt" onclick="App.rapAuto(null)">Salta</button>';
+ }
+ return h + '</div>';
+}
+function vRapidoFine() {
+ var E = RAP.esiti, giuste = E.filter(function (e) { return e.ok === true; }).length, quiz = E.filter(function (e) { return e.ok !== null; }).length;
+ var male = E.filter(function (e) { return e.ok === false; });
+ var h = '<div class="card rap"><h2>Fatto!</h2><div class="big">' + giuste + ' / ' + quiz + '</div><div class="mu" style="text-align:center">' + (quiz ? 'risposte giuste (' + Math.round(100 * giuste / quiz) + '%)' : 'nessun quiz con correzione') + '</div>';
+ if (male.length) h += '<h3 style="margin-top:12px">Da rivedere</h3>' + male.map(function (e) { var v = BYKEY[e.key]; return '<div class="row"><div class="lab"><a href="#m/' + v.materia + '/' + v.blocco + '/tipo">' + esc(v.label) + '</a></div></div>'; }).join('');
+ return h + '<button class="go" onclick="App.rapVia(' + RAP.solo + ')">Un altro giro</button><button class="go alt" onclick="App.rapEsci()">Torna alle impostazioni</button></div>';
+}
+
 /* ---------- render ---------- */
 function nav() {
  var it = [['oggi', 'Oggi']];
  SITO.materie.forEach(function (m) { it.push(['m/' + m.id, m.nome]); });
- it.push(['punti', 'Punti deboli'], ['errori', 'Errori'], ['timer', 'Timer'], ['dati', 'Dati']);
+ it.push(['rapido', 'Ripasso rapido'], ['punti', 'Punti deboli'], ['errori', 'Errori'], ['timer', 'Timer'], ['dati', 'Dati']);
  var cur = route[0] === 'm' ? 'm/' + route[1] : route[0];
  return it.map(function (x) { return '<a class="pill ' + (cur === x[0] ? 'on' : '') + '" href="#' + x[0] + '">' + esc(x[1]) + '</a>'; }).join('');
 }
@@ -292,6 +348,7 @@ function render() {
   b = route[2] && m.blocchi.filter(function (x) { return x.id === route[2]; })[0];
   h = b ? vBlocco(m, b, route[3]) : vMateria(m);
  } else if (route[0] === 'punti') h = vPunti();
+ else if (route[0] === 'rapido') h = vRapido();
  else if (route[0] === 'errori') h = vErr();
  else if (route[0] === 'timer') h = vTimer();
  else if (route[0] === 'dati') h = vDati();
@@ -339,6 +396,23 @@ window.App = {
   S.errors.push({ d: R.today(), ref: r, tag: tg, note: n, materia: em ? em.value : SITO.materie[0].id }); save(); render();
  },
  delErr: function (i) { S.errors.splice(i, 1); save(); render(); },
+ rap: function (k, v) { RAP[k] = v; render(); },
+ rapVia: function (solo) {
+  RAP.solo = !!solo; RAP.mazzo = RAPIDO.mazzo(carteRapido(), S, RAP.n, { oggi: R.today(), soloDaRivedere: RAP.solo });
+  RAP.i = 0; RAP.sel = null; RAP.esiti = []; render(); window.scrollTo(0, 0);
+ },
+ rapRisp: function (i) {
+  if (RAP.sel !== null) return;
+  var c = RAP.mazzo[RAP.i], v = BYKEY[c.key], q = bloccoDi(v).quesiti[v.id], ok = i === q.a;
+  RAP.sel = i; RAP.esiti.push({ key: c.key, ok: ok }); R.esito(S, c.key, ok); save(); render();
+ },
+ rapAuto: function (val) {
+  var c = RAP.mazzo[RAP.i];
+  if (val) { R.mark(S, c.key, val); save(); }
+  RAP.esiti.push({ key: c.key, ok: null, auto: val }); App.rapAvanti();
+ },
+ rapAvanti: function () { RAP.i++; RAP.sel = null; render(); window.scrollTo(0, 0); },
+ rapEsci: function () { RAP.mazzo = null; render(); },
  startT: startT, stopT: stopT, startPre: startPre, nextQ: nextQ,
  exp: function () { var bl = new Blob([JSON.stringify(S)], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'sito_uni_progressi_' + R.today() + '.json'; a.click(); },
  imp: function (ev) {
