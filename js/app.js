@@ -92,6 +92,39 @@ function cdText(m) {
  return d > 0 ? 'Esame ' + data + ' · mancano ' + d + ' giorni' : d === 0 ? "Oggi è l'esame: in bocca al lupo!" : 'Esame passato';
 }
 
+/* ---------- impegni dal calendario (dati/calendario.js) ---------- */
+function linkBlocchi(e) {
+ var m = SITO.byMateria[e.materia]; if (!m) return '';
+ var L = [];
+ (e.dispense || []).forEach(function (did) { m.blocchi.forEach(function (b) { b.dispense.forEach(function (d) { if (d.id === did) L.push('<a class="pill" href="#m/' + m.id + '/' + b.id + '/disp">' + esc(d.nome.split(' – ')[0]) + '</a>'); }); }); });
+ (e.blocchi || []).forEach(function (bid) { m.blocchi.forEach(function (b) { if (b.id === bid) L.push('<a class="pill" href="#m/' + m.id + '/' + b.id + '/tipo">Blocco ' + b.n + ' · esercizi</a>'); }); });
+ return L.length ? '<div class="sub" style="margin:6px 0 2px">' + L.join('') + '</div>' : '';
+}
+function impegno(e, conVoci) {
+ var noto = SITO.byMateria[e.materia], voci = (e.voci || []).map(function (id) { return BYKEY[SITO.key(e.materia, id)]; }).filter(Boolean);
+ var h = '<div class="row first" style="border-top:1px solid var(--bd)"><div class="lab"><span class="tag">' + esc(e.fascia) + '</span> <b>' + esc(e.tipo) + '</b>' + (e.titolo ? ' · ' + esc(e.titolo) : '') +
+  (noto ? '' : ' <span class="pg">(materia non ancora nel sito)</span>') + (e.testo ? '<div class="pg" style="margin-top:4px">' + esc(e.testo) + '</div>' : '') + '</div></div>';
+ if (!conVoci) return h;
+ h += linkBlocchi(e);
+ if (voci.length) h += '<div class="ind"><div class="pg">Domande segnate in calendario (' + voci.length + ')</div>' + voci.map(function (v, i) { return row(v, i === 0, true); }).join('') + '</div>';
+ return h;
+}
+function vCalendario() {
+ var C = window.CALENDARIO; if (!C || !C.eventi) return '';
+ var t = R.today(), oggi = C.eventi.filter(function (e) { return e.d === t; }), dopo = C.eventi.filter(function (e) { return e.d > t; });
+ var agg = C.aggiornato ? new Date(C.aggiornato).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '?';
+ var h = '<div class="card"><h2>In programma oggi (' + oggi.length + ')</h2><div class="pg">Dal calendario · aggiornato ' + esc(agg) + (t > C.a ? ' · <span style="color:var(--rv)">dati vecchi: il calendario non copre oggi</span>' : '') + '</div>' +
+  (oggi.length ? oggi.map(function (e) { return impegno(e, true); }).join('') : '<div class="mu" style="margin-top:6px">Nessun impegno di studio in calendario per oggi.</div>') + '</div>';
+ if (dopo.length) {
+  var giorni = []; dopo.forEach(function (e) { if (giorni.indexOf(e.d) < 0) giorni.push(e.d); });
+  h += '<div class="card"><details data-k="cal-prossimi"><summary><h2 style="display:inline">Prossimi giorni</h2></summary>' + giorni.map(function (d) {
+   var label = new Date(d + 'T12:00:00Z').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+   return '<div style="margin-top:10px"><b>' + esc(label) + '</b></div>' + dopo.filter(function (e) { return e.d === d; }).map(function (e) { return impegno(e, false) + ((e.voci || []).length ? '<div class="pg">Domande: ' + e.voci.map(function (id) { var v = BYKEY[SITO.key(e.materia, id)]; return v ? esc(v.label) : ''; }).filter(Boolean).join(', ') + '</div>' : ''); }).join('');
+  }).join('') + '</details></div>';
+ }
+ return h;
+}
+
 /* ---------- viste ---------- */
 function vOggi() {
  var t = R.today();
@@ -102,7 +135,7 @@ function vOggi() {
  var fut = rvs.filter(function (v) { return S.items[v.key].due > t; }).sort(function (a, b) { return S.items[a.key].due.localeCompare(S.items[b.key].due); });
  var multi = SITO.materie.length > 1;
  var lab = function (v, i) { return (multi ? '<div class="pg">' + esc(SITO.byMateria[v.materia].nome) + '</div>' : '') + row(v, i === 0, true); };
- var h = '<div class="card"><h2>Da rivedere oggi (' + due.length + ')</h2>' + (due.length ? due.map(lab).join('') : '<div class="mu">Nessun ritorno in scadenza.</div>') + '</div>';
+ var h = vCalendario() + '<div class="card"><h2>Da rivedere oggi (' + due.length + ')</h2>' + (due.length ? due.map(lab).join('') : '<div class="mu">Nessun ritorno in scadenza.</div>') + '</div>';
  if (fut.length) h += '<div class="card"><h2>In arrivo (' + fut.length + ')</h2>' + fut.map(lab).join('') + '</div>';
  h += '<div class="card"><h2>Avanzamento</h2>';
  SITO.materie.forEach(function (m) {

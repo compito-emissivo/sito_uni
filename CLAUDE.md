@@ -24,3 +24,8 @@
 - Collegamento voce → unità per contenuto; problemi misti al blocco più avanzato.
 - Strumenti: `window.AtlasB<N> = {version, tools:[{id,title,units}], mount(el,opts), _core}`; `opts.onResult('atlas-b<N>-<tool>-<k>', ok)`; un errore rimette "da rivedere" `units[0]` del tool. Tool con `nascosto:true` non compaiono come pulsanti (servono solo a mappare gli esiti). Stile: tema scuro con le variabili CSS (`--bg --card --tx --mu --ac --ok --rv --bd --hd`), pannelli con domande "prevedi e verifica" (dati coperti finché non si risponde), come `b1/esploratore.js` e `b2/atlante.js`.
 - Nessuna libreria esterna, niente fetch: tutto deve funzionare da `file://`.
+
+## Calendario → pagina Oggi
+- `dati/calendario.js` è generato ogni mattina (7:30) da `node strumenti/calendario.js <oggi> eventi.json > dati/calendario.js` a partire dagli eventi di Google Calendar: non modificarlo a mano.
+- Repo pubblico: passano solo gli eventi con titolo di studio (`TEORIA`, `ESERCIZI`, `RIPASSI`, `RECUPERO ATTIVO`, `REVISIONE`, `FISICA`, `ALGEBRA`, ...), solo fascia del giorno (niente orari), primo paragrafo del testo senza frasi con parole private (`PRIVATO` in strumenti/calendario.js). Il JSON grezzo del calendario non va mai committato.
+- Riferimenti riconosciuti: `Q2.15`, `P1.1 c`, `P1.3 intero`, `Q2.5–Q2.9`, `D7 (p. 78)` = recupero attivo della pagina indicata, `D2.3`. Solo voci esistenti nel sito; test in `tests/calendario_test.js`.
