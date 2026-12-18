@@ -7,7 +7,8 @@ SITO.blocco({
  "n": 2,
  "titolo": "Blocco 2 – Legami chimici, Lewis, VSEPR, legame di valenza",
  "atlante": [
-  "AtlasB2"
+  "AtlasB2",
+  "AtlasB2x"
  ],
  "nota": "Pagine = numerazione degli appunti LaTeX. Problemi e domande aperte non hanno soluzioni negli appunti: rispondi e valuta tu. Gli esami reali in fondo sono quelli del blocco 2 non già presenti tra i Q2.x.",
  "dispense": [
