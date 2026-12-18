@@ -5,7 +5,7 @@ SITO.blocco({
  "id": "b1",
  "n": 1,
  "titolo": "Blocco 1 – Generalità, struttura atomica, proprietà periodiche",
- "atlante": "AtlasB1",
+ "atlante": ["EsploratoreB1", "AtlasB1"],
  "nota": "Pagine = numerazione degli appunti LaTeX. Il collegamento tra quesiti e slide è fatto per contenuto: se non ti torna, si cambia.",
  "dispense": [
   {

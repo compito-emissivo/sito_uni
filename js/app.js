@@ -120,19 +120,20 @@ function vMateria(m) {
  });
  return h + '</div>';
 }
+function moduli(b) { return [].concat(b.atlante || []).map(function (n) { return window[n]; }).filter(Boolean); }
 function toolBtns(b, u) {
- var A = b.atlante && window[b.atlante]; if (!A) return '';
- var T = A.tools.filter(function (t) { return t.units.indexOf(u) >= 0; });
+ var T = [];
+ moduli(b).forEach(function (A) { A.tools.forEach(function (t) { if (!t.nascosto && t.units.indexOf(u) >= 0) T.push(t); }); });
  return T.length ? '<div style="padding:6px 0">' + T.map(function (t) { return '<button class="b" onclick="App.openAtlas(\'' + b.materia + '\',\'' + b.id + '\',\'' + t.id + '\')">🔬 ' + esc(t.title) + '</button>'; }).join(' ') + '</div>' : '';
 }
 function vBlocco(m, b, sub) {
  sub = sub || 'disp';
- var A = b.atlante && window[b.atlante], voci = SITO.vociBlocco(b).map(function (v) { v.key = SITO.key(m.id, v.id); return v; });
+ var A = moduli(b).length, voci = SITO.vociBlocco(b).map(function (v) { v.key = SITO.key(m.id, v.id); return v; });
  var vb = function (id) { return BYKEY[SITO.key(m.id, id)]; };
  var base = '#m/' + m.id + '/' + b.id + '/';
  var h = '<div class="card"><div class="pg"><a href="#m/' + m.id + '">' + esc(m.nome) + '</a></div><h2>' + esc(b.titolo) + '</h2>' + sumHTML(voci.map(function (v) { return v.key; })) + (b.nota ? '<div class="mu">' + esc(b.nota) + '</div>' : '') + '</div>';
  h += '<div class="sub"><a class="pill ' + (sub === 'disp' ? 'on' : '') + '" href="' + base + 'disp">Per dispensa</a><a class="pill ' + (sub === 'tipo' ? 'on' : '') + '" href="' + base + 'tipo">Per tipo</a>' + (A ? '<a class="pill ' + (sub === 'vis' ? 'on' : '') + '" href="' + base + 'vis">Visuale</a>' : '') + '</div>';
- if (sub === 'vis' && A) return h + '<div class="card" id="atlas"></div>';
+ if (sub === 'vis' && A) return h + moduli(b).map(function (M, i) { return (i ? '<h2 style="margin:18px 0 8px">Strumenti singoli</h2>' : '') + '<div class="' + (i ? 'card' : '') + '" id="atlas' + i + '"></div>'; }).join('');
  if (sub === 'tipo') {
   (m.tipi || []).forEach(function (tp) {
    var its = b.voci.filter(function (v) { return v.typ === tp[0]; }).map(function (v) { return vb(v.id); });
@@ -226,8 +227,11 @@ function render() {
  main.innerHTML = h;
  open.forEach(function (k) { var d = main.querySelector('details[data-k="' + k + '"]'); if (d) d.open = true; });
  if (b && route[3] === 'vis') {
-  var el = document.getElementById('atlas'), A = window[b.atlante];
-  if (el && A) A.mount(el, { tool: VIS_TOOL || undefined, onResult: function (id, ok) { atlasResult(m, b, id, ok); } });
+  moduli(b).forEach(function (M, i) {
+   var el = document.getElementById('atlas' + i), has = VIS_TOOL && M.tools.some(function (t) { return t.id === VIS_TOOL; });
+   if (el) M.mount(el, { tool: has ? VIS_TOOL : undefined, onResult: function (id, ok) { atlasResult(m, b, id, ok); } });
+   if (has && i) setTimeout(function () { el.scrollIntoView(); }, 0);
+  });
   VIS_TOOL = null;
  }
  if (route[0] === 'timer') tdraw();
@@ -235,7 +239,8 @@ function render() {
 /* esito di uno strumento: "atlas-<blocco>-<tool>-<n>". Errore -> la prima unità del tool torna da rivedere (senza ridisegnare). */
 function atlasResult(m, b, id, ok) {
  if (ok) return;
- var tool = id.split('-')[2], A = window[b.atlante], t = A && A.tools.filter(function (x) { return x.id === tool; })[0];
+ var tool = id.split('-')[2], t = null;
+ moduli(b).forEach(function (A) { A.tools.forEach(function (x) { if (x.id === tool) t = x; }); });
  if (!t) return;
  if (R.erroreStrumento(S, SITO.key(m.id, SITO.unitId(b.id, t.units[0])))) save();
 }
