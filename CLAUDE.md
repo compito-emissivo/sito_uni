@@ -1,6 +1,6 @@
 # Note per chi lavora su questo repository
 
-- Lingua: italiano. Utente: Edoardo, studente di Ing. Meccanica a Pisa.
+- Lingua: italiano. Utente: studente di Ing. Meccanica a Pisa.
 - Priorità: correttezza dei contenuti. Risposte e verdetti calcolati dal codice e verificati con test indipendenti; mai inventare dati. Nel dubbio `a:null` con avviso `f`.
 - Il sito deve funzionare aperto da file (`file://`): solo `<script>` classici, niente `fetch`, niente moduli ES, niente librerie esterne o CDN.
 - Nuovo blocco: crea `materie/<materia>/b<N>/dati.js` (e se serve `atlante.js`), aggiungi gli script in `index.html`, aggiungi i test.

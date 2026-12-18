@@ -1,4 +1,4 @@
-/* Esploratore dell'atomo · Chimica, Blocco 1. Ispirato alla bozza struttura_atomica.html di Edoardo.
+/* Esploratore dell'atomo · Chimica, Blocco 1. Ispirato alla bozza struttura_atomica.html dello studente.
  * Un solo stato (elemento, carica, orbitale scelto) guida tutti i pannelli: tavola, dati e caselle, nuvole per sottoguscio,
  * orbitale 3D, distribuzione radiale, energia dei sottogusci, domande "prevedi e verifica".
  * TUTTA la chimica (configurazioni, ioni, valenza, spaiati, periodo/gruppo/blocco, orbitali idrogenoidi) viene da
