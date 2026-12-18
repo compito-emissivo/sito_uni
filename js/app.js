@@ -333,6 +333,7 @@ function vRapidoFine() {
 function nav() {
  var it = [['oggi', 'Oggi']];
  SITO.materie.forEach(function (m) { it.push(['m/' + m.id, m.nome]); });
+ if (window.Formulario) it.push(['formule', 'Formule']);
  it.push(['rapido', 'Ripasso rapido'], ['punti', 'Punti deboli'], ['errori', 'Errori'], ['timer', 'Timer'], ['dati', 'Dati']);
  var cur = route[0] === 'm' ? 'm/' + route[1] : route[0];
  return it.map(function (x) { return '<a class="pill ' + (cur === x[0] ? 'on' : '') + '" href="#' + x[0] + '">' + esc(x[1]) + '</a>'; }).join('');
@@ -349,6 +350,7 @@ function render() {
   h = b ? vBlocco(m, b, route[3]) : vMateria(m);
  } else if (route[0] === 'punti') h = vPunti();
  else if (route[0] === 'rapido') h = vRapido();
+ else if (route[0] === 'formule' && window.Formulario) h = Formulario.html(route, { row: row, esc: esc, voce: function (mid, id) { return BYKEY[SITO.key(mid, id)]; } });
  else if (route[0] === 'errori') h = vErr();
  else if (route[0] === 'timer') h = vTimer();
  else if (route[0] === 'dati') h = vDati();
@@ -364,6 +366,7 @@ function render() {
   VIS_TOOL = null;
  }
  if (route[0] === 'timer') tdraw();
+ if (route[0] === 'formule' && window.Formulario) Formulario.dopo(main, route);
 }
 /* esito di uno strumento: "atlas-<blocco>-<tool>-<n>". Errore -> la prima unità del tool torna da rivedere (senza ridisegnare). */
 function atlasResult(m, b, id, ok) {
