@@ -8,3 +8,19 @@
 - Gli id delle voci non vanno rinominati: sono le chiavi dei progressi salvati (`<materia>/<id>`).
 - Prima di ogni commit: `node tests/run.js` deve dare tutti OK. Gli strumenti del Blocco 1 hanno 279 test: non cambiare i test per farli passare.
 - Correzioni del Blocco 1 da non perdere (vedi HANDOFF_chimica.md nel progetto): etichette ASCII nei pedici, valenza dei metalli 3d "solo 4s / con i 3d", messaggio di Hund sugli stati eccitati, anioni fino al gas nobile successivo, nota sui cationi.
+
+## Lavoro in parallelo sui blocchi (più sessioni sullo stesso repo)
+- Ogni sessione lavora SOLO in `materie/chimica/b<N>/` e nei propri test `tests/*_b<N>_test.js` (run.js li trova da solo: non modificarlo).
+- In `index.html` ogni blocco sostituisce soltanto la propria riga segnaposto `<!-- b<N> -->` con i suoi `<script>` (prima `dati.js`, poi gli strumenti). Non toccare le altre righe.
+- Non modificare `js/`, `css/`, `materia.js` né i blocchi altrui; se serve un cambiamento al motore, chiedilo invece di farlo.
+- Prima di ogni push: `git pull --rebase`, poi `node tests/run.js` tutto OK.
+- Prova in browser: `NODE_PATH=/opt/node22/lib/node_modules` + playwright con `executablePath: '/usr/bin/google-chrome'`, pagina `file:///.../index.html#m/chimica/b<N>/disp`; la scheda Dati mostra i controlli di coerenza.
+
+## Formato di un blocco (vedi README.md e `materie/chimica/b2/dati.js` come esempio)
+- `SITO.blocco({materia:'chimica', id:'b<N>', n:<N>, titolo, nota, atlante:['AtlasB<N>', ...], dispense, voci, quesiti, testi})`.
+- Unità: id `<dispensa>-<k>` (es. `d10-2`), `rif` = "p. X · slide a–b" (pagine degli appunti LaTeX).
+- Voci: `b<N>-RA<k>` recupero attivo (testo in `testi`), `b<N>-Q<N>.<m>` pretest (in `quesiti`, opzioni con prefisso "a) "), `b<N>-P<N>.<m><lettera>` un sottopunto per voce con il testo completo del problema in `testi`, `b<N>-D<N>.<m>` domande aperte, `ex-T-<data><fila>-<n>` / `ex-C-...` esami reali non già presenti come Q/P (id unici in tutta la materia).
+- `quesiti[id] = {t, o, a, f}`: `a` indice della risposta giusta, `null` se incerta (allora `f` dice perché). Ogni risposta va calcolata o ragionata e coperta da un test; segnala in `f` i flag di esami_estratti.json.
+- Collegamento voce → unità per contenuto; problemi misti al blocco più avanzato.
+- Strumenti: `window.AtlasB<N> = {version, tools:[{id,title,units}], mount(el,opts), _core}`; `opts.onResult('atlas-b<N>-<tool>-<k>', ok)`; un errore rimette "da rivedere" `units[0]` del tool. Tool con `nascosto:true` non compaiono come pulsanti (servono solo a mappare gli esiti). Stile: tema scuro con le variabili CSS (`--bg --card --tx --mu --ac --ok --rv --bd --hd`), pannelli con domande "prevedi e verifica" (dati coperti finché non si risponde), come `b1/esploratore.js` e `b2/atlante.js`.
+- Nessuna libreria esterna, niente fetch: tutto deve funzionare da `file://`.
