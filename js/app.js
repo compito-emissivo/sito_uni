@@ -135,14 +135,52 @@ function vOggi() {
  var fut = rvs.filter(function (v) { return S.items[v.key].due > t; }).sort(function (a, b) { return S.items[a.key].due.localeCompare(S.items[b.key].due); });
  var multi = SITO.materie.length > 1;
  var lab = function (v, i) { return (multi ? '<div class="pg">' + esc(SITO.byMateria[v.materia].nome) + '</div>' : '') + row(v, i === 0, true); };
- var h = vCalendario() + '<div class="card"><h2>Da rivedere oggi (' + due.length + ')</h2>' + (due.length ? due.map(lab).join('') : '<div class="mu">Nessun ritorno in scadenza.</div>') + '</div>';
+ var h = SITO.materie.map(vPiano).join('') + vCalendario() + '<div class="card"><h2>Da rivedere oggi (' + due.length + ')</h2>' + (due.length ? due.map(lab).join('') : '<div class="mu">Nessun ritorno in scadenza.</div>') + '</div>';
  if (fut.length) h += '<div class="card"><h2>In arrivo (' + fut.length + ')</h2>' + fut.map(lab).join('') + '</div>';
- h += '<div class="card"><h2>Avanzamento</h2>';
- SITO.materie.forEach(function (m) {
-  h += '<div style="margin-top:8px"><b>' + esc(m.nome) + '</b> <span class="pg">' + esc(cdText(m)) + '</span></div>';
-  m.blocchi.forEach(function (b) { h += '<div style="margin-top:6px"><a href="#m/' + m.id + '/' + b.id + '">' + esc(b.titolo) + '</a></div>' + sumHTML(keysBlocco(m, b)); });
+ h += '<div class="card"><h2>Chiusura sessione</h2><div class="mu">A fine sessione: cosa è sicuro, cosa è da rivedere, errori ricorrenti.</div><button class="b" onclick="App.chiusura()">Genera riga di chiusura</button><pre id="chiu" style="white-space:pre-wrap"></pre></div>';
+ return h;
+}
+/* ---------- conto alla rovescia, piano e punti deboli (js/core/punti.js) ---------- */
+var giornoIt = function (s) { return new Date(s + 'T12:00:00Z').toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' }); };
+function vPiano(m) {
+ if (!m.esame) return '';
+ var t = R.today(), C = window.CALENDARIO;
+ var P = PUNTI.piano(S, m.blocchi.map(function (b) { return { id: b.id, n: b.n, titolo: b.titolo, keys: keysBlocco(m, b) }; }), m.esame, t);
+ var fasi = {
+  studio: 'Per arrivare all\'esame con tutto ripassato servono circa <b>' + P.alGiorno + ' voci al giorno</b> (' + P.mancano + ' non ancora sicure in ' + P.giorniStudio + ' giorni). Dopo il ' + esc(giornoIt(P.ultimoInizio)) + ' un nuovo "da rivedere" non fa in tempo a chiudere i suoi ritorni (' + R.INTERVALS.join('+') + ' giorni): da lì solo ripasso finale.',
+  finale: 'Fase di ripasso finale: chiudi i "da rivedere" in scadenza e ripassa i punti deboli; ' + P.mancano + ' voci non ancora sicure.',
+  esame: 'Oggi è l\'esame: in bocca al lupo!', passato: 'Esame passato.'
+ };
+ var h = '<div class="card"><h2>' + esc(m.nome) + ' · ' + (P.giorni > 0 ? 'mancano <span style="color:var(--ac);font-size:22px">' + P.giorni + '</span> giorni all\'esame' : esc(cdText(m))) + '</h2><div class="mu">' + (P.mancano || P.fase !== 'studio' ? fasi[P.fase] : 'Tutte le voci sono sicure: tieni vivi i ritorni in scadenza.') + '</div>';
+ P.blocchi.forEach(function (x) {
+  var b = m.blocchi.filter(function (y) { return y.id === x.id; })[0], ses = PUNTI.sessioni(C, SITO, m.id, x.id, t), qui = P.oggi === x.id;
+  var quando = x.mancano === 0 ? '<span class="tag ok">completo</span>' : x.da ? (qui ? '<span class="tag rv">da fare oggi</span> ' : '') + '<span class="pg">piano: ' + esc(x.da === x.a ? giornoIt(x.da) : giornoIt(x.da) + ' → ' + giornoIt(x.a)) + ' · ~' + Math.ceil(x.mancano / x.giorni) + ' voci al giorno</span>' : '';
+  h += '<div style="margin-top:10px' + (qui ? ';border-left:3px solid var(--rv);padding-left:8px' : '') + '"><a href="#m/' + m.id + '/' + b.id + '">' + esc(b.titolo) + '</a> ' + quando + '</div>' + sumHTML(keysBlocco(m, b)) +
+   '<div class="pg">mancano ' + x.mancano + ' su ' + x.voci + (x.aperte ? ' · ' + x.aperte + ' in ripasso' : '') + (ses ? ' · in calendario: ' + ses + (ses === 1 ? ' sessione' : ' sessioni') : '') + '</div>';
  });
- h += '</div><div class="card"><h2>Chiusura sessione</h2><div class="mu">A fine sessione: cosa è sicuro, cosa è da rivedere, errori ricorrenti.</div><button class="b" onclick="App.chiusura()">Genera riga di chiusura</button><pre id="chiu" style="white-space:pre-wrap"></pre></div>';
+ var deboli = PUNTI.argomenti(SITO, S, m.id).filter(function (a) { return a.stat.tentativi; }).slice(0, 3);
+ if (deboli.length) h += '<div style="margin-top:12px"><b>Punti deboli</b> ' + deboli.map(function (a) { return '<a class="pill" href="#punti">' + esc(a.nome.split(' – ')[1] || a.nome) + ' · ' + Math.round(100 * a.stat.quota) + '% sbagli</a>'; }).join(' ') + '</div>';
+ return h + '</div>';
+}
+function quotaBar(q) { return '<div class="bar"><i style="width:' + Math.round(100 * (q || 0)) + '%;background:var(--rv)"></i></div>'; }
+function statTxt(o) { return o.tentativi ? o.sbagli + ' sbagli su ' + o.tentativi + ' tentativi (' + Math.round(100 * o.quota) + '%)' + (o.aperte ? ' · ' + o.aperte + ' ancora da rivedere' : '') + ' · voci provate: ' + o.provate + ' su ' + o.n : 'mai provato · ' + o.n + ' voci'; }
+function vPunti() {
+ var t = R.today(), h = '<div class="card"><h2>Punti deboli</h2><div class="mu">Per ogni argomento contano i quiz sbagliati, le voci segnate "da rivedere" e gli errori negli strumenti interattivi, contro le risposte giuste e le voci segnate "sicura". In cima c\'è dove hai più voci aperte e la quota di sbagli più alta; sotto ogni argomento, gli esercizi da fare adesso (prima i ripassi scaduti, poi quelli mai provati).</div></div>';
+ SITO.materie.forEach(function (m) {
+  var A = PUNTI.argomenti(SITO, S, m.id), prov = A.filter(function (a) { return a.stat.tentativi; }), mai = A.filter(function (a) { return !a.stat.tentativi; });
+  if (SITO.materie.length > 1) h += '<h2 style="margin:18px 0 8px">' + esc(m.nome) + '</h2>';
+  if (!prov.length) h += '<div class="card"><div class="mu">Ancora nessun dato per ' + esc(m.nome) + ': rispondi ai quesiti o segna le voci "sicura"/"da rivedere" e qui comparirà la mappa.</div></div>';
+  prov.forEach(function (a, i) {
+   var b = m.blocchi.filter(function (x) { return x.id === a.blocco; })[0];
+   var uDeb = a.unita.filter(function (u) { return u.stat.tentativi; }).slice(0, 3);
+   var prop = PUNTI.proposti(S, a.keys, function (k) { return BYKEY[k]; }, t, 6).map(function (k) { return BYKEY[k]; });
+   h += '<div class="card"><details data-k="punti-' + a.dispensa + '"' + (i < 3 ? ' open' : '') + '><summary><b>' + (i + 1) + '. ' + esc(a.nome) + '</b> <span class="pg">Blocco ' + a.n + '</span>' + quotaBar(a.stat.quota) + '<div class="pg">' + esc(statTxt(a.stat)) + '</div></summary>';
+   h += '<div class="ind"><div class="pg" style="margin-top:6px">Argomenti più deboli:</div>' + uDeb.map(function (u) { return '<div style="margin-top:4px"><b>' + esc(u.nome) + '</b> <span class="pg">' + esc(u.rif || '') + ' · ' + esc(statTxt(u.stat)) + '</span>' + toolBtns(b, u.id) + '</div>'; }).join('');
+   h += '<div class="pg" style="margin-top:8px">Esercizi proposti (' + prop.length + '):</div>' + (prop.length ? prop.map(function (v, j) { return row(v, j === 0, true); }).join('') : '<div class="mu">Tutte le voci di questa dispensa sono sicure.</div>') +
+    '<div style="margin-top:6px"><a class="pill" href="#m/' + m.id + '/' + a.blocco + '/disp">Apri il blocco</a></div></div></details></div>';
+  });
+  if (mai.length) h += '<div class="card"><h2>Mai provati (' + mai.length + ')</h2><div class="mu">Nessuna risposta registrata: non si può dire se sono punti deboli.</div>' + mai.map(function (a) { return '<a class="pill" href="#m/' + m.id + '/' + a.blocco + '/disp">' + esc(a.nome) + '</a>'; }).join(' ') + '</div>';
+ });
  return h;
 }
 function vMateria(m) {
@@ -239,7 +277,7 @@ function vDati() {
 function nav() {
  var it = [['oggi', 'Oggi']];
  SITO.materie.forEach(function (m) { it.push(['m/' + m.id, m.nome]); });
- it.push(['errori', 'Errori'], ['timer', 'Timer'], ['dati', 'Dati']);
+ it.push(['punti', 'Punti deboli'], ['errori', 'Errori'], ['timer', 'Timer'], ['dati', 'Dati']);
  var cur = route[0] === 'm' ? 'm/' + route[1] : route[0];
  return it.map(function (x) { return '<a class="pill ' + (cur === x[0] ? 'on' : '') + '" href="#' + x[0] + '">' + esc(x[1]) + '</a>'; }).join('');
 }
@@ -253,7 +291,8 @@ function render() {
  if (route[0] === 'm' && (m = SITO.byMateria[route[1]])) {
   b = route[2] && m.blocchi.filter(function (x) { return x.id === route[2]; })[0];
   h = b ? vBlocco(m, b, route[3]) : vMateria(m);
- } else if (route[0] === 'errori') h = vErr();
+ } else if (route[0] === 'punti') h = vPunti();
+ else if (route[0] === 'errori') h = vErr();
  else if (route[0] === 'timer') h = vTimer();
  else if (route[0] === 'dati') h = vDati();
  else h = vOggi();
