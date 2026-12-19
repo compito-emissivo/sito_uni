@@ -338,7 +338,8 @@ function vDati() {
 
 /* ---------- ripasso rapido (una domanda alla volta, tocchi grandi: pensato per il telefono) ---------- */
 /* materia: id di una materia oppure 'tutte'; all'inizio quella con la prova più vicina (si ripassa una materia alla volta) */
-var RAP = { materia: null, blocco: 'tutti', n: 10, aperte: false, mazzo: null, i: 0, sel: null, esiti: [] };
+/* blocchi: insieme dei blocchi scelti ('materia/blocco' → 1); vuoto = tutti i blocchi della materia */
+var RAP = { materia: null, blocchi: {}, n: 10, aperte: false, mazzo: null, i: 0, sel: null, esiti: [] };
 function rapMaterie() {
  if (RAP.materia === null) {
   var vicine = SITO.materie.filter(function (m) { var d = giorni(m); return d !== null && d >= 0 && m.blocchi.length; }).sort(function (a, b) { return giorni(a) - giorni(b); });
@@ -349,7 +350,7 @@ function rapMaterie() {
 function carteRapido() {
  var out = [];
  rapMaterie().forEach(function (m) { m.blocchi.forEach(function (b) {
-  if (RAP.blocco === 'tutti' || RAP.blocco === m.id + '/' + b.id) out = out.concat(RAPIDO.carte(b, function (id) { return SITO.key(m.id, id); }, RAP.aperte));
+  if (!Object.keys(RAP.blocchi).length || RAP.blocchi[m.id + '/' + b.id]) out = out.concat(RAPIDO.carte(b, function (id) { return SITO.key(m.id, id); }, RAP.aperte));
  }); });
  return out;
 }
@@ -360,9 +361,9 @@ function vRapido() {
  var pill = function (on, js, txt) { return '<button class="pill ' + (on ? 'on' : '') + '" onclick="' + js + '">' + txt + '</button>'; };
  var h = '<div class="card rap"><h2>Ripasso rapido</h2><div class="mu">Una domanda alla volta, con pulsanti grandi: comodo dal telefono. Prima escono le domande da rivedere scadute, poi quelle mai fatte. Gli esiti aggiornano il ripasso come nel resto del sito.</div>' +
   (SITO.materie.length > 1 ? '<div class="pg" style="margin-top:12px">Materia</div><div class="sub">' + SITO.materie.map(function (m) { return pill(RAP.materia === m.id, "App.rapMat('" + m.id + "')", (m.icona || (m.id === 'chimica' ? '⚗️' : '📚')) + ' ' + esc(m.nome)); }).join('') + pill(RAP.materia === 'tutte', "App.rapMat('tutte')", 'Tutte insieme') + '</div>' : '') +
-  '<div class="pg"' + (SITO.materie.length > 1 ? '' : ' style="margin-top:12px"') + '>Blocco</div><div class="sub">' + pill(RAP.blocco === 'tutti', "App.rap('blocco','tutti')", 'Tutti');
+  '<div class="pg"' + (SITO.materie.length > 1 ? '' : ' style="margin-top:12px"') + '>Blocchi <span style="font-weight:400">(tocca per sceglierne uno o più)</span></div><div class="sub">' + pill(!Object.keys(RAP.blocchi).length, 'App.rapBlocco(null)', 'Tutti');
  var piu = RAP.materia === 'tutte' && SITO.materie.length > 1;
- rapMaterie().forEach(function (m) { m.blocchi.forEach(function (b) { var v = m.id + '/' + b.id; h += pill(RAP.blocco === v, "App.rap('blocco','" + v + "')", (piu ? esc(m.nome) + ' ' : '') + 'B' + b.n); }); });
+ rapMaterie().forEach(function (m) { m.blocchi.forEach(function (b) { var v = m.id + '/' + b.id; h += pill(RAP.blocchi[v], "App.rapBlocco('" + v + "')", (piu ? esc(m.nome) + ' ' : '') + 'B' + b.n); }); });
  h += '</div><div class="pg">Quante domande</div><div class="sub">' + [5, 10, 20, 40].map(function (n) { return pill(RAP.n === n, "App.rap('n'," + n + ')', n); }).join('') + '</div>' +
   '<div class="pg">Tipo</div><div class="sub">' + pill(!RAP.aperte, "App.rap('aperte',false)", 'Solo quiz corretti dal sito') + pill(RAP.aperte, "App.rap('aperte',true)", '+ domande aperte (ti valuti tu)') + '</div>' +
   '<div class="mu" style="margin:8px 0 12px">' + c.tot + ' domande · ' + c.scadute + ' da rivedere oggi · ' + c.nuove + ' mai fatte · ' + c.future + ' in ripasso più avanti · ' + c.sicure + ' sicure</div>' +
@@ -530,7 +531,8 @@ window.App = {
  },
  delErr: function (i) { S.errors.splice(i, 1); save(); render(); },
  rap: function (k, v) { RAP[k] = v; render(); },
- rapMat: function (id) { RAP.materia = id; RAP.blocco = 'tutti'; render(); },
+ rapMat: function (id) { RAP.materia = id; RAP.blocchi = {}; render(); },
+ rapBlocco: function (v) { if (v === null) RAP.blocchi = {}; else if (RAP.blocchi[v]) delete RAP.blocchi[v]; else RAP.blocchi[v] = 1; render(); },
  rapVia: function (solo) {
   RAP.solo = !!solo; RAP.mazzo = RAPIDO.mazzo(carteRapido(), S, RAP.n, { oggi: R.today(), soloDaRivedere: RAP.solo });
   RAP.i = 0; RAP.sel = null; RAP.esiti = []; render(); window.scrollTo(0, 0);
