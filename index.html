@@ -4,13 +4,17 @@
 <title>Studio · Ingegneria Meccanica</title>
 <link rel="stylesheet" href="css/app.css">
 </head><body>
-<header><h1>Studio <span>· Ingegneria Meccanica</span></h1><div id="cd"></div><nav id="nav"></nav></header>
+<header><div class="top"><h1>Studio <span>· Ingegneria Meccanica</span></h1><div id="cd"></div>
+<form id="cerca" role="search" onsubmit="App.cerca(event)"><input type="search" id="q" placeholder="Cerca: Q2.15, ibridazione…" aria-label="Cerca nel sito" autocomplete="off" oninput="App.cerca(event)"></form></div>
+<nav id="nav" aria-label="Sezioni del sito"></nav></header>
 <main id="main"></main>
+<nav id="bnav" aria-label="Sezioni del sito"></nav>
 <!-- motore -->
 <script src="js/core/registro.js"></script>
 <script src="js/core/ripasso.js"></script>
 <script src="js/core/punti.js"></script>
 <script src="js/core/rapido.js"></script>
+<script src="js/core/cerca.js"></script>
 <!-- contenuti: per ogni materia prima materia.js, poi i blocchi e i loro strumenti -->
 <script src="materie/chimica/materia.js"></script>
 <script src="materie/chimica/b1/dati.js"></script>

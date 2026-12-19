@@ -54,7 +54,7 @@ function btns(k) {
  var it = S.items[k] || {};
  return '<button class="b ok ' + (it.s === 'ok' ? 'on' : '') + '" onclick="App.mark(\'' + k + '\',\'ok\')">✓ Sicura</button>' +
   '<button class="b rv ' + (it.s === 'rv' ? 'on' : '') + '" onclick="App.mark(\'' + k + '\',\'rv\')">? Da rivedere</button>' +
-  '<button class="b" onclick="App.mark(\'' + k + '\',\'reset\')" title="Azzera">↺</button>';
+  '<button class="b" onclick="App.mark(\'' + k + '\',\'reset\')" title="Azzera la valutazione" aria-label="Azzera la valutazione">↺</button>';
 }
 function corpo(v) {
  var b = bloccoDi(v), q = b.quesiti[v.id], tx = b.testi[v.id], k = v.key;
@@ -83,7 +83,7 @@ function row(v, first, showType) {
 }
 function sumHTML(keys) {
  var s = R.riepilogo(S, keys);
- return '<div class="bar"><i style="width:' + (s.n ? 100 * s.ok / s.n : 0) + '%"></i></div><div class="mu">' + s.ok + ' sicure · ' + s.rv + ' da rivedere · ' + s.nv + ' non valutate su ' + s.n + '</div>';
+ return '<div class="bar"><i style="width:' + (s.n ? 100 * s.ok / s.n : 0) + '%"></i></div><div class="mu">' + s.ok + ' sicure · ' + s.rv + ' da rivedere · ' + s.nv + ' da fare <span class="pg">(su ' + s.n + ')</span></div>';
 }
 function giorni(m) { return m.esame ? R.dn(m.esame) - R.dn(R.today()) : null; }
 function cdText(m) {
@@ -92,6 +92,12 @@ function cdText(m) {
  return d > 0 ? 'Esame ' + data + ' · mancano ' + d + ' giorni' : d === 0 ? "Oggi è l'esame: in bocca al lupo!" : 'Esame passato';
 }
 
+function cdBreve(m) {
+ var d = giorni(m), data = new Date(m.esame + 'T12:00:00Z').toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+ if (d > 1) return esc(m.nome) + ' · esame tra <b>' + d + ' giorni</b> <span class="pg">(' + esc(data) + ')</span>';
+ if (d === 1) return esc(m.nome) + ' · esame <b>domani</b>';
+ return esc(m.nome) + ' · <b>esame oggi</b>: in bocca al lupo!';
+}
 /* ---------- impegni dal calendario (dati/calendario.js) ---------- */
 function linkBlocchi(e) {
  var m = SITO.byMateria[e.materia]; if (!m) return '';
@@ -330,25 +336,65 @@ function vRapidoFine() {
 }
 
 /* ---------- render ---------- */
+/* menu: poche voci principali, il resto in "Altro" (sul telefono barra fissa in basso) */
+var ALTRO = [['punti', 'Punti deboli', 'Gli argomenti dove sbagli di più, con gli esercizi da rifare'], ['errori', 'Errori', 'Registro degli errori ricorrenti (segni, unità, formule...)'], ['timer', 'Timer', 'Recupero attivo, blurting, pretest a tempo, sessione lunga'], ['dati', 'Dati', 'Salvataggio, backup dei progressi e controllo dei contenuti']];
+function navVoci() {
+ var it = [['oggi', 'Oggi', '🏠', 'Oggi']];
+ SITO.materie.forEach(function (m) { it.push(['m/' + m.id, m.nome, m.icona || (m.id === 'chimica' ? '⚗️' : '📚'), m.nome]); });
+ it.push(['rapido', 'Ripasso rapido', '⚡', 'Ripasso']);
+ if (window.Formulario) it.push(['formule', 'Formule', '📐', 'Formule']);
+ return it;
+}
+function corrente() { return route[0] === 'm' ? 'm/' + route[1] : route[0]; }
 function nav() {
- var it = [['oggi', 'Oggi']];
- SITO.materie.forEach(function (m) { it.push(['m/' + m.id, m.nome]); });
- if (window.Formulario) it.push(['formule', 'Formule']);
- it.push(['rapido', 'Ripasso rapido'], ['punti', 'Punti deboli'], ['errori', 'Errori'], ['timer', 'Timer'], ['dati', 'Dati']);
- var cur = route[0] === 'm' ? 'm/' + route[1] : route[0];
- return it.map(function (x) { return '<a class="pill ' + (cur === x[0] ? 'on' : '') + '" href="#' + x[0] + '">' + esc(x[1]) + '</a>'; }).join('');
+ var cur = corrente(), alt = ALTRO.filter(function (x) { return x[0] === cur; })[0];
+ var cc = function (on) { return on ? ' class="on" aria-current="page"' : ''; };
+ return navVoci().map(function (x) { return '<a' + cc(cur === x[0]) + ' href="#' + x[0] + '"><span aria-hidden="true">' + x[2] + '</span> ' + esc(x[1]) + '</a>'; }).join('') +
+  '<details class="altro"><summary' + (alt || cur === 'altro' ? ' class="on"' : '') + '>' + (alt ? esc(alt[1]) : 'Altro') + ' ▾</summary><div class="menu">' +
+  ALTRO.map(function (x) { return '<a' + cc(cur === x[0]) + ' href="#' + x[0] + '"><b>' + esc(x[1]) + '</b><span>' + esc(x[2]) + '</span></a>'; }).join('') + '</div></details>';
+}
+function bnav() {
+ var cur = corrente(), alt = cur === 'altro' || ALTRO.some(function (x) { return x[0] === cur; });
+ return navVoci().concat([['altro', 'Altro', '⋯', 'Altro']]).map(function (x) {
+  var on = x[0] === 'altro' ? alt : cur === x[0];
+  return '<a' + (on ? ' class="on" aria-current="page"' : '') + ' href="#' + x[0] + '"><span aria-hidden="true">' + x[2] + '</span>' + esc(x[3]) + '</a>';
+ }).join('');
+}
+function vAltro() {
+ return '<div class="card"><h2>Altro</h2>' + ALTRO.map(function (x, i) { return '<a class="riga-link' + (i ? '' : ' first') + '" href="#' + x[0] + '"><b>' + esc(x[1]) + '</b><span class="pg">' + esc(x[2]) + '</span></a>'; }).join('') + '</div>';
+}
+/* ---------- ricerca (js/core/cerca.js) ---------- */
+var INDICE = null;
+function vCerca(q) {
+ INDICE = INDICE || CERCA.indice(SITO);
+ var r = CERCA.trova(INDICE, q, 60), n = CERCA.trova(INDICE, q).length;
+ var h = '<div class="card"><h2>Cerca</h2><div class="mu">Scrivi un codice (Q2.15, P1.1 c, D2.3) o una o più parole (es. ibridazione, van der Waals). Trova argomenti e domande di tutti i blocchi.</div></div>';
+ if (CERCA.norm(q).length < 2) return h;
+ h += '<div class="card"><h2>' + (n ? n + (n === 1 ? ' risultato' : ' risultati') + ' per «' + esc(q) + '»' + (n > r.length ? ' · i primi ' + r.length : '') : 'Nessun risultato per «' + esc(q) + '»') + '</h2>';
+ r.forEach(function (x, i) {
+  var v = BYKEY[x.key], b = x.blocco, m = SITO.byMateria[v.materia];
+  var dove = '<div class="pg"' + (i ? ' style="margin-top:10px"' : '') + '><a href="#m/' + m.id + '/' + b.id + '/disp">' + (SITO.materie.length > 1 ? esc(m.nome) + ' · ' : '') + 'Blocco ' + b.n + '</a></div>';
+  if (v.typ === 'u') h += dove + '<div class="row first"><div class="lab"><a href="#m/' + m.id + '/' + b.id + '/disp/' + v.u + '"><b>' + esc(v.label) + '</b></a> <span class="pg">Argomento · ' + esc(v.pg || '') + '</span><br>' + tag(v.key) + '</div></div>';
+  else h += dove + row(v, true, true);
+ });
+ return h + '</div>';
 }
 function render() {
  parse();
  document.getElementById('nav').innerHTML = nav();
+ document.getElementById('bnav').innerHTML = bnav();
  var prossimo = SITO.materie.filter(function (m) { var d = giorni(m); return d !== null && d >= 0; }).sort(function (a, b) { return giorni(a) - giorni(b); })[0];
- document.getElementById('cd').textContent = prossimo ? prossimo.nome + ' · ' + cdText(prossimo) : '';
+ document.getElementById('cd').innerHTML = prossimo ? cdBreve(prossimo) : '';
+ var qi = document.getElementById('q');
+ if (qi && document.activeElement !== qi) qi.value = route[0] === 'cerca' ? decodeURIComponent(route.slice(1).join('/')) : '';
  var open = Array.prototype.map.call(document.querySelectorAll('details[open]'), function (d) { return d.dataset.k; }).filter(Boolean);
  var main = document.getElementById('main'), h, m, b;
  if (route[0] === 'm' && (m = SITO.byMateria[route[1]])) {
   b = route[2] && m.blocchi.filter(function (x) { return x.id === route[2]; })[0];
   h = b ? vBlocco(m, b, route[3]) : vMateria(m);
  } else if (route[0] === 'punti') h = vPunti();
+ else if (route[0] === 'altro') h = vAltro();
+ else if (route[0] === 'cerca') h = vCerca(decodeURIComponent(route.slice(1).join('/')));
  else if (route[0] === 'rapido') h = vRapido();
  else if (route[0] === 'formule' && window.Formulario) h = Formulario.html(route, { row: row, esc: esc, voce: function (mid, id) { return BYKEY[SITO.key(mid, id)]; } });
  else if (route[0] === 'errori') h = vErr();
@@ -378,6 +424,11 @@ function atlasResult(m, b, id, ok) {
 }
 
 window.App = {
+ cerca: function (ev) {
+  if (ev && ev.preventDefault && ev.type === 'submit') ev.preventDefault();
+  var v = document.getElementById('q').value, h = '#cerca/' + encodeURIComponent(v);
+  if (location.hash !== h) { if (route[0] === 'cerca') location.replace(h); else location.hash = h; }
+ },
  mark: function (k, v) { R.mark(S, k, v); save(); render(); },
  answer: function (k, i) {
   var v = BYKEY[k], q = bloccoDi(v).quesiti[v.id]; SEL[k] = i;
@@ -430,5 +481,9 @@ window.App = {
 load(); indicizza();
 var errori = SITO.controlla(); if (errori.length) console.warn('Problemi nei contenuti:', errori);
 window.addEventListener('hashchange', render);
+// il menu "Altro" si chiude toccando fuori o con Esc
+var chiudiAltro = function () { var d = document.querySelector('#nav .altro[open]'); if (d) d.open = false; };
+document.addEventListener('click', function (e) { if (!e.target.closest('#nav .altro')) chiudiAltro(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') chiudiAltro(); });
 render();
 })();
