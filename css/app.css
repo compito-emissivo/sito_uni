@@ -189,7 +189,6 @@ details[open]>summary .apri i{transform:rotate(90deg)}
 @media (max-width:700px){
  h1.tit{font-size:21px}
  .tabs a{padding:8px 10px 6px;font-size:16px}.tabs a small{display:none}
- details.arg>summary .row .tag{order:3}
  .apri{padding:6px 10px}
  .dentro{margin-left:2px;padding-left:8px}
 }
