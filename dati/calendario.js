@@ -1,82 +1,9 @@
 /* Generato da strumenti/calendario.js: impegni di studio dal calendario (solo argomenti). Non modificare a mano. */
 window.CALENDARIO = {
- "aggiornato": "2026-12-18T13:59:25.427Z",
- "da": "2026-12-18",
- "a": "2026-12-24",
+ "aggiornato": "2026-12-19T06:21:49.316Z",
+ "da": "2026-12-19",
+ "a": "2026-12-25",
  "eventi": [
-  {
-   "d": "2026-12-18",
-   "fascia": "mattina",
-   "tipo": "Recupero attivo",
-   "materia": "chimica",
-   "titolo": "VSEPR e ibridazione",
-   "testo": "A libro chiuso: dominio di legame vs di non legame, perche H2O e angolata, sp2 nell etilene.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2026-12-18",
-   "fascia": "mattina",
-   "tipo": "Teoria",
-   "materia": "chimica",
-   "titolo": "Dispensa 7 (stati di ossidazione)",
-   "testo": "Dispensa 7: regole per i numeri di ossidazione, eccezioni di H e O, differenza dalla carica formale.",
-   "voci": [],
-   "dispense": [
-    "d7"
-   ],
-   "blocchi": [
-    "b3"
-   ]
-  },
-  {
-   "d": "2026-12-18",
-   "fascia": "pomeriggio",
-   "tipo": "Esercizi",
-   "materia": "chimica",
-   "titolo": "Blocco 2 (pretest + problemi)",
-   "testo": "Sezione Esercizi e domande da esame del blocco 2 (pag. 79 degli appunti). Senza guardare le soluzioni.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": [
-    "b2"
-   ]
-  },
-  {
-   "d": "2026-12-18",
-   "fascia": "pomeriggio",
-   "tipo": "Fisica",
-   "materia": "fisica",
-   "titolo": "Razzo e massa variabile",
-   "testo": "1 problema Cap. 8 (razzo / massa variabile), poi correzione degli errori. Niente indizi finché non li chiedi.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2026-12-18",
-   "fascia": "sera",
-   "tipo": "Revisione",
-   "materia": "chimica",
-   "titolo": "Da rivedere (slot serale)",
-   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot. Esercizi di questo slot: 1–2 specie della Serie B: SO3, CO3 2−, SF6, PCl5, SO4 2−. Poi D6 (p. 78): un secondo esempio con atomo centrale diverso…",
-   "voci": [
-    "b2-Q2.15",
-    "b2-Q2.1",
-    "b2-P2.1a",
-    "b2-RA6"
-   ],
-   "dispense": [
-    "d2a",
-    "d6",
-    "d5"
-   ],
-   "blocchi": [
-    "b1",
-    "b2"
-   ]
-  },
   {
    "d": "2026-12-19",
    "fascia": "mattina",
@@ -284,8 +211,8 @@ window.CALENDARIO = {
    "fascia": "pomeriggio",
    "tipo": "Algebra lineare",
    "materia": "algebra",
-   "titolo": "Recupero sottospazi, nucleo, basi",
-   "testo": "Cap. 7-9 a libro chiuso (sottospazi, nucleo e immagine, basi), poi 1 dimostrazione a memoria.",
+   "titolo": "RECUPERO ATTIVO - ridotta, ax=b, soluzioni, nucleo e immagine",
+   "testo": "A libro chiuso, senza appunti né soluzioni né indizi. Algebra in mantenimento (chimica ha la precedenza fino al 13/01). Un nucleo alla volta; risposte scritte o a voce; prima il voto di sicurezza 1–5, poi la risposta.",
    "voci": [],
    "dispense": [],
    "blocchi": []
@@ -428,6 +355,17 @@ window.CALENDARIO = {
     "b2",
     "b3"
    ]
+  },
+  {
+   "d": "2026-12-25",
+   "fascia": "sera",
+   "tipo": "Revisione",
+   "materia": "chimica",
+   "titolo": "Da rivedere (slot serale)",
+   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
   }
  ]
 };
