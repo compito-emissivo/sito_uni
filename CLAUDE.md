@@ -26,6 +26,6 @@
 - Nessuna libreria esterna, niente fetch: tutto deve funzionare da `file://`.
 
 ## Calendario → pagina Oggi
-- `dati/calendario.js` è generato ogni mattina (7:30) da `node strumenti/calendario.js <oggi> eventi.json > dati/calendario.js` a partire dagli eventi di Google Calendar: non modificarlo a mano.
+- `dati/calendario.js` è generato da solo dal workflow GitHub Actions `.github/workflows/calendario.yml` (3 volte al giorno, prima alle 6:30/7:30 italiane): scarica il calendario dall'indirizzo segreto iCal (secret `CALENDARIO_ICAL`, mai nel repo né nei log), lancia `node strumenti/calendario.js <oggi> calendario.ics`, fa i test e committa su main solo se gli impegni cambiano. Nessuna sessione di Claude deve aggiornarlo: non modificarlo a mano. Lettore iCal in `strumenti/ics.js` (test `tests/ics_test.js`).
 - Repo pubblico: passano solo gli eventi con titolo di studio (`TEORIA`, `ESERCIZI`, `RIPASSI`, `RECUPERO ATTIVO`, `REVISIONE`, `FISICA`, `ALGEBRA`, ...), solo fascia del giorno (niente orari), primo paragrafo del testo senza frasi con parole private (`PRIVATO` in strumenti/calendario.js). Il JSON grezzo del calendario non va mai committato.
 - Riferimenti riconosciuti: `Q2.15`, `P1.1 c`, `P1.3 intero`, `Q2.5–Q2.9`, `D7 (p. 78)` = recupero attivo della pagina indicata, `D2.3`. Solo voci esistenti nel sito; test in `tests/calendario_test.js`.

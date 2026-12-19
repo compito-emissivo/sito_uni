@@ -1,0 +1,72 @@
+# Aggiorna la pagina "Oggi" del sito dal Google Calendar, da solo, senza Claude.
+# Scarica il calendario dall'indirizzo segreto iCal (secret CALENDARIO_ICAL: mai scritto nel repo né nei log),
+# tiene solo gli impegni di studio (regole di privacy in strumenti/calendario.js), fa girare i test
+# e, se qualcosa è cambiato, committa dati/calendario.js su main: GitHub Pages si aggiorna da solo.
+name: Calendario → pagina Oggi
+
+on:
+  schedule:
+    # orari in UTC: 05:30 = 6:30 d'inverno / 7:30 d'estate in Italia; poi a metà giornata e nel pomeriggio
+    - cron: '30 5 * * *'
+    - cron: '0 11 * * *'
+    - cron: '0 16 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: calendario
+  cancel-in-progress: false
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Scarica il calendario (indirizzo segreto iCal)
+        env:
+          CALENDARIO_ICAL: ${{ secrets.CALENDARIO_ICAL }}
+        run: |
+          if [ -z "$CALENDARIO_ICAL" ]; then
+            echo "::error::Manca il secret CALENDARIO_ICAL (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+          # il file grezzo resta fuori dal repo e non viene mai stampato
+          curl -fsS --retry 3 --max-time 60 -o "$RUNNER_TEMP/calendario.ics" "$CALENDARIO_ICAL" \
+            || { echo "::error::Download del calendario non riuscito: controlla l'indirizzo nel secret."; exit 1; }
+          head -c 15 "$RUNNER_TEMP/calendario.ics" | grep -q 'BEGIN:VCALENDAR' \
+            || { echo "::error::Il secret non punta a un file iCal (.ics)."; exit 1; }
+
+      - name: Genera dati/calendario.js
+        run: |
+          OGGI=$(TZ=Europe/Rome date +%F)
+          node strumenti/calendario.js "$OGGI" "$RUNNER_TEMP/calendario.ics" > "$RUNNER_TEMP/calendario.js"
+          mv "$RUNNER_TEMP/calendario.js" dati/calendario.js
+          rm -f "$RUNNER_TEMP/calendario.ics"
+
+      - name: Test
+        run: node tests/run.js
+
+      - name: Pubblica se è cambiato qualcosa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # la sola riga "aggiornato" non basta per un commit
+          if git diff -U0 -- dati/calendario.js | grep '^[+-] ' | grep -vq '"aggiornato"'; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add dati/calendario.js
+            git commit -m "Calendario: aggiornamento del $(TZ=Europe/Rome date +%F)"
+            git push
+            # chiede a GitHub Pages di ripubblicare (se non lo fa già da solo)
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null || true
+          else
+            echo "Nessun cambiamento negli impegni."
+          fi
