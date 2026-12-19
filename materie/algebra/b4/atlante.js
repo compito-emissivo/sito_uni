@@ -149,7 +149,7 @@ function genGauss(tipo) {
 }
 /* verifiche delle risposte (pure) */
 function verificaSoluzione(txt, M, n) { // una soluzione qualsiasi del sistema
- var x = C.parseVettore(txt, n); if (!x) return { ok: false, msg: 'Scrivi ' + n + ' coordinate, es. ' + (n === 2 ? '(1, −2)' : '(1, −2, 3/4)') + '.' };
+ var x = C.parseVettore(txt, n); if (!x) return { ok: false, msg: 'Scrivi ' + n + ' coordinate, separate da spazi o virgole, es. ' + (n === 2 ? '1 −2' : '1 −2 3/4') + '.' };
  return { ok: M.every(function (r) { return C.eq(C.dot(r.slice(0, n), x), r[n]); }) };
 }
 function verificaUguale(txt, att) { var x = C.parseVettore(txt, att.length); if (!x) return { ok: false, msg: 'Scrivi ' + att.length + ' coordinate.' }; return { ok: C.veq(x, att) }; }
@@ -284,7 +284,8 @@ var CSS = '.av4{color:var(--tx)}.av4 .grid{display:grid;grid-template-columns:re
  '.av4 table.mx td.lb{border-left:2px solid var(--tx);border-top:2px solid var(--tx);border-bottom:2px solid var(--tx);padding:0;min-width:6px;width:6px}.av4 table.mx td.rb{border-right:2px solid var(--tx);border-top:2px solid var(--tx);border-bottom:2px solid var(--tx);padding:0;min-width:6px;width:6px}' +
  '.av4 table.mx td.sep{border-left:1.5px dashed var(--mu)}.av4 table.mx td.pv{background:rgba(255,154,60,.22);border-radius:6px;color:#ffb46b;font-weight:700}.av4 table.mx td.rl{color:var(--mu);font-size:13px;text-align:left;padding-right:4px}' +
  '.av4 .storia{font-size:13px;color:var(--mu);max-height:7.5em;overflow:auto}.av4 .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;margin:2px;border:1px solid var(--bd)}.av4 .tag.si{color:var(--ok);border-color:var(--ok)}.av4 .tag.no{color:var(--mu)}' +
- '.av4 input[type=range]{width:160px;vertical-align:middle}.av4 .leg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}.av4 .mxin input{width:64px;text-align:center}';
+ '.av4 input[type=range]{width:160px;vertical-align:middle}.av4 .leg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}.av4 .mxin input{width:64px;text-align:center}' +
+ '@media (min-width:1000px){.av4 .grid{grid-template-columns:minmax(0,3fr) minmax(320px,2fr)}}'; // disegno più grande su schermi larghi
 var COLR = ['#ff9a3c', '#4dd4ff', '#c084fc', '#51cf66', '#ff6b9d', '#ffd24a'];
 
 /* pannello domande riusabile */
@@ -303,7 +304,7 @@ function pannelloDomanda(qbox, st, e, onEsito, ridisegna, verifica) {
   qbox.appendChild(r);
  }
  if (e.forma && !st.esito) {
-  var in1 = h('input', { type: 'text', placeholder: e.forma === 'numero' ? 'es. 2' : 'es. (1, −2, 3/4)', style: 'flex:1;min-width:180px' }), msg = h('div', { class: 'err' });
+  var in1 = h('input', { type: 'text', placeholder: e.forma === 'numero' ? 'es. 2' : 'es. 1 −2 3/4', style: 'flex:1;min-width:180px' }), msg = h('div', { class: 'err' });
   var bv = h('button', { class: 'eb prim', text: 'Verifica', onclick: function () {
    if (st.esito) return; var v = verifica(e, in1.value);
    if (v.msg && !v.ok) { msg.textContent = v.msg; return; }

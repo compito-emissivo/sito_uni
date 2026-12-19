@@ -7,6 +7,7 @@ SITO.materia({
  nome: 'Algebra lineare',
  icona: '🧮',
  esame: '2027-02-22',
+ prova: '1° compitino', // nome mostrato nel conto alla rovescia
  fonte: 'Primo compitino il 22/02/2027 (settimane 1–11). Pagine "p. X" = appunti LaTeX di Edoardo (settimane 1–11); "D\'Adderio p. X" = note del prof.',
  tipi: [
   ['ra', 'Recupero attivo (a libro chiuso)'],

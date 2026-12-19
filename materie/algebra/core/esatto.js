@@ -249,13 +249,15 @@ function angoloNotevole(c2, segno) {
 }
 
 /* ---------- lettura delle risposte scritte ----------
- * vettore: "(1, -2, 3/4)" o "1 -2 3/4" o "5/9(2,2,1)" (multiplo scalare davanti alla parentesi) */
+ * vettore: "(1, -2, 3/4)" o "1 -2 3/4" (spazi come separatore, anche misti alle virgole) o "5/9(2,2,1)" (multiplo scalare davanti alla parentesi) */
 function parseVettore(s, n) {
  s = String(s).trim().replace(/[−–]/g, '-');
  var k = ONE, m = /^([+-]?[\d./]+)\s*\*?\s*\((.*)\)$/.exec(s);
  if (m) { k = parseQ(m[1]); if (!k) return null; s = m[2]; }
  s = s.replace(/^[([{]|[)\]}]$/g, '');
- var parts = (/[,;]/.test(s) ? s.split(/[,;]/) : s.split(/\s+/)).map(function (x) { return x.trim(); }).filter(Boolean);
+ // separatori: virgola, punto e virgola o spazi, anche misti; un segno staccato dal numero ("1 - 2 3") si attacca al numero dopo
+ s = s.replace(/\s*\/\s*/g, '/').replace(/(^|[\s,;])([+-])\s+(?=[\d.])/g, '$1$2');
+ var parts = s.split(/[\s,;]+/).filter(Boolean);
  var out = parts.map(parseQ);
  if (out.some(function (x) { return !x; })) return null;
  if (n && out.length !== n) return null;

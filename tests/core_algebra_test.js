@@ -127,6 +127,8 @@ t('proporzionali: (2,4,6)~(1,2,3) sì, (2,4,7) no, nullo sì', C.proporzionali(V
 
 /* ---- lettura delle risposte ---- */
 t('parseVettore: "(1, -2, 3/4)", "1 -2 3/4", "5/9(2,2,1)"', vs(C.parseVettore('(1, -2, 3/4)')) === '(1, -2, 3/4)' && vs(C.parseVettore('1 -2 3/4')) === '(1, -2, 3/4)' && vs(C.parseVettore('5/9(2,2,1)')) === '(10/9, 10/9, 5/9)');
+t('parseVettore: spazi come separatore, anche misti a virgole e con segni o frazioni staccati', vs(C.parseVettore('(1 -2 3/4)', 3)) === '(1, -2, 3/4)' && vs(C.parseVettore('1, -2 3', 3)) === '(1, -2, 3)' && vs(C.parseVettore('1 - 2 3', 3)) === '(1, -2, 3)' && vs(C.parseVettore('3 / 4  −1  0', 3)) === '(3/4, -1, 0)' && vs(C.parseVettore('5/9 (2 2 1)', 3)) === '(10/9, 10/9, 5/9)' && vs(C.parseVettore('( 1 2 3 )', 3)) === '(1, 2, 3)');
+t('parseVettore con spazi rifiuta lunghezza sbagliata e simboli soli', C.parseVettore('1 2', 3) === null && C.parseVettore('1 2 3 4', 3) === null && C.parseVettore('1 - 3', 3) === null && C.parseVettore('1 2 x', 3) === null);
 t('parseVettore rifiuta lunghezza sbagliata e testo', C.parseVettore('(1,2)', 3) === null && C.parseVettore('(a,1,2)') === null);
 t('parsePiano: "2x - y + 3z = 4", "x+y-z+1=0", "z = 2x"', C.strPiano(C.parsePiano('2x - y + 3z = 4')) === '2x − y + 3z = 4' && C.strPiano(C.parsePiano('x+y-z+1=0')) === 'x + y − z = −1' && C.strPiano(C.parsePiano('z = 2x')) === '2x − z = 0');
 t('parsePiano rifiuta "x + = 2" e "3 = 3"', C.parsePiano('x + = 2') === null && C.parsePiano('3 = 3') === null);

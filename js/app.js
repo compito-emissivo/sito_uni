@@ -89,17 +89,19 @@ function sumHTML(keys) {
  return '<div class="bar"><i style="width:' + (s.n ? 100 * s.ok / s.n : 0) + '%"></i></div><div class="mu">' + s.ok + ' sicure · ' + s.rv + ' da rivedere · ' + s.nv + ' da fare <span class="pg">(su ' + s.n + ')</span></div>';
 }
 function giorni(m) { return m.esame ? R.dn(m.esame) - R.dn(R.today()) : null; }
+function prova(m) { return m.prova || 'esame'; } // es. '1° compitino' per Algebra
 function cdText(m) {
  var d = giorni(m); if (d === null) return '';
+ var p = prova(m), P = p.charAt(0).toUpperCase() + p.slice(1);
  var data = new Date(m.esame + 'T12:00:00Z').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
- return d > 0 ? 'Esame ' + data + ' · mancano ' + d + ' giorni' : d === 0 ? "Oggi è l'esame: in bocca al lupo!" : 'Esame passato';
+ return d > 0 ? P + ' ' + data + ' · mancano ' + d + ' giorni' : d === 0 ? 'Oggi è il giorno: in bocca al lupo!' : P + ' passato';
 }
 
 function cdBreve(m) {
- var d = giorni(m), data = new Date(m.esame + 'T12:00:00Z').toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
- if (d > 1) return esc(m.nome) + ' · esame tra <b>' + d + ' giorni</b> <span class="pg">(' + esc(data) + ')</span>';
- if (d === 1) return esc(m.nome) + ' · esame <b>domani</b>';
- return esc(m.nome) + ' · <b>esame oggi</b>: in bocca al lupo!';
+ var d = giorni(m), p = esc(prova(m)), data = new Date(m.esame + 'T12:00:00Z').toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+ if (d > 1) return esc(m.nome) + ' · ' + p + ' tra <b>' + d + ' giorni</b> <span class="pg">(' + esc(data) + ')</span>';
+ if (d === 1) return esc(m.nome) + ' · ' + p + ' <b>domani</b>';
+ return esc(m.nome) + ' · <b>' + p + ' oggi</b>: in bocca al lupo!';
 }
 /* ---------- impegni dal calendario (dati/calendario.js) ---------- */
 function linkBlocchi(e) {
@@ -335,10 +337,18 @@ function vDati() {
 }
 
 /* ---------- ripasso rapido (una domanda alla volta, tocchi grandi: pensato per il telefono) ---------- */
-var RAP = { blocco: 'tutti', n: 10, aperte: false, mazzo: null, i: 0, sel: null, esiti: [] };
+/* materia: id di una materia oppure 'tutte'; all'inizio quella con la prova più vicina (si ripassa una materia alla volta) */
+var RAP = { materia: null, blocco: 'tutti', n: 10, aperte: false, mazzo: null, i: 0, sel: null, esiti: [] };
+function rapMaterie() {
+ if (RAP.materia === null) {
+  var vicine = SITO.materie.filter(function (m) { var d = giorni(m); return d !== null && d >= 0 && m.blocchi.length; }).sort(function (a, b) { return giorni(a) - giorni(b); });
+  RAP.materia = (vicine[0] || SITO.materie[0]).id;
+ }
+ return SITO.materie.filter(function (m) { return RAP.materia === 'tutte' || m.id === RAP.materia; });
+}
 function carteRapido() {
  var out = [];
- SITO.materie.forEach(function (m) { m.blocchi.forEach(function (b) {
+ rapMaterie().forEach(function (m) { m.blocchi.forEach(function (b) {
   if (RAP.blocco === 'tutti' || RAP.blocco === m.id + '/' + b.id) out = out.concat(RAPIDO.carte(b, function (id) { return SITO.key(m.id, id); }, RAP.aperte));
  }); });
  return out;
@@ -349,8 +359,10 @@ function vRapido() {
  var carte = carteRapido(), c = RAPIDO.conta(carte, S, R.today()), dr = c.scadute + c.future;
  var pill = function (on, js, txt) { return '<button class="pill ' + (on ? 'on' : '') + '" onclick="' + js + '">' + txt + '</button>'; };
  var h = '<div class="card rap"><h2>Ripasso rapido</h2><div class="mu">Una domanda alla volta, con pulsanti grandi: comodo dal telefono. Prima escono le domande da rivedere scadute, poi quelle mai fatte. Gli esiti aggiornano il ripasso come nel resto del sito.</div>' +
-  '<div class="pg" style="margin-top:12px">Blocco</div><div class="sub">' + pill(RAP.blocco === 'tutti', "App.rap('blocco','tutti')", 'Tutti');
- SITO.materie.forEach(function (m) { m.blocchi.forEach(function (b) { var v = m.id + '/' + b.id; h += pill(RAP.blocco === v, "App.rap('blocco','" + v + "')", (SITO.materie.length > 1 ? esc(m.nome) + ' ' : '') + 'B' + b.n); }); });
+  (SITO.materie.length > 1 ? '<div class="pg" style="margin-top:12px">Materia</div><div class="sub">' + SITO.materie.map(function (m) { return pill(RAP.materia === m.id, "App.rapMat('" + m.id + "')", (m.icona || (m.id === 'chimica' ? '⚗️' : '📚')) + ' ' + esc(m.nome)); }).join('') + pill(RAP.materia === 'tutte', "App.rapMat('tutte')", 'Tutte insieme') + '</div>' : '') +
+  '<div class="pg"' + (SITO.materie.length > 1 ? '' : ' style="margin-top:12px"') + '>Blocco</div><div class="sub">' + pill(RAP.blocco === 'tutti', "App.rap('blocco','tutti')", 'Tutti');
+ var piu = RAP.materia === 'tutte' && SITO.materie.length > 1;
+ rapMaterie().forEach(function (m) { m.blocchi.forEach(function (b) { var v = m.id + '/' + b.id; h += pill(RAP.blocco === v, "App.rap('blocco','" + v + "')", (piu ? esc(m.nome) + ' ' : '') + 'B' + b.n); }); });
  h += '</div><div class="pg">Quante domande</div><div class="sub">' + [5, 10, 20, 40].map(function (n) { return pill(RAP.n === n, "App.rap('n'," + n + ')', n); }).join('') + '</div>' +
   '<div class="pg">Tipo</div><div class="sub">' + pill(!RAP.aperte, "App.rap('aperte',false)", 'Solo quiz corretti dal sito') + pill(RAP.aperte, "App.rap('aperte',true)", '+ domande aperte (ti valuti tu)') + '</div>' +
   '<div class="mu" style="margin:8px 0 12px">' + c.tot + ' domande · ' + c.scadute + ' da rivedere oggi · ' + c.nuove + ' mai fatte · ' + c.future + ' in ripasso più avanti · ' + c.sicure + ' sicure</div>' +
@@ -360,7 +372,7 @@ function vRapido() {
 }
 function vRapidoCarta() {
  var c = RAP.mazzo[RAP.i], v = BYKEY[c.key], b = bloccoDi(v), q = b.quesiti[v.id], tx = b.testi[v.id], s = RAP.sel;
- var h = '<div class="card rap"><div class="raptop"><span class="pg">' + (RAP.i + 1) + ' / ' + RAP.mazzo.length + ' · Blocco ' + b.n + ' · ' + esc(v.label) + '</span><button class="b" onclick="App.rapEsci()">Esci</button></div>' +
+ var h = '<div class="card rap"><div class="raptop"><span class="pg">' + (RAP.i + 1) + ' / ' + RAP.mazzo.length + ' · ' + (RAP.materia === 'tutte' && SITO.materie.length > 1 ? esc(SITO.byMateria[v.materia].nome) + ' · ' : '') + 'Blocco ' + b.n + ' · ' + esc(v.label) + '</span><button class="b" onclick="App.rapEsci()">Esci</button></div>' +
   '<div class="bar"><i style="width:' + (100 * RAP.i / RAP.mazzo.length) + '%"></i></div>' + tag(c.key);
  if (c.tipo === 'quiz') {
   h += '<div class="rq">' + esc(q.t) + '</div><div class="opts">';
@@ -438,8 +450,9 @@ function render() {
  parse();
  document.getElementById('nav').innerHTML = nav();
  document.getElementById('bnav').innerHTML = bnav();
- var prossimo = SITO.materie.filter(function (m) { var d = giorni(m); return d !== null && d >= 0; }).sort(function (a, b) { return giorni(a) - giorni(b); })[0];
- document.getElementById('cd').innerHTML = prossimo ? cdBreve(prossimo) : '';
+ // un conto alla rovescia per ogni materia con una prova in arrivo, dalla più vicina
+ document.getElementById('cd').innerHTML = SITO.materie.filter(function (m) { var d = giorni(m); return d !== null && d >= 0; }).sort(function (a, b) { return giorni(a) - giorni(b); })
+  .map(function (m) { return '<span class="cdi">' + cdBreve(m) + '</span>'; }).join('');
  var qi = document.getElementById('q');
  if (qi && document.activeElement !== qi) qi.value = route[0] === 'cerca' ? decodeURIComponent(route.slice(1).join('/')) : '';
  var open = Array.prototype.map.call(document.querySelectorAll('details[open]'), function (d) { return d.dataset.k; }).filter(Boolean);
@@ -517,6 +530,7 @@ window.App = {
  },
  delErr: function (i) { S.errors.splice(i, 1); save(); render(); },
  rap: function (k, v) { RAP[k] = v; render(); },
+ rapMat: function (id) { RAP.materia = id; RAP.blocco = 'tutti'; render(); },
  rapVia: function (solo) {
   RAP.solo = !!solo; RAP.mazzo = RAPIDO.mazzo(carteRapido(), S, RAP.n, { oggi: R.today(), soloDaRivedere: RAP.solo });
   RAP.i = 0; RAP.sel = null; RAP.esiti = []; render(); window.scrollTo(0, 0);

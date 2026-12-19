@@ -24,5 +24,9 @@ t('piano fuori dalla scatola (z = 7): vuoto', G.tagliaPiano([0, 0, 1], 7, L).len
  }
  t('300 piani casuali: vertici sul piano e nella scatola, poligono convesso ordinato', bad === 0, bad);
 })();
+/* scatola che si allarga dezoomando: a zoom z < 1 la parte visibile del disegno va da −L/z a L/z, quindi la scatola deve coprirla */
+t('estensione: a zoom ≥ 1 resta L; a zoom 0.5 raddoppia; a 0.2 quintuplica', G.estensione(5, 1) === 5 && G.estensione(5, 2.5) === 5 && G.estensione(5, 0.5) === 10 && G.estensione(4, 0.2) === 20 && G.estensione(5, 1 / 1.1) === 6);
+(function () { var bad = 0; for (var z = 0.2; z <= 3; z *= 1.1) for (var L = 3; L <= 6; L++) { var E = G.estensione(L, z); if (E < L / Math.min(z, 1) - 1e-9 || E > L / Math.min(z, 1) + 1 || E !== Math.round(E)) bad++; } t('estensione intera e copre sempre la parte visibile (L/zoom), al più un\'unità in più', bad === 0, bad); })();
+t('passo dei numeri: 1 fino a 6, poi 2, 5, 10', G.passo(5) === 1 && G.passo(6) === 1 && G.passo(10) === 2 && G.passo(20) === 5 && G.passo(40) === 10);
 console.log('\n' + ok + ' superati, ' + ko + ' falliti');
 process.exitCode = ko ? 1 : 0;

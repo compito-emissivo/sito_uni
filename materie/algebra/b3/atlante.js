@@ -19,7 +19,7 @@ function angTesto(c2, segno, gr) { var n = C.angoloNotevole(c2, segno); return n
 
 /* ---------- verifiche delle risposte scritte (pure, testate) ---------- */
 function verificaNumero(txt, atteso) { var x = C.parseQ(txt); if (!x) return { ok: false, msg: 'Scrivi un numero (anche frazione, es. −3/4).' }; return { ok: C.eq(x, atteso) }; }
-function verificaVettore(txt, atteso) { var x = C.parseVettore(txt, atteso.length); if (!x) return { ok: false, msg: 'Scrivi ' + atteso.length + ' coordinate, es. (1, −2, 3/4) oppure 5/9(2, 2, 1).' }; return { ok: C.veq(x, atteso) }; }
+function verificaVettore(txt, atteso) { var x = C.parseVettore(txt, atteso.length); if (!x) return { ok: false, msg: 'Scrivi ' + atteso.length + ' coordinate, es. (1, −2, 3/4), 1 −2 3/4 (con gli spazi) oppure 5/9(2, 2, 1).' }; return { ok: C.veq(x, atteso) }; }
 function verificaRadicale(txt, sqAtteso, segno) { var x = C.parseRadicale(txt); if (!x) return { ok: false, msg: 'Scrivi un numero, anche con radici: 3, 2/3, √2, 2√3/3, 20/√29.' }; return { ok: C.eq(x.sq, sqAtteso) && x.s === (segno === undefined ? (C.isZ(sqAtteso) ? 0 : 1) : segno) }; }
 function verificaPiano(txt, atteso) { var p = C.parsePiano(txt); if (!p) return { ok: false, msg: 'Scrivi un\'equazione come 2x − y + 3z = 4.' }; return { ok: C.stessoPiano(p, atteso) }; }
 function verificaRettaCart(t1, t2, r) { // due equazioni cartesiane che descrivono esattamente la retta r
@@ -125,7 +125,8 @@ var CSS = '.av{color:var(--tx)}.av .grid{display:grid;grid-template-columns:repe
  '.av input[type=text]{font:inherit;font-size:15px;padding:6px 8px;width:150px;border-radius:8px;background:#0f1730;color:var(--tx);border:1px solid var(--bd);min-width:0}.av select{font:inherit;padding:6px;border-radius:8px;background:#0f1730;color:var(--tx);border:1px solid var(--bd)}' +
  '.av .riga{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.av .riga label{font-size:14px;color:var(--mu)}.av .qbox{background:#0f1730;border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:8px}' +
  '.av .fbk{font-weight:700;margin:8px 0 4px}.av .fbk.si{color:var(--ok)}.av .fbk.no{color:var(--rv)}.av .veil{filter:blur(7px);pointer-events:none;user-select:none}.av .err{color:var(--rv);font-size:13px}' +
- '.av input[type=range]{width:120px;vertical-align:middle}.av .leg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}';
+ '.av input[type=range]{width:120px;vertical-align:middle}.av .leg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}' +
+ '@media (min-width:1000px){.av .grid{grid-template-columns:minmax(0,3fr) minmax(320px,2fr)}}'; // disegno più grande su schermi larghi
 var COL = { u: '#ff9a3c', v: '#4dd4ff', s: '#c084fc', c: '#ffd24a', p: '#51cf66', x: '#ff6b9d', A: '#ff9a3c', B: '#4dd4ff', P: '#ffd24a' };
 
 /* pannello domande riusabile: e = esercizio, fatto(ok) = callback */
@@ -151,7 +152,7 @@ function pannelloDomanda(qbox, st, e, onEsito, ridisegna) {
   qbox.appendChild(r);
  }
  if (e.forma && (!e.opz || st.fase2)) {
-  var in1 = h('input', { type: 'text', placeholder: { numero: 'es. −3/4', vettore: 'es. (1, −2, 3/4) o 5/9(2,2,1)', radicale: 'es. 2√3/3', piano: 'es. 2x − y + 3z = 4', retta: 'prima equazione' }[e.forma], style: 'flex:1;min-width:180px' });
+  var in1 = h('input', { type: 'text', placeholder: { numero: 'es. −3/4', vettore: 'es. 1 −2 3/4 o (1, −2, 3/4)', radicale: 'es. 2√3/3', piano: 'es. 2x − y + 3z = 4', retta: 'prima equazione' }[e.forma], style: 'flex:1;min-width:180px' });
   var in2 = e.forma === 'retta' ? h('input', { type: 'text', placeholder: 'seconda equazione', style: 'flex:1;min-width:180px' }) : null;
   var msg = h('div', { class: 'err' });
   var bv = h('button', { class: 'eb prim', text: 'Verifica', onclick: function () {
@@ -189,7 +190,7 @@ function toolVettori(el, opts) {
  var root = h('div', { class: 'av' }); root.appendChild(h('style', { text: CSS }));
  var cv = h('canvas', {});
  var iu = h('input', { type: 'text', size: 13 }), iv = h('input', { type: 'text', size: 13 }), ierr = h('div', { class: 'err' });
- function leggi() { var a = C.parseVettore(iu.value, 3), b = C.parseVettore(iv.value, 3); if (!a || !b) { ierr.textContent = 'Scrivi tre coordinate per vettore, es. (1, −2, 1/2).'; return; } ierr.textContent = ''; st.u = a; st.v = b; nessunaDomanda(); upd(); }
+ function leggi() { var a = C.parseVettore(iu.value, 3), b = C.parseVettore(iv.value, 3); if (!a || !b) { ierr.textContent = 'Scrivi tre coordinate per vettore, es. 1 −2 1/2 oppure (1, −2, 1/2).'; return; } ierr.textContent = ''; st.u = a; st.v = b; nessunaDomanda(); upd(); }
  iu.onchange = iv.onchange = leggi;
  var sa = h('input', { type: 'range', min: -3, max: 3, step: 0.5, value: 1 }), sb = h('input', { type: 'range', min: -3, max: 3, step: 0.5, value: 1 }), lab = h('span', { class: 'nt' });
  sa.oninput = sb.oninput = function () { st.a = C.q(Math.round(+sa.value * 2), 2); st.b = C.q(Math.round(+sb.value * 2), 2); upd(); };

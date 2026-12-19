@@ -1,7 +1,9 @@
 /* Algebra lineare · motore di disegno 2D/3D su canvas, comune ai laboratori della materia (nessuna libreria).
  * Coordinate matematiche: z verso l'alto. Visuale: rotazione trascinando lo sfondo, rotellina o pizzico per lo zoom,
  * "maniglie" trascinabili sui punti (si muovono nel piano parallelo allo schermo, con aggancio alla griglia).
- * Gli oggetti si disegnano dentro una scatola [−L, L]³: le rette e i piani vengono tagliati sui bordi della scatola.
+ * Gli oggetti si disegnano dentro una scatola [−E, E]³: le rette e i piani vengono tagliati sui bordi della scatola.
+ * E = L a zoom normale; dezoomando la scatola si allarga (estensione(L, zoom)), così griglia, assi, rette e piani riempiono ancora
+ * il disegno e le maniglie si possono portare più lontano (vettori più lunghi).
  * I numeri qui sono in virgola mobile SOLO per disegnare: i risultati mostrati all'utente vengono da AlgCore (esatto).
  * API: window.AlgVista3D.crea(canvas, opzioni) → vista con .disegna(fn), .maniglie, .vista(nome), .ridisegna().
  *      AlgVista3D._geo: funzioni pure di taglio (testate in tests/vista3d_algebra_test.js). */
@@ -15,6 +17,11 @@ function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b
 function len(a) { return Math.sqrt(dot(a, a)); }
 
 /* retta P + t·v tagliata dalla scatola [−L, L]³ → [A, B] oppure null */
+/* semiampiezza della scatola visibile: a zoom < 1 cresce come L/zoom (arrotondata all'intero sopra) */
+function estensione(L, zoom) { return zoom < 1 ? Math.max(L, Math.ceil(L / zoom - 1e-9)) : L; }
+/* passo di numeri e griglia: circa 6–12 tacche numerate per semiasse */
+function passo(E) { return E <= 6 ? 1 : E <= 12 ? 2 : E <= 30 ? 5 : 10; }
+
 function tagliaRetta(P, v, L) {
  var t0 = -Infinity, t1 = Infinity;
  for (var i = 0; i < 3; i++) {
@@ -49,14 +56,15 @@ var COL = { x: '#ff6b6b', y: '#51cf66', z: '#4dabf7', griglia: 'rgba(159,180,255
 
 function crea(cv, opt) {
  opt = opt || {};
- var W = { L: opt.L || 5, dim: opt.dim || 3, yaw: opt.yaw !== undefined ? opt.yaw : 0.55, pitch: opt.pitch !== undefined ? opt.pitch : 0.42, zoom: 1, griglia: opt.griglia !== false, scatto: opt.scatto || 0.5 };
+ var W = { L: opt.L || 5, dim: opt.dim || 3, yaw: opt.yaw !== undefined ? opt.yaw : 0.55, pitch: opt.pitch !== undefined ? opt.pitch : 0.42, zoom: 1, zmin: opt.zmin || 0.2, griglia: opt.griglia !== false, scatto: opt.scatto || 0.5 };
  var ctx = cv.getContext('2d'), fn = null, maniglie = [], cam = {}, dpr = 1, Wpx = 0, Hpx = 0;
  function camera() {
   var cy = Math.cos(W.yaw), sy = Math.sin(W.yaw), cp = Math.cos(W.pitch), sp = Math.sin(W.pitch);
   if (W.dim === 2) { cam.r = [1, 0, 0]; cam.u = [0, 1, 0]; cam.f = [0, 0, 1]; }
   else { cam.f = [cp * cy, cp * sy, sp]; cam.r = [-sy, cy, 0]; cam.u = [-sp * cy, -sp * sy, cp]; }
   cam.s = Math.min(Wpx, Hpx) / (2.0 * W.L * (W.dim === 2 ? 1.08 : 1.3)) * W.zoom;
-  cam.D = W.L * 6;
+  cam.E = estensione(W.L, W.zoom); cam.p = passo(cam.E);
+  cam.D = cam.E * 6;
  }
  function pr(P) { // → [x, y, profondità, fattore]
   var z = dot(P, cam.f), f = W.dim === 2 ? 1 : cam.D / (cam.D - z);
@@ -82,13 +90,13 @@ function crea(cv, opt) {
     if (lab) testo(b, lab, col);
    } });
   },
-  retta: function (P, v, col, lab, tratt) { var s = tagliaRetta(P, v, W.L); if (!s) return; D.segmento(s[0], s[1], col, 2.5, tratt); if (lab) { var p = pr(s[1]); items.push({ z: 99, f: function () { testo(p, lab, col); } }); } },
+  retta: function (P, v, col, lab, tratt) { var s = tagliaRetta(P, v, cam.E); if (!s) return; D.segmento(s[0], s[1], col, 2.5, tratt); if (lab) { var p = pr(s[1]); items.push({ z: 99, f: function () { testo(p, lab, col); } }); } },
   poligono: function (pts, fill, bordo, opz) {
    if (pts.length < 3) return; var P = pts.map(pr), z = P.reduce(function (s, p) { return s + p[2]; }, 0) / P.length;
    items.push({ z: (opz && opz.sotto ? -1000 : 0) + z - 0.05, f: function () { ctx.fillStyle = fill; ctx.beginPath(); P.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.fill(); if (bordo) { ctx.strokeStyle = bordo; ctx.lineWidth = 1.2; ctx.stroke(); } } });
   },
   piano: function (n, d, col, lab) {
-   var P = tagliaPiano(n, d, W.L); if (!P.length) return;
+   var P = tagliaPiano(n, d, cam.E); if (!P.length) return;
    D.poligono(P, alfa(col, 0.2), alfa(col, 0.7), { sotto: true }); // i piani (trasparenti) sotto a tutto: rette e punti restano leggibili
    if (lab) { var c = pr(P.reduce(function (s, p) { return addv(s, mulv(1 / P.length, p)); }, [0, 0, 0])); items.push({ z: 99, f: function () { testo(c, lab, col); } }); }
   },
@@ -102,15 +110,15 @@ function crea(cv, opt) {
  function alfa(c, a) { if (c[0] !== '#') return c; var n = parseInt(c.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
  function testo(p, t, col) { ctx.font = 'bold 14px system-ui,sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(11,16,32,0.9)'; ctx.strokeText(t, p[0] + 8, p[1] - 8); ctx.fillStyle = col || COL.testo; ctx.fillText(t, p[0] + 8, p[1] - 8); }
  function sfondo() {
-  var L = W.L, i;
-  if (W.griglia) for (i = -L; i <= L; i++) { // griglia sul piano z = 0
+  var L = cam.E, ps = cam.p, i;
+  if (W.griglia) for (i = -L; i <= L; i++) if (i % ps === 0 || i === L || i === -L) { // griglia sul piano z = 0 (un passo ogni ps)
    D.segmento([i, -L, 0], [i, L, 0], COL.griglia, 1); D.segmento([-L, i, 0], [L, i, 0], COL.griglia, 1);
   }
   var ax = W.dim === 2 ? [['x', [1, 0, 0]], ['y', [0, 1, 0]]] : [['x', [1, 0, 0]], ['y', [0, 1, 0]], ['z', [0, 0, 1]]];
   ax.forEach(function (a) {
    D.segmento(mulv(-L, a[1]), mulv(L, a[1]), COL.assi, 1.3);
    var tip = pr(mulv(L * 1.06, a[1])); items.push({ z: 100, f: function () { ctx.fillStyle = COL[a[0]]; ctx.font = 'bold 15px system-ui,sans-serif'; ctx.fillText(a[0], tip[0] - 4, tip[1] + 5); } });
-   for (var k = -L; k <= L; k++) if (k) { var p = pr(mulv(k, a[1])); (function (p, k) { items.push({ z: p[2], f: function () { ctx.fillStyle = 'rgba(220,228,255,0.6)'; ctx.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3); if (k === L || k === -L) return; if (Math.abs(k) % (L > 6 ? 2 : 1) === 0 && a[0] !== 'z' || a[0] === 'z' && k % 2 === 0) { ctx.font = '10px system-ui,sans-serif'; ctx.fillStyle = 'rgba(220,228,255,0.45)'; ctx.fillText(k, p[0] + 3, p[1] + 11); } } }); })(p, k); }
+   for (var k = -L; k <= L; k++) if (k && k % ps === 0) { var p = pr(mulv(k, a[1])); (function (p, k) { items.push({ z: p[2], f: function () { ctx.fillStyle = 'rgba(220,228,255,0.6)'; ctx.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3); if (k === L || k === -L) return; if (ps > 1 || Math.abs(k) % (L > 6 ? 2 : 1) === 0 && a[0] !== 'z' || a[0] === 'z' && k % 2 === 0) { ctx.font = '10px system-ui,sans-serif'; ctx.fillStyle = 'rgba(220,228,255,0.45)'; ctx.fillText(k, p[0] + 3, p[1] + 11); } } }); })(p, k); }
   });
  }
  var pending = false;
@@ -138,11 +146,11 @@ function crea(cv, opt) {
  cv.addEventListener('pointermove', function (e) {
   if (!drag) { cv.style.cursor = trova(pos(e)) ? 'grab' : (W.dim === 3 ? 'move' : 'default'); return; }
   punti[e.pointerId] = pos(e); var p = pos(e);
-  if (drag.pizzico) { if (Object.keys(punti).length === 2) { W.zoom = Math.max(0.4, Math.min(3, drag.z0 * dist2p() / drag.d0)); ridisegna(); } return; }
+  if (drag.pizzico) { if (Object.keys(punti).length === 2) { W.zoom = Math.max(W.zmin, Math.min(3, drag.z0 * dist2p() / drag.d0)); ridisegna(); } return; }
   if (drag.m) {
    var dx = (p[0] - drag.start[0]) / cam.s, dy = (p[1] - drag.start[1]) / cam.s;
    var Q = addv(drag.P0, addv(mulv(dx, cam.r), mulv(-dy, cam.u))), sc = drag.m.scatto || W.scatto;
-   Q = Q.map(function (x) { return Math.max(-W.L, Math.min(W.L, Math.round(x / sc) * sc)); });
+   Q = Q.map(function (x) { return Math.max(-cam.E, Math.min(cam.E, Math.round(x / sc) * sc)); });
    if (W.dim === 2) Q[2] = 0;
    drag.m.set(Q); ridisegna(); return;
   }
@@ -150,7 +158,7 @@ function crea(cv, opt) {
  });
  function fine(e) { delete punti[e.pointerId]; if (drag && drag.m && drag.m.fine) drag.m.fine(); drag = null; }
  cv.addEventListener('pointerup', fine); cv.addEventListener('pointercancel', fine);
- cv.addEventListener('wheel', function (e) { e.preventDefault(); W.zoom = Math.max(0.4, Math.min(3, W.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1))); ridisegna(); }, { passive: false });
+ cv.addEventListener('wheel', function (e) { e.preventDefault(); W.zoom = Math.max(W.zmin, Math.min(3, W.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1))); ridisegna(); }, { passive: false });
  if (g.addEventListener) g.addEventListener('resize', ridisegna);
 
  var VISTE = { '3d': [0.55, 0.42], xy: [-Math.PI / 2, Math.PI / 2 - 1e-3], xz: [-Math.PI / 2, 0], yz: [0, 0] };
@@ -165,6 +173,6 @@ function crea(cv, opt) {
  return vista;
 }
 
-g.AlgVista3D = { crea: crea, _geo: { tagliaRetta: tagliaRetta, tagliaPiano: tagliaPiano, cross: cross, dot: dot } };
+g.AlgVista3D = { crea: crea, _geo: { tagliaRetta: tagliaRetta, tagliaPiano: tagliaPiano, cross: cross, dot: dot, estensione: estensione, passo: passo } };
 if (typeof module !== 'undefined') module.exports = g.AlgVista3D;
 })(typeof window !== 'undefined' ? window : globalThis);
