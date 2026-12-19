@@ -33,3 +33,8 @@ tests/                      test Node: `node tests/run.js`
 
 ## Regole sui contenuti
 La correttezza viene prima di tutto: ogni risposta è calcolata dal codice o verificata, e coperta da un test. Nel dubbio, correzione disattivata con l'avviso, mai una risposta inventata.
+
+## Interfaccia (js/app.js, css/app.css)
+- Menu: Oggi, materie, Ripasso rapido, Formule; il resto (Punti deboli, Errori, Timer, Dati) sta in "Altro" (sul telefono barra in basso, pagina `#altro`).
+- Pagina di un blocco: schede Argomenti (`#m/<materia>/<blocco>/disp`, con `/disp/<unità>` apre e mostra un argomento), Esercizi (`/tipo`), Laboratori (`/vis`). Gli indirizzi sono quelli di prima: i testi dei blocchi che citano "Per tipo" o "Visuale" restano validi.
+- Ricerca: `js/core/cerca.js` (test `tests/cerca_test.js`), pagina `#cerca/<testo>`: codici (Q2.15, P1.1 c, D2.3) o parole.

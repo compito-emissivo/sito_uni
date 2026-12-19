@@ -40,7 +40,7 @@ function keysDisp(m, b, d) {
 }
 
 /* ---------- navigazione ---------- */
-var route = ['oggi'], SEL = {}, VIS_TOOL = null, DEEP = null;
+var route = ['oggi'], SEL = {}, VIS_TOOL = null, DEEP = null, ULTIMA = null;
 function parse() { var h = location.hash.replace(/^#\/?/, ''); route = h ? h.split('/') : ['oggi']; }
 function go(h) { if (location.hash === '#' + h) render(); else location.hash = h; }
 
@@ -76,11 +76,14 @@ function corpo(v) {
  return h + '</div>';
 }
 function row(v, first, showType) {
- var b = bloccoDi(v), has = b.quesiti[v.id] || b.testi[v.id];
- var h = '<div class="row ' + (first ? 'first' : '') + '"><div class="lab"><b>' + esc(v.label) + '</b> <span class="pg">' + (showType ? TYPE[v.typ] + ' · ' : '') + esc(v.pg || '') + '</span><br>' + tag(v.key) + '</div>' + btns(v.key) + '</div>';
- if (has) h += '<details class="ind" data-k="' + v.key + '"><summary class="mu">' + (b.quesiti[v.id] ? 'Rispondi al quesito' : 'Mostra il testo') + '</summary>' + corpo(v) + '</details>';
- return h;
+ var b = bloccoDi(v), q = b.quesiti[v.id], has = q || b.testi[v.id];
+ var lab = '<div class="lab"><b>' + esc(v.label) + '</b> <span class="pg">' + [showType ? TYPE[v.typ] : '', esc(v.pg || '')].filter(Boolean).join(' · ') + '</span><br>' + tag(v.key) + '</div>';
+ if (!has) return '<div class="row ' + (first ? 'first' : '') + '">' + lab + btns(v.key) + '</div>';
+ // la valutazione sta dentro: prima si legge e si risponde, poi si segna com'è andata
+ return '<details class="voce' + (first ? ' first' : '') + '" data-k="' + v.key + '"><summary><div class="row first">' + lab + '<span class="apri">' + (q ? 'Rispondi' : 'Apri') + ' <i aria-hidden="true">▸</i></span></div></summary>' +
+  '<div class="dentro">' + corpo(v) + '<div class="val"><span class="pg">Com\'è andata?</span> ' + btns(v.key) + '</div></div></details>';
 }
+function tagStato(k) { return tag(k) || '<span class="tag">da fare</span>'; }
 function sumHTML(keys) {
  var s = R.riepilogo(S, keys);
  return '<div class="bar"><i style="width:' + (s.n ? 100 * s.ok / s.n : 0) + '%"></i></div><div class="mu">' + s.ok + ' sicure · ' + s.rv + ' da rivedere · ' + s.nv + ' da fare <span class="pg">(su ' + s.n + ')</span></div>';
@@ -227,12 +230,15 @@ function vPunti() {
  return h;
 }
 function vMateria(m) {
- var h = '<div class="card"><h2>' + esc(m.nome) + '</h2><div class="mu">' + esc(cdText(m)) + '</div>' + (m.fonte ? '<div class="pg" style="margin-top:4px">' + esc(m.fonte) + '</div>' : '') + '</div><div class="card"><h2>Blocchi</h2>';
+ var h = '<div class="card"><h2>' + esc(m.nome) + '</h2><div class="mu">' + esc(cdText(m)) + '</div>' + (m.fonte ? '<div class="pg" style="margin-top:4px">' + esc(m.fonte) + '</div>' : '') + '</div><div class="card"><h2>Blocchi</h2><div class="piano">';
  (m.piano || m.blocchi.map(function (b) { return [b.n, b.titolo]; })).forEach(function (p, i) {
   var b = m.blocchi.filter(function (x) { return x.n === p[0]; })[0];
-  h += '<div class="row ' + (i ? '' : 'first') + '"><div class="lab">' + (b ? '<a href="#m/' + m.id + '/' + b.id + '"><b>Blocco ' + p[0] + '</b> · ' + esc(p[1]) + '</a>' + sumHTML(keysBlocco(m, b)) : '<b>Blocco ' + p[0] + '</b> · ' + esc(p[1]) + ' <span class="tag">in preparazione</span>') + '</div></div>';
+  if (!b) { h += '<div class="pr"><div class="nm"><b>Blocco ' + p[0] + ' · ' + esc(p[1]) + '</b> <span class="tag">in preparazione</span></div></div>'; return; }
+  var s = R.riepilogo(S, keysBlocco(m, b)), nl = strumentiDi(b).length;
+  h += '<div class="pr"><div class="nm"><a href="#m/' + m.id + '/' + b.id + '">Blocco ' + p[0] + ' · ' + esc(p[1]) + '</a><span class="pg">' + b.dispense.length + (b.dispense.length === 1 ? ' dispensa' : ' dispense') + (nl ? ' · 🔬 ' + nl + (nl === 1 ? ' laboratorio' : ' laboratori') : '') + '</span></div>' +
+   '<div class="bar"><i style="width:' + (s.n ? 100 * s.ok / s.n : 0) + '%"></i></div><div class="st">' + s.ok + '/' + s.n + ' sicure' + (s.rv ? ' · <span style="color:var(--rv)">' + s.rv + ' da rivedere</span>' : '') + '</div></div>';
  });
- return h + '</div>';
+ return h + '</div></div>';
 }
 function moduli(b) { return [].concat(b.atlante || []).map(function (n) { return window[n]; }).filter(Boolean); }
 function toolBtns(b, u) {
@@ -240,27 +246,39 @@ function toolBtns(b, u) {
  moduli(b).forEach(function (A) { A.tools.forEach(function (t) { if (!t.nascosto && t.units.indexOf(u) >= 0) T.push(t); }); });
  return T.length ? '<div style="padding:6px 0">' + T.map(function (t) { return '<button class="b" onclick="App.openAtlas(\'' + b.materia + '\',\'' + b.id + '\',\'' + t.id + '\')">🔬 ' + esc(t.title) + '</button>'; }).join(' ') + '</div>' : '';
 }
+function strumentiDi(b, u) {
+ var T = [];
+ moduli(b).forEach(function (A) { A.tools.forEach(function (t) { if (!t.nascosto && (!u || t.units.indexOf(u) >= 0)) T.push(t); }); });
+ return T;
+}
 function vBlocco(m, b, sub) {
  sub = sub || 'disp';
  var A = moduli(b).length, voci = SITO.vociBlocco(b).map(function (v) { v.key = SITO.key(m.id, v.id); return v; });
  var vb = function (id) { return BYKEY[SITO.key(m.id, id)]; };
  var base = '#m/' + m.id + '/' + b.id + '/';
- var h = '<div class="card"><div class="pg"><a href="#m/' + m.id + '">' + esc(m.nome) + '</a></div><h2>' + esc(b.titolo) + '</h2>' + sumHTML(voci.map(function (v) { return v.key; })) + (b.nota ? '<div class="mu">' + esc(b.nota) + '</div>' : '') + '</div>';
- h += '<div class="sub"><a class="pill ' + (sub === 'disp' ? 'on' : '') + '" href="' + base + 'disp">Per dispensa</a><a class="pill ' + (sub === 'tipo' ? 'on' : '') + '" href="' + base + 'tipo">Per tipo</a>' + (A ? '<a class="pill ' + (sub === 'vis' ? 'on' : '') + '" href="' + base + 'vis">Visuale</a>' : '') + '</div>';
- if (sub === 'vis' && A) return h + moduli(b).map(function (M, i) { return (i ? '<h2 style="margin:18px 0 8px">Strumenti singoli</h2>' : '') + '<div class="' + (i ? 'card' : '') + '" id="atlas' + i + '"></div>'; }).join('');
+ var nomeU = {}; b.dispense.forEach(function (d) { d.unita.forEach(function (u) { nomeU[u.id] = u.nome.replace(/^\d+ · /, ''); }); });
+ var h = '<div class="testa"><div class="crumb"><a href="#m/' + m.id + '">' + esc(m.nome) + '</a> › Blocco ' + b.n + '</div><h1 class="tit">' + esc(b.titolo.replace(/^Blocco \d+\s*[–·-]\s*/, '')) + '</h1>' + sumHTML(voci.map(function (v) { return v.key; })) +
+  (b.nota ? '<details class="note" data-k="note-' + b.id + '"><summary class="pg">ⓘ Note sulle fonti</summary><div class="mu">' + esc(b.nota) + '</div></details>' : '') + '</div>';
+ var tab = function (id, ico, nome, desc) { return '<a class="' + (sub === id ? 'on' : '') + '"' + (sub === id ? ' aria-current="page"' : '') + ' href="' + base + id + '"><span aria-hidden="true">' + ico + '</span> ' + nome + '<small>' + desc + '</small></a>'; };
+ h += '<nav class="tabs" aria-label="Viste del blocco">' + tab('disp', '📖', 'Argomenti', 'per dispensa, in ordine') + tab('tipo', '✏️', 'Esercizi', 'per tipo: pretest, compiti, esami') + (A ? tab('vis', '🔬', 'Laboratori', 'visuale: modelli interattivi') : '') + '</nav>';
+ if (sub === 'vis' && A) {
+  h += '<div class="card"><h2>Laboratori del Blocco ' + b.n + '</h2><div class="mu">Scegli un laboratorio: si apre qui sotto. Le domande "prevedi e verifica" tengono coperti i dati finché non rispondi; se sbagli, l\'argomento torna "da rivedere".</div><div class="labs">' +
+   strumentiDi(b).map(function (t) { return '<button class="lab-b" onclick="App.openAtlas(\'' + m.id + '\',\'' + b.id + '\',\'' + t.id + '\')"><b>🔬 ' + esc(t.title) + '</b><span>' + esc(t.units.map(function (u) { return nomeU[u]; }).filter(Boolean).slice(0, 3).join(' · ')) + '</span></button>'; }).join('') + '</div></div>';
+  return h + moduli(b).map(function (M, i) { return '<div class="' + (i ? 'card' : '') + '" id="atlas' + i + '"></div>'; }).join('');
+ }
  if (sub === 'tipo') {
-  (m.tipi || []).forEach(function (tp) {
+  (m.tipi || []).forEach(function (tp, j) {
    var its = b.voci.filter(function (v) { return v.typ === tp[0]; }).map(function (v) { return vb(v.id); });
-   if (its.length) h += '<div class="card"><h2>' + esc(tp[1]) + '</h2>' + sumHTML(its.map(function (v) { return v.key; })) + its.map(function (v, i) { return row(v, i === 0, false); }).join('') + '</div>';
+   if (its.length) h += '<div class="card"><details data-k="tipo-' + b.id + '-' + tp[0] + '"><summary><h2 style="display:inline">▸ ' + esc(tp[1]) + '</h2> <span class="pg">(' + its.length + ')</span>' + sumHTML(its.map(function (v) { return v.key; })) + '</summary>' + its.map(function (v, i) { return row(v, i === 0, false); }).join('') + '</details></div>';
   });
   return h;
  }
  b.dispense.forEach(function (d) {
   h += '<div class="card"><h2>' + esc(d.nome) + '</h2><div class="mu">' + esc(d.nota || '') + '</div>' + sumHTML(keysDisp(m, b, d));
   d.unita.forEach(function (u) {
-   var uk = SITO.key(m.id, SITO.unitId(b.id, u.id)), its = b.voci.filter(function (v) { return v.u === u.id; }).map(function (v) { return vb(v.id); });
-   h += '<details data-k="' + uk + '"><summary><div class="row first"><div class="lab"><b>' + esc(u.nome) + '</b> <span class="pg">' + esc(u.rif || '') + '</span><br>' + tag(uk) + ' <span class="pg">' + its.length + (its.length === 1 ? ' quesito collegato' : ' quesiti collegati') + '</span></div>' + btns(uk) + '</div></summary>';
-   h += '<div class="ind">' + toolBtns(b, u.id) + (its.length ? its.map(function (v, i) { return row(v, i === 0, true); }).join('') : '<div class="mu">Nessun quesito collegato.</div>') + '</div></details>';
+   var uk = SITO.key(m.id, SITO.unitId(b.id, u.id)), its = b.voci.filter(function (v) { return v.u === u.id; }).map(function (v) { return vb(v.id); }), nl = strumentiDi(b, u.id).length;
+   h += '<details class="arg" data-k="' + uk + '"><summary><div class="row first"><div class="lab"><b>' + esc(u.nome) + '</b><br><span class="pg">' + esc(u.rif || '') + ' · ' + its.length + (its.length === 1 ? ' esercizio' : ' esercizi') + (nl ? ' · 🔬 ' + nl + (nl === 1 ? ' laboratorio' : ' laboratori') : '') + '</span></div>' + tagStato(uk) + '<span class="apri">Apri <i aria-hidden="true">▸</i></span></div></summary>';
+   h += '<div class="dentro"><div class="val"><span class="pg">Hai studiato questo argomento sulle slide e sugli appunti?</span> ' + btns(uk) + '</div>' + toolBtns(b, u.id) + (its.length ? its.map(function (v, i) { return row(v, i === 0, true); }).join('') : '<div class="mu">Nessun esercizio collegato.</div>') + '</div></details>';
   });
   h += '</div>';
  });
@@ -439,6 +457,10 @@ function render() {
  else if (route[0] === 'dati') h = vDati();
  else h = vOggi();
  main.innerHTML = h;
+ // pagina nuova: si riparte dall'alto (non quando si ridisegna la stessa pagina dopo un clic)
+ var pag = route.slice(0, 4).join('/');
+ if (pag !== ULTIMA && route[0] !== 'cerca') window.scrollTo(0, 0);
+ ULTIMA = pag;
  open.forEach(function (k) { var d = main.querySelector('details[data-k="' + k + '"]'); if (d) d.open = true; });
  // #m/<materia>/<blocco>/disp/<unità>: apre e mostra quell'argomento
  if (b && route[4] && route[4] !== DEEP) {
@@ -450,7 +472,7 @@ function render() {
   moduli(b).forEach(function (M, i) {
    var el = document.getElementById('atlas' + i), has = VIS_TOOL && M.tools.some(function (t) { return t.id === VIS_TOOL; });
    if (el) M.mount(el, { tool: has ? VIS_TOOL : undefined, onResult: function (id, ok) { atlasResult(m, b, id, ok); } });
-   if (has && i) setTimeout(function () { el.scrollIntoView(); }, 0);
+   if (has) setTimeout(function () { el.scrollIntoView({ block: "start" }); }, 0);
   });
   VIS_TOOL = null;
  }
