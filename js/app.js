@@ -40,7 +40,7 @@ function keysDisp(m, b, d) {
 }
 
 /* ---------- navigazione ---------- */
-var route = ['oggi'], SEL = {}, VIS_TOOL = null;
+var route = ['oggi'], SEL = {}, VIS_TOOL = null, DEEP = null;
 function parse() { var h = location.hash.replace(/^#\/?/, ''); route = h ? h.split('/') : ['oggi']; }
 function go(h) { if (location.hash === '#' + h) render(); else location.hash = h; }
 
@@ -112,7 +112,7 @@ function impegno(e, conVoci) {
   (noto ? '' : ' <span class="pg">(materia non ancora nel sito)</span>') + (e.testo ? '<div class="pg" style="margin-top:4px">' + esc(e.testo) + '</div>' : '') + '</div></div>';
  if (!conVoci) return h;
  h += linkBlocchi(e);
- if (voci.length) h += '<div class="ind"><div class="pg">Domande segnate in calendario (' + voci.length + ')</div>' + voci.map(function (v, i) { return row(v, i === 0, true); }).join('') + '</div>';
+ if (voci.length) h += '<details class="ind" data-k="cal-' + esc(e.d + '-' + e.fascia + '-' + e.tipo) + '"><summary class="mu">▸ Domande segnate in calendario (' + voci.length + '): ' + voci.map(function (v) { return esc(v.label.replace('Recupero attivo – domanda ', 'RA ')); }).join(', ') + '</summary>' + voci.map(function (v, i) { return row(v, i === 0, true); }).join('') + '</details>';
  return h;
 }
 function vCalendario() {
@@ -123,7 +123,7 @@ function vCalendario() {
   (oggi.length ? oggi.map(function (e) { return impegno(e, true); }).join('') : '<div class="mu" style="margin-top:6px">Nessun impegno di studio in calendario per oggi.</div>') + '</div>';
  if (dopo.length) {
   var giorni = []; dopo.forEach(function (e) { if (giorni.indexOf(e.d) < 0) giorni.push(e.d); });
-  h += '<div class="card"><details data-k="cal-prossimi"><summary><h2 style="display:inline">Prossimi giorni</h2></summary>' + giorni.map(function (d) {
+  h += '<div class="card"><details data-k="cal-prossimi"><summary><h2 style="display:inline">▸ Prossimi giorni in calendario</h2></summary>' + giorni.map(function (d) {
    var label = new Date(d + 'T12:00:00Z').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
    return '<div style="margin-top:10px"><b>' + esc(label) + '</b></div>' + dopo.filter(function (e) { return e.d === d; }).map(function (e) { return impegno(e, false) + ((e.voci || []).length ? '<div class="pg">Domande: ' + e.voci.map(function (id) { var v = BYKEY[SITO.key(e.materia, id)]; return v ? esc(v.label) : ''; }).filter(Boolean).join(', ') + '</div>' : ''); }).join('');
   }).join('') + '</details></div>';
@@ -141,10 +141,44 @@ function vOggi() {
  var fut = rvs.filter(function (v) { return S.items[v.key].due > t; }).sort(function (a, b) { return S.items[a.key].due.localeCompare(S.items[b.key].due); });
  var multi = SITO.materie.length > 1;
  var lab = function (v, i) { return (multi ? '<div class="pg">' + esc(SITO.byMateria[v.materia].nome) + '</div>' : '') + row(v, i === 0, true); };
- var h = SITO.materie.map(vPiano).join('') + vCalendario() + '<div class="card"><h2>Da rivedere oggi (' + due.length + ')</h2><div class="sub" style="margin:4px 0 6px"><a class="pill" href="#rapido">⚡ Ripasso rapido · una domanda alla volta</a></div>' + (due.length ? due.map(lab).join('') : '<div class="mu">Nessun ritorno in scadenza.</div>') + '</div>';
- if (fut.length) h += '<div class="card"><h2>In arrivo (' + fut.length + ')</h2>' + fut.map(lab).join('') + '</div>';
- h += '<div class="card"><h2>Chiusura sessione</h2><div class="mu">A fine sessione: cosa è sicuro, cosa è da rivedere, errori ricorrenti.</div><button class="b" onclick="App.chiusura()">Genera riga di chiusura</button><pre id="chiu" style="white-space:pre-wrap"></pre></div>';
+ var h = vHero(due.length);
+ if (due.length) h += '<div class="card" id="rivedere"><h2>Da rivedere oggi (' + due.length + ')</h2><div class="mu" style="margin-bottom:4px">Apri ogni voce, rispondi a libro chiuso e segna com\'è andata.</div>' + due.map(lab).join('') + '</div>';
+ h += vCalendario() + SITO.materie.map(vPiano).join('');
+ if (fut.length) h += '<div class="card"><details data-k="oggi-arrivo"><summary><h2 style="display:inline">▸ In ripasso nei prossimi giorni (' + fut.length + ')</h2></summary>' + fut.map(lab).join('') + '</details></div>';
+ h += '<div class="card"><details data-k="oggi-chiusura"><summary><h2 style="display:inline">▸ Chiusura sessione</h2></summary><div class="mu">A fine sessione: cosa è sicuro, cosa è da rivedere, errori ricorrenti.</div><button class="b" onclick="App.chiusura()">Genera riga di chiusura</button><pre id="chiu" style="white-space:pre-wrap"></pre></details></div>';
  return h;
+}
+/* primo argomento del blocco con qualcosa ancora da fare (in ordine di dispensa) */
+function prossimaUnita(m, b) {
+ var out = null;
+ b.dispense.forEach(function (d) { d.unita.forEach(function (u) {
+  if (out) return;
+  var ks = [SITO.key(m.id, SITO.unitId(b.id, u.id))].concat(b.voci.filter(function (v) { return v.u === u.id; }).map(function (v) { return SITO.key(m.id, v.id); }));
+  if (ks.some(function (k) { var it = S.items[k]; return !it || it.s !== 'ok'; })) out = u;
+ }); });
+ return out;
+}
+/* riquadro in cima a Oggi: cosa fare adesso, in tre pulsanti */
+function vHero(nDue) {
+ var t = R.today(), C = window.CALENDARIO;
+ var m = SITO.materie.filter(function (x) { var d = giorni(x); return d !== null && d >= 0; }).sort(function (a, b) { return giorni(a) - giorni(b); })[0] || SITO.materie[0];
+ var P = m && m.esame ? PUNTI.piano(S, m.blocchi.map(function (b) { return { id: b.id, n: b.n, titolo: b.titolo, keys: keysBlocco(m, b) }; }), m.esame, t) : null;
+ var b = P && P.oggi ? m.blocchi.filter(function (x) { return x.id === P.oggi; })[0] : null;
+ var x = b ? P.blocchi.filter(function (y) { return y.id === b.id; })[0] : null;
+ var ev = C && C.eventi ? C.eventi.filter(function (e) { return e.d === t; }) : [];
+ var titolo = b ? 'Oggi: ' + esc(b.titolo) : P && P.fase === 'esame' ? 'Oggi è l\'esame: in bocca al lupo!' : P && P.fase === 'finale' ? 'Oggi: ripasso finale' : 'Oggi';
+ var sotto = [];
+ if (ev.length) sotto.push('Dal calendario: ' + ev.map(function (e) { return esc(e.tipo) + ' (' + esc(e.fascia) + ')'; }).join(' · '));
+ if (x && x.mancano) sotto.push('Obiettivo del piano: circa ' + Math.ceil(x.mancano / x.giorni) + ' voci al giorno su questo blocco' + (x.da !== x.a ? ' (fino a ' + esc(giornoIt(x.a)) + ')' : '') + '.');
+ else if (P && P.fase === 'finale') sotto.push('Chiudi i ripassi in scadenza e lavora sui punti deboli.');
+ var az = [];
+ if (b) {
+  var u = prossimaUnita(m, b), fatte = x.voci - x.mancano;
+  az.push('<a class="az pri" href="#m/' + m.id + '/' + b.id + '/disp' + (u ? '/' + u.id : '') + '"><span class="t">▶ ' + (fatte ? 'Riprendi' : 'Inizia') + ' il Blocco ' + b.n + '</span><span class="s">' + fatte + ' su ' + x.voci + ' sicure' + (u ? ' · prossimo: ' + esc(u.nome.replace(/^\d+ · /, '')) : '') + '</span></a>');
+ } else az.push('<a class="az pri" href="#punti"><span class="t">▶ Punti deboli</span><span class="s">gli argomenti dove sbagli di più</span></a>');
+ az.push(nDue ? '<button class="az" onclick="App.vaiA(\'rivedere\')"><span class="t">↻ Da rivedere oggi: ' + nDue + '</span><span class="s">ripassi in scadenza, qui sotto</span></button>' : '<div class="az spento"><span class="t">✓ Nessun ripasso in scadenza</span><span class="s">i "da rivedere" tornano qui quando scadono</span></div>');
+ az.push('<a class="az" href="#rapido"><span class="t">⚡ Ripasso rapido</span><span class="s">domande una alla volta, corrette dal sito</span></a>');
+ return '<div class="card hero2"><h2>' + titolo + '</h2>' + (sotto.length ? '<div class="sotto">' + sotto.join('<br>') + '</div>' : '') + '<div class="azioni">' + az.join('') + '</div></div>';
 }
 /* ---------- conto alla rovescia, piano e punti deboli (js/core/punti.js) ---------- */
 var giornoIt = function (s) { return new Date(s + 'T12:00:00Z').toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' }); };
@@ -153,17 +187,20 @@ function vPiano(m) {
  var t = R.today(), C = window.CALENDARIO;
  var P = PUNTI.piano(S, m.blocchi.map(function (b) { return { id: b.id, n: b.n, titolo: b.titolo, keys: keysBlocco(m, b) }; }), m.esame, t);
  var fasi = {
-  studio: 'Per arrivare all\'esame con tutto ripassato servono circa <b>' + P.alGiorno + ' voci al giorno</b> (' + P.mancano + ' non ancora sicure in ' + P.giorniStudio + ' giorni). Dopo il ' + esc(giornoIt(P.ultimoInizio)) + ' un nuovo "da rivedere" non fa in tempo a chiudere i suoi ritorni (' + R.INTERVALS.join('+') + ' giorni): da lì solo ripasso finale.',
+  studio: 'Servono circa <b>' + P.alGiorno + ' voci al giorno</b> (argomenti ed esercizi: ' + P.mancano + ' non ancora sicure in ' + P.giorniStudio + ' giorni). Dal ' + esc(giornoIt(P.ultimoInizio)) + ' solo ripasso finale: un nuovo "da rivedere" non farebbe in tempo a chiudere i suoi ritorni (' + R.INTERVALS.join('+') + ' giorni).',
   finale: 'Fase di ripasso finale: chiudi i "da rivedere" in scadenza e ripassa i punti deboli; ' + P.mancano + ' voci non ancora sicure.',
   esame: 'Oggi è l\'esame: in bocca al lupo!', passato: 'Esame passato.'
  };
- var h = '<div class="card"><h2>' + esc(m.nome) + ' · ' + (P.giorni > 0 ? 'mancano <span style="color:var(--ac);font-size:22px">' + P.giorni + '</span> giorni all\'esame' : esc(cdText(m))) + '</h2><div class="mu">' + (P.mancano || P.fase !== 'studio' ? fasi[P.fase] : 'Tutte le voci sono sicure: tieni vivi i ritorni in scadenza.') + '</div>';
+ var h = '<div class="card"><h2>' + (SITO.materie.length > 1 ? esc(m.nome) + ' · ' : '') + 'Il piano fino all\'esame' + (P.giorni > 0 ? ' <span class="pg">(' + P.giorni + ' giorni)</span>' : '') + '</h2><div class="mu">' + (P.mancano || P.fase !== 'studio' ? fasi[P.fase] : 'Tutte le voci sono sicure: tieni vivi i ritorni in scadenza.') + '</div><div class="piano">';
  P.blocchi.forEach(function (x) {
   var b = m.blocchi.filter(function (y) { return y.id === x.id; })[0], ses = PUNTI.sessioni(C, SITO, m.id, x.id, t), qui = P.oggi === x.id;
-  var quando = x.mancano === 0 ? '<span class="tag ok">completo</span>' : x.da ? (qui ? '<span class="tag rv">da fare oggi</span> ' : '') + '<span class="pg">piano: ' + esc(x.da === x.a ? giornoIt(x.da) : giornoIt(x.da) + ' → ' + giornoIt(x.a)) + ' · ~' + Math.ceil(x.mancano / x.giorni) + ' voci al giorno</span>' : '';
-  h += '<div style="margin-top:10px' + (qui ? ';border-left:3px solid var(--rv);padding-left:8px' : '') + '"><a href="#m/' + m.id + '/' + b.id + '">' + esc(b.titolo) + '</a> ' + quando + '</div>' + sumHTML(keysBlocco(m, b)) +
-   '<div class="pg">mancano ' + x.mancano + ' su ' + x.voci + (x.aperte ? ' · ' + x.aperte + ' in ripasso' : '') + (ses ? ' · in calendario: ' + ses + (ses === 1 ? ' sessione' : ' sessioni') : '') + '</div>';
+  var s = R.riepilogo(S, keysBlocco(m, b));
+  var quando = x.mancano === 0 ? 'completo' : x.da ? (qui ? '<b class="oggi-t">oggi</b> · ' : '') + esc(x.da === x.a ? giornoIt(x.da) : giornoIt(x.da) + ' → ' + giornoIt(x.a)) + ' · ~' + Math.ceil(x.mancano / x.giorni) + ' al giorno' : '';
+  h += '<div class="pr' + (qui ? ' qui' : '') + '"><div class="nm"><a href="#m/' + m.id + '/' + b.id + '">' + esc(b.titolo) + '</a><span class="pg">' + quando + (ses ? ' · in calendario: ' + ses + (ses === 1 ? ' sessione' : ' sessioni') : '') + '</span></div>' +
+   '<div class="bar" title="' + s.ok + ' sicure su ' + s.n + '"><i style="width:' + (s.n ? 100 * s.ok / s.n : 0) + '%"></i></div>' +
+   '<div class="st">' + s.ok + '/' + s.n + ' sicure' + (s.rv ? ' · <span style="color:var(--rv)">' + s.rv + ' da rivedere</span>' : '') + '</div></div>';
  });
+ h += '</div>';
  var deboli = PUNTI.argomenti(SITO, S, m.id).filter(function (a) { return a.stat.tentativi; }).slice(0, 3);
  if (deboli.length) h += '<div style="margin-top:12px"><b>Punti deboli</b> ' + deboli.map(function (a) { return '<a class="pill" href="#punti">' + esc(a.nome.split(' – ')[1] || a.nome) + ' · ' + Math.round(100 * a.stat.quota) + '% sbagli</a>'; }).join(' ') + '</div>';
  return h + '</div>';
@@ -403,6 +440,12 @@ function render() {
  else h = vOggi();
  main.innerHTML = h;
  open.forEach(function (k) { var d = main.querySelector('details[data-k="' + k + '"]'); if (d) d.open = true; });
+ // #m/<materia>/<blocco>/disp/<unità>: apre e mostra quell'argomento
+ if (b && route[4] && route[4] !== DEEP) {
+  var du = main.querySelector('details[data-k="' + SITO.key(m.id, SITO.unitId(b.id, route[4])) + '"]');
+  if (du) { du.open = true; setTimeout(function () { du.scrollIntoView({ block: 'start' }); }, 0); }
+ }
+ DEEP = b ? route[4] : null;
  if (b && route[3] === 'vis') {
   moduli(b).forEach(function (M, i) {
    var el = document.getElementById('atlas' + i), has = VIS_TOOL && M.tools.some(function (t) { return t.id === VIS_TOOL; });
@@ -424,6 +467,7 @@ function atlasResult(m, b, id, ok) {
 }
 
 window.App = {
+ vaiA: function (id) { var e = document.getElementById(id); if (e) { e.scrollIntoView({ block: 'start' }); var f = e.querySelector('summary,button,a'); if (f) f.focus({ preventScroll: true }); } },
  cerca: function (ev) {
   if (ev && ev.preventDefault && ev.type === 'submit') ev.preventDefault();
   var v = document.getElementById('q').value, h = '#cerca/' + encodeURIComponent(v);
