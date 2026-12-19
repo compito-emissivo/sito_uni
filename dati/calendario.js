@@ -1,6 +1,6 @@
 /* Generato da strumenti/calendario.js: impegni di studio dal calendario (solo argomenti). Non modificare a mano. */
 window.CALENDARIO = {
- "aggiornato": "2026-12-19T10:20:15.696Z",
+ "aggiornato": "2026-12-19T15:41:15.862Z",
  "da": "2026-12-19",
  "a": "2026-12-25",
  "eventi": [
@@ -201,9 +201,19 @@ window.CALENDARIO = {
     "b2-Q2.7",
     "b2-Q2.8",
     "b2-Q2.9",
-    "b2-Q2.12"
+    "b2-Q2.12",
+    "b3-Q3.12",
+    "b3-Q3.13",
+    "b3-Q3.14",
+    "b3-Q3.1",
+    "b3-Q3.2",
+    "b3-Q3.3",
+    "b3-Q3.4",
+    "b3-Q3.5"
    ],
-   "dispense": [],
+   "dispense": [
+    "d8"
+   ],
    "blocchi": [
     "b1",
     "b2",
@@ -229,10 +239,22 @@ window.CALENDARIO = {
    "titolo": "Da rivedere (slot serale)",
    "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot. Esercizi di questo slot: 2 specie della Serie D: ClF3, ICl4−, XeO3.",
    "voci": [
-    "b2-RA6"
+    "b2-RA6",
+    "b3-Q3.1",
+    "b3-Q3.2",
+    "b3-Q3.3",
+    "b3-Q3.4",
+    "b3-Q3.5",
+    "b3-Q3.12",
+    "b3-Q3.13",
+    "b3-Q3.14"
    ],
-   "dispense": [],
-   "blocchi": []
+   "dispense": [
+    "d8"
+   ],
+   "blocchi": [
+    "b3"
+   ]
   },
   {
    "d": "2026-12-22",
