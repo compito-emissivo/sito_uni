@@ -2,7 +2,10 @@
  * Legge gli eventi esportati da Google Calendar (JSON di list_events: {events:[{summary, description, start, end}]})
  * e scrive dati/calendario.js con i SOLI impegni di studio dei prossimi giorni e le voci del sito che citano.
  *
- *   node strumenti/calendario.js <oggi AAAA-MM-GG> <eventi.json> [altri.json ...] > dati/calendario.js
+ *   node strumenti/calendario.js <oggi AAAA-MM-GG> <eventi.json | calendario.ics> [altri ...] > dati/calendario.js
+ *
+ * Ogni mattina lo lancia da solo il workflow .github/workflows/calendario.yml (GitHub Actions), che scarica
+ * il calendario dall'indirizzo segreto iCal salvato nel secret CALENDARIO_ICAL: nessun intervento manuale.
  *
  * Il repository è pubblico: passano solo gli eventi con un titolo di studio riconosciuto (TIPI),
  * e del testo si pubblica solo il primo paragrafo, senza le frasi che contengono parole private (PRIVATO).
@@ -157,7 +160,7 @@ function costruisci(events, SITO, oggi, giorni, adesso) {
   var testoTutto = (e.summary || '') + '\n' + (e.description || '');
   var r = t.materia === 'chimica' ? vociCitate(testoTutto, c) : { voci: [], scartate: [] };
   var disp = t.materia === 'chimica' ? dispenseCitate(testoTutto, c) : [];
-  r.scartate.forEach(function (x) { avvisi.push(d + ' ' + (e.summary || '') + ': ' + x + ' non trovata nel sito'); });
+  r.scartate.forEach(function (x) { avvisi.push(d + ' ' + pulisci(e.summary) + ': ' + x + ' non trovata nel sito'); });
   return {
    d: d, ord: dt, fascia: fascia(s.dateTime), tipo: t.tipo, materia: t.materia,
    titolo: (function (x) { return x.charAt(0).toUpperCase() + x.slice(1); })(pulisci(t.titolo)), testo: testoPubblico(e.description),
@@ -186,7 +189,13 @@ if (typeof require !== 'undefined' && require.main === module) {
  var html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), rs = /src="(materie\/[^"]*(?:materia|dati)\.js)"/g, mm;
  while ((mm = rs.exec(html))) require(path.join(root, mm[1]));
  var events = [];
- args.slice(1).forEach(function (f) { var j = JSON.parse(fs.readFileSync(f, 'utf8')); events = events.concat(Array.isArray(j) ? j : j.events || []); });
+ var ICS = require(path.join(__dirname, 'ics.js'));
+ args.slice(1).forEach(function (f) {
+  var txt = fs.readFileSync(f, 'utf8');
+  // .ics (indirizzo segreto iCal di Google Calendar) oppure JSON di list_events
+  if (/^\s*BEGIN:VCALENDAR/i.test(txt)) { events = events.concat(ICS.eventi(txt, args[0], addGiorni(args[0], 7))); return; }
+  var j = JSON.parse(txt); events = events.concat(Array.isArray(j) ? j : j.events || []);
+ });
  var r = costruisci(events, g.SITO, args[0], 7);
  r.avvisi.forEach(function (a) { console.error('AVVISO ' + a); });
  console.error(r.dati.eventi.length + ' impegni di studio dal ' + r.dati.da + ' al ' + r.dati.a);
