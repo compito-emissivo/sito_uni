@@ -1,6 +1,6 @@
 /* Generato da strumenti/calendario.js: impegni di studio dal calendario (solo argomenti). Non modificare a mano. */
 window.CALENDARIO = {
- "aggiornato": "2026-12-19T06:21:49.316Z",
+ "aggiornato": "2026-12-19T10:20:15.696Z",
  "da": "2026-12-19",
  "a": "2026-12-25",
  "eventi": [
@@ -73,14 +73,18 @@ window.CALENDARIO = {
     "b2-Q2.16",
     "b2-Q2.1",
     "b2-P2.1a",
-    "b2-RA7"
+    "b2-RA7",
+    "b2-RA6",
+    "b2-Q2.3",
+    "b3-D3.1"
    ],
    "dispense": [
     "d4"
    ],
    "blocchi": [
     "b1",
-    "b2"
+    "b2",
+    "b3"
    ]
   },
   {
