@@ -1,5 +1,5 @@
-/* Algebra lineare · Blocco 4 · Laboratori: Gauss passo passo (V5, con i sistemi come intersezioni e preimmagini, V6)
- * e Matrice come trasformazione (V7).
+/* Algebra lineare · Blocco 4 · Laboratori: Gauss passo passo (V5, con i sistemi come intersezioni e preimmagini, V6),
+ * Sistemi con parametro k (V6 con cursore) e Matrice come trasformazione (V7).
  * Gauss: fai tu le mosse sulle righe della matrice completa; il programma le esegue in frazioni esatte (AlgCore), dice se la
  * matrice è a scalini o ridotta e mostra che le equazioni cambiano ma l'insieme delle soluzioni W = p + W₀ resta lo stesso
  * (con 2 o 3 incognite lo disegna: rette o piani delle righe correnti e, in bianco, le soluzioni).
@@ -304,7 +304,7 @@ function pannelloDomanda(qbox, st, e, onEsito, ridisegna, verifica) {
   qbox.appendChild(r);
  }
  if (e.forma && !st.esito) {
-  var in1 = h('input', { type: 'text', placeholder: e.forma === 'numero' ? 'es. 2' : 'es. 1 −2 3/4', style: 'flex:1;min-width:180px' }), msg = h('div', { class: 'err' });
+  var in1 = h('input', { type: 'text', placeholder: e.forma === 'numero' ? 'es. 2' : e.forma === 'valori' ? 'es. 1, −2' : 'es. 1 −2 3/4', style: 'flex:1;min-width:180px' }), msg = h('div', { class: 'err' });
   var bv = h('button', { class: 'eb prim', text: 'Verifica', onclick: function () {
    if (st.esito) return; var v = verifica(e, in1.value);
    if (v.msg && !v.ok) { msg.textContent = v.msg; return; }
@@ -318,13 +318,13 @@ function pannelloDomanda(qbox, st, e, onEsito, ridisegna, verifica) {
   if (e.sol) qbox.appendChild(h('div', { class: 'nt', text: 'Soluzione: ' + e.sol }));
  } else qbox.appendChild(h('button', { class: 'eb', text: 'Mostra la soluzione', onclick: function () { if (!st.esito) { st.ultimaRisposta = ''; chiudi(false); } } }));
 }
-function tabellaMatrice(M, n, piv, etichette) {
+function tabellaMatrice(M, n, piv, etichette, fmt) {
  var t = h('table', { class: 'mx' }), m = M.length;
  M.forEach(function (r, i) {
   var tr = h('tr', {});
   tr.appendChild(h('td', { class: 'rl', text: etichette ? 'R' + ped(i + 1) : '' }));
   if (i === 0) tr.appendChild(h('td', { class: 'lb', rowspan: m }));
-  r.forEach(function (x, j) { var cl = []; if (j === n) cl.push('sep'); if (piv && piv[i] === j) cl.push('pv'); tr.appendChild(h('td', { class: cl.join(' '), text: fq(x) })); });
+  r.forEach(function (x, j) { var cl = []; if (j === n) cl.push('sep'); if (piv && piv[i] === j) cl.push('pv'); tr.appendChild(h('td', { class: cl.join(' '), text: (fmt || fq)(x) })); });
   if (i === 0) tr.appendChild(h('td', { class: 'rb', rowspan: m }));
   t.appendChild(tr);
  });
@@ -579,14 +579,381 @@ function toolTrasforma(el, opts) {
  costruisciMostra(); costruisciPreset(); costruisciInput(); upd();
 }
 
+/* ======== V6 · Sistemi con parametro k (cursore) ========
+ * Le entrate della matrice completa sono polinomi nel parametro (k, oppure λ, t, c, a, h). Calcolo esatto:
+ * - rango "generico" di a e di [a | b] = ordine massimo di un minore che non è il polinomio nullo;
+ * - il numero di pivot scende proprio nei k che annullano TUTTI i minori di quell'ordine, cioè nelle radici del loro MCD;
+ * - le radici razionali si trovano con il teorema delle radici razionali, poi in ciascuna si risolve il sistema sostituendo k
+ *   (frazioni esatte); eventuali radici irrazionali sono segnalate e non classificate (niente risultati approssimati spacciati per esatti).
+ * Il cursore muove k su multipli di 1/10 (esatti) e si aggancia ai valori speciali; k si può anche scrivere (es. 1/3).
+ * Pivot e "rango" qui sono solo un modo di contare i pivot di Gauss: il determinante (settimana 12) non viene nominato. */
+var ZB = BigInt(0), UB = BigInt(1);
+function bgcdL(a, b) { if (a < ZB) a = -a; if (b < ZB) b = -b; while (b) { var t = a % b; a = b; b = t; } return a; }
+function ptrim(p) { p = p.slice(); while (p.length && C.isZ(p[p.length - 1])) p.pop(); return p; }
+function pcost(x) { return ptrim([C.Q(x)]); }
+function padd(a, b) { var r = []; for (var i = 0; i < Math.max(a.length, b.length); i++) r.push(C.add(a[i] || C.ZERO, b[i] || C.ZERO)); return ptrim(r); }
+function pneg(a) { return a.map(C.neg); }
+function psub(a, b) { return padd(a, pneg(b)); }
+function pmul(a, b) {
+ if (!a.length || !b.length) return [];
+ var r = [], i, j; for (i = 0; i < a.length + b.length - 1; i++) r.push(C.ZERO);
+ for (i = 0; i < a.length; i++) for (j = 0; j < b.length; j++) r[i + j] = C.add(r[i + j], C.mul(a[i], b[j]));
+ return ptrim(r);
+}
+function pdeg(a) { return a.length - 1; } // polinomio nullo: −1
+function peval(a, x) { x = C.Q(x); var s = C.ZERO; for (var i = a.length - 1; i >= 0; i--) s = C.add(C.mul(s, x), a[i]); return s; }
+function pdivmod(a, b) {
+ b = ptrim(b); if (!b.length) throw new Error('divisione per il polinomio nullo');
+ var r = ptrim(a), db = pdeg(b), lb = b[db], q = [];
+ for (var i = 0; i <= pdeg(r) - db; i++) q.push(C.ZERO);
+ while (r.length && pdeg(r) >= db) {
+  var c = C.div(r[r.length - 1], lb), s = pdeg(r) - db, sh = [];
+  for (i = 0; i < s; i++) sh.push(C.ZERO);
+  q[s] = c; r = psub(r, sh.concat(b.map(function (x) { return C.mul(c, x); })));
+ }
+ return { q: ptrim(q), r: r };
+}
+function pmonic(a) { if (!a.length) return a; var l = a[a.length - 1]; return a.map(function (x) { return C.div(x, l); }); }
+function pgcd(a, b) { a = ptrim(a); b = ptrim(b); while (b.length) { var r = pdivmod(a, b).r; a = b; b = r; } return pmonic(a); }
+var APICI = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+function pstr(p, sym) {
+ sym = sym || 'k'; p = ptrim(p); if (!p.length) return '0';
+ var s = '';
+ for (var e = p.length - 1; e >= 0; e--) {
+  var c = p[e]; if (C.isZ(c)) continue;
+  var a = C.abs(c), seg = C.sgn(c) < 0 ? (s ? ' − ' : '−') : (s ? ' + ' : ''), cs = fq(a);
+  var mon = e === 0 ? '' : sym + (e > 1 ? String(e).split('').map(function (d) { return APICI[+d]; }).join('') : '');
+  if (e > 0 && C.eq(a, C.ONE)) cs = ''; else if (e > 0 && cs.indexOf('/') > 0) cs = '(' + cs + ')';
+  s += seg + cs + mon;
+ }
+ return s;
+}
+/* un'entrata: "3", "-1/2", "k", "1-k", "2k+1", "k^2-1", "k(k-1)", "(k+1)/2" → polinomio, oppure null */
+function parsePoly(txt, sym) {
+ var s = String(txt).replace(/−|–/g, '-').replace(/·|×/g, '*').replace(/²/g, '^2').replace(/³/g, '^3').replace(/\s+/g, ''), i = 0;
+ function pk() { return s[i]; }
+ function expr() {
+  var neg = false, t; if (pk() === '+' || pk() === '-') { neg = pk() === '-'; i++; }
+  t = term(); if (t === null) return null; if (neg) t = pneg(t);
+  while (pk() === '+' || pk() === '-') { var op = s[i++], u = term(); if (u === null) return null; t = op === '+' ? padd(t, u) : psub(t, u); }
+  return t;
+ }
+ function term() {
+  var f = potenza(); if (f === null) return null;
+  while (i < s.length) {
+   var c = pk(), g2;
+   if (c === '*') { i++; g2 = potenza(); if (g2 === null) return null; f = pmul(f, g2); }
+   else if (c === '/') { i++; g2 = potenza(); if (g2 === null || pdeg(g2) !== 0) return null; f = f.map(function (x) { return C.div(x, g2[0]); }); }
+   else if (c === '(' || c === sym || /[0-9]/.test(c)) { g2 = potenza(); if (g2 === null) return null; f = pmul(f, g2); }
+   else break;
+  }
+  return f;
+ }
+ function potenza() {
+  var b = atomo(); if (b === null) return null;
+  if (pk() === '^') { i++; var m = /^\d+/.exec(s.slice(i)); if (!m) return null; i += m[0].length; var e = +m[0]; if (e > 6) return null; var r = [C.ONE]; for (var j = 0; j < e; j++) r = pmul(r, b); return r; }
+  return b;
+ }
+ function atomo() {
+  var c = pk(); if (c === undefined) return null;
+  if (c === '(') { i++; var e = expr(); if (e === null || pk() !== ')') return null; i++; return e; }
+  if (c === sym) { i++; return [C.ZERO, C.ONE]; }
+  var m = /^\d+(?:\.\d+)?/.exec(s.slice(i)); if (m) { i += m[0].length; return pcost(C.parseQ(m[0])); }
+  return null;
+ }
+ if (!s) return null;
+ var r = expr(); return r === null || i !== s.length ? null : r;
+}
+var SIMBOLI = ['k', 'λ', 't', 'c', 'a', 'h'];
+function dividiEntrate(s) { // spazi o virgole separano le entrate, tranne dentro le parentesi
+ var out = [], cur = '', lv = 0;
+ for (var i = 0; i < s.length; i++) { var ch = s[i]; if (ch === '(') lv++; if (ch === ')') lv--; if (/[\s,]/.test(ch) && lv === 0) { if (cur) out.push(cur); cur = ''; } else cur += ch; }
+ if (cur) out.push(cur); return out;
+}
+/* "k 1 1 | 0 ; 1 k 1 | 0 ; 1 1 k | 0" → {M (polinomi), n, sym} o {err} */
+function parseSistemaK(txt) {
+ txt = String(txt);
+ var lettere = (txt.match(/[a-zλ]/gi) || []).map(function (c) { return c.toLowerCase(); }).filter(function (c, i, a) { return a.indexOf(c) === i; });
+ if (lettere.length > 1) return { err: 'Usa un solo parametro (trovati: ' + lettere.join(', ') + ').' };
+ if (lettere.length && SIMBOLI.indexOf(lettere[0]) < 0) return { err: 'Il parametro può chiamarsi k, λ, t, c, a oppure h.' };
+ var sym = lettere[0] || 'k';
+ var righe = txt.toLowerCase().split(/[\n;]+/).map(function (r) { return r.trim(); }).filter(Boolean);
+ if (!righe.length) return { err: 'Scrivi almeno una riga, es. 1 k | 2' };
+ if (righe.length > 4) return { err: 'Al massimo 4 equazioni.' };
+ var M = [], n = null;
+ for (var i = 0; i < righe.length; i++) {
+  var parti = righe[i].split('|');
+  if (parti.length !== 2) return { err: 'Riga ' + (i + 1) + ': separa i coefficienti dal termine noto con | (es. 1 k | 2).' };
+  var coefT = dividiEntrate(parti[0].trim()), tnT = dividiEntrate(parti[1].trim());
+  if (tnT.length !== 1) return { err: 'Riga ' + (i + 1) + ': il termine noto deve essere una sola entrata (scrivi 2k+1 senza spazi, o tra parentesi).' };
+  var coef = coefT.map(function (x) { return parsePoly(x, sym); }), tn = parsePoly(tnT[0], sym);
+  if (!coef.length || coef.some(function (x) { return x === null; }) || tn === null) return { err: 'Riga ' + (i + 1) + ': entrata non valida. Esempi: 3, -1/2, ' + sym + ', 1-' + sym + ', 2' + sym + '+1, ' + sym + '^2-1, (' + sym + '+1)/2 (senza spazi dentro un\'entrata).' };
+  if (n === null) n = coef.length; else if (coef.length !== n) return { err: 'Tutte le righe devono avere ' + n + ' coefficienti.' };
+  M.push(coef.concat([tn]));
+ }
+ if (n > 4) return { err: 'Al massimo 4 incognite.' };
+ if (!M.some(function (r) { return r.some(function (p) { return pdeg(p) >= 1; }); })) return { err: 'Nessun parametro: metti ' + sym + ' in almeno un\'entrata (per i sistemi senza parametro c\'è Gauss passo passo).' };
+ return { M: M, n: n, sym: sym };
+}
+function testoSistemaK(M, sym) { return M.map(function (r) { return r.slice(0, -1).map(function (p) { return pstr(p, sym).replace(/ /g, ''); }).join(' ') + ' | ' + pstr(r[r.length - 1], sym).replace(/ /g, ''); }).join('\n'); }
+function detP(M) {
+ var n = M.length; if (n === 1) return M[0][0];
+ var s = [];
+ for (var j = 0; j < n; j++) {
+  if (!M[0][j].length) continue;
+  var minore = M.slice(1).map(function (r) { return r.filter(function (_, c) { return c !== j; }); });
+  var t = pmul(M[0][j], detP(minore)); s = j % 2 ? psub(s, t) : padd(s, t);
+ }
+ return s;
+}
+function combinazioni(n, r) { var out = []; (function rec(st, acc) { if (acc.length === r) { out.push(acc.slice()); return; } for (var i = st; i < n; i++) { acc.push(i); rec(i + 1, acc); acc.pop(); } })(0, []); return out; }
+/* numero di pivot per k generico (r) e polinomio G le cui radici sono i k dove scende (MCD dei minori r×r) */
+function rangoGenerico(M) {
+ var m = M.length, n = M[0].length;
+ for (var r = Math.min(m, n); r >= 1; r--) {
+  var G = null;
+  combinazioni(m, r).forEach(function (R) { combinazioni(n, r).forEach(function (Cc) {
+   var d = detP(R.map(function (i) { return Cc.map(function (j) { return M[i][j]; }); }));
+   if (d.length) G = G === null ? pmonic(d) : pgcd(G, d);
+  }); });
+  if (G) return { r: r, G: G };
+ }
+ return { r: 0, G: [C.ONE] };
+}
+function divisori(N) { // N BigInt > 0 → divisori positivi (null se troppo grande)
+ if (N > BigInt(1e12)) return null;
+ var out = [], i = UB; for (; i * i <= N; i++) if (N % i === ZB) { out.push(i); if (i * i !== N) out.push(N / i); }
+ return out;
+}
+/* radici razionali (senza ripetizioni, in ordine) e il fattore che resta senza radici razionali */
+function radiciRazionali(p) {
+ p = ptrim(p); var rad = [], completo = true;
+ if (pdeg(p) <= 0) return { radici: [], resto: [C.ONE], completo: true };
+ if (C.isZ(p[0])) { rad.push(C.ZERO); while (p.length && C.isZ(p[0])) p = p.slice(1); }
+ var trovata = true;
+ while (pdeg(p) >= 1 && trovata) {
+  trovata = false;
+  var L = p.reduce(function (l, x) { return l / bgcdL(l, x.d) * x.d; }, UB), I = p.map(function (x) { return x.n * (L / x.d); });
+  var a0 = I[0] < ZB ? -I[0] : I[0], an = I[I.length - 1] < ZB ? -I[I.length - 1] : I[I.length - 1];
+  var D0 = divisori(a0), Dn = divisori(an); if (!D0 || !Dn) { completo = false; break; }
+  for (var i = 0; i < D0.length && !trovata; i++) for (var j = 0; j < Dn.length && !trovata; j++) for (var sg = 0; sg < 2 && !trovata; sg++) {
+   var c = C.q(sg ? -D0[i] : D0[i], Dn[j]);
+   if (C.isZ(peval(p, c))) { if (!rad.some(function (x) { return C.eq(x, c); })) rad.push(c); while (C.isZ(peval(p, c))) p = pdivmod(p, [C.neg(c), C.ONE]).q; trovata = true; }
+  }
+ }
+ rad.sort(C.cmp);
+ return { radici: rad, resto: pmonic(p), completo: completo };
+}
+function sostituisci(M, k) { return M.map(function (r) { return r.map(function (p) { return peval(p, k); }); }); }
+function esitoIn(M, n, k) {
+ var Mk = sostituisci(M, k), s = soluzioni(Mk, n);
+ return { tipo: s.tipo, dim: s.tipo === 'nessuna' ? -1 : s.base.length, s: s, Mk: Mk };
+}
+function tipoDaRanghi(rA, rAb, n) { return rAb > rA ? { tipo: 'nessuna', dim: -1 } : { tipo: rA === n ? 'unica' : 'infinite', dim: n - rA }; }
+/* analisi completa al variare di k */
+function analizzaK(M, n) {
+ var A = M.map(function (r) { return r.slice(0, n); }), gA = rangoGenerico(A), gAb = rangoGenerico(M);
+ var gen = tipoDaRanghi(gA.r, gAb.r, n), RA = radiciRazionali(gA.G), RAb = radiciRazionali(gAb.G);
+ var cand = RA.radici.slice(); RAb.radici.forEach(function (x) { if (!cand.some(function (y) { return C.eq(x, y); })) cand.push(x); });
+ cand.sort(C.cmp);
+ var speciali = cand.map(function (k0) { var e = esitoIn(M, n, k0); return { k: k0, tipo: e.tipo, dim: e.dim }; })
+  .filter(function (s) { return s.tipo !== gen.tipo || s.dim !== gen.dim; });
+ var irr = [];
+ [RA.resto, RAb.resto].forEach(function (p) { if (pdeg(p) >= 1 && !irr.some(function (q2) { return !pdivmod(q2, p).r.length && pdeg(q2) === pdeg(p); })) irr.push(p); });
+ return { gen: gen, speciali: speciali, irrazionali: irr, completo: RA.completo && RAb.completo, rA: gA.r, rAb: gAb.r, GA: gA.G, GAb: gAb.G };
+}
+/* esito alla k: quello generico, tranne nei valori speciali (per k razionale coincide con esitoIn: lo controllano i test) */
+function esitoTesto(e, n) {
+ if (e.tipo === 'nessuna') return 'nessuna soluzione';
+ if (e.tipo === 'unica') return 'una sola soluzione';
+ return 'infinite soluzioni (' + e.dim + ' parametr' + (e.dim === 1 ? 'o' : 'i') + (n <= 3 ? ': ' + nomeInsieme(e.dim, n) : '') + ')';
+}
+function riassuntoK(an, n, sym) {
+ sym = sym || 'k';
+ var L = [], sp = an.speciali.map(function (s) { return fq(s.k); });
+ var esclusi = sp.length ? sym + ' ≠ ' + sp.join(', ') : 'ogni ' + sym;
+ if (an.irrazionali.length) esclusi += (sp.length ? ' e ' : ' tranne ') + 'le radici di ' + an.irrazionali.map(function (p) { return pstr(p, sym) + ' = 0'; }).join(', ');
+ L.push('Per ' + esclusi + ': ' + esitoTesto(an.gen, n) + '.');
+ an.speciali.forEach(function (s) { L.push('Per ' + sym + ' = ' + fq(s.k) + ': ' + esitoTesto(s, n) + '.'); });
+ if (an.irrazionali.length) L.push('Nelle radici irrazionali di ' + an.irrazionali.map(function (p) { return pstr(p, sym) + ' = 0'; }).join(', ') + ' il numero di pivot scende: vanno studiate a parte (il laboratorio calcola in modo esatto solo con k razionale).');
+ if (!an.completo) L.push('Attenzione: coefficienti troppo grandi, la ricerca delle radici razionali non è completa.');
+ return L;
+}
+/* risposta "valori di k": "1, -2" → insieme di razionali; confronto come insiemi */
+function verificaValori(txt, att) {
+ var t = String(txt).replace(/−/g, '-').trim();
+ if (/^(nessun|mai|∅)/i.test(t)) return { ok: att.length === 0 };
+ var parti = t.split(/\s*(?:[,;]|\se\s)\s*/).filter(Boolean), v = parti.map(C.parseQ);
+ if (!parti.length || v.some(function (x) { return !x; })) return { ok: false, msg: 'Scrivi i valori separati da virgole, es. 1, −2 (o "nessuno").' };
+ var u = []; v.forEach(function (x) { if (!u.some(function (y) { return C.eq(x, y); })) u.push(x); });
+ return { ok: u.length === att.length && u.every(function (x) { return att.some(function (y) { return C.eq(x, y); }); }) };
+}
+var ESEMPI_K = [
+ ['k22', 'Costruito: due rette, k nei coefficienti', '1 k | 1\nk 1 | 1'],
+ ['kpar', 'Costruito: due piani paralleli o coincidenti', '1 1 1 | 1\n2 2 2 | k'],
+ ['kret', 'Costruito: rette che ruotano', '1 2 | 3\n2 k | 6'],
+ ['S51a', 'Scheda 5, es. 1a (λ → k)', 'k 1 1 | 0\n1 k 1 | 0\n1 1 k | 0'],
+ ['S51b', 'Scheda 5, es. 1b (λ → k, in R⁴)', '1 1 1 1 | 0\n1 2 0 0 | 0\nk 0 -1 -1 | 0'],
+ ['S51c', 'Scheda 5, es. 1c (λ → k)', '1 -2 | 1\n2 -1 | -1\n1 1 | k'],
+ ['M113', 'Maffei 24/25, es. 11.3 (parametro c)', '2 -1 1 6 | 13\n1 1 5 3 | c^2+4\n0 1 3 1 | c\n1 0 2 3 | 7']
+];
+/* domande: sistemi casuali con k in 1–2 entrate, valori speciali razionali piccoli */
+function genSistemaK(cond) {
+ for (var tent = 0; tent < 800; tent++) {
+  var n = pick([2, 2, 3]), m = n === 2 ? pick([2, 2, 3]) : pick([2, 3, 3]), M = [], i, j;
+  for (i = 0; i < m; i++) { var r = []; for (j = 0; j <= n; j++) r.push(pcost(rnd(-3, 3))); M.push(r); }
+  var quante = rnd(1, 2);
+  for (var q2 = 0; q2 < quante; q2++) { i = rnd(0, m - 1); j = rnd(0, n); M[i][j] = pick([[C.Q(rnd(-2, 2)), C.ONE], [C.Q(rnd(-2, 2)), C.Q(-1)], [C.ZERO, C.Q(pick([2, -2]))]]).slice(); M[i][j] = ptrim(M[i][j]); }
+  if (M.some(function (r2) { return r2.slice(0, n).every(function (p) { return !p.length; }); })) continue;
+  var an = analizzaK(M, n);
+  if (!an.speciali.length || an.irrazionali.length || !an.completo) continue;
+  if (an.speciali.some(function (s) { return Math.abs(C.toNum(s.k)) > 4 || s.k.d > BigInt(2); })) continue;
+  if (cond && !cond(an, n)) continue;
+  return { M: M, n: n, sym: 'k', an: an };
+ }
+ return null;
+}
+function genParametro(tipo) {
+ var e = { tipo: tipo }, S;
+ var OPZ = ['nessuna soluzione', 'una sola soluzione', 'infinite soluzioni'], IDX = { nessuna: 0, unica: 1, infinite: 2 };
+ if (tipo === 'kvalore') {
+  S = genSistemaK(); if (!S) return null;
+  var spec = Math.random() < 0.7, k0;
+  if (spec) k0 = pick(S.an.speciali).k;
+  else { do { k0 = C.Q(rnd(-3, 3)); } while (S.an.speciali.some(function (s) { return C.eq(s.k, k0); })); }
+  var es = esitoIn(S.M, S.n, k0);
+  e.k0 = k0; e.opz = OPZ; e.ok = IDX[es.tipo]; e.tool = 'kesito';
+  e.testo = 'Quante soluzioni ha il sistema per k = ' + fq(k0) + '? (Sostituisci e fai Gauss, oppure guarda dove si annullano i pivot.)';
+ } else if (tipo === 'kgenerico') {
+  S = genSistemaK(); if (!S) return null;
+  e.opz = OPZ; e.ok = IDX[S.an.gen.tipo]; e.tool = 'kesito';
+  e.testo = 'Per k "generico" (cioè tutti i k tranne un numero finito di valori), quante soluzioni ha il sistema?';
+ } else if (tipo === 'knessuna' || tipo === 'kinfinite') {
+  var voluto = tipo === 'knessuna' ? 'nessuna' : 'infinite';
+  S = genSistemaK(function (an) { return an.gen.tipo !== voluto && an.speciali.some(function (s) { return s.tipo === voluto; }); }); if (!S) return null;
+  e.att = S.an.speciali.filter(function (s) { return s.tipo === voluto; }).map(function (s) { return s.k; });
+  e.forma = 'valori'; e.tool = 'kvalori';
+  e.testo = 'Per quali valori di k il sistema ha ' + (voluto === 'nessuna' ? 'NESSUNA soluzione' : 'INFINITE soluzioni') + '? Scrivili tutti, separati da virgole.';
+ } else return null;
+ e.M = S.M; e.n = S.n; e.sym = 'k'; e.sol = riassuntoK(S.an, S.n, 'k').join(' ');
+ return e;
+}
+var TIPOCOL = { nessuna: '#ff6b6b', unica: '#51cf66', infinite: '#4dd4ff' };
+function toolParametro(el, opts) {
+ var st = { P: null, an: null, k: C.ZERO, ex: null, esito: null, n_es: 0, punti: { ok: 0, tot: 0 }, R: 5 };
+ var root = h('div', { class: 'av4' }); root.appendChild(h('style', { text: CSS + '.av4 .kst{position:relative;height:46px;margin:10px 6px 4px;border-radius:8px}.av4 .kst .mk{position:absolute;top:2px;width:3px;height:26px;margin-left:-1.5px;border-radius:2px}.av4 .kst .lb2{position:absolute;top:30px;font-size:12px;transform:translateX(-50%);white-space:nowrap}.av4 .kst .cur{position:absolute;top:-6px;width:0;height:0;margin-left:-7px;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid #fff}.av4 input.kr{width:100%}.av4 .rias div{margin:3px 0}' }));
+ var cv = h('canvas', {}), terr = h('div', { class: 'err' });
+ var sel = h('select', {}, [h('option', { value: '', text: 'Scegli un sistema…' })].concat(ESEMPI_K.map(function (x) { return h('option', { value: x[0], text: x[1] }); })));
+ var ta = h('textarea', { rows: 4, spellcheck: 'false' });
+ var bCarica = h('button', { class: 'eb', text: 'Usa questo sistema', onclick: function () { carica(ta.value); } });
+ sel.onchange = function () { var x = ESEMPI_K.filter(function (z) { return z[0] === sel.value; })[0]; if (x) { ta.value = x[2]; carica(x[2]); } };
+ var slider = h('input', { type: 'range', class: 'kr', min: -50, max: 50, step: 1, value: 0, 'aria-label': 'valore del parametro' });
+ var kin = h('input', { type: 'text', value: '0', title: 'scrivi k esatto: intero, frazione (1/3) o decimale' }), kerr = h('span', { class: 'err' });
+ var kLab = h('label', { text: 'k =' }), bK = h('button', { class: 'eb', text: 'Vai', onclick: function () { var x = C.parseQ(kin.value); if (!x) { kerr.textContent = 'numero non valido'; return; } kerr.textContent = ''; impostaK(x); } });
+ kin.onkeydown = function (ev) { if (ev.key === 'Enter') bK.onclick(); };
+ var spBox = h('span', {}), strip = h('div', { class: 'kst' }), rias = h('div', { class: 'rias' });
+ var tab = h('div', {}), tabR = h('div', {}), kv = h('div', { class: 'kv' }), dati = h('div', {}, [kv]), qbox = h('div', { class: 'qbox' }), coperto = h('div', {}, [h('h3', { text: 'Al variare di k (calcolo esatto)', style: 'margin-top:12px' }), strip, rias]);
+ var viste = h('span', {}, [['3d', 'Vista 3D'], ['xy', 'dall\'alto']].map(function (x) { return h('button', { class: 'eb', text: x[1], onclick: function () { vw.vista(x[0]); } }); }));
+ slider.oninput = function () {
+  var x = C.q(+slider.value, 10), best = null;
+  if (st.an) st.an.speciali.forEach(function (s) { var d = Math.abs(C.toNum(s.k) - C.toNum(x)); if (d <= 0.15 && (!best || d < best.d)) best = { d: d, k: s.k }; });
+  st.k = best ? best.k : x; kin.value = fq(st.k); kerr.textContent = ''; upd(true);
+ };
+ var left = h('div', { class: 'pan' }, [h('h3', { text: 'Sistema con parametro · muovi k e guarda le equazioni' }), cv, h('div', { class: 'riga' }, [viste]),
+  h('p', { class: 'nt', text: 'Ogni riga è una retta (2 incognite) o un piano (3 incognite), disegnata per il k scelto; in bianco le soluzioni. Il cursore si aggancia ai valori speciali di k.' }),
+  h('div', { class: 'riga' }, [sel]), ta, h('div', { class: 'riga' }, [bCarica, h('span', { class: 'nt', text: 'Una riga per equazione: coefficienti | termine noto. Entrate senza spazi interni: 1-k, 2k+1, k^2-1, (k+1)/2.' })]), terr]);
+ var tipi = [['kvalore', 'Quante soluzioni per k = …?'], ['kgenerico', 'k generico'], ['knessuna', 'Quando nessuna?'], ['kinfinite', 'Quando infinite?']];
+ var right = h('div', { class: 'pan' }, [h('h3', { text: 'Matrice completa [a | b] con il parametro' }), tab,
+  h('div', { class: 'riga' }, [slider]), h('div', { class: 'riga' }, [kLab, kin, bK, kerr, spBox]),
+  h('h3', { text: 'Per il k scelto (frazioni esatte)', style: 'margin-top:10px' }), tabR, dati, coperto,
+  h('h3', { text: '★ Prevedi e verifica', style: 'margin-top:14px' }), h('div', {}, tipi.map(function (t) { return h('button', { class: 'eb', text: t[1], onclick: function () { nuova(t[0]); } }); })), qbox]);
+ root.appendChild(h('div', { class: 'grid' }, [left, right])); el.appendChild(root);
+ var vw = g.AlgVista3D.crea(cv, { L: 5 });
+
+ function impostaK(x) {
+  st.k = x; var v = Math.round(C.toNum(x) * 10);
+  if (Math.abs(v) > st.R * 10) { st.R = Math.min(50, Math.ceil(Math.abs(C.toNum(x))) + 1); slider.min = -st.R * 10; slider.max = st.R * 10; }
+  slider.value = v; kin.value = fq(x); upd(true);
+ }
+ function carica(txt) {
+  var p = parseSistemaK(txt); if (p.err) { terr.textContent = p.err; return; }
+  terr.textContent = ''; st.ex = null; st.esito = null; impostaSistema(p);
+ }
+ function impostaSistema(p, k0) {
+  st.P = p; st.an = analizzaK(p.M, p.n); ta.value = testoSistemaK(p.M, p.sym); kLab.textContent = p.sym + ' =';
+  var mx = st.an.speciali.reduce(function (a, s) { return Math.max(a, Math.abs(C.toNum(s.k))); }, 0);
+  st.R = Math.min(50, Math.max(5, Math.ceil(mx) + 1)); slider.min = -st.R * 10; slider.max = st.R * 10;
+  vw.imposta({ dim: p.n === 2 ? 2 : 3 });
+  impostaK(k0 || C.ZERO);
+ }
+ vw.disegna(function (D) {
+  if (!st.P) return; var n = st.P.n, e = esitoIn(st.P.M, n, st.k), M = e.Mk, aperto = !st.ex || st.esito;
+  if (n > 3) { D.schermo(14, 24, 'Il disegno c\'è con 2 o 3 incognite: qui ' + n + '.', '#9fb4ff'); return; }
+  M.forEach(function (r, i) {
+   var a = r.slice(0, n).map(C.toNum), d = C.toNum(r[n]); if (a.every(function (x) { return x === 0; })) return;
+   if (n === 3) D.piano(a, d, COLR[i % COLR.length], 'R' + ped(i + 1));
+   else { var nn = a[0] * a[0] + a[1] * a[1], P = [a[0] * d / nn, a[1] * d / nn, 0]; D.retta(P, [-a[1], a[0], 0], COLR[i % COLR.length], 'R' + ped(i + 1)); }
+  });
+  D.schermo(14, 22, st.P.sym + ' = ' + fq(st.k), '#ffffff');
+  if (!aperto || e.tipo === 'nessuna') return;
+  var s = e.s, x0 = s.x0.map(C.toNum).concat(n === 2 ? [0] : []), B = s.base.map(function (v) { return v.map(C.toNum).concat(n === 2 ? [0] : []); });
+  if (B.length === 0) D.punto(x0, '#ffffff', 'soluzione', 7);
+  else if (B.length === 1) D.retta(x0, B[0], '#ffffff', 'W');
+  else if (B.length === 2 && n === 3) { var nr = g.AlgVista3D._geo.cross(B[0], B[1]); D.piano(nr, g.AlgVista3D._geo.dot(nr, x0), '#ffffff', 'W'); }
+ });
+ function disegnaStriscia(an, sym) {
+  strip.innerHTML = ''; var R = st.R, pos = function (x) { return (Math.max(-R, Math.min(R, C.toNum(x))) + R) / (2 * R) * 100; };
+  strip.style.background = 'linear-gradient(' + TIPOCOL[an.gen.tipo] + '55,' + TIPOCOL[an.gen.tipo] + '55) 0 4px/100% 22px no-repeat';
+  [-R, 0, R].forEach(function (x) { strip.appendChild(h('span', { class: 'lb2', style: 'left:' + pos(C.Q(x)) + '%;color:var(--mu)', text: String(x).replace('-', '−') })); });
+  an.speciali.forEach(function (s) {
+   strip.appendChild(h('span', { class: 'mk', style: 'left:' + pos(s.k) + '%;background:' + TIPOCOL[s.tipo], title: sym + ' = ' + fq(s.k) }));
+   strip.appendChild(h('span', { class: 'lb2', style: 'left:' + pos(s.k) + '%;color:' + TIPOCOL[s.tipo] + ';font-weight:700', text: fq(s.k) }));
+  });
+  strip.appendChild(h('span', { class: 'cur', style: 'left:' + pos(st.k) + '%' }));
+ }
+ function upd(soloK) {
+  if (!st.P) return;
+  var P = st.P, n = P.n, an = st.an, e = esitoIn(P.M, n, st.k), chiuso = !!(st.ex && !st.esito);
+  tab.innerHTML = ''; tab.appendChild(tabellaMatrice(P.M, n, null, true, function (p) { return pstr(p, P.sym).replace(/ /g, ''); }));
+  tabR.innerHTML = ''; var RR = C.rref(e.Mk, n), f = forma(RR.R, n);
+  tabR.appendChild(h('div', { class: 'nt', text: 'Forma a scalini ridotta (pivot evidenziati):' })); tabR.appendChild(tabellaMatrice(RR.R, n, f.piv, true));
+  var r = [];
+  r.push(['pivot', RR.pivots.length + ' su ' + n + ' incognite' + (f.contraddizioni ? ' · riga 0 = c ≠ 0' : '')]);
+  r.push(['esito', esitoTesto(e, n)]);
+  r.push(['insieme W', descriviSol(e.s, n)]);
+  kv.innerHTML = r.map(function (z) { return '<b>' + esc(z[0]) + '</b><span' + (z[0] === 'esito' ? ' style="color:' + TIPOCOL[e.tipo] + ';font-weight:700"' : '') + '>' + esc(z[1]) + '</span>'; }).join('');
+  disegnaStriscia(an, P.sym);
+  rias.innerHTML = ''; riassuntoK(an, n, P.sym).forEach(function (l) { rias.appendChild(h('div', { text: l })); });
+  spBox.innerHTML = ''; if (!chiuso) an.speciali.forEach(function (s) { spBox.appendChild(h('button', { class: 'eb', text: P.sym + ' = ' + fq(s.k), style: 'border-color:' + TIPOCOL[s.tipo], onclick: function () { impostaK(s.k); } })); });
+  dati.classList.toggle('veil', chiuso); coperto.classList.toggle('veil', chiuso); tabR.classList.toggle('veil', chiuso);
+  slider.disabled = kin.disabled = bK.disabled = sel.disabled = ta.disabled = bCarica.disabled = chiuso;
+  if (!soloK) {
+   pannelloDomanda(qbox, st, st.ex, esito, function () { upd(); }, function (e2, txt) { return verificaValori(txt, e2.att); });
+   if (st.ex) qbox.appendChild(h('div', { style: 'margin-top:8px' }, [h('button', { class: 'eb prim', text: 'Altra domanda', onclick: function () { nuova(st.ex.tipo); } }), h('button', { class: 'eb', text: 'Esci dalle domande', onclick: function () { st.ex = null; st.esito = null; upd(); } }), h('span', { class: 'nt', style: 'margin-left:8px', text: st.punti.tot ? 'Sessione: ' + st.punti.ok + '/' + st.punti.tot : '' })]));
+  }
+  vw.ridisegna();
+ }
+ function esito(ok) { st.punti.tot++; if (ok) st.punti.ok++; if (typeof opts.onResult === 'function') opts.onResult('atlas-b4-' + st.ex.tool + '-' + (++st.n_es), ok); }
+ function nuova(t) {
+  var e = genParametro(t); if (!e) return;
+  st.ex = e; st.esito = null; st.scelta = undefined; st.ultimaRisposta = ''; sel.value = '';
+  var k0 = e.k0; if (!k0) { do { k0 = C.Q(rnd(-3, 3)); } while (analizzaK(e.M, e.n).speciali.some(function (s) { return C.eq(s.k, k0); })); }
+  impostaSistema({ M: e.M, n: e.n, sym: e.sym }, k0); upd();
+ }
+ sel.value = 'S51a'; ta.value = ESEMPI_K[3][2]; carica(ESEMPI_K[3][2]); upd();
+}
+
 var TOOLS = [
  { id: 'gauss', title: 'Gauss passo passo (mosse sulle righe, forma ridotta, soluzioni W = p + W₀)', units: ['d4s-2', 'd4s-1', 'd4s-3', 'd5-1', 'd5-2', 'd6-4', 'd6-5'] },
+ { id: 'parametro', title: 'Sistemi con parametro k (cursore: una, nessuna o infinite soluzioni)', units: ['d4s-1', 'd4s-3', 'd5-2'] },
  { id: 'trasforma', title: 'Matrice come trasformazione (griglia, cerchio, nucleo, punti fissi in R² e R³)', units: ['d5-5', 'd5-4', 'd6-1', 'd6-2', 'd6-3'] },
  // nascosti: servono a rimettere "da rivedere" l'argomento giusto quando una domanda è sbagliata
  { id: 'gesito', title: 'Esito di un sistema', units: ['d4s-3'], nascosto: true },
  { id: 'gsol', title: 'Risolvere con Gauss', units: ['d4s-2'], nascosto: true },
  { id: 'gpart', title: 'Soluzione particolare', units: ['d6-5'], nascosto: true },
  { id: 'gomog', title: 'Sistema omogeneo', units: ['d6-4'], nascosto: true },
+ { id: 'kesito', title: 'Sistema con parametro: esito', units: ['d4s-1'], nascosto: true },
+ { id: 'kvalori', title: 'Sistema con parametro: valori speciali', units: ['d5-2'], nascosto: true },
  { id: 'tpunto', title: 'Prodotto matrice-vettore', units: ['d5-4'], nascosto: true },
  { id: 'tnome', title: 'Trasformazioni del piano', units: ['d5-5'], nascosto: true },
  { id: 'tnucleo', title: 'Nucleo', units: ['d6-4'], nascosto: true },
@@ -599,11 +966,15 @@ g.AtlasAlgB4 = {
   var a = h('div', {}), b = h('div', { style: 'margin-top:16px' });
   if (opts.tool === 'gauss') { el.appendChild(a); toolGauss(a, opts); return; }
   if (opts.tool === 'trasforma') { el.appendChild(a); toolTrasforma(a, opts); return; }
-  el.appendChild(a); el.appendChild(b); toolGauss(a, opts); toolTrasforma(b, opts);
+  if (opts.tool === 'parametro') { el.appendChild(a); toolParametro(a, opts); return; }
+  var c = h('div', { style: 'margin-top:16px' });
+  el.appendChild(a); el.appendChild(c); el.appendChild(b); toolGauss(a, opts); toolParametro(c, opts); toolTrasforma(b, opts);
  },
  _core: { parseSistema: parseSistema, testoSistema: testoSistema, applica: applica, strMossa: strMossa, forma: forma, soluzioni: soluzioni, stessoInsieme: stessoInsieme, suggerita: suggerita, descriviSol: descriviSol,
   genSistema: genSistema, genGauss: genGauss, verificaSoluzione: verificaSoluzione, verificaUguale: verificaUguale, verificaGeneratore: verificaGeneratore, verificaNumero: verificaNumero,
-  parseVoce: parseVoce, leggiMatrice: leggiMatrice, analizza: analizza, nucleoF: nucleoF, mvF: mvF, interp: interp, genTrasf: genTrasf, descriviSottospazio: descriviSottospazio, NOMI: NOMI, PRESET2: PRESET2, PRESET3: PRESET3, ESEMPI: ESEMPI, TOOLS: TOOLS }
+  parseVoce: parseVoce, leggiMatrice: leggiMatrice, analizza: analizza, nucleoF: nucleoF, mvF: mvF, interp: interp, genTrasf: genTrasf, descriviSottospazio: descriviSottospazio, NOMI: NOMI, PRESET2: PRESET2, PRESET3: PRESET3, ESEMPI: ESEMPI, TOOLS: TOOLS,
+  parsePoly: parsePoly, pstr: pstr, peval: peval, pmul: pmul, padd: padd, psub: psub, pdivmod: pdivmod, pgcd: pgcd, detP: detP, parseSistemaK: parseSistemaK, testoSistemaK: testoSistemaK,
+  rangoGenerico: rangoGenerico, radiciRazionali: radiciRazionali, sostituisci: sostituisci, esitoIn: esitoIn, analizzaK: analizzaK, riassuntoK: riassuntoK, verificaValori: verificaValori, genSistemaK: genSistemaK, genParametro: genParametro, ESEMPI_K: ESEMPI_K }
 };
 if (typeof module !== 'undefined') module.exports = g.AtlasAlgB4;
 })(typeof window !== 'undefined' ? window : globalThis);
