@@ -9,9 +9,18 @@ SITO.materia({
  esame: '2027-02-22',
  prova: '1° compitino', // nome mostrato nel conto alla rovescia
  fonte: 'Primo compitino il 22/02/2027 (settimane 1–11). Pagine "p. X" = appunti LaTeX di Edoardo (settimane 1–11); "D\'Adderio p. X" = note del prof.',
+ // parole dell'interfaccia adattate ad algebra (scelte da Edoardo il 20/12/2026); chimica usa quelle predefinite di js/app.js
+ etichette: {
+  tipi: { u: 'Argomento', q: 'Compitino (1ª parte)', p: 'Esercizio', ex: 'Compitino vero' },
+  dispensa: 'settimana', dispense: 'settimane',
+  perArgomenti: 'per settimana, in ordine',
+  perTipo: 'per tipo: compitino (1ª parte), esercizi, compitini veri',
+  studiato: 'Hai studiato questo argomento sugli appunti?'
+ },
+ timer: [['Prima parte del compitino: 5 domande in 40 minuti', 40]],
  tipi: [
   ['ra', 'Recupero attivo (a libro chiuso)'],
-  ['q', 'Domande brevi (come la prima parte del compitino)'],
+  ['q', 'Compitino (1ª parte): domande brevi'],
   ['p', 'Esercizi della settimana (schede del prof) ed esercizi degli appunti'],
   ['d', 'Dimostrazioni e domande aperte'],
   ['ex', 'Compitini ed esami veri']
