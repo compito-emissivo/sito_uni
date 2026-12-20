@@ -1,92 +1,9 @@
 /* Generato da strumenti/calendario.js: impegni di studio dal calendario (solo argomenti). Non modificare a mano. */
 window.CALENDARIO = {
- "aggiornato": "2026-12-19T15:41:15.862Z",
- "da": "2026-12-19",
- "a": "2026-12-25",
+ "aggiornato": "2026-12-20T11:01:38.161Z",
+ "da": "2026-12-20",
+ "a": "2026-12-26",
  "eventi": [
-  {
-   "d": "2026-12-19",
-   "fascia": "mattina",
-   "tipo": "Recupero attivo",
-   "materia": "chimica",
-   "titolo": "Numeri di ossidazione",
-   "testo": "A libro chiuso: le regole in ordine di priorita, un esempio con eccezione, differenza tra n.o. e carica formale. Esercizi di questo slot: D6 (p. 78) riscritta a libro chiuso con H2O. Poi 1 specie della Serie B: PCl5 o SO4 2−.",
-   "voci": [
-    "b2-RA6"
-   ],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2026-12-19",
-   "fascia": "mattina",
-   "tipo": "Teoria",
-   "materia": "chimica",
-   "titolo": "Dispense 8 + 9a (nomenclatura, bilanciamento, stechiometria)",
-   "testo": "Dispensa 8 e 8 bis (nomenclatura nome-formula e formula-nome) e dispensa 9 prima parte (leggere e bilanciare, stechiometria, limitante).",
-   "voci": [],
-   "dispense": [
-    "d8",
-    "d9"
-   ],
-   "blocchi": [
-    "b3"
-   ]
-  },
-  {
-   "d": "2026-12-19",
-   "fascia": "pomeriggio",
-   "tipo": "Esercizi",
-   "materia": "chimica",
-   "titolo": "Stechiometria e reagente limitante",
-   "testo": "Problemi nuovi di bilanciamento, moli, limitante ed eccesso residuo. Passa sempre dalle moli. Esercizi di questo slot: Q2.12 e Q2.13 (p. 83): geometria e polarità, motivando perché si scarta ogni altra alternativa.",
-   "voci": [
-    "b2-RA6",
-    "b2-Q2.12",
-    "b2-Q2.13"
-   ],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2026-12-19",
-   "fascia": "pomeriggio",
-   "tipo": "Fisica",
-   "materia": "fisica",
-   "titolo": "Rotazione e corpo rigido",
-   "testo": "Momento d'inerzia ed equazioni del corpo rigido: 2 problemi Cap. 9. Niente indizi finché non li chiedi.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2026-12-19",
-   "fascia": "sera",
-   "tipo": "Revisione",
-   "materia": "chimica",
-   "titolo": "Da rivedere (slot serale)",
-   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
-   "voci": [
-    "b1-P1.1c",
-    "b1-P1.2c",
-    "b2-Q2.15",
-    "b2-Q2.16",
-    "b2-Q2.1",
-    "b2-P2.1a",
-    "b2-RA7",
-    "b2-RA6",
-    "b2-Q2.3",
-    "b3-D3.1"
-   ],
-   "dispense": [
-    "d4"
-   ],
-   "blocchi": [
-    "b1",
-    "b2",
-    "b3"
-   ]
-  },
   {
    "d": "2026-12-20",
    "fascia": "mattina",
@@ -384,6 +301,30 @@ window.CALENDARIO = {
   },
   {
    "d": "2026-12-25",
+   "fascia": "sera",
+   "tipo": "Revisione",
+   "materia": "chimica",
+   "titolo": "Da rivedere (slot serale)",
+   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2026-12-26",
+   "fascia": "mattina",
+   "tipo": "Esercizi",
+   "materia": "chimica",
+   "titolo": "Blocco 4 (parte)",
+   "testo": "Sezione Esercizi e domande da esame del blocco 4 (pag. 157 degli appunti): i quesiti da pretest su stati e gas.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": [
+    "b4"
+   ]
+  },
+  {
+   "d": "2026-12-26",
    "fascia": "sera",
    "tipo": "Revisione",
    "materia": "chimica",
