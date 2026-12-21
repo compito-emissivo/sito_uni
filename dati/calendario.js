@@ -1,77 +1,9 @@
 /* Generato da strumenti/calendario.js: impegni di studio dal calendario (solo argomenti). Non modificare a mano. */
 window.CALENDARIO = {
- "aggiornato": "2026-12-20T11:01:38.161Z",
- "da": "2026-12-20",
- "a": "2026-12-26",
+ "aggiornato": "2026-12-21T13:26:01.056Z",
+ "da": "2026-12-21",
+ "a": "2026-12-27",
  "eventi": [
-  {
-   "d": "2026-12-20",
-   "fascia": "mattina",
-   "tipo": "Recupero attivo",
-   "materia": "chimica",
-   "titolo": "Blocco 3 (richiamo)",
-   "testo": "A libro chiuso: limitante e eccesso, ossidante e riducente dai numeri di ossidazione, differenza tra reazione completa e equilibrio. Esercizi di questo slot: Q2.14 (pp. 83–84) e Q2.4 (p. 81): geometria e somma vettoriale dei dipoli.",
-   "voci": [
-    "b2-RA6",
-    "b2-Q2.14",
-    "b2-Q2.4"
-   ],
-   "dispense": [],
-   "blocchi": [
-    "b3"
-   ]
-  },
-  {
-   "d": "2026-12-20",
-   "fascia": "mattina",
-   "tipo": "Teoria",
-   "materia": "chimica",
-   "titolo": "Dispensa 9b (redox e combustioni)",
-   "testo": "Dispensa 9 seconda parte: ossidoriduzioni, metodo diretto e semireazioni, combustioni.",
-   "voci": [],
-   "dispense": [
-    "d9"
-   ],
-   "blocchi": [
-    "b3"
-   ]
-  },
-  {
-   "d": "2026-12-20",
-   "fascia": "sera",
-   "tipo": "Esercizi",
-   "materia": "chimica",
-   "titolo": "Bilanciamento redox",
-   "testo": "2-3 redox nuove: numeri di ossidazione, semireazioni, ambiente acido o basico. Esercizi di questo slot: Q2.18 (p. 85) e 1 specie della Serie C (con doppietti di non legame sull'atomo centrale): NH3, H2O, SO2, SF4, XeF2.",
-   "voci": [
-    "b2-RA6",
-    "b2-Q2.18"
-   ],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2026-12-20",
-   "fascia": "sera",
-   "tipo": "Revisione",
-   "materia": "chimica",
-   "titolo": "Da rivedere (slot serale)",
-   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
-   "voci": [
-    "b1-Q1.1",
-    "b1-Q1.9",
-    "b1-Q1.3",
-    "b1-Q1.5",
-    "b1-Q1.8",
-    "b1-Q1.13"
-   ],
-   "dispense": [
-    "d2b"
-   ],
-   "blocchi": [
-    "b1"
-   ]
-  },
   {
    "d": "2026-12-21",
    "fascia": "mattina",
@@ -325,6 +257,68 @@ window.CALENDARIO = {
   },
   {
    "d": "2026-12-26",
+   "fascia": "sera",
+   "tipo": "Revisione",
+   "materia": "chimica",
+   "titolo": "Da rivedere (slot serale)",
+   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2026-12-27",
+   "fascia": "mattina",
+   "tipo": "Recupero attivo",
+   "materia": "chimica",
+   "titolo": "Blocco 4",
+   "testo": "A libro chiuso: van der Waals, Tc e forze intermolecolari, perche la T misura l energia cinetica media.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": [
+    "b4"
+   ]
+  },
+  {
+   "d": "2026-12-27",
+   "fascia": "mattina",
+   "tipo": "Teoria",
+   "materia": "chimica",
+   "titolo": "Dispense 14 + 15a (soluzioni, primo principio)",
+   "testo": "Dispensa 14 (concentrazioni, Raoult, proprieta colligative, pressione osmotica) e dispensa 15 prima parte (sistema, lavoro, calore, primo principio).",
+   "voci": [],
+   "dispense": [
+    "d14",
+    "d15"
+   ],
+   "blocchi": [
+    "b5"
+   ]
+  },
+  {
+   "d": "2026-12-27",
+   "fascia": "pomeriggio",
+   "tipo": "Esercizi",
+   "materia": "chimica",
+   "titolo": "Soluzioni e proprieta colligative",
+   "testo": "Problemi su molalita, frazione molare, Raoult, abbassamento crioscopico e fattore di van t Hoff.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2026-12-27",
+   "fascia": "pomeriggio",
+   "tipo": "Revisione",
+   "materia": "chimica",
+   "titolo": "Settimanale (errori + mini-pretest)",
+   "testo": "Rifai da zero, senza soluzioni, gli errori più duri ancora 'da rivedere' (mole e composizione per primi). Poi un mini-pretest misto: 10 quesiti in 20 minuti da blocchi diversi. Alla fine tira una riga: 'sicuro' / 'da rivedere' (punto preciso) + errori ricorrenti.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2026-12-27",
    "fascia": "sera",
    "tipo": "Revisione",
    "materia": "chimica",
