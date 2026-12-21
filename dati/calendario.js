@@ -1,6 +1,6 @@
 /* Generato da strumenti/calendario.js: impegni di studio dal calendario (solo argomenti). Non modificare a mano. */
 window.CALENDARIO = {
- "aggiornato": "2026-12-21T13:26:01.056Z",
+ "aggiornato": "2026-12-21T20:04:49.430Z",
  "da": "2026-12-21",
  "a": "2026-12-27",
  "eventi": [
@@ -103,6 +103,21 @@ window.CALENDARIO = {
    ],
    "blocchi": [
     "b3"
+   ]
+  },
+  {
+   "d": "2026-12-22",
+   "fascia": "mattina",
+   "tipo": "Recupero attivo",
+   "materia": "chimica",
+   "titolo": "Blocco 1 (domande rimandate)",
+   "testo": "A libro chiuso, senza appunti né soluzioni né indizi. Rispondere a voce o per iscritto, poi segnare ogni domanda \"sicura\" o \"da rivedere\".",
+   "voci": [],
+   "dispense": [
+    "d3"
+   ],
+   "blocchi": [
+    "b1"
    ]
   },
   {
