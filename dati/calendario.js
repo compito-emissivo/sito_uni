@@ -1,6 +1,6 @@
 /* Generato da strumenti/calendario.js: impegni di studio dal calendario (solo argomenti). Non modificare a mano. */
 window.CALENDARIO = {
- "aggiornato": "2026-12-22T12:55:14.106Z",
+ "aggiornato": "2026-12-22T17:51:21.043Z",
  "da": "2026-12-22",
  "a": "2026-12-28",
  "eventi": [
@@ -83,33 +83,6 @@ window.CALENDARIO = {
   },
   {
    "d": "2026-12-23",
-   "fascia": "mattina",
-   "tipo": "Teoria",
-   "materia": "chimica",
-   "titolo": "Dispense 12 + 13 (teoria cinetica, gas reali)",
-   "testo": "Dispensa 12 (modello cinetico, velocita quadratica media, Graham, Maxwell) e dispensa 13 (fattore z, van der Waals, liquefazione, punto critico, tensione di vapore).",
-   "voci": [],
-   "dispense": [
-    "d12",
-    "d13"
-   ],
-   "blocchi": [
-    "b4"
-   ]
-  },
-  {
-   "d": "2026-12-23",
-   "fascia": "pomeriggio",
-   "tipo": "Esercizi",
-   "materia": "chimica",
-   "titolo": "Conversioni e gas misti",
-   "testo": "Problemi con dati in unita miste (mL, mmHg, gradi C) e pressioni parziali.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2026-12-23",
    "fascia": "pomeriggio",
    "tipo": "Fisica",
    "materia": "fisica",
@@ -152,6 +125,33 @@ window.CALENDARIO = {
    "materia": "chimica",
    "titolo": "Da rivedere (slot serale)",
    "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2026-12-26",
+   "fascia": "mattina",
+   "tipo": "Teoria",
+   "materia": "chimica",
+   "titolo": "Dispense 12 + 13 (teoria cinetica, gas reali)",
+   "testo": "Dispensa 12 (modello cinetico, velocita quadratica media, Graham, Maxwell) e dispensa 13 (fattore z, van der Waals, liquefazione, punto critico, tensione di vapore).",
+   "voci": [],
+   "dispense": [
+    "d12",
+    "d13"
+   ],
+   "blocchi": [
+    "b4"
+   ]
+  },
+  {
+   "d": "2026-12-26",
+   "fascia": "mattina",
+   "tipo": "Esercizi",
+   "materia": "chimica",
+   "titolo": "Conversioni e gas misti",
+   "testo": "Problemi con dati in unita miste (mL, mmHg, gradi C) e pressioni parziali.",
    "voci": [],
    "dispense": [],
    "blocchi": []
