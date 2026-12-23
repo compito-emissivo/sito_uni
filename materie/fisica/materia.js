@@ -7,6 +7,7 @@
 SITO.materia({
  id: 'fisica',
  nome: 'Fisica generale I',
+ breve: 'Fisica',
  icona: '🍎',
  esame: '2027-02-12',
  prova: '1° compitino',

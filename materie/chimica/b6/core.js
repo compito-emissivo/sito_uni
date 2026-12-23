@@ -128,11 +128,11 @@ function metodoAcidoForte(C) {
  return { h: h, approx: false, passi: passi };
 }
 function metodoDebole(C, K) {      // vale per acido (K = Ka, x = [H3O+]) e base (K = Kb, x = [OH-])
- var x = Math.sqrt(K * C), ok = 50 * x <= C, passi = ['x ≈ √(K·C) = ' + x.toExponential(3)];
- if (ok) { passi.push('verifica: 50·x = ' + (50 * x).toExponential(2) + ' ≤ C: approssimazione accettata'); return { x: x, approx: true, passi: passi }; }
- passi.push('verifica: 50·x = ' + (50 * x).toExponential(2) + ' > C: approssimazione NON accettabile');
+ var x = Math.sqrt(K * C), ok = 50 * x <= C, passi = ['x ≈ √(K·C) = ' + num(x, 4)];
+ if (ok) { passi.push('verifica: 50·x = ' + num(50 * x, 3) + ' ≤ C: approssimazione accettata'); return { x: x, approx: true, passi: passi }; }
+ passi.push('verifica: 50·x = ' + num(50 * x, 3) + ' > C: approssimazione NON accettabile');
  x = (-K + Math.sqrt(K * K + 4 * K * C)) / 2;
- passi.push('equazione completa K = x²/(C − x): x = (−K + √(K² + 4KC))/2 = ' + x.toExponential(3));
+ passi.push('equazione completa K = x²/(C − x): x = (−K + √(K² + 4KC))/2 = ' + num(x, 4));
  return { x: x, approx: false, passi: passi };
 }
 
@@ -246,11 +246,11 @@ function num(x, cifre) {             // cifre significative; notazione scientifi
  var ax = Math.abs(x);
  if (ax >= 1e-3 && ax < 1e5) {
   var dec = Math.max(0, cifre - 1 - Math.floor(Math.log10(ax)));
-  return x.toFixed(dec).replace('.', ',');
+  return x.toFixed(dec).replace('.', ',').replace('-', '−');
  }
  var e = Math.floor(Math.log10(ax)), m = x / Math.pow(10, e);
  if (Math.abs(parseFloat(m.toFixed(cifre - 1))) >= 10) { e++; m /= 10; }
- return m.toFixed(cifre - 1).replace('.', ',') + '·10' + String(e).split('').map(function (c) { return SUP[c]; }).join('');
+ return m.toFixed(cifre - 1).replace('.', ',').replace('-', '−') + '·10' + String(e).split('').map(function (c) { return SUP[c]; }).join('');
 }
 
 g.B6CORE = {

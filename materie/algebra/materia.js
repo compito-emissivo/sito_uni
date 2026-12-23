@@ -5,6 +5,7 @@
 SITO.materia({
  id: 'algebra',
  nome: 'Algebra lineare',
+ breve: 'Algebra', // barra in basso sul telefono
  icona: '🧮',
  esame: '2027-02-22',
  prova: '1° compitino', // nome mostrato nel conto alla rovescia

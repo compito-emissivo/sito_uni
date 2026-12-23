@@ -69,7 +69,7 @@ function primoPoly(txt) { return leggi(txt.split(/[:;]/)[0].replace(/^GCD = /, '
  var d = mcd(leggi(c[1]), leggi(c[2])), altri = Qz[c[0]].o.map(function (o, k) { return k === A(c[0]) ? true : !eq(primoPoly(opz(c[0], k)), d); });
  t(c[0] + ': GCD(' + c[1] + ', ' + c[2] + ') calcolato qui = opzione giusta, le altre diverse', eq(primoPoly(giusta(c[0])), d) && altri.every(Boolean), giusta(c[0]));
 });
-t('compitino: le risposte coincidono con le soluzioni del prof (x + 4, x − 4, 1)', /^x \+ 4/.test(giusta('ex-P1-20260218v1-1')) && /^x − 4/.test(giusta('ex-P1-20260218v2-1')) && /^1:/.test(giusta('ex-P1-20260218v3-1')));
+t('compitino: le risposte coincidono con le soluzioni del prof (x + 4, x − 4, 1)', /^x \+ 4/.test(giusta('ex-P1-20260218v1-1')) && /^x − 4/.test(giusta('ex-P1-20260218v2-1')) && /^1$/.test(giusta('ex-P1-20260218v3-1')));
 
 /* resti */
 function resto(f, g) { return divmod(leggi(f), leggi(g)).r; }

@@ -17,10 +17,31 @@ SITO.materia = function (m) {
 SITO.blocco = function (b) {
  var m = SITO.byMateria[b.materia];
  if (!m) throw new Error('blocco ' + b.id + ': materia sconosciuta ' + b.materia + ' (caricare prima materia.js)');
- b.quesiti = b.quesiti || {}; b.testi = b.testi || {}; b.voci = b.voci || []; b.dispense = b.dispense || [];
+ b.quesiti = b.quesiti || {}; b.testi = b.testi || {}; b.voci = b.voci || []; b.dispense = b.dispense || []; b.risposte = b.risposte || {};
  m.blocchi.push(b);
  m.blocchi.sort(function (x, y) { return x.n - y.n; });
  return b;
+};
+
+/* Risposte svolte delle domande aperte e spiegazioni dei quiz: file risposte.js del blocco, caricato dopo dati.js.
+ * testi = { id voce: testo }, a capo con \n. Per una domanda aperta la risposta resta coperta finché non la si apre. */
+SITO.risposte = function (materia, blocco, testi) {
+ var b = ((SITO.byMateria[materia] || {}).blocchi || []).filter(function (x) { return x.id === blocco; })[0];
+ if (!b) throw new Error('risposte: blocco sconosciuto ' + materia + '/' + blocco + ' (caricare prima dati.js)');
+ for (var id in testi) {
+  if (b.risposte[id]) throw new Error('risposta doppia: ' + materia + '/' + id);
+  b.risposte[id] = testi[id];
+ }
+};
+
+/* Svolgimenti calcolati dai laboratori: elenco di { voci: [id, ...], passi: [testo con <b>, ...] }.
+ * Lo svolgimento vale per l'intero problema: va a tutte le lettere (P4.3a, P4.3b, ...) che non hanno già una risposta propria. */
+SITO.risposteProblemi = function (materia, blocco, elenco) {
+ var b = SITO.byMateria[materia].blocchi.filter(function (x) { return x.id === blocco; })[0], radice = function (id) { return id.replace(/(\d)[a-z]$/, '$1'); };
+ elenco.forEach(function (p) {
+  var t = p.passi.map(function (x) { return x.replace(/<\/?b>/g, ''); }).join('\n'), rad = p.voci.map(radice);
+  b.voci.forEach(function (v) { if (b.testi[v.id] && !b.risposte[v.id] && rad.indexOf(radice(v.id)) >= 0) b.risposte[v.id] = t; });
+ });
 };
 
 /* Chiave globale di una voce nel tracker: "<materia>/<id>". Gli id delle unità sono "<blocco>-u-<unita>". */
@@ -62,6 +83,7 @@ SITO.controlla = function () {
     if (q.a === null && !q.f) err.push(m.id + '/' + id + ': correzione disattivata senza motivo');
    });
    Object.keys(b.testi).forEach(function (id) { if (!seen[id]) err.push(m.id + '/' + id + ': testo senza voce'); });
+   Object.keys(b.risposte).forEach(function (id) { if (!b.testi[id] && !b.quesiti[id]) err.push(m.id + '/' + id + ': risposta senza domanda'); });
   });
  });
  return err;

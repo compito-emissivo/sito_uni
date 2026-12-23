@@ -194,3 +194,10 @@ details[open]>summary .apri i{transform:rotate(90deg)}
  .dentro{margin-left:2px;padding-left:8px}
 }
 [id^=atlas]{scroll-margin-top:130px}@media (max-width:700px){[id^=atlas]{scroll-margin-top:10px}}
+/* spiegazione dopo un quiz e risposta svolta delle domande aperte */
+.spiega{border-left:3px solid var(--ac);background:var(--card);border-radius:0 8px 8px 0;padding:9px 12px;margin-top:8px;font-size:14px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+.spiega b:first-child{display:block;color:var(--hd);font-size:12px;letter-spacing:.03em;margin-bottom:2px}
+.sol{margin-top:10px}
+.sol>summary{display:inline-block;cursor:pointer;color:var(--hd);border:1px solid var(--bd);border-radius:8px;padding:6px 12px;font-size:14px;list-style:none}
+.sol>summary::-webkit-details-marker{display:none}
+.sol[open]>summary{color:var(--mu)}
