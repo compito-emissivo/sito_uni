@@ -130,7 +130,7 @@ function genAnello(tipo) {
   var o = U.opzioniNum(w0, [Math.sqrt(GR * R), Math.sqrt(2 * GR / R), GR / R, Math.sqrt(GR / (2 * R))], 'rad/s');
   e.par = { R: R, w: Math.round(w0 * 10) / 10 }; e.opz = o.opz; e.ok = o.ok; e.atteso = w0;
   e.testo = 'Una perlina scorre senza attrito su una guida circolare di raggio ' + f3(R) + ' m che ruota attorno al diametro verticale. Sopra quale velocità angolare il punto più basso smette di essere un equilibrio stabile?';
-  e.sol = 'Vicino al fondo la forza tangente è −mR θ(g − ω²R): richiama finché ω² < g/R. Quindi ω₀ = √(g/R) = ' + f3(w0) + ' rad/s; oltre compaiono i due equilibri laterali.';
+  e.sol = 'Vicino al fondo la forza tangente è −m θ(g − ω²R): richiama finché ω² < g/R. Quindi ω₀ = √(g/R) = ' + f3(w0) + ' rad/s; oltre compaiono i due equilibri laterali.';
  } else {
   var w = w0 * (1.1 + U.rnd(0, 20) / 10), a = Math.acos(GR / (w * w * R)) / RAD;
   e.par = { R: R, w: Math.round(w * 100) / 100 }; w = e.par.w; a = Math.acos(GR / (w * w * R)) / RAD;
