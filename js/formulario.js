@@ -3,6 +3,7 @@
  * Rotte: #formule (ultima materia scelta), #formule/<materia>, #formule/<materia>/<id>, e la vecchia #formule/<id>.
  * Dimensione 'txt' (v[6] = esempio nel campo, v[7] = true se facoltativo): campo di testo libero (frazioni, vettori, matrici, polinomi) passato così com'è a F.fn; le uscite di fn
  * possono avere come valore una stringa già scritta (calcolo esatto fatto dai dati della materia).
+ * Campi facoltativi: der = "Da dove viene" (HTML), fig = disegno (SVG in linea), mostrati da corpoHTML.
  * Funzioni pure (unità, conversioni, calcolo, formattazione) esposte in window.Formulario._core e verificate in tests/formulario_test.js.
  * La vista è chiamata da js/app.js: Formulario.html(route, ctx) restituisce l'HTML, ctx.row(voce) disegna un esercizio del sito. */
 (function (g) {
@@ -43,6 +44,14 @@ var UNITA = {
  dip: { 'C·m': 1, D: 3.33564e-30 },
  avdw: { 'L²·atm/mol²': ATM * 1e-6, 'Pa·m⁶/mol²': 1 },
  bvdw: { 'L/mol': 1e-3, 'm³/mol': 1 },
+ /* meccanica (fisica) */
+ mk: { kg: 1, g: 1e-3, t: 1e3 },
+ vm: { 'm/s': 1, 'km/h': 1 / 3.6, 'km/s': 1e3 }, kmh: { 'km/h': 1 }, acc: { 'm/s²': 1 },
+ ang: { '°': Math.PI / 180, rad: 1 }, w: { 'rad/s': 1, 'giri/min': Math.PI / 30, 'giri/s': 2 * Math.PI }, alfa: { 'rad/s²': 1 },
+ Fz: { N: 1, kN: 1e3 }, tau: { 'N·m': 1 }, In: { 'kg·m²': 1 }, imp: { 'N·s': 1 },
+ En: { J: 1, kJ: 1e3, kWh: 3.6e6 }, Pw: { W: 1, kW: 1e3, MW: 1e6, CV: 735.49875 },
+ km: { 'N/m': 1, 'N/cm': 100 }, kgs: { 'kg/s': 1 }, kgm: { 'kg/m': 1, 'g/cm': 0.1 }, s1: { '1/s': 1 }, jerk: { 'm/s³': 1 },
+ area: { 'm²': 1, 'cm²': 1e-4 }, dens: { 'kg/m³': 1, 'g/cm³': 1e3 },
  txt: { '': 1 }
 };
 function tab(d) { return UNITA[d]; }
@@ -188,13 +197,14 @@ var CSS = '.fx-f{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",
  '.fx-sum{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.fx-sum b{color:var(--hd)}.fx-t{font-size:12px;padding:1px 7px;border-radius:999px;border:1px solid var(--bd);color:var(--mu)}' +
  '.fx-body{margin:8px 0 4px 6px;border-left:3px solid var(--bd);padding-left:12px}.fx-k{color:var(--mu);font-size:13px;text-transform:uppercase;letter-spacing:.4px;margin:10px 0 2px}' +
  '.fx-calc{background:#0f1730;border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:6px}.fx-calc table{border-collapse:collapse;width:100%}.fx-calc td{padding:3px 4px;vertical-align:middle}' +
- '.fx-calc input[type=text]{width:9.5em}.fx-calc input.fx-inc{border-color:var(--ok);color:var(--ok);font-weight:600}.fx-calc select{max-width:11em}' +
+ '.fx-calc input[type=text]{width:9.5em}.fx-calc input.fx-inc{border-color:var(--ok);color:var(--ok);font-weight:600}.fx-calc select{max-width:11em}.fx-calc select.fx-opz{max-width:22em}' +
  '.fx-res{margin-top:8px}.fx-res div{padding:2px 0}.fx-res .fx-main{font-size:17px;color:var(--ok);font-weight:600}.fx-err{color:var(--rv);font-size:14px}' +
  '.fx-hid{filter:blur(7px);user-select:none;cursor:pointer}.fx-cost td{padding:4px 8px;border-top:1px solid var(--bd);vertical-align:top}' +
  '.fx-cerca{flex:1;min-width:220px}details.fx{scroll-margin-top:150px}.fx-calc input.fx-txt{width:min(22em,100%)}.fx-res .fx-s{white-space:pre-wrap}.fx-res .fx-m{display:inline-block;vertical-align:top;white-space:pre;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.35}' +
+ '.fx-fig svg{display:block;width:100%;max-width:340px;height:auto;margin:8px 0;background:var(--bg);border:1px solid var(--bd);border-radius:10px}.fx-in{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Georgia,serif;font-size:1.06em}.fx-der{line-height:1.75}' +
  '.fx-mat{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.fx-mat button{cursor:pointer;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;padding:8px 14px;font-size:16px}.fx-mat button.on{border-color:var(--ac);background:#1a2a55;font-weight:600}' +
  'details.fx-cart>summary{cursor:pointer;list-style:none}details.fx-cart>summary::-webkit-details-marker{display:none}details.fx-cart>summary h2{display:inline;margin:0}details.fx-cart>summary .fx-fr2{color:var(--mu);margin-right:6px}details.fx-cart[open]>summary{margin-bottom:8px}' +
- '@media (max-width:700px){.fx-calc{padding:8px 6px}.fx-calc td{padding:3px 2px}.fx-calc td .pg{display:none}.fx-calc input[type=text]{width:6em}.fx-calc input.fx-txt{width:12em}.fx-calc select{max-width:5.5em}.fx-body{padding-left:8px}}';
+ '@media (max-width:700px){.fx-calc{padding:8px 6px}.fx-calc td{padding:3px 2px}.fx-calc td .pg{display:none}.fx-calc input[type=text]{width:6em}.fx-calc input.fx-txt{width:12em}.fx-calc select{max-width:5.5em}.fx-calc select.fx-opz{max-width:min(12.4em,46vw)}.fx-body{padding-left:8px}}';
 
 function voceHTML(F, ctx) {
  var L = (F.voci || []).map(function (id) { return ctx.voce(ST.mat, id); }).filter(Boolean);
@@ -203,12 +213,12 @@ function voceHTML(F, ctx) {
 }
 function campo(F, s, v) {
  var k = v[0], inc = s.inc === k, opz = v[5];
- var inp = opz ? '<select onchange="Formulario.inp(\'' + F.id + '\',\'' + k + '\',this.value)">' + opz.map(function (o) { return '<option value="' + o[0] + '"' + (String(o[0]) === String(s.val[k]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'
+ var inp = opz ? '<select class="fx-opz" onchange="Formulario.inp(\'' + F.id + '\',\'' + k + '\',this.value)">' + opz.map(function (o) { return '<option value="' + o[0] + '"' + (String(o[0]) === String(s.val[k]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'
   : '<input type="text" inputmode="' + (v[3] === 'txt' ? 'text' : 'decimal') + '" id="fx-' + F.id + '-' + k + '" class="' + (inc ? 'fx-inc' : v[3] === 'txt' ? 'fx-txt' : '') + '" value="' + esc(s.val[k]) + '"' + (v[6] ? ' placeholder="' + esc(v[6]) + '"' : '') + (inc ? ' readonly' : '') + ' oninput="Formulario.inp(\'' + F.id + '\',\'' + k + '\',this.value)">';
  var us = unitaDi(v[3], v[4]);
  var sel = us.length > 1 ? '<select onchange="Formulario.un(\'' + F.id + '\',\'' + k + '\',this.value)">' + us.map(function (u) { return '<option' + (u === s.un[k] ? ' selected' : '') + '>' + esc(u) + '</option>'; }).join('') + '</select>' : '<span class="pg">' + esc(us[0]) + '</span>';
  var radio = F.eq ? (F.eq[k] ? '<input type="radio" name="fx-inc-' + F.id + '" title="Calcola questa grandezza"' + (inc ? ' checked' : '') + ' onchange="Formulario.inc(\'' + F.id + '\',\'' + k + '\')">' : '') : '';
- return '<tr><td>' + radio + '</td><td class="fx-f" style="font-size:16px;line-height:1.3">' + v[1] + '</td><td class="pg">' + esc(v[2]) + '</td><td>' + inp + '</td><td>' + (opz ? '' : sel) + '</td></tr>';
+ return '<tr><td>' + radio + '</td><td class="fx-f" style="font-size:16px;line-height:1.3">' + v[1] + '</td><td class="pg">' + esc(v[2]) + (opz ? '</td><td colspan="2">' + inp : '</td><td>' + inp + '</td><td>' + sel) + '</td></tr>';
 }
 function calcHTML(F) {
  if (!F.eq && !F.fn && !F.reaz) return '';
@@ -267,6 +277,8 @@ function corpoHTML(F, ctx) {
  var D = FD(), bl = 'b' + F.b, dk = '#m/' + ST.mat + '/' + bl + '/disp';
  var h = '<div class="fx-body">';
  h += '<div class="fx-k">Quando vale</div><div>' + F.cond + '</div>';
+ if (F.fig) h += '<div class="fx-fig">' + F.fig + '</div>';
+ if (F.der) h += '<div class="fx-k">Da dove viene</div><div class="fx-der">' + F.der + '</div>';
  if (F.nota) h += '<div class="warn">⚠ ' + F.nota + '</div>';
  h += '<div class="pg" style="margin-top:6px">Fonte: appunti ' + esc(F.fonte) + (F.int ? ' · <span title="' + esc(D.intTitolo || 'Non scritta così nelle slide: aggiunta negli appunti') + '">' + esc(D.intNome || 'integrazione') + '</span>' : '') + ' · <a href="' + dk + '">teoria del Blocco ' + F.b + '</a></div>';
  h += calcHTML(F);
