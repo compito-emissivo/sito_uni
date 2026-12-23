@@ -32,7 +32,22 @@ var P = [
  { id: 'staffa', nome: 'Staffa doppia con lamatura', liv: 3, dim: [75, 50, 50], fa: function () { return m(u(b(0, 0, 0, 75, 50, 10), b(0, 0, 10, 10, 50, 40), b(65, 0, 10, 10, 50, 20)), foroZ(35, 25, -1, 5, 12), foroZ(35, 25, 5, 10, 6), foroX(-1, 25, 35, 10, 12), b(64, 20, 20, 12, 10, 11)); } },
  { id: 'crociera', nome: 'Blocco con fori incrociati uguali', liv: 3, dim: [50, 50, 50], fa: function () { return m(b(0, 0, 0, 50, 50, 50), foroX(-1, 25, 25, 10, 52), foroZ(25, 25, -1, 10, 52)); } }
 ];
-P.forEach(function (p) { var c = null; Object.defineProperty(p, 'solido', { enumerable: true, get: function () { return c || (c = p.fa()); } }); });
+/* pezzi da sezionare: sez = piani di taglio visti di fronte (vedi DisSolidi.vista: [x da, x a, profondità y]); se = pezzo senza le nervature,
+ * che tagliate per il lungo non si tratteggiano; modo: 'unico' | 'paralleli' | 'semi' */
+var PS = [
+ { id: 's-foro', nome: 'Blocco con foro passante', liv: 1, dim: [50, 40, 30], sez: [[null, null, 20]], fa: function () { return m(b(0, 0, 0, 50, 40, 30), foroZ(25, 20, -1, 10, 32)); } },
+ { id: 's-lamato', nome: 'Blocco con foro lamato', liv: 1, dim: [60, 40, 40], sez: [[null, null, 20]], fa: function () { return m(b(0, 0, 0, 60, 40, 40), foroZ(30, 20, -1, 5, 42), foroZ(30, 20, 25, 15, 16)); } },
+ { id: 's-cava', nome: 'Blocco con cava dal fronte e foro', liv: 1, dim: [70, 50, 40], sez: [[null, null, 25]], fa: function () { return m(b(0, 0, 0, 70, 50, 40), b(40, -1, 20, 31, 41, 21), foroZ(20, 25, 10, 10, 31)); } },
+ { id: 's-scatola', nome: 'Scatola con foro sul fondo e sulla parete', liv: 2, dim: [70, 50, 40], sez: [[null, null, 25]], fa: function () { return m(b(0, 0, 0, 70, 50, 40), b(5, 5, 10, 60, 40, 31), foroZ(45, 25, -1, 5, 12), foroY(20, 44, 25, 5, 7)); } },
+ { id: 's-flangia', nome: 'Boccola flangiata con due fori', liv: 2, dim: [60, 60, 40], sez: [[null, null, 30]], fa: function () { return m(u(foroZ(30, 30, 0, 30, 10), foroZ(30, 30, 10, 10, 30)), foroZ(30, 30, -1, 5, 42), foroZ(10, 30, -1, 5, 12), foroZ(50, 30, -1, 5, 12)); } },
+ { id: 's-gola', nome: 'Manicotto con gola interna', liv: 2, dim: [60, 60, 50], sez: [[null, null, 30]], fa: function () { return m(foroZ(30, 30, 0, 30, 50), foroZ(30, 30, -1, 10, 52), foroZ(30, 30, 15, 20, 20)); } },
+ { id: 's-paralleli', nome: 'Piastra con fori sfalsati (piani paralleli)', liv: 2, dim: [80, 50, 25], sez: [[null, 40, 15], [40, null, 35]], modo: 'paralleli', fa: function () { return m(b(0, 0, 0, 80, 50, 25), foroZ(20, 15, -1, 5, 27), foroZ(60, 35, -1, 5, 27), foroZ(60, 35, 10, 10, 16)); } },
+ { id: 's-semi', nome: 'Mozzo flangiato in semisezione', liv: 3, dim: [80, 80, 50], sez: [[40, null, 40]], modo: 'semi', fa: function () { return m(u(foroZ(40, 40, 0, 40, 15), foroZ(40, 40, 15, 20, 35)), foroZ(40, 40, -1, 10, 52), foroZ(40, 40, 35, 15, 16)); } },
+ { id: 's-nervatura', nome: 'Mensola con nervatura', liv: 3, dim: [70, 50, 60], sez: [[null, null, 25]], fa: function () { return m(u(b(0, 0, 0, 70, 50, 10), b(0, 0, 10, 10, 50, 50), S.prisma([[10, 10], [50, 10], [10, 50]], 'y', 20, 30)), foroZ(60, 25, -1, 5, 12)); }, se: function () { return m(u(b(0, 0, 0, 70, 50, 10), b(0, 0, 10, 10, 50, 50)), foroZ(60, 25, -1, 5, 12)); } },
+ { id: 's-mozzo', nome: 'Mozzo con due nervature', liv: 3, dim: [90, 50, 50], sez: [[null, null, 25]], fa: function () { return m(u(b(0, 0, 0, 90, 50, 10), foroZ(45, 25, 10, 15, 40), S.prisma([[10, 10], [35, 10], [35, 35]], 'y', 20, 30), S.prisma([[80, 10], [55, 10], [55, 35]], 'y', 20, 30)), foroZ(45, 25, -1, 10, 52)); }, se: function () { return m(u(b(0, 0, 0, 90, 50, 10), foroZ(45, 25, 10, 15, 40)), foroZ(45, 25, -1, 10, 52)); } },
+ { id: 's-tre', nome: 'Corpo con tre piani paralleli', liv: 3, dim: [100, 60, 30], sez: [[null, 35, 15], [35, 65, 30], [65, null, 45]], modo: 'paralleli', fa: function () { return m(b(0, 0, 0, 100, 60, 30), foroZ(20, 15, -1, 5, 32), foroZ(50, 30, 10, 10, 21), foroZ(80, 45, -1, 5, 32), foroZ(80, 45, 20, 10, 11)); } }
+];
+P.concat(PS).forEach(function (p) { var n = null; if (p.se) Object.defineProperty(p, 'senzaNervature', { get: function () { return n || (n = p.se()); } }); var c = null; Object.defineProperty(p, 'solido', { enumerable: true, get: function () { return c || (c = p.fa()); } }); });
 
 /* generatore riproducibile (mulberry32) */
 function caso(seme) { var a = seme >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -62,8 +77,22 @@ function casuale(seme, liv) {
  }
  return { id: 'caso-' + liv + '-' + seme, nome: 'Pezzo n. ' + seme, liv: liv, dim: [W, D, H], solido: m.apply(null, [corpo].concat(tagli)), seme: seme };
 }
-function trova(id) { var c = /^caso-(\d)-(\d+)$/.exec(id); if (c) return casuale(+c[2], +c[1]); return P.filter(function (p) { return p.id === id; })[0]; }
+/* pezzo da sezionare sempre nuovo: corpo (blocco o cilindro a gradini) con lavorazioni sul piano di mezzeria */
+function casualeSez(seme, liv) {
+ var R = caso(seme * 6007 + liv), p5 = function (a, z) { return a + 5 * Math.floor(R() * ((z - a) / 5 + 1)); }, tondo = R() < 0.5, H = p5(30, 50), W, D, corpo, t = [], c, h0 = H, r1;
+ if (tondo) { r1 = p5(25, 35); W = D = 2 * r1; c = r1; if (liv > 1) { var r2 = p5(15, r1 - 5); h0 = p5(10, 20); corpo = u(foroZ(c, c, 0, r1, h0), foroZ(c, c, h0, r2, H - h0)); r1 = r2; } else corpo = foroZ(c, c, 0, r1, H); }
+ else { W = p5(60, 90); if (W % 10) W -= 5; D = 40; c = W / 2; corpo = b(0, 0, 0, W, D, H); r1 = 20; if (liv > 1) { h0 = p5(10, 20); var a = p5(10, 15); corpo = u(b(0, 0, 0, W, D, h0), b(a, 0, h0, W - 2 * a, D, H - h0)); } }
+ var y = D / 2, rf = r1 > 15 && R() < 0.5 ? 10 : 5, tipo = Math.floor(R() * 3);
+ if (tipo === 0) t.push(foroZ(c, y, -1, rf, H + 2)); // passante
+ else if (tipo === 1) { t.push(foroZ(c, y, -1, 5, H + 2), foroZ(c, y, H - p5(10, 15), 10, 20)); } // lamato
+ else t.push(foroZ(c, y, 10, rf, H)); // cieco
+ if (tipo === 0 && liv > 1 && r1 >= rf + 10) t.push(foroZ(c, y, 10, rf + 5, 10)); // gola interna
+ if (!tondo) { var x = p5(10, 15); if (liv === 1 && c - 10 - x - 5 >= 5) t.push(foroZ(x, y, -1, 5, H + 2)); }
+ if (liv > 2) t.push(b(-1, y - 5, -1, W + 2, 10, 6));
+ return { id: 'csez-' + liv + '-' + seme, nome: 'Pezzo n. ' + seme, liv: liv, dim: [W, D, H], sez: [[tondo && liv > 2 && seme % 2 ? c : null, null, y]], modo: tondo && liv > 2 && seme % 2 ? 'semi' : 'unico', solido: m.apply(null, [corpo].concat(t)), seme: seme };
+}
+function trova(id) { var z = /^csez-(\d)-(\d+)$/.exec(id); if (z) return casualeSez(+z[2], +z[1]); var c = /^caso-(\d)-(\d+)$/.exec(id); if (c) return casuale(+c[2], +c[1]); return P.concat(PS).filter(function (p) { return p.id === id; })[0]; }
 
-g.DisPezzi = { tutti: P, trova: trova, casuale: casuale, caso: caso };
+g.DisPezzi = { tutti: P, sezioni: PS, casualeSez: casualeSez, trova: trova, casuale: casuale, caso: caso };
 if (typeof module !== 'undefined') module.exports = g.DisPezzi;
 })(typeof window !== 'undefined' ? window : globalThis);
