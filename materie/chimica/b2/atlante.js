@@ -207,7 +207,7 @@ function toolVsepr(el, opts) {
   if (I) r = r.concat([['Notazione', I.ax], ['Geometria dei domini', I.geoE], ['Geometria molecolare', '<b style="color:var(--tx)">' + I.geoM + '</b>'], ['Angoli', I.ang], ['Ibridazione prevista', I.hyb]]);
   if (m) {
    var L = lewis(m), pol = m[2] ? 'ione: non si valuta' : (polare(m) ? 'polare' : 'apolare');
-   r.push(['Elettroni di valenza', L.ve], ['Carica formale del centrale', (L.fcC > 0 ? '+' : '') + L.fcC], ['Elettroni attorno al centrale', L.elettroniCentrale + (L.elettroniCentrale > 8 ? ' (guscio espanso)' : L.elettroniCentrale < 8 ? ' (ottetto incompleto)' : '')], ['Polarità', pol]);
+   r.push(['Elettroni di valenza', L.ve], ['Carica formale del centrale', (L.fcC > 0 ? '+' : '') + String(L.fcC).replace('-', '−')], ['Elettroni attorno al centrale', L.elettroniCentrale + (L.elettroniCentrale > 8 ? ' (guscio espanso)' : L.elettroniCentrale < 8 ? ' (ottetto incompleto)' : '')], ['Polarità', pol]);
    note.textContent = m[5] ? 'Nota: ' + m[5] + '.' : '';
   } else note.textContent = 'Scegli una molecola dal menu oppure costruiscine una: aggiungi legami e doppietti e guarda come cambia la forma.';
   kv.innerHTML = r.map(function (x) { return '<b>' + x[0] + '</b><span>' + x[1] + '</span>'; }).join('');

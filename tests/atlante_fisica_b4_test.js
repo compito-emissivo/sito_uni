@@ -103,7 +103,7 @@ var buonoA = true, infoA = '';
  var An = C.anello({ R: q[0], w: q[1] }), Z = zeri(q[0], q[1]);
  var norm = function (x) { return Math.abs(Math.abs(x) - PI) < 1e-6 ? PI : x; };
  var lab = An.eq.map(function (e) { return { th: norm(e.th), stabile: e.stabile }; }).sort(function (a, b) { return a.th - b.th; }), qui = Z.eq.map(function (e) { return { th: norm(e.th), stabile: e.stabile }; }).sort(function (a, b) { return a.th - b.th; });
- var c1 = lab.length === qui.length && lab.every(function (e, j) { return Math.abs(e.th - qui[j].th) < 1e-6 && e.stabile === qui[j].stabile; }) && [0.3, 1, 2.5].every(function (th) { return vicino(An.ft(th), Z.f(th) * q[0], 1e-9); });
+ var c1 = lab.length === qui.length && lab.every(function (e, j) { return Math.abs(e.th - qui[j].th) < 1e-6 && e.stabile === qui[j].stabile; }) && [0.3, 1, 2.5].every(function (th) { return vicino(An.ft(th), Z.f(th), 1e-9); });
  if (!c1) { buonoA = false; infoA = q.join(',') + ' ' + JSON.stringify(lab) + ' vs ' + JSON.stringify(qui); }
 });
 t('guida rotante: equilibri, stabilità e forza tangente = calcolo su griglia', buonoA, infoA || undefined);

@@ -40,6 +40,9 @@ function genUrto1(tipo) {
  return e;
 }
 
+/* animazione: posizioni (m) delle facce che si toccano, con l'urto in t = 1 s nell'origine; restituisce [x1, x2, xCM relativo ai corpi puntiformi] */
+function posUrto1(p, t) { var R = urto1(p), d = t - 1; if (!R.urtano) return [p.v1 * t, 4 + p.v2 * t]; return d < 0 ? [p.v1 * d, p.v2 * d] : [R.v1f * d, R.v2f * d]; }
+
 /* ================= urto elastico in 2D ================= */
 /* p = {m1, m2 (kg), v (m/s, m1 lungo x, m2 fermo), chi (° di deviazione nel CM)} */
 function urto2(p) {
@@ -47,6 +50,12 @@ function urto2(p) {
  var v1 = [vcm + u1 * c, u1 * s], v2 = [vcm * (1 - c), -vcm * s];
  var th1 = Math.atan2(v1[1], v1[0]), th2 = Math.atan2(v2[1], v2[0]);
  return { vcm: vcm, u1: u1, v1: v1, v2: v2, th1: th1, th2: th2, s1: Math.hypot(v1[0], v1[1]), s2: Math.hypot(v2[0], v2[1]), thMax: p.m1 > p.m2 ? Math.asin(p.m2 / p.m1) : PI };
+}
+/* urto visto dall'alto fra due dischi lisci di raggi r1, r2: il bersaglio (nell'origine) parte lungo la congiungente dei centri, cioè lungo v₂′; urto in t = 1.
+ * Restituisce [centro 1, centro 2] all'istante t. Il parametro d'urto è b = (r1 + r2) cos(χ/2). */
+function posUrto2(p, r1, r2, t) {
+ var R = urto2(p), n = R.s2 > 1e-9 ? [R.v2[0] / R.s2, R.v2[1] / R.s2] : [0, -1], c1 = [-(r1 + r2) * n[0], -(r1 + r2) * n[1]], d = t - 1;
+ return d < 0 ? [[c1[0] + p.v * d, c1[1]], [0, 0]] : [[c1[0] + R.v1[0] * d, c1[1] + R.v1[1] * d], [R.v2[0] * d, R.v2[1] * d]];
 }
 function genUrto2(tipo) {
  var e = { tipo: tipo, tool: tipo }, v = U.rnd(2, 20), m1, m2, P, R;
@@ -137,13 +146,14 @@ genUrto1 = quattro(genUrto1); genUrto2 = quattro(genUrto2); genRazzo = quattro(g
 var h = U.h, COL = U.COL;
 function nuovaDomanda(st, e, upd) { st.ex = e; st.esito = null; st.scelta = undefined; st.ultimaRisposta = ''; upd(); }
 function tela(cv) { var dpr = g.devicePixelRatio || 1, W = cv.clientWidth || 600, H = cv.clientHeight || 300; cv.width = W * dpr; cv.height = H * dpr; var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); return { c: c, W: W, H: H }; }
-function testo(c, s, x, y, col) { c.fillStyle = col || 'rgba(255,255,255,0.8)'; c.font = '12px system-ui,sans-serif'; c.fillText(s, x, y); }
+function testo(c, s, x, y, col) { c.fillStyle = col || 'rgba(255,255,255,0.8)'; c.font = '12px system-ui,sans-serif'; var p = U.dentro(c, s, x, y); U.scrivi(c, s, p[0], p[1]); }
 function cursoriDa(box, st, lista, upd) {
  box.innerHTML = ''; var r = {};
  lista.forEach(function (q) { r[q[0]] = U.cursore(q[1], q[2], q[3], q[4], st.par[q[0]], q[5], function (v) { st.par[q[0]] = v; st.ex = null; upd(); }); box.appendChild(r[q[0]]); });
  return r;
 }
 function finale(UI, st, cop, esito, nuova, upd) {
+ if (st.anim) return;
  UI.dati.classList.toggle('veil', cop);
  U.pannelloDomanda(UI.qbox, st, st.ex, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; upd(); });
 }
@@ -153,7 +163,8 @@ function toolUrto1(el, opts) {
  var st = U.nuovoStato(); st.par = { m1: 2, m2: 1, v1: 6, v2: 0, e: 1 };
  var cv = h('canvas', { class: 'basso' }), cg = h('canvas', { class: 'basso' }), box = h('div', {});
  var L = [['m1', 'massa m₁', 0.5, 10, 0.5, 'kg'], ['m2', 'massa m₂', 0.5, 10, 0.5, 'kg'], ['v1', 'velocità v₁', -20, 20, 0.5, 'm/s'], ['v2', 'velocità v₂', -20, 20, 0.5, 'm/s'], ['e', 'coefficiente di restituzione e', 0, 1, 0.01, '']];
- var sx = [box, cv, h('div', { class: 'nt', text: 'Sopra prima dell\'urto, sotto dopo. La linea tratteggiata è la velocità del centro di massa, che l\'urto non cambia.' }), cg,
+ var an = U.animazione(st, function () { return 2; }, function () { upd(); });
+ var sx = [box, an, cv, h('div', { class: 'nt', text: '▶ Avvia mostra i due corpi in moto (urto dopo 1 s). A figura ferma: sopra prima dell\'urto, sotto dopo. La linea tratteggiata è la velocità del centro di massa, che l\'urto non cambia.' }), cg,
   h('div', { class: 'nt', html: '<span class="leg" style="background:' + COL.x + '"></span>v₁′(e) · <span class="leg" style="background:' + COL.a + '"></span>v₂′(e) · <span class="leg" style="background:' + COL.ex + '"></span>v_cm. A e = 0 si muovono insieme a v_cm; a e = 1 ognuna rimbalza simmetricamente rispetto a v_cm.' })];
  var UI = U.struttura(el, 'Urto in una dimensione', sx, [['u1el', 'Urto elastico'], ['u1persa', 'Energia persa'], ['u1e', 'Con restituzione e']], nuova);
  var esito = U.esitoFn('b6', st, opts);
@@ -169,9 +180,19 @@ function toolUrto1(el, opts) {
    if (va !== null) { if (Math.abs(va) > 1e-9) U.freccia(c, x1, y - s1 - 10, x1 + va * sc, y - s1 - 10, COL.x, 2.5, f3(va)); if (Math.abs(vb) > 1e-9) U.freccia(c, x2, y - s2 - 10, x2 + vb * sc, y - s2 - 10, COL.a, 2.5, f3(vb)); }
    else testo(c, '?', W / 2 - 4, y - 40, '#fff');
   }
+  var ta = an.tempo(cop);
+  if (ta !== null) {
+   var q = posUrto1(p, ta), k = W * 0.4 / vmax, s1 = 16 + 12 * Math.cbrt(p.m1), s2 = 16 + 12 * Math.cbrt(p.m2), y = H * 0.7, dopo = R.urtano && ta >= 1, xa = W / 2 + (R.urtano ? 0 : -W * 0.2) + q[0] * k - s1 / 2, xb = W / 2 + (R.urtano ? 0 : -W * 0.2) + q[1] * k + s2 / 2, va = dopo ? R.v1f : p.v1, vb = dopo ? R.v2f : p.v2, xm = (p.m1 * xa + p.m2 * xb) / (p.m1 + p.m2);
+   c.fillStyle = 'rgba(255,255,255,0.2)'; c.fillRect(10, y + 2, W - 20, 2);
+   c.fillStyle = COL.x; c.fillRect(xa - s1 / 2, y - s1, s1, s1); c.fillStyle = COL.a; c.fillRect(xb - s2 / 2, y - s2, s2, s2);
+   if (Math.abs(va) > 1e-9) U.freccia(c, xa, y - s1 - 12, xa + va * sc * 0.6, y - s1 - 12, COL.x, 2.5, f3(va)); if (Math.abs(vb) > 1e-9) U.freccia(c, xb, y - s2 - 12, xb + vb * sc * 0.6, y - s2 - 12, COL.a, 2.5, f3(vb));
+   c.strokeStyle = COL.ex; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(xm, 30); c.lineTo(xm, y + 14); c.stroke(); c.setLineDash([]); testo(c, 'CM: ' + f3(R.vcm) + ' m/s, sempre', Math.min(W - 130, Math.max(6, xm - 50)), y + 30, COL.ex);
+   testo(c, (R.urtano ? dopo ? 'dopo l\'urto' : 'prima dell\'urto' : 'non si raggiungono') + ' · K = ' + f3(dopo ? R.Kf : R.Ki) + ' J', 12, 18, '#fff');
+  } else {
   riga(H * 0.45, p.v1, p.v2, 'prima');
   riga(H * 0.92, cop || !R.urtano ? null : R.v1f, R.v2f, R.urtano ? 'dopo' : 'non si raggiungono: nessun urto');
   c.strokeStyle = COL.ex; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(W / 2 + R.vcm * sc, 6); c.lineTo(W / 2 + R.vcm * sc, H - 4); c.stroke(); c.setLineDash([]);
+  }
   var S1 = U.campiona(R.w1, 0, 1, 100), S2 = U.campiona(R.w2, 0, 1, 100);
   U.grafico(cg, cop ? [] : [{ x: S1.x, y: S1.y, col: COL.x }, { x: S2.x, y: S2.y, col: COL.a }], { xlab: 'e', ylab: 'v dopo (m/s)', xmin: 0, xmax: 1, oriz: [{ y: R.vcm, col: COL.ex, et: 'v_cm' }], vert: [{ x: p.e, col: 'rgba(255,255,255,0.5)' }] });
   UI.kv.innerHTML = U.kvHtml([['v_cm', f3(R.vcm) + ' m/s'], ['dopo', R.urtano ? 'v₁′ = ' + f3(R.v1f) + ' m/s, v₂′ = ' + f3(R.v2f) + ' m/s' : 'nessun urto (v₁ ≤ v₂)'],
@@ -186,7 +207,8 @@ function toolUrto2(el, opts) {
  var st = U.nuovoStato(); st.par = { m1: 3, m2: 1, v: 4, chi: 90 };
  var cv = h('canvas', { class: 'quad' }), cg = h('canvas', { class: 'basso' }), box = h('div', {});
  var L = [['m1', 'massa che arriva m₁', 0.5, 30, 0.5, 'kg'], ['m2', 'massa ferma m₂', 0.5, 10, 0.5, 'kg'], ['v', 'velocità v', 1, 20, 0.5, 'm/s'], ['chi', 'deviazione nel CM χ', 0, 180, 1, '°']];
- var sx = [box, cv, h('div', { class: 'nt', html: 'Diagramma delle velocità: <span class="leg" style="background:#fff"></span>v prima · <span class="leg" style="background:' + COL.ex + '"></span>v_cm · <span class="leg" style="background:' + COL.x + '"></span>v₁′ · <span class="leg" style="background:' + COL.a + '"></span>v₂′. La punta di v₁′ gira sul cerchio di raggio u = m₂v/(m₁ + m₂) attorno a v_cm: è l\'urto visto dal centro di massa.' }), cg,
+ var an = U.animazione(st, function () { return 2; }, function () { upd(); });
+ var sx = [box, an, cv, h('div', { class: 'nt', html: '▶ Avvia mostra l\'urto visto dall\'alto fra due dischi lisci (urto dopo 1 s). A figura ferma: diagramma delle velocità, <span class="leg" style="background:#fff"></span>v prima · <span class="leg" style="background:' + COL.ex + '"></span>v_cm · <span class="leg" style="background:' + COL.x + '"></span>v₁′ · <span class="leg" style="background:' + COL.a + '"></span>v₂′. La punta di v₁′ gira sul cerchio di raggio u = m₂v/(m₁ + m₂) attorno a v_cm: è l\'urto visto dal centro di massa.' }), cg,
   h('div', { class: 'nt', text: 'Angoli nel laboratorio in funzione di χ: θ₁ (disco 1) e |θ₂| (bersaglio). Se m₁ > m₂, θ₁ non supera arcsin(m₂/m₁); con masse uguali θ₁ + |θ₂| = 90°.' })];
  var UI = U.struttura(el, 'Urto elastico in due dimensioni', sx, [['u2max', 'Deviazione massima'], ['u2uguali', 'Masse uguali'], ['u2cm', 'Dal CM al laboratorio']], nuova);
  var esito = U.esitoFn('b6', st, opts);
@@ -194,6 +216,15 @@ function toolUrto2(el, opts) {
   var cop = !!(st.ex && !st.esito);
   if (st.ex) { st.par = JSON.parse(JSON.stringify(st.ex.par)); cursoriDa(box, st, L, upd); }
   var p = st.par, R = urto2(p), T = tela(cv), c = T.c, W = T.W, H = T.H, sc = Math.min(W * 0.8, H * 0.9) / Math.max(p.v, R.vcm + R.u1, 2 * Math.max(R.s2 * Math.abs(Math.sin(R.th2)), R.u1), 1e-9), x0 = W * 0.12, y0 = H * 0.5, P = function (v) { return [x0 + v[0] * sc, y0 - v[1] * sc]; };
+  var ta = an.tempo(cop);
+  if (ta !== null) {
+   var k = W * 0.42 / Math.max(p.v, R.s1, R.s2), g1 = 10 + 8 * Math.cbrt(p.m1), g2 = 10 + 8 * Math.cbrt(p.m2), r1 = g1 / k, r2 = g2 / k, X = function (v) { return [W / 2 + v[0] * k, H / 2 - v[1] * k]; }, q = posUrto2(p, r1, r2, ta), i0 = posUrto2(p, r1, r2, 0), iu = posUrto2(p, r1, r2, 1), dopo = ta >= 1;
+   var tratto = function (u, v, col) { u = X(u); v = X(v); c.strokeStyle = col; c.setLineDash([3, 5]); c.beginPath(); c.moveTo(u[0], u[1]); c.lineTo(v[0], v[1]); c.stroke(); c.setLineDash([]); };
+   tratto(i0[0], dopo ? iu[0] : q[0], COL.x); if (dopo) { tratto(iu[0], q[0], COL.x); tratto(iu[1], q[1], COL.a); }
+   [[q[0], g1, COL.x, dopo ? R.v1 : [p.v, 0], '1'], [q[1], g2, COL.a, dopo ? R.v2 : [0, 0], '2']].forEach(function (d) { var z = X(d[0]), u = 0.28; c.fillStyle = d[2]; c.beginPath(); c.arc(z[0], z[1], d[1], 0, 2 * PI); c.fill(); if (Math.hypot(d[3][0], d[3][1]) > 1e-9) U.freccia(c, z[0], z[1], z[0] + d[3][0] * k * u, z[1] - d[3][1] * k * u, '#fff', 2, ''); });
+   var m = X([(p.m1 * q[0][0] + p.m2 * q[1][0]) / (p.m1 + p.m2), (p.m1 * q[0][1] + p.m2 * q[1][1]) / (p.m1 + p.m2)]); c.fillStyle = COL.ex; c.beginPath(); c.arc(m[0], m[1], 5, 0, 2 * PI); c.fill(); testo(c, 'CM', m[0] + 8, m[1] - 6, COL.ex);
+   testo(c, dopo ? 'dopo: disco 1 a ' + f3(R.th1 / RAD) + '°' + (p.chi > 0 ? ', bersaglio a ' + f3(R.th2 / RAD) + '°' : ' (lo sfiora)') : 'prima: il disco 1 arriva a ' + f3(p.v) + ' m/s', 12, 18, '#fff');
+  } else {
   c.strokeStyle = 'rgba(255,255,255,0.15)'; c.beginPath(); c.moveTo(0, y0); c.lineTo(W, y0); c.stroke();
   U.freccia(c, x0, y0 + 2, P([p.v, 0])[0], y0 + 2, '#fff', 2, 'v');
   var cm = P([R.vcm, 0]); c.fillStyle = COL.ex; c.beginPath(); c.arc(cm[0], cm[1], 4, 0, 2 * PI); c.fill();
@@ -202,6 +233,7 @@ function toolUrto2(el, opts) {
    var a = P(R.v1), b = P(R.v2); U.freccia(c, x0, y0, a[0], a[1], COL.x, 2.5, 'v₁′'); U.freccia(c, x0, y0, b[0], b[1], COL.a, 2.5, 'v₂′');
    c.strokeStyle = 'rgba(192,132,252,0.9)'; c.beginPath(); c.moveTo(cm[0], cm[1]); c.lineTo(a[0], a[1]); c.stroke();
    if (p.m1 > p.m2) { var tm = R.thMax; c.strokeStyle = 'rgba(255,255,255,0.35)'; c.setLineDash([2, 5]); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + Math.cos(tm) * W, y0 - Math.sin(tm) * W); c.stroke(); c.setLineDash([]); testo(c, 'deviazione massima', x0 + Math.cos(tm) * W * 0.55, y0 - Math.sin(tm) * W * 0.55 - 6); }
+  }
   }
   var S1 = U.campiona(function (x) { return urto2({ m1: p.m1, m2: p.m2, v: p.v, chi: x }).th1 / RAD; }, 0, 180, 360), S2 = U.campiona(function (x) { return x === 0 ? NaN : -urto2({ m1: p.m1, m2: p.m2, v: p.v, chi: x }).th2 / RAD; }, 0, 180, 360);
   U.grafico(cg, cop ? [] : [{ x: S1.x, y: S1.y, col: COL.x }, { x: S2.x, y: S2.y, col: COL.a }], { xlab: 'χ (°)', ylab: 'angolo nel laboratorio (°)', xmin: 0, xmax: 180, ymin: 0, ymax: 180, vert: [{ x: p.chi, col: 'rgba(255,255,255,0.5)' }] });
@@ -239,13 +271,15 @@ function toolCorda(el, opts) {
  var st = U.nuovoStato(); st.par = { m: 2, L: 1.5, t: 0.4 };
  var cv = h('canvas', { class: 'basso' }), cg = h('canvas', { class: 'basso' }), box = h('div', {});
  var L = [['m', 'massa della corda', 0.25, 10, 0.25, 'kg'], ['L', 'lunghezza', 0.5, 4, 0.1, 'm'], ['t', 'istante t', 0, 1, 0.005, 's']];
- var sx = [box, cv, cg,
+ var an = U.animazione(st, function () { return corda(st.par).tf * 1.2; }, function () { upd(); });
+ var sx = [box, an, cv, cg,
   h('div', { class: 'nt', html: '<span class="leg" style="background:' + COL.a + '"></span>lettura della bilancia N(t) · <span class="leg" style="background:' + COL.ex + '"></span>solo il peso della corda già arrivata. La differenza è la forza che ferma la corda che arriva (λv²): alla fine la bilancia segna 3mg, poi di colpo mg (scheda cap. 8 es. 15).' })];
  var UI = U.struttura(el, 'Corda che cade sulla bilancia', sx, [['cmax', 'Lettura massima'], ['cmezzo', 'A metà corda'], ['ct', 'A un certo istante']], nuova);
- var esito = U.esitoFn('b6', st, opts);
+ var cur, esito = U.esitoFn('b6', st, opts);
  function upd() {
   var cop = !!(st.ex && !st.esito);
-  if (st.ex) { st.par = JSON.parse(JSON.stringify(st.ex.par)); cursoriDa(box, st, L, upd); }
+  if (st.ex) { st.par = JSON.parse(JSON.stringify(st.ex.par)); cur = cursoriDa(box, st, L, upd); }
+  var ta = an.tempo(cop); if (ta !== null) { st.par.t = Math.min(1, ta); cur.t.set(st.par.t); }
   var p = st.par, R = corda(p), T = tela(cv), c = T.c, W = T.W, H = T.H, yb = H * 0.85, sc = (H * 0.75) / p.L, xa = W * 0.3, x = R.x(p.t);
   c.fillStyle = 'rgba(255,255,255,0.3)'; c.fillRect(xa - 40, yb, 80, 6); c.fillRect(xa - 6, yb + 6, 12, H - yb - 6);
   c.strokeStyle = COL.x; c.lineWidth = 4; c.beginPath(); c.moveTo(xa, yb - (p.L - x) * sc); c.lineTo(xa, yb); c.stroke(); c.lineWidth = 1;
@@ -257,7 +291,7 @@ function toolCorda(el, opts) {
   finale(UI, st, cop, esito, nuova, upd);
  }
  function nuova(tp) { nuovaDomanda(st, genCorda(tp), upd); }
- cursoriDa(box, st, L, upd); avvia(el, upd);
+ cur = cursoriDa(box, st, L, upd); avvia(el, upd);
 }
 
 /* ================= registrazione ================= */
@@ -288,7 +322,7 @@ g.AtlasFisB6 = {
   if (fn) { var a = h('div', {}); el.appendChild(a); fn(a, opts); return; }
   Object.keys(FN).forEach(function (k, i) { var d = h('div', { style: i ? 'margin-top:16px' : '' }); el.appendChild(d); FN[k](d, opts); });
  },
- _core: { urto1: urto1, genUrto1: genUrto1, urto2: urto2, genUrto2: genUrto2, razzo: razzo, genRazzo: genRazzo, corda: corda, genCorda: genCorda, TOOLS: TOOLS }
+ _core: { posUrto1: posUrto1, posUrto2: posUrto2, urto1: urto1, genUrto1: genUrto1, urto2: urto2, genUrto2: genUrto2, razzo: razzo, genRazzo: genRazzo, corda: corda, genCorda: genCorda, TOOLS: TOOLS }
 };
 if (typeof module !== 'undefined') module.exports = g.AtlasFisB6;
 })(typeof window !== 'undefined' ? window : globalThis);

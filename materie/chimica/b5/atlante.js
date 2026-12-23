@@ -313,8 +313,8 @@ function toolPrimo(el, opts, risultato) {
  var root = h('div', { class: 'b5' }); root.appendChild(h('style', { text: CSS }));
  var cv = tela(560, 220), kv = h('div', { class: 'kv' }), kv2 = h('div', { class: 'kv' }), selR = h('select');
  REAZIONI.forEach(function (r) { selR.appendChild(h('option', { value: r.nome, text: r.nome })); }); selR.value = st.re;
- var sQ = slider('q (kJ)', -10, 10, 0.5, st.q, function (v) { return (v > 0 ? '+' : '') + v + ' kJ'; }, function (v) { st.q = v; upd(); });
- var sW = slider('w (kJ)', -10, 10, 0.5, st.w, function (v) { return (v > 0 ? '+' : '') + v + ' kJ'; }, function (v) { st.w = v; upd(); });
+ var sQ = slider('q (kJ)', -10, 10, 0.5, st.q, function (v) { return (v > 0 ? '+' : '') + String(v).replace('-', '−').replace('.', ',') + ' kJ'; }, function (v) { st.q = v; upd(); });
+ var sW = slider('w (kJ)', -10, 10, 0.5, st.w, function (v) { return (v > 0 ? '+' : '') + String(v).replace('-', '−').replace('.', ',') + ' kJ'; }, function (v) { st.w = v; upd(); });
  var p1 = h('div', { class: 'pan' }, [h('h3', { text: '5 · Primo principio: ΔU = q + w' }), h('div', { class: 'ctl' }, [].concat(sQ.row, sW.row)), cv, kv,
   h('div', { class: 'nt', text: 'Convenzione degli appunti: positivo ciò che ENTRA nel sistema. w = −P_est·ΔV: espansione → w < 0, compressione → w > 0.' })]);
  var p2 = h('div', { class: 'pan' }, [h('h3', { text: '6 · ΔH e ΔU di una reazione' }), selR, kv2, h('div', { class: 'nt', text: 'ΔH = ΔU + RTΔn_gas (gas ideali, T e P costanti): contano solo le moli di GAS. A volume costante (bomba calorimetrica) si misura q_V = ΔU.' })]);

@@ -52,6 +52,17 @@ function tagliaPiano(n, d, L) {
  return u.sort(function (p, q) { var a1 = Math.atan2(dot(sub(p, ctr), e2), dot(sub(p, ctr), e1)), a2 = Math.atan2(dot(sub(q, ctr), e2), dot(sub(q, ctr), e1)); return a1 - a2; });
 }
 
+/* posto per una scritta larga w (alta 14) vicino al punto p: il primo degli 8 che non copre le scritte già messe e sta nel disegno */
+function postoLibero(p, w, occ, W, H, da) {
+ var O = [[8, -8], [8, 18], [-8 - w, -8], [-8 - w, 18], [-w / 2, -14], [-w / 2, 25], [8, -25], [8, 35]], primo = null;
+ for (var j = 0; j <= O.length; j++) {
+  var i = j === 0 ? da : j - 1, x = p[0] + O[i][0], y = p[1] + O[i][1], r = [x - 1, y - 12, x + w + 1, y + 3], q = { i: i, x: x, y: y, r: r };
+  if (!primo) primo = q;
+  if (r[0] >= 0 && r[1] >= 0 && r[2] <= W && r[3] <= H && !occ.some(function (o) { return r[0] < o[2] && o[0] < r[2] && r[1] < o[3] && o[1] < r[3]; })) return q;
+ }
+ return primo;
+}
+
 var COL = { x: '#ff6b6b', y: '#51cf66', z: '#4dabf7', griglia: 'rgba(159,180,255,0.10)', assi: 'rgba(220,228,255,0.55)', testo: '#dfe6ff' };
 
 function crea(cv, opt) {
@@ -105,10 +116,15 @@ function crea(cv, opt) {
    D.segmento(addv(V0, ua), addv(addv(V0, ua), ub), col, 1.5); D.segmento(addv(V0, ub), addv(addv(V0, ua), ub), col, 1.5);
   },
   testo: function (P, t, col) { var p = pr(P); items.push({ z: 100, f: function () { testo(p, t, col); } }); },
-  schermo: function (x, y, t, col) { items.push({ z: 101, f: function () { ctx.fillStyle = col || COL.testo; ctx.font = '13px system-ui,sans-serif'; ctx.fillText(t, x, y); } }); }
+  schermo: function (x, y, t, col) { occupati.push([x, y - 12, x + 7 * String(t).length, y + 4]); items.push({ z: 101, f: function () { ctx.fillStyle = col || COL.testo; ctx.font = '13px system-ui,sans-serif'; ctx.fillText(t, x, y); } }); }
  };
  function alfa(c, a) { if (c[0] !== '#') return c; var n = parseInt(c.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
- function testo(p, t, col) { ctx.font = 'bold 14px system-ui,sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(11,16,32,0.9)'; ctx.strokeText(t, p[0] + 8, p[1] - 8); ctx.fillStyle = col || COL.testo; ctx.fillText(t, p[0] + 8, p[1] - 8); }
+ /* scritte: ognuna prende il primo posto libero attorno al suo punto; si riparte dal posto dell'ultima volta, così non saltellano girando la vista */
+ var occupati = [], posti = {};
+ function testo(p, t, col) {
+  ctx.font = 'bold 14px system-ui,sans-serif'; t = String(t); var w = ctx.measureText(t).width || 8 * t.length, k = t + '|' + col, P = postoLibero(p, w, occupati, Wpx, Hpx, posti[k] || 0); posti[k] = P.i; occupati.push(P.r);
+  ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(11,16,32,0.9)'; ctx.strokeText(t, P.x, P.y); ctx.fillStyle = col || COL.testo; ctx.fillText(t, P.x, P.y);
+ }
  function sfondo() {
   var L = cam.E, ps = cam.p, i;
   if (W.griglia) for (i = -L; i <= L; i++) if (i % ps === 0 || i === L || i === -L) { // griglia sul piano z = 0 (un passo ogni ps)
@@ -117,8 +133,8 @@ function crea(cv, opt) {
   var ax = W.dim === 2 ? [['x', [1, 0, 0]], ['y', [0, 1, 0]]] : [['x', [1, 0, 0]], ['y', [0, 1, 0]], ['z', [0, 0, 1]]];
   ax.forEach(function (a) {
    D.segmento(mulv(-L, a[1]), mulv(L, a[1]), COL.assi, 1.3);
-   var tip = pr(mulv(L * 1.06, a[1])); items.push({ z: 100, f: function () { ctx.fillStyle = COL[a[0]]; ctx.font = 'bold 15px system-ui,sans-serif'; ctx.fillText(a[0], tip[0] - 4, tip[1] + 5); } });
-   for (var k = -L; k <= L; k++) if (k && k % ps === 0) { var p = pr(mulv(k, a[1])); (function (p, k) { items.push({ z: p[2], f: function () { ctx.fillStyle = 'rgba(220,228,255,0.6)'; ctx.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3); if (k === L || k === -L) return; if (ps > 1 || Math.abs(k) % (L > 6 ? 2 : 1) === 0 && a[0] !== 'z' || a[0] === 'z' && k % 2 === 0) { ctx.font = '10px system-ui,sans-serif'; ctx.fillStyle = 'rgba(220,228,255,0.45)'; ctx.fillText(k, p[0] + 3, p[1] + 11); } } }); })(p, k); }
+   var tip = pr(mulv(L * 1.06, a[1])); occupati.push([tip[0] - 5, tip[1] - 8, tip[0] + 6, tip[1] + 8]); items.push({ z: 100, f: function () { ctx.fillStyle = COL[a[0]]; ctx.font = 'bold 15px system-ui,sans-serif'; ctx.fillText(a[0], tip[0] - 4, tip[1] + 5); } });
+   for (var k = -L; k <= L; k++) if (k && k % ps === 0) { var p = pr(mulv(k, a[1])); (function (p, k) { items.push({ z: p[2], f: function () { ctx.fillStyle = 'rgba(220,228,255,0.6)'; ctx.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3); if (k === L || k === -L) return; if (ps > 1 || Math.abs(k) % (L > 6 ? 2 : 1) === 0 && a[0] !== 'z' || a[0] === 'z' && k % 2 === 0) { ctx.font = '10px system-ui,sans-serif'; ctx.fillStyle = 'rgba(220,228,255,0.45)'; ctx.fillText(String(k).replace('-', '−'), p[0] + 3, p[1] + 11); } } }); })(p, k); }
   });
  }
  var pending = false;
@@ -126,8 +142,8 @@ function crea(cv, opt) {
  function disegnaOra() {
   dimensiona(); camera();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, Wpx, Hpx);
-  items = []; sfondo(); if (fn) fn(D, vista);
-  maniglie.forEach(function (m) { if (m.attiva && !m.attiva()) return; var p = pr(m.get()); items.push({ z: 102, f: function () { ctx.strokeStyle = m.col || '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], 10, 0, 7); ctx.stroke(); } }); });
+  items = []; occupati = []; sfondo(); if (fn) fn(D, vista);
+  maniglie.forEach(function (m) { if (m.attiva && !m.attiva()) return; var p = pr(m.get()); occupati.push([p[0] - 7, p[1] - 7, p[0] + 7, p[1] + 7]); items.push({ z: 102, f: function () { ctx.strokeStyle = m.col || '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], 10, 0, 7); ctx.stroke(); } }); });
   items.sort(function (a, b) { return a.z - b.z; }).forEach(function (it) { it.f(); });
  }
  /* interazione */
@@ -173,6 +189,6 @@ function crea(cv, opt) {
  return vista;
 }
 
-g.AlgVista3D = { crea: crea, _geo: { tagliaRetta: tagliaRetta, tagliaPiano: tagliaPiano, cross: cross, dot: dot, estensione: estensione, passo: passo } };
+g.AlgVista3D = { crea: crea, _geo: { tagliaRetta: tagliaRetta, tagliaPiano: tagliaPiano, cross: cross, dot: dot, estensione: estensione, passo: passo, postoLibero: postoLibero } };
 if (typeof module !== 'undefined') module.exports = g.AlgVista3D;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -131,7 +131,7 @@ function mountEquilibrio(el, rep) {
  el.appendChild(h('div', { class: 'nt', html: 'Scegli una reazione d’esame, fissa le moli iniziali e il volume, porta all’equilibrio. Poi <b>disturba</b> il sistema: prima di vedere Q prevedi verso dove evolverà.' }));
  root.appendChild(ctr); root.appendChild(out); root.appendChild(dist); el.appendChild(root);
  function reset() {
-  var R = REAZIONI[st.r];
+  var R = REAZIONI[st.r]; giro++;
   st.n0 = R.n0.slice(); st.V = R.V; st.T = R.T; st.K = R.K; st.fase = 'iniziale'; st.eq = null; st.prima = null;
   disegnaCtr(); calcola();
  }
@@ -165,14 +165,15 @@ function mountEquilibrio(el, rep) {
   if (!coperto && isFinite(lq)) s += '<circle cx="' + px(lq) + '" cy="180" r="6" fill="#ff9a3c"/><text x="' + px(lq) + '" y="200" text-anchor="middle">Q</text>';
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="max-width:560px">' + s + '</svg>';
  }
+ var giro = 0; // ogni nuova animazione (o cambio di reazione) annulla la precedente
  function anima(da, a, fine) {
-  var t0 = null, R = REAZIONI[st.r], dur = 700;
+  var t0 = null, dur = 700, mio = ++giro;
   function step(ts) {
+   if (mio !== giro) return;
    if (!t0) t0 = ts; var f = Math.min(1, (ts - t0) / dur), m = da.map(function (x, i) { return isFinite(x) ? x + (a[i] - x) * f : x; });
    disegnaOut(m, f < 1); if (f < 1 && g.requestAnimationFrame) g.requestAnimationFrame(step); else { disegnaOut(a, false); if (fine) fine(); }
   }
   if (g.requestAnimationFrame) g.requestAnimationFrame(step); else { disegnaOut(a, false); if (fine) fine(); }
-  void R;
  }
  function disegnaOut(n, inCorso) {
   var R = REAZIONI[st.r], rx = rxDi(R, st.K), stt = { V: st.V, T: st.T }, Qv = C.Q(rx, n, stt), e = st.eq;

@@ -110,6 +110,22 @@ function genAsta(tipo) {
  return e;
 }
 
+/* cadute nel tempo: { T, f(t) → [angolo (rad), velocità angolare] } */
+function motoAsta(p) { // da θ₀ alla verticale: θ″ = α(θ)
+ var R = asta(p), E = N.rk4Evento(function (t, y) { return [y[1], R.al(y[0] / RAD)]; }, [p.th0 * RAD, 0], 0, 1e-3, function (t, y) { return y[0] >= PI / 2; }, 60);
+ if (!E) return null; var S = N.rk4(function (t, y) { return [y[1], R.al(y[0] / RAD)]; }, [p.th0 * RAD, 0], 0, E.t, 2000); return { T: E.t, f: U.interpola(S.t, S.y) };
+}
+/* scala: prima del distacco α″ = −(3g/2L) cos α; dopo, il CM va in orizzontale a velocità costante e resta la reazione del pavimento.
+ * f(t) → [α, |ω|, x del CM, staccata]; finisce quando la scala è a terra */
+function motoScala(p) {
+ var L = p.L, R = scala(p), aS = R.aStacco * RAD, d1 = function (t, y) { return [y[1], -1.5 * GR / L * Math.cos(y[0])]; }, E = N.rk4Evento(d1, [p.a0 * RAD, 0], 0, 1e-3, function (t, y) { return y[0] <= aS; }, 60);
+ if (!E) return null; var S1 = N.rk4(d1, [p.a0 * RAD, 0], 0, E.t, 2000), vx = -L / 2 * Math.sin(aS) * E.y[1], xS = L / 2 * Math.cos(aS);
+ var d2 = function (t, y) { var c = Math.cos(y[0]), s = Math.sin(y[0]); return [y[1], (-L / 2 * c * GR + L * L / 4 * s * c * y[1] * y[1]) / (L * L / 12 + L * L / 4 * c * c)]; };
+ var F = N.rk4Evento(d2, E.y, E.t, 1e-3, function (t, y) { return y[0] <= 0; }, E.t + 60), S2 = N.rk4(d2, E.y, E.t, F.t, 2000);
+ var Y = S1.y.map(function (y) { return [y[0], -y[1], L / 2 * Math.cos(y[0]), 0]; }).concat(S2.y.map(function (y, i) { return [y[0], -y[1], xS + vx * (S2.t[i] - E.t), 1]; }).slice(1));
+ return { T: F.t, tStacco: E.t, vx: vx, f: U.interpola(S1.t.concat(S2.t.slice(1)), Y) };
+}
+
 /* ================= scala che scivola ================= */
 /* p = {L (m), m (kg), a0 (° iniziali col pavimento), a (° osservati)}; muro e pavimento lisci */
 function scala(p) {
@@ -151,13 +167,14 @@ genInerzia = quattro(genInerzia); genCarrucola = quattro(genCarrucola); genAsta 
 var h = U.h, COL = U.COL;
 function nuovaDomanda(st, e, upd) { st.ex = e; st.esito = null; st.scelta = undefined; st.ultimaRisposta = ''; upd(); }
 function tela(cv) { var dpr = g.devicePixelRatio || 1, W = cv.clientWidth || 600, H = cv.clientHeight || 300; cv.width = W * dpr; cv.height = H * dpr; var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); return { c: c, W: W, H: H }; }
-function testo(c, s, x, y, col) { c.fillStyle = col || 'rgba(255,255,255,0.8)'; c.font = '12px system-ui,sans-serif'; c.fillText(s, x, y); }
+function testo(c, s, x, y, col) { c.fillStyle = col || 'rgba(255,255,255,0.8)'; c.font = '12px system-ui,sans-serif'; var p = U.dentro(c, s, x, y); U.scrivi(c, s, p[0], p[1]); }
 function cursoriDa(box, st, lista, upd) {
  box.innerHTML = ''; var r = {};
  lista.forEach(function (q) { r[q[0]] = U.cursore(q[1], q[2], q[3], q[4], st.par[q[0]], q[5], function (v) { st.par[q[0]] = v; st.ex = null; upd(); }); box.appendChild(r[q[0]]); });
  return r;
 }
 function finale(UI, st, cop, esito, nuova, upd) {
+ if (st.anim) return;
  UI.dati.classList.toggle('veil', cop);
  U.pannelloDomanda(UI.qbox, st, st.ex, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; upd(); });
 }
@@ -169,20 +186,23 @@ function toolInerzia(el, opts) {
  var cv = h('canvas', { class: 'basso' }), cg = h('canvas', { class: 'basso' }), box = h('div', {});
  var sel = U.selettore(Object.keys(FORME).map(function (k) { return [k, FORME[k].nome]; }), 'asta', function (v) { st.par.forma = v; st.ex = null; upd(); });
  var L = [['M', 'massa M', 0.5, 20, 0.5, 'kg'], ['D', 'misura (L, R o a)', 0.1, 2, 0.05, 'm'], ['d', 'distanza asse–CM d', 0, 2, 0.01, 'm'], ['w', 'velocità angolare ω', 0, 30, 0.5, 'rad/s']];
- var sx = [h('div', { class: 'riga' }, [h('label', { text: 'corpo' }), sel]), box, cv, cg,
-  h('div', { class: 'nt', html: '<span class="leg" style="background:' + COL.a + '"></span>I(d) = I_cm + Md² (Steiner): parabola con il minimo sull\'asse per il CM. Il punto è l\'asse scelto.' })];
+ var an = U.animazione(st, function () { return st.par.w > 0 ? 4 * PI / st.par.w : 0; }, function () { upd(); });
+ var sx = [h('div', { class: 'riga' }, [h('label', { text: 'corpo' }), sel]), box, an, cv, cg,
+  h('div', { class: 'nt', html: '<span class="leg" style="background:' + COL.a + '"></span>I(d) = I_cm + Md² (Steiner): parabola con il minimo sull\'asse per il CM. Il punto è l\'asse scelto. ▶ Avvia: due giri attorno all\'asse, alla velocità ω.' })];
  var UI = U.struttura(el, 'Momenti d\'inerzia e Steiner', sx, [['isteiner', 'Asse spostato'], ['iestremo', 'Asse sul bordo'], ['ienergia', 'Energia di rotazione']], nuova);
  var esito = U.esitoFn('b7', st, opts);
  function upd() {
   var cop = !!(st.ex && !st.esito);
   if (st.ex) { st.par = JSON.parse(JSON.stringify(st.ex.par)); sel.value = st.par.forma; cursoriDa(box, st, L, upd); }
-  var p = st.par, R = inerzia(p), F = FORME[p.forma], T = tela(cv), c = T.c, W = T.W, H = T.H, sc = Math.min(W, H) * 0.35 / Math.max(p.D, p.d + p.D / 2, 0.1), cx = W / 2 - p.d * sc / 2, cy = H / 2;
+  var p = st.par, R = inerzia(p), F = FORME[p.forma], T = tela(cv), c = T.c, W = T.W, H = T.H, sc = Math.min(W, H) * 0.35 / Math.max(p.D, p.d + p.D / 2, 0.1), cx = W / 2 - p.d * sc / 2, cy = H / 2, ta = an.tempo(cop), tondo = p.forma !== 'asta' && p.forma !== 'quadrato';
+  if (ta !== null) { sc = Math.min(W, H) * 0.44 / Math.max(p.d + (tondo ? p.D : p.forma === 'asta' ? p.D / 2 : p.D / Math.SQRT2), 0.1); cx = W / 2 - p.d * sc; c.save(); c.translate(W / 2, cy); c.rotate(-p.w * ta); c.translate(-W / 2, -cy); if (tondo) { c.strokeStyle = 'rgba(255,255,255,0.5)'; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx, cy - p.D * sc); c.stroke(); } }
   c.fillStyle = 'rgba(96,165,250,0.25)'; c.strokeStyle = COL.v;
   if (p.forma === 'asta') { c.fillRect(cx - p.D * sc / 2, cy - 4, p.D * sc, 8); }
   else if (p.forma === 'quadrato') { c.fillRect(cx - p.D * sc / 2, cy - p.D * sc / 2, p.D * sc, p.D * sc); }
   else if (p.forma === 'anello' || p.forma === 'guscio') { disco(c, cx, cy, p.D * sc, COL.v, 4); }
   else { c.beginPath(); c.arc(cx, cy, p.D * sc, 0, 2 * PI); c.fill(); }
-  c.fillStyle = '#fff'; c.beginPath(); c.arc(cx, cy, 3, 0, 2 * PI); c.fill(); testo(c, 'CM', cx - 8, cy - 8);
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(cx, cy, 3, 0, 2 * PI); c.fill(); if (ta === null) testo(c, 'CM', cx - 8, cy - 8);
+  if (ta !== null) { if (p.d > 0) U.freccia(c, cx, cy, cx, cy + Math.min(60, 10 + p.w * p.d * 6), COL.v, 2.2, ''); c.restore(); if (p.d > 0) testo(c, 'v_cm = ωd = ' + f3(p.w * p.d) + ' m/s', 10, 36, COL.v); }
   c.fillStyle = COL.a; c.beginPath(); c.arc(cx + p.d * sc, cy, 5, 0, 2 * PI); c.fill(); testo(c, 'asse', cx + p.d * sc + 8, cy + 4, COL.a);
   testo(c, F.nome + ': I_cm = ' + f3(F.k) + '·M·' + F.mis.split(' ')[1] + '²', 10, 18);
   var Sg = U.campiona(function (d) { return inerzia({ forma: p.forma, M: p.M, D: p.D, d: d, w: 0 }).I; }, 0, 2, 200);
@@ -199,25 +219,29 @@ function toolCarrucola(el, opts) {
  var cv = h('canvas', { class: 'basso' }), cg = h('canvas', { class: 'basso' }), box = h('div', {});
  var sel = U.selettore([['atwood', 'macchina di Atwood (due pesi appesi)'], ['tavolo', 'blocco sul tavolo e peso appeso']], 'atwood', function (v) { st.par.modo = v; st.ex = null; upd(); });
  var L = [['m1', 'massa m₁ (sinistra / sul tavolo)', 0.5, 10, 0.5, 'kg'], ['m2', 'massa m₂ (appesa a destra)', 0.5, 10, 0.5, 'kg'], ['M', 'massa della carrucola M', 0, 10, 0.5, 'kg'], ['mu', 'attrito sul tavolo μ', 0, 1, 0.05, ''], ['h', 'discesa h', 0.1, 3, 0.1, 'm']];
- var sx = [h('div', { class: 'riga' }, [h('label', { text: 'sistema' }), sel]), box, cv, cg,
+ var an = U.animazione(st, function () { var a = Math.abs(carrucola(st.par).a); return a > 1e-9 ? Math.sqrt(2 * st.par.h / a) : 0; }, function () { upd(); });
+ var sx = [h('div', { class: 'riga' }, [h('label', { text: 'sistema' }), sel]), box, an, cv, cg,
   h('div', { class: 'nt', html: '<span class="leg" style="background:' + COL.v + '"></span>v(t) con la carrucola · <span class="leg" style="background:' + COL.ex + '"></span>con carrucola senza massa. Con M > 0 le tensioni dei due rami sono diverse: (T₂ − T₁)R = Iα.' })];
  var UI = U.struttura(el, 'Carrucola con massa', sx, [['cacc', 'Accelerazione'], ['cdiff', 'Tensioni diverse'], ['cvel', 'Velocità dopo h']], nuova);
  var esito = U.esitoFn('b7', st, opts);
  function upd() {
   var cop = !!(st.ex && !st.esito);
   if (st.ex) { st.par = JSON.parse(JSON.stringify(st.ex.par)); sel.value = st.par.modo; cursoriDa(box, st, L, upd); }
-  var p = st.par, R = carrucola(p), T = tela(cv), c = T.c, W = T.W, H = T.H, xc = W * 0.6, yc = H * 0.25, r = 26, tav = p.modo === 'tavolo';
+  var p = st.par, R = carrucola(p), T = tela(cv), c = T.c, W = T.W, H = T.H, xc = W * 0.6, yc = H * 0.25, r = 26, tav = p.modo === 'tavolo', ta = an.tempo(cop), s = ta === null ? 0 : 0.5 * R.a * ta * ta, giu = s / p.h * Math.min(H * 0.2, 60 * p.h), y1 = H * 0.75, y2 = H * 0.6, x1 = xc - 190;
+  if (ta !== null) { y1 = H * 0.6 - giu; y2 = H * 0.6 + giu; x1 += giu; if (!tav && R.a < 0) { y1 = H * 0.6 - giu; } }
   disco(c, xc, yc, r, COL.ex, 3); c.fillStyle = '#fff'; c.beginPath(); c.arc(xc, yc, 3, 0, 2 * PI); c.fill();
+  c.strokeStyle = COL.ex; c.beginPath(); c.moveTo(xc, yc); c.lineTo(xc + r * Math.sin(giu / r), yc - r * Math.cos(giu / r)); c.stroke();
+  if (ta !== null) testo(c, 'v = ' + f3(Math.abs(R.a) * ta) + ' m/s, spostamento ' + f3(Math.abs(s)) + ' m', 12, 18, '#fff');
   c.strokeStyle = 'rgba(255,255,255,0.7)'; c.beginPath();
-  if (tav) { c.fillStyle = 'rgba(255,255,255,0.2)'; c.fillRect(20, yc - r + 24, xc - 20, 6); c.moveTo(xc, yc - r); c.lineTo(xc - 150, yc - r); }
-  else { c.moveTo(xc - r, yc); c.lineTo(xc - r, H * 0.75); }
-  c.moveTo(xc + r, yc); c.lineTo(xc + r, H * 0.6); c.stroke();
-  c.fillStyle = COL.x; if (tav) c.fillRect(xc - 190, yc - r - 16, 40, 40); else c.fillRect(xc - r - 16, H * 0.75, 32, 32);
-  c.fillStyle = COL.a; c.fillRect(xc + r - 16, H * 0.6, 32, 32);
-  testo(c, 'm₁', tav ? xc - 180 : xc - r - 8, tav ? yc - r - 22 : H * 0.75 + 46); testo(c, 'm₂', xc + r - 8, H * 0.6 + 46);
+  if (tav) { c.fillStyle = 'rgba(255,255,255,0.2)'; c.fillRect(20, yc - r + 24, xc - 20, 6); c.moveTo(xc, yc - r); c.lineTo(x1 + 40, yc - r); }
+  else { c.moveTo(xc - r, yc); c.lineTo(xc - r, y1); }
+  c.moveTo(xc + r, yc); c.lineTo(xc + r, y2); c.stroke();
+  c.fillStyle = COL.x; if (tav) c.fillRect(x1, yc - r - 16, 40, 40); else c.fillRect(xc - r - 16, y1, 32, 32);
+  c.fillStyle = COL.a; c.fillRect(xc + r - 16, y2, 32, 32);
+  testo(c, 'm₁', tav ? x1 + 12 : xc - r - 8, tav ? yc - r + 8 : y1 + 20, '#0b1020'); testo(c, 'm₂', xc + r - 8, y2 + 20, '#0b1020');
   if (!cop) { testo(c, 'T₁ = ' + f3(R.T1) + ' N', tav ? xc - 140 : xc - r - 110, tav ? yc - r - 8 : H * 0.6); testo(c, 'T₂ = ' + f3(R.T2) + ' N', xc + r + 6, H * 0.5); testo(c, R.ferma ? 'ferma: l\'attrito la tiene' : 'a = ' + f3(R.a) + ' m/s²', 12, H - 10, '#fff'); }
   var tf = 3, S1 = U.campiona(R.v, 0, tf, 100), S0 = U.campiona(function (t) { return (R.ferma ? 0 : R.senza) * t; }, 0, tf, 100);
-  U.grafico(cg, cop ? [] : [{ x: S1.x, y: S1.y, col: COL.v }, { x: S0.x, y: S0.y, col: COL.ex }], { xlab: 't (s)', ylab: 'v (m/s), positiva se m₂ scende', xmin: 0, xmax: tf });
+  U.grafico(cg, cop ? [] : [{ x: S1.x, y: S1.y, col: COL.v }, { x: S0.x, y: S0.y, col: COL.ex }], { xlab: 't (s)', ylab: 'v (m/s), positiva se m₂ scende', xmin: 0, xmax: tf, vert: ta === null ? [] : [{ x: ta, col: 'rgba(255,255,255,0.5)' }] });
   UI.kv.innerHTML = U.kvHtml([['accelerazione', R.ferma ? '0 (la forza non vince l\'attrito)' : f3(R.a) + ' m/s² = forza/(m₁ + m₂ + M/2)'], ['senza massa della carrucola', f3(R.ferma ? 0 : R.senza) + ' m/s²'], ['tensioni', 'T₁ = ' + f3(R.T1) + ' N, T₂ = ' + f3(R.T2) + ' N'],
    ['T₂ − T₁', f3(R.T2 - R.T1) + ' N' + (R.ferma ? '' : ' = Ma/2')], ['velocità dopo h', f3(R.vh) + ' m/s = √(2ah)']]);
   finale(UI, st, cop, esito, nuova, upd);
@@ -230,19 +254,22 @@ function toolAsta(el, opts) {
  var st = U.nuovoStato(); st.par = { L: 1, m: 2, th0: 0, th: 30 };
  var cv = h('canvas', { class: 'basso' }), cg = h('canvas', { class: 'basso' }), box = h('div', {});
  var L = [['L', 'lunghezza L', 0.3, 3, 0.1, 'm'], ['m', 'massa m', 0.5, 10, 0.5, 'kg'], ['th0', 'partenza θ₀ (sotto l\'orizzontale; negativo = sopra)', -85, 85, 1, '°'], ['th', 'posizione θ', -85, 90, 1, '°']];
- var sx = [box, cv, cg,
-  h('div', { class: 'nt', html: 'Forza del perno lungo la caduta: <span class="leg" style="background:' + COL.x + '"></span>orizzontale R_x · <span class="leg" style="background:' + COL.a + '"></span>verticale R_y, in unità di mg. È m·a_cm − m·g: all\'inizio meno del peso, in fondo 2,5mg se parte orizzontale.' })];
+ var moto = null, chiave = '';
+ function traccia() { var k = st.par.L + '/' + st.par.th0; if (k !== chiave) { chiave = k; moto = motoAsta(st.par); } return moto; }
+ var an = U.animazione(st, function () { var M = traccia(); return M ? M.T : 0; }, function () { upd(); });
+ var sx = [box, an, cv, cg,
+  h('div', { class: 'nt', html: '▶ Avvia lascia cadere l\'asta da ferma, da θ₀ fino alla verticale. Forza del perno lungo la caduta: <span class="leg" style="background:' + COL.x + '"></span>orizzontale R_x · <span class="leg" style="background:' + COL.a + '"></span>verticale R_y, in unità di mg. È m·a_cm − m·g: all\'inizio meno del peso, in fondo 2,5mg se parte orizzontale.' })];
  var UI = U.struttura(el, 'Asta incernierata che cade', sx, [['aalfa', 'Accelerazione angolare iniziale'], ['apunta', 'Velocità dell\'estremo'], ['areaz', 'Forza del perno']], nuova);
  var esito = U.esitoFn('b7', st, opts);
  function upd() {
   var cop = !!(st.ex && !st.esito);
   if (st.ex) { st.par = JSON.parse(JSON.stringify(st.ex.par)); cursoriDa(box, st, L, upd); }
-  var p = st.par, th = Math.max(p.th, p.th0), R = asta(p), T = tela(cv), c = T.c, W = T.W, H = T.H, x0 = W * 0.35, y0 = H * 0.5, sc = Math.min(W * 0.5, H * 0.45) / p.L;
+  var ta = an.tempo(cop), p = st.par, th = ta === null ? Math.max(p.th, p.th0) : traccia().f(ta)[0] / RAD, R = asta(p), T = tela(cv), c = T.c, W = T.W, H = T.H, x0 = W * 0.35, y0 = H * 0.5, sc = Math.min(W * 0.5, H * 0.45) / p.L;
   var tip = function (t) { return [x0 + p.L * sc * Math.cos(t * RAD), y0 + p.L * sc * Math.sin(t * RAD)]; };
   c.strokeStyle = 'rgba(255,255,255,0.25)'; c.setLineDash([3, 5]); var q0 = tip(p.th0); c.beginPath(); c.moveTo(x0, y0); c.lineTo(q0[0], q0[1]); c.stroke(); c.setLineDash([]);
   var q = tip(th); c.strokeStyle = COL.v; c.lineWidth = 6; c.beginPath(); c.moveTo(x0, y0); c.lineTo(q[0], q[1]); c.stroke(); c.lineWidth = 1;
   c.fillStyle = '#fff'; c.beginPath(); c.arc(x0, y0, 5, 0, 2 * PI); c.fill();
-  if (!cop) { var Rv = R.reaz(th), k = 40 / (p.m * GR); U.freccia(c, x0, y0, x0 + Rv[0] * k, y0 - Rv[1] * k, COL.a, 2.5, 'R'); testo(c, 'ω = ' + f3(R.w(th)) + ' rad/s, α = ' + f3(R.al(th)) + ' rad/s²', 10, 18, '#fff'); }
+  if (!cop) { var Rv = R.reaz(th), k = 40 / (p.m * GR); U.freccia(c, x0, y0, x0 + Rv[0] * k, y0 - Rv[1] * k, COL.a, 2.5, 'R'); testo(c, 'ω = ' + f3(R.w(th)) + ' rad/s, α = ' + f3(Math.abs(R.al(th)) < 1e-9 ? 0 : R.al(th)) + ' rad/s²', 10, 18, '#fff'); }
   var Sx = U.campiona(function (t) { return R.reaz(t)[0] / (p.m * GR); }, p.th0, 90, 200), Sy = U.campiona(function (t) { return R.reaz(t)[1] / (p.m * GR); }, p.th0, 90, 200);
   U.grafico(cg, cop ? [] : [{ x: Sx.x, y: Sx.y, col: COL.x }, { x: Sy.x, y: Sy.y, col: COL.a }], { xlab: 'θ (°)', ylab: 'forza del perno / mg', xmin: p.th0, xmax: 90, vert: [{ x: th, col: 'rgba(255,255,255,0.5)' }] });
   var Rr = R.reaz(th);
@@ -258,20 +285,24 @@ function toolScala(el, opts) {
  var st = U.nuovoStato(); st.par = { L: 3, m: 10, a0: 70, a: 50 };
  var cv = h('canvas', { class: 'basso' }), cg = h('canvas', { class: 'basso' }), box = h('div', {});
  var L = [['L', 'lunghezza L', 1, 6, 0.1, 'm'], ['m', 'massa m', 2, 20, 1, 'kg'], ['a0', 'angolo iniziale α₀', 10, 89, 1, '°'], ['a', 'angolo attuale α', 0, 89, 0.5, '°']];
- var sx = [box, cv, cg,
-  h('div', { class: 'nt', html: '<span class="leg" style="background:' + COL.x + '"></span>reazione del muro · <span class="leg" style="background:' + COL.a + '"></span>reazione del pavimento, in unità di mg. Quando quella del muro arriva a zero (sin α = ⅔ sin α₀) la scala si stacca: oltre, le curve non valgono più. Il tratteggio è la traiettoria del CM, un arco di cerchio di raggio L/2.' })];
+ var moto = null, chiave = '';
+ function traccia() { var k = st.par.L + '/' + st.par.a0; if (k !== chiave) { chiave = k; moto = motoScala(st.par); } return moto; }
+ var an = U.animazione(st, function () { var M = traccia(); return M ? M.T : 0; }, function () { upd(); });
+ var sx = [box, an, cv, cg,
+  h('div', { class: 'nt', html: '▶ Avvia lascia scivolare la scala da ferma, da α₀ fino a terra. <span class="leg" style="background:' + COL.x + '"></span>reazione del muro · <span class="leg" style="background:' + COL.a + '"></span>reazione del pavimento, in unità di mg. Quando quella del muro arriva a zero (sin α = ⅔ sin α₀) la scala si stacca: oltre, le curve non valgono più. Il tratteggio è la traiettoria del CM, un arco di cerchio di raggio L/2.' })];
  var UI = U.struttura(el, 'Scala che scivola (muro e pavimento lisci)', sx, [['sstacco', 'Distacco dal muro'], ['svcm', 'Velocità del CM'], ['spiede', 'Velocità del piede']], nuova);
  var esito = U.esitoFn('b7', st, opts);
  function upd() {
   var cop = !!(st.ex && !st.esito);
   if (st.ex) { st.par = JSON.parse(JSON.stringify(st.ex.par)); cursoriDa(box, st, L, upd); }
-  var p = st.par, R = scala(p), a = Math.min(p.a, p.a0), staccata = a < R.aStacco, T = tela(cv), c = T.c, W = T.W, H = T.H, x0 = W * 0.12, y0 = H * 0.9, sc = Math.min(W * 0.75, H * 0.8) / p.L;
+  var p = st.par, R = scala(p), ta = an.tempo(cop), q = ta === null ? null : traccia().f(ta), a = q ? q[0] / RAD : Math.min(p.a, p.a0), staccata = q ? q[3] > 0.5 : a < R.aStacco, T = tela(cv), c = T.c, W = T.W, H = T.H, x0 = W * 0.12, y0 = H * 0.9, sc = Math.min(W * 0.75, H * 0.8) / p.L;
   c.fillStyle = 'rgba(255,255,255,0.25)'; c.fillRect(x0 - 8, y0 - p.L * sc - 10, 8, p.L * sc + 18); c.fillRect(x0 - 8, y0, W - x0, 6);
   c.strokeStyle = 'rgba(192,132,252,0.6)'; c.setLineDash([4, 4]); c.beginPath(); c.arc(x0, y0, p.L * sc / 2, -p.a0 * RAD, 0); c.stroke(); c.setLineDash([]);
   var piede = [x0 + p.L * sc * Math.cos(a * RAD), y0], cima = [x0, y0 - p.L * sc * Math.sin(a * RAD)];
+  if (q) { piede[0] = x0 + (q[2] + p.L / 2 * Math.cos(q[0])) * sc; cima[0] = x0 + (q[2] - p.L / 2 * Math.cos(q[0])) * sc; }
   c.strokeStyle = staccata ? 'rgba(250,204,21,0.6)' : COL.v; c.lineWidth = 6; c.beginPath(); c.moveTo(piede[0], piede[1]); c.lineTo(cima[0], cima[1]); c.stroke(); c.lineWidth = 1;
   c.fillStyle = '#fff'; c.beginPath(); c.arc((piede[0] + cima[0]) / 2, (piede[1] + cima[1]) / 2, 4, 0, 2 * PI); c.fill();
-  if (!cop) { testo(c, staccata ? 'qui si è già staccata dal muro (α < ' + f3(R.aStacco) + '°)' : 'v_cm = ' + f3(R.vcm(a)) + ' m/s, piede ' + f3(R.vPiede(a)) + ' m/s', W * 0.3, 18, '#fff'); }
+  if (!cop) { testo(c, staccata && q ? 'staccata dal muro: il CM avanza a ' + f3(traccia().vx) + ' m/s costanti' : staccata ? 'qui si è già staccata dal muro (α < ' + f3(R.aStacco) + '°)' : 'v_cm = ' + f3(R.vcm(a)) + ' m/s, piede ' + f3(R.vPiede(a)) + ' m/s', W * 0.3, 18, '#fff'); }
   var Sm = U.campiona(function (x) { return R.Nmuro(x) / (p.m * GR); }, R.aStacco, p.a0, 200), Sp = U.campiona(function (x) { return R.Npav(x) / (p.m * GR); }, R.aStacco, p.a0, 200);
   U.grafico(cg, cop ? [] : [{ x: Sm.x, y: Sm.y, col: COL.x }, { x: Sp.x, y: Sp.y, col: COL.a }], { xlab: 'α (°)', ylab: 'reazione / mg', xmin: 0, xmax: 90, vert: [{ x: a, col: 'rgba(255,255,255,0.5)' }, { x: R.aStacco, col: 'rgba(250,204,21,0.6)' }] });
   UI.kv.innerHTML = U.kvHtml([['si stacca dal muro a', f3(R.aStacco) + '° (sin α = ⅔ sin α₀)'], ['ω in α', staccata ? '—' : f3(R.w(a)) + ' rad/s'], ['v_cm', staccata ? '—' : f3(R.vcm(a)) + ' m/s = ½√(3gL(sin α₀ − sin α))'],
@@ -310,7 +341,7 @@ g.AtlasFisB7 = {
   if (fn) { var a = h('div', {}); el.appendChild(a); fn(a, opts); return; }
   Object.keys(FN).forEach(function (k, i) { var d = h('div', { style: i ? 'margin-top:16px' : '' }); el.appendChild(d); FN[k](d, opts); });
  },
- _core: { FORME: FORME, inerzia: inerzia, genInerzia: genInerzia, carrucola: carrucola, genCarrucola: genCarrucola, asta: asta, genAsta: genAsta, scala: scala, genScala: genScala, TOOLS: TOOLS }
+ _core: { FORME: FORME, inerzia: inerzia, genInerzia: genInerzia, carrucola: carrucola, genCarrucola: genCarrucola, motoAsta: motoAsta, motoScala: motoScala, asta: asta, genAsta: genAsta, scala: scala, genScala: genScala, TOOLS: TOOLS }
 };
 if (typeof module !== 'undefined') module.exports = g.AtlasFisB7;
 })(typeof window !== 'undefined' ? window : globalThis);

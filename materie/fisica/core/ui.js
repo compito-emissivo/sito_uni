@@ -45,6 +45,8 @@ var CSS = '.fis{color:var(--tx)}.fis .grid{display:grid;grid-template-columns:re
  '.fis .qbox{background:#0f1730;border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:8px}' +
  '.fis .fbk{font-weight:700;margin:8px 0 4px}.fis .fbk.si{color:var(--ok)}.fis .fbk.no{color:var(--rv)}.fis .veil{filter:blur(7px);pointer-events:none;user-select:none}.fis .err{color:var(--rv);font-size:13px}' +
  '.fis .leg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}' +
+ '.fis .anima input[type=range]{min-width:90px}.fis .anima output{min-width:84px}' +
+ '@media (max-width:600px){.fis .cur{flex-wrap:nowrap}.fis .cur label{flex:0 0 38%;min-width:0;line-height:1.25}.fis .cur input{flex:1 1 0;min-width:0}.fis .cur output{min-width:72px;white-space:nowrap}}' +
  '@media (min-width:1000px){.fis .grid{grid-template-columns:minmax(0,3fr) minmax(320px,2fr)}}';
 var COL = { x: '#4dd4ff', v: '#ffd24a', a: '#ff6b9a', s: '#51cf66', ex: '#c084fc', gr: 'rgba(255,255,255,0.55)', area: 'rgba(255,210,74,0.22)', ok: '#51cf66', no: '#ff8a5c' };
 function stile() { if (typeof document === 'undefined') return; if (!document.getElementById('fis-css')) { var s = h('style', { id: 'fis-css' }); s.textContent = CSS; document.head.appendChild(s); } }
@@ -55,7 +57,7 @@ function cursore(etichetta, min, max, passo, val, unita, onch, cifre) {
  var out = h('output', {}), r = h('input', { type: 'range', min: min, max: max, step: passo, value: val });
  function mostra() { out.textContent = N.fmt(+r.value, cifre || 3) + (unita ? ' ' + unita : ''); }
  r.oninput = function () { mostra(); onch(+r.value); }; mostra();
- var riga = h('div', { class: 'riga' }, [h('label', { text: etichetta }), r, out]);
+ var riga = h('div', { class: 'riga cur' }, [h('label', { text: etichetta }), r, out]);
  riga.set = function (v) { r.value = v; mostra(); }; riga.input = r;
  return riga;
 }
@@ -138,8 +140,8 @@ function grafico(cv, serie, opz) {
  if (y0 < 0 && y1 > 0) { ctx.beginPath(); ctx.moveTo(L, py(0)); ctx.lineTo(W - R, py(0)); ctx.stroke(); }
  if (x0 < 0 && x1 > 0) { ctx.beginPath(); ctx.moveTo(px(0), T); ctx.lineTo(px(0), H - B); ctx.stroke(); }
  ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, H - B); ctx.lineTo(W - R, H - B); ctx.stroke();
- if (opz.xlab) { ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fillText(opz.xlab, W - R - ctx.measureText(opz.xlab).width, H - B - 4); }
- if (opz.ylab) { ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fillText(opz.ylab, L + 4, T + 10); }
+ if (opz.xlab) { ctx.fillStyle = 'rgba(255,255,255,0.75)'; scrivi(ctx, opz.xlab, W - R - larghezza(ctx, opz.xlab), H - B - 4); }
+ if (opz.ylab) { ctx.fillStyle = 'rgba(255,255,255,0.75)'; scrivi(ctx, opz.ylab, L + 4, T + 10); }
  serie.forEach(function (s) {
   if (s.area) {
    ctx.fillStyle = s.area; ctx.beginPath(); var yb = Math.max(y0, Math.min(y1, 0));
@@ -152,25 +154,81 @@ function grafico(cv, serie, opz) {
   s.x.forEach(function (x, i) { var y = s.y[i]; if (!isFinite(y)) { su = false; return; } var X = px(x), Y = py(y); if (su) ctx.lineTo(X, Y); else { ctx.moveTo(X, Y); su = true; } });
   ctx.stroke(); ctx.setLineDash([]);
  });
- (opz.vert || []).forEach(function (v) { ctx.strokeStyle = v.col || COL.gr; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(px(v.x), T); ctx.lineTo(px(v.x), H - B); ctx.stroke(); ctx.setLineDash([]); if (v.et) { ctx.fillStyle = v.col || COL.gr; ctx.fillText(v.et, px(v.x) + 3, T + 22); } });
- (opz.oriz || []).forEach(function (v) { ctx.strokeStyle = v.col || COL.gr; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(L, py(v.y)); ctx.lineTo(W - R, py(v.y)); ctx.stroke(); ctx.setLineDash([]); if (v.et) { ctx.fillStyle = v.col || COL.gr; ctx.fillText(v.et, W - R - ctx.measureText(v.et).width, py(v.y) - 3); } });
- (opz.punti || []).forEach(function (p) { ctx.fillStyle = p.col || '#fff'; ctx.beginPath(); ctx.arc(px(p.x), py(p.y), 4.5, 0, 2 * PI); ctx.fill(); if (p.et) ctx.fillText(p.et, px(p.x) + 6, py(p.y) - 6); });
- (opz.etichette || []).forEach(function (t, i) { ctx.fillStyle = t[1]; ctx.font = 'bold 12px system-ui,sans-serif'; ctx.fillText(t[0], L + 8 + i * 0, T + 14 + 15 * i); });
+ (opz.vert || []).forEach(function (v) { ctx.strokeStyle = v.col || COL.gr; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(px(v.x), T); ctx.lineTo(px(v.x), H - B); ctx.stroke(); ctx.setLineDash([]); if (v.et) { ctx.fillStyle = v.col || COL.gr; scrivi(ctx, v.et, px(v.x) + 3, T + 22); } });
+ (opz.oriz || []).forEach(function (v) { ctx.strokeStyle = v.col || COL.gr; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(L, py(v.y)); ctx.lineTo(W - R, py(v.y)); ctx.stroke(); ctx.setLineDash([]); if (v.et) { ctx.fillStyle = v.col || COL.gr; scrivi(ctx, v.et, W - R - larghezza(ctx, v.et), py(v.y) - 3); } });
+ (opz.punti || []).forEach(function (p) { ctx.fillStyle = p.col || '#fff'; ctx.beginPath(); ctx.arc(px(p.x), py(p.y), 4.5, 0, 2 * PI); ctx.fill(); if (p.et) scrivi(ctx, p.et, px(p.x) + 6, py(p.y) - 6); });
+ (opz.etichette || []).forEach(function (t, i) { ctx.fillStyle = t[1]; ctx.font = 'bold 12px system-ui,sans-serif'; scrivi(ctx, t[0], L + 8 + i * 0, T + 14 + 15 * i); });
  return { px: px, py: py, x0: x0, x1: x1, y0: y0, y1: y1, W: W, H: H, L: L, R: R, T: T, B: B, ctx: ctx };
 }
-/* freccia su un contesto 2d */
+/* testo su canvas con i pedici veri: "v_cm", "I_cm", "f_{t}/m" */
+function pezzi(s) { return String(s).split(/(_\{[^}]*\}|_[A-Za-z0-9]+)/).filter(Boolean).map(function (p) { return p[0] === '_' && p.length > 1 ? { t: p.replace(/[_{}]/g, ''), giu: true } : { t: p }; }); }
+function larghezza(ctx, s) { return scrivi(ctx, s, null, 0); }
+function scrivi(ctx, s, x, y) {
+ var P = pezzi(s), f0 = ctx.font, px = parseFloat((/([\d.]+)px/.exec(f0) || [0, 12])[1]), dx = 0;
+ P.forEach(function (p) { ctx.font = p.giu ? f0.replace(/[\d.]+px/, Math.round(px * 0.78 * 10) / 10 + 'px') : f0; if (x !== null) ctx.fillText(p.t, x + dx, y + (p.giu ? px * 0.28 : 0)); dx += ctx.measureText(p.t).width; });
+ ctx.font = f0; return dx;
+}
+/* freccia su un contesto 2d; la scritta sta oltre la punta, nella direzione della freccia (così due frecce con la stessa punta non la sovrappongono) */
+/* posizione corretta perché la scritta s (12 px) non esca dal disegno: serve sugli schermi stretti */
+function dentro(ctx, s, x, y) {
+ var k = ctx.canvas, W = k && k.clientWidth, H = k && k.clientHeight; if (!W || !H) return [x, y];
+ return [Math.max(4, Math.min(x, W - larghezza(ctx, s) - 6)), Math.max(12, Math.min(y, H - 5))];
+}
 function freccia(ctx, x0, y0, x1, y1, col, larg, testo) {
  var a = Math.atan2(y1 - y0, x1 - x0), l = Math.hypot(x1 - x0, y1 - y0), p = Math.min(11, l * 0.4);
  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = larg || 2.5;
  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - p * 0.6 * Math.cos(a), y1 - p * 0.6 * Math.sin(a)); ctx.stroke();
  if (l > 2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - p * Math.cos(a - 0.4), y1 - p * Math.sin(a - 0.4)); ctx.lineTo(x1 - p * Math.cos(a + 0.4), y1 - p * Math.sin(a + 0.4)); ctx.closePath(); ctx.fill(); }
- if (testo) { ctx.font = 'bold 13px system-ui,sans-serif'; ctx.fillText(testo, x1 + 6, y1 - 6); }
+ if (testo) {
+  ctx.font = 'bold 13px system-ui,sans-serif'; var w = larghezza(ctx, testo), C = Math.cos(a), S = Math.sin(a), d = 6 + w / 2 * Math.abs(C) + 7 * Math.abs(S), cw = ctx.canvas && ctx.canvas.clientWidth || 1e9, ch = ctx.canvas && ctx.canvas.clientHeight || 1e9;
+  scrivi(ctx, testo, Math.max(2, Math.min(cw - w - 2, x1 + d * C - w / 2)), Math.max(12, Math.min(ch - 4, y1 + d * S + 4.5)));
+ }
 }
+/* Animazione nel tempo vero del modello: ▶/⏸, da capo, velocità, cursore del tempo.
+ * o = { durata: function () → secondi (0 = niente da animare), vai: function (t) che ridisegna l'istante t,
+ *       da: function () → istante di partenza e senzaCursore: true, se il laboratorio ha già il suo cursore del tempo }.
+ * Uso con gli stati dei laboratori: var an = U.animazione(st, durata, upd); in upd: var ta = an.tempo(cop) → null (figura ferma) o l'istante.
+ * Durante l'animazione st.anim è true: upd ridisegna figura e dati, non il pannello della domanda. */
+var ridim = false; // vero mentre i laboratori si ridisegnano perché è cambiata la finestra (anche solo la barra del telefono): l'animazione non si ferma
+if (g.addEventListener) g.addEventListener('resize', function () { ridim = true; setTimeout(function () { ridim = false; }, 0); });
+var VEL = [[10, '10 volte più veloce'], [1, 'tempo reale'], [0.5, 'rallentato 2×'], [0.25, 'rallentato 4×'], [0.1, 'rallentato 10×'], [0.02, 'rallentato 50×']];
+function velocitaAuto(T) { if (T > 20) return 10; var v = [1, 0.5, 0.25, 0.1, 0.02]; for (var i = 0; i < v.length; i++) if (T / v[i] >= 1.6) return v[i]; return 0.02; }
+function animazione(st, durata, upd, o) {
+ o = o || {}; var raf = null, ultimo = 0, mano = false;
+ var b = h('button', { class: 'eb prim', style: 'min-width:92px', onclick: function () { if (raf) ferma(); else parti(); } });
+ var r = h('input', { type: 'range', min: 0, max: 1, step: 'any', value: 0, 'aria-label': 'tempo dell\'animazione' }), out = h('output', {});
+ var sel = selettore(VEL, 1, function () { mano = true; }); sel.setAttribute('aria-label', 'velocità dell\'animazione'); sel.style.fontSize = '14px';
+ var riga = h('div', { class: 'riga anima' }, [b, o.senzaCursore ? null : r, o.senzaCursore ? null : out, sel]);
+ function scrivi() { b.textContent = raf ? '⏸ Pausa' : st.ta && st.ta >= durata() - 1e-9 ? '↺ Da capo' : '▶ Avvia'; out.textContent = st.ta === null || st.ta === undefined ? '' : 't = ' + N.fmt(st.ta, 3) + ' s'; }
+ function vai(t) { st.ta = t; if (!o.senzaCursore) { r.max = durata() || 1; r.value = t; } st.anim = true; try { upd(); } finally { st.anim = false; } scrivi(); }
+ function ferma() { if (raf) g.cancelAnimationFrame(raf); raf = null; scrivi(); }
+ function parti() {
+  var T = durata(); if (!(T > 0)) return; if (!mano) sel.value = velocitaAuto(T);
+  if (o.da) st.ta = o.da(); if (!st.ta || st.ta >= T - 1e-9) st.ta = 0;
+  ultimo = 0; raf = g.requestAnimationFrame(passo); scrivi();
+ }
+ function passo(ms) {
+  raf = null; if (!riga.isConnected) return; var T = durata(), dt = ultimo ? Math.min(0.1, (ms - ultimo) / 1000) * +sel.value : 0; ultimo = ms;
+  var t = Math.min(T, (st.ta || 0) + dt); if (t < T) raf = g.requestAnimationFrame(passo); vai(t);
+ }
+ r.oninput = function () { ferma(); r.max = durata() || 1; vai(+r.value); };
+ riga.ferma = ferma; riga.parti = parti; riga.vai = vai;
+ riga.tempo = function (cop) {
+  var T = durata(), spento = !!cop || !(T > 0); b.disabled = r.disabled = spento;
+  if ((st.anim || (ridim && typeof st.ta === 'number')) && !spento) return st.ta; // un ridisegno normale (cursori, domande) ferma l'animazione e torna alla figura di partenza
+  if (raf) g.cancelAnimationFrame(raf); raf = null; if (!mano && T > 0) sel.value = velocitaAuto(T); st.ta = null; r.value = 0; scrivi(); return null;
+ };
+ return riga;
+}
+/* da una tabella (tempi crescenti, righe di valori) alla funzione interpolata t → riga */
+function interpola(T, Y) { return function (t) { var a = 0, b = T.length - 1; if (t <= T[0]) return Y[0]; if (t >= T[b]) return Y[b]; while (b - a > 1) { var m = (a + b) >> 1; if (T[m] <= t) a = m; else b = m; } var k = (t - T[a]) / (T[b] - T[a]); return Y[a].map(function (y, i) { return y + k * (Y[b][i] - y); }); }; }
+/* terreno che scorre sotto una figura seguita dalla visuale: tacche ogni passo (px), spostate di s (px) */
+function terreno(ctx, W, y, passo, s, col) { ctx.strokeStyle = col || 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1; ctx.beginPath(); for (var x = -(((s % passo) + passo) % passo); x < W + passo; x += passo) { ctx.moveTo(x, y); ctx.lineTo(x - 6, y + 7); } ctx.stroke(); }
 /* campiona f su [a, b] */
 function campiona(f, a, b, n) { n = n || 300; var X = [], Y = []; for (var i = 0; i <= n; i++) { var x = a + (b - a) * i / n; X.push(x); Y.push(f(x)); } return { x: X, y: Y }; }
 
 var FisUI = { rnd: rnd, rndf: rndf, pick: pick, mescola: mescola, uniche: uniche, opzioni: opzioni, opzioniNum: opzioniNum, h: h, esc: esc, stile: stile, selettore: selettore, kvHtml: kvHtml, cursore: cursore,
- pannelloDomanda: pannelloDomanda, piedeDomanda: piedeDomanda, struttura: struttura, esitoFn: esitoFn, nuovoStato: nuovoStato, grafico: grafico, freccia: freccia, campiona: campiona, COL: COL };
+ pannelloDomanda: pannelloDomanda, piedeDomanda: piedeDomanda, struttura: struttura, esitoFn: esitoFn, nuovoStato: nuovoStato, grafico: grafico, freccia: freccia, scrivi: scrivi, dentro: dentro, larghezza: larghezza, animazione: animazione, velocitaAuto: velocitaAuto, interpola: interpola, terreno: terreno, campiona: campiona, COL: COL };
 g.FisUI = FisUI;
 if (typeof module !== 'undefined') module.exports = FisUI;
 })(typeof window !== 'undefined' ? window : globalThis);
