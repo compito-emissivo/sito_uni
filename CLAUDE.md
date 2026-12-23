@@ -38,3 +38,9 @@
 ## Registro delle lezioni (fisica)
 - `materie/fisica/lezioni.js` (dopo tutti i blocchi): `SITO.lezioni(materia, {...})` dice che cosa è stato fatto in aula e quando (etichetta 🎓, filtro "Solo fatto a lezione", elenco nella pagina della materia); `SITO.aggiungi(materia, blocco, {voci, quesiti, testi, risposte})` aggiunge voci a un blocco senza toccare il suo `dati.js`. Esercizi `bN-L<k>` (tipo `l`), teoria `bN-T<k>` (tipo `ra`). Test in `tests/lezioni_fisica_test.js`.
 - Il libro delle lezioni non ha una licenza: mai copiarne testi, figure o svolgimenti; solo date, argomenti e pagine.
+
+## Analisi 1 (`materie/analisi/`)
+- Blocchi 1–11 sulle lezioni della prof (vedi `materia.js`); id `b<N>-RA<k>`, `b<N>-Q<k>` (vero/falso con opzioni "a) Vero", "b) Falso", oppure scelta multipla), `b<N>-P<g><lettera>`, `b<N>-D<k>`; unità `l<lezione>-<k>`, `rif` = "lez. N p. X". Testi scritti apposta: mai copiare lezioni o eserciziario (repo pubblico).
+- `core/calc.js` (AnCalc): frazioni, sviluppi di Taylor esatti, `formula(testo)`, `limiteEsatto(albero, punto)`. `core/grafico.js` (AnGraf): grafico con zoom e trascinamento, `G.funzione` regge salti e oscillazioni fitte. Pannelli delle domande: FisUI. Laboratori: `window.AtlasAnB<N>` (modello: `b4/atlante.js`).
+- Formule: `b<N>/formule.js` chiama `FORMULARI.analisi.blocco(N, titolo, function (f) {...})`; in `index.html` ogni blocco ha due segnaposto, `<!-- analisi-b<N> -->` e `<!-- analisi-b<N>-formule -->`. `cond` è obbligatorio.
+- Test di un blocco: `dati_analisi_b<N>_test.js` ricalcola ogni risposta senza AnCalc e controlla che coincida solo l'opzione giusta; `atlante_analisi_b<N>_test.js`; `formulario_analisi_test.js` è comune.
