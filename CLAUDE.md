@@ -44,6 +44,7 @@
 - `core/calc.js` (AnCalc): frazioni, sviluppi di Taylor esatti, `formula(testo)`, `limiteEsatto(albero, punto)`. `core/grafico.js` (AnGraf): grafico con zoom e trascinamento, `G.funzione` regge salti e oscillazioni fitte. Pannelli delle domande: FisUI. Laboratori: `window.AtlasAnB<N>` (modello: `b4/atlante.js`).
 - Formule: `b<N>/formule.js` chiama `FORMULARI.analisi.blocco(N, titolo, function (f) {...})`; in `index.html` ogni blocco ha due segnaposto, `<!-- analisi-b<N> -->` e `<!-- analisi-b<N>-formule -->`. `cond` è obbligatorio.
 - Test di un blocco: `dati_analisi_b<N>_test.js` ricalcola ogni risposta senza AnCalc e controlla che coincida solo l'opzione giusta; `atlante_analisi_b<N>_test.js`; `formulario_analisi_test.js` è comune.
+- Simulatore (`b11/prove.js`, AnProve): `genera(tipo, seme, famiglia)` ricostruisce sempre lo stesso problema dal seme (la prova in corso salva solo i semi: cambiare i generatori cambia le prove in corso); il test pesca dai `quesiti` dei blocchi 1–10 con `a` non nullo. Il test rilegge i testi e ricalcola tutto in virgola mobile.
 
 ## Disegno tecnico (`materie/disegno`)
 - Motore comune in `core/`: `solidi.js` (DisSolidi: pezzi come unione/differenza di prismi, cilindri, coni, sfere → viste, sezioni, tratteggi, zone), `pezzi.js` (DisPezzi: catalogo e `casuale(seme, livello)`), `foglio.js` (DisFoglio: SVG in mm, posti delle viste, pezzo 3D da girare), `tavolo.js` (DisTavolo: `confronta`, `monta`, `stampa`). Usa anche `materie/fisica/core/ui.js` (FisUI), che va caricato prima.
