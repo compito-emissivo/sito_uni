@@ -153,7 +153,9 @@ function toolCarrucole(el, opts) {
  var sel = U.selettore(Object.keys(SISTEMI).map(function (k) { return [k, SISTEMI[k].nome]; }), st.id, function (v) { st.id = v; st.par = JSON.parse(JSON.stringify(SISTEMI[v].par)); st.ex = null; cursori(); upd(); });
  var cT = U.cursore('tempo trascorso', 0, 1.2, 0.01, 0, 's', function (v) { st.t = v; upd(); });
  function cursori() { boxC.innerHTML = ''; SISTEMI[st.id].cur.forEach(function (q) { boxC.appendChild(q[0] === 'th' ? U.cursore(q[1], 5, 80, 1, st.par.th, '°', function (v) { st.par.th = v; st.ex = null; upd(); }) : U.cursore(q[1], 0.1, 10, 0.1, st.par[q[0]], 'kg', function (v) { st.par[q[0]] = v; st.ex = null; upd(); })); }); }
- var sx = [h('div', { class: 'riga' }, [h('label', { text: 'sistema' }), sel]), boxC, cT, cv,
+ /* i corpi si disegnano fino a 2,5 m: l'animazione finisce lì, al massimo dopo 1,2 s */
+ var an = U.animazione(st, function () { var R = SISTEMI[st.id].risolvi(st.par), a = Math.max.apply(null, Object.keys(R.acc).map(function (k) { return Math.abs(R.acc[k]); })); return a > 1e-9 ? Math.min(1.2, Math.sqrt(5 / a)) : 0; }, function () { upd(); }, { senzaCursore: true, da: function () { return st.t; } });
+ var sx = [h('div', { class: 'riga' }, [h('label', { text: 'sistema' }), sel]), boxC, cT, an, cv,
   h('div', { class: 'nt', html: 'Funi e carrucole ideali, nessun attrito. <span class="leg" style="background:' + COL.a + '"></span>accelerazione di ogni corpo (verso reale). Con il cursore del tempo i corpi si spostano di ½at² partendo da fermi.' })];
  var UI = U.struttura(el, 'Funi e carrucole: equazioni di Newton + vincoli', sx, [['cacc', 'Accelerazione di un corpo'], ['cten', 'Tensione di una fune']], nuova);
  var esito = U.esitoFn('b3', st, opts);
@@ -200,10 +202,12 @@ function toolCarrucole(el, opts) {
  function upd() {
   var cop = !!(st.ex && !st.esito);
   if (st.ex) { if (st.id !== st.ex.sistema) { st.id = st.ex.sistema; sel.value = st.id; } st.par = JSON.parse(JSON.stringify(st.ex.par)); cursori(); }
+  var ta = an.tempo(cop); if (ta !== null) { st.t = ta; cT.set(ta); }
   var S = SISTEMI[st.id], R = S.risolvi(st.par);
   disegna(S, R, cop);
   UI.kv.innerHTML = U.kvHtml([['sistema', S.nome], ['equazioni', R.eq.join(' · ')]].concat(Object.keys(R.acc).map(function (k) { return ['a(' + NOMI[k] + ')', f3(R.acc[k]) + ' m/s² (positiva ' + S.verso[k] + ')']; }))
    .concat(Object.keys(R.ten).map(function (k) { return ['tensione ' + NOMI[k], f3(R.ten[k]) + ' N']; })));
+  if (st.anim) return;
   UI.dati.classList.toggle('veil', cop);
   U.pannelloDomanda(UI.qbox, st, st.ex, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; upd(); });
  }
@@ -239,6 +243,7 @@ function toolFrenata(el, opts) {
   else riga.push(['tempo caratteristico', lin ? f3(p.m / p.c) + ' s = m/r' : f3(p.m / (p.c * L.vlim)) + ' s = m/(kU)']);
   riga.push(['in t = ' + f3(L.T / 2) + ' s', 'v = ' + f3(L.v(L.T / 2)) + ' m/s, x = ' + f3(L.x(L.T / 2)) + ' m']);
   UI.kv.innerHTML = U.kvHtml(riga);
+  if (st.anim) return;
   UI.dati.classList.toggle('veil', cop);
   U.pannelloDomanda(UI.qbox, st, st.ex, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; upd(); });
  }
@@ -278,6 +283,7 @@ function toolTreno(el, opts) {
   });
   UI.kv.innerHTML = U.kvHtml([['massa totale', f3(R.M / 1000) + ' t'], ['forza totale', f3(R.Ftot / 1000) + ' kN = M a'], ['testa / coda', f3(R.Ft / 1000) + ' kN / ' + f3(R.Fc / 1000) + ' kN'],
    ['giunti (kN, + trazione)', T.map(function (x, k) { return (k + 1) + ': ' + f3(x); }).join(' · ')], ['regola', 'giunto k: (massa dietro)·a − F_coda. Con forze uguali le masse delle locomotive si semplificano']]);
+  if (st.anim) return;
   UI.dati.classList.toggle('veil', cop);
   U.pannelloDomanda(UI.qbox, st, st.ex, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; upd(); });
  }

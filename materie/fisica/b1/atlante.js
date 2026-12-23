@@ -162,14 +162,16 @@ function toolMoto(el, opts) {
   boxC.innerHTML = '';
   CURSORI[st.id].forEach(function (c) { boxC.appendChild(U.cursore(c[1], c[2], c[3], c[4], st.par[c[0]], '', function (v) { st.par[c[0]] = v; st.ex = null; upd(); })); });
  }
- var sx = [h('div', { class: 'riga' }, [h('label', { text: 'legge' }), sel]), boxC, cT, cW1, cW2,
+ var pista = h('canvas', { style: 'aspect-ratio:9/1;min-height:58px' });
+ var an = U.animazione(st, function () { return L().T; }, function () { upd(); }, { senzaCursore: true, da: function () { return st.t; } });
+ var sx = [h('div', { class: 'riga' }, [h('label', { text: 'legge' }), sel]), boxC, cT, an, pista, cW1, cW2,
   h('div', { class: 'nt', html: '<span class="leg" style="background:' + COL.x + '"></span>x(t) · <span class="leg" style="background:' + COL.s + '"></span>distanza s(t) da 0 · <span class="leg" style="background:' + COL.v + '"></span>v(t), area = Δx sull\'intervallo · <span class="leg" style="background:' + COL.a + '"></span>a(t)' }),
   h('div', { class: 'nt', text: 'x(t)' }), cx, h('div', { class: 'nt', text: 'v(t)' }), cv, h('div', { class: 'nt', text: 'a(t)' }), ca];
  var UI = U.struttura(el, 'Moto rettilineo: x(t), v(t), a(t) collegati', sx, [['mdx', 'Spostamento su un intervallo'], ['mdist', 'Distanza percorsa'], ['mvzero', 'Quando si inverte']], nuova);
  var esito = U.esitoFn('b1', st, opts);
  function L() { return legge(st.id, st.par); }
  function upd() {
-  var Lg = L(), T = Lg.T, cop = !!(st.ex && !st.esito);
+  var Lg = L(), T = Lg.T, cop = !!(st.ex && !st.esito), ta = an.tempo(cop); if (ta !== null) st.t = ta;
   [cT, cW1, cW2].forEach(function (c) { c.input.max = T; c.input.step = T / 400; });
   if (st.ex && st.ex.t1 !== undefined) { st.fin = [st.ex.t1, st.ex.t2]; }
   st.t = Math.min(st.t, T); st.fin = [Math.min(st.fin[0], T), Math.min(Math.max(st.fin[1], st.fin[0]), T)];
@@ -177,6 +179,11 @@ function toolMoto(el, opts) {
   cT.set(st.t); cW1.set(st.fin[0]); cW2.set(st.fin[1]);
   var X = U.campiona(Lg.x, 0, T, 400), V = U.campiona(Lg.v, 0, T, 400), A = U.campiona(Lg.a, 0, T, 400), S = U.campiona(function (t) { return distanza(Lg, 0, t); }, 0, T, 200);
   var t = st.t, w = st.fin;
+  var dpr = g.devicePixelRatio || 1, W = pista.clientWidth || 600, H = pista.clientHeight || 60; pista.width = W * dpr; pista.height = H * dpr; var p = pista.getContext('2d'); p.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var xa = Math.min.apply(null, X.y), xb = Math.max.apply(null, X.y), sx1 = (W - 60) / Math.max(xb - xa, 1e-9), P = function (x) { return 30 + (x - xa) * sx1; }, vm = Math.max.apply(null, V.y.map(Math.abs).concat([1e-9])), yb = H * 0.62;
+  p.strokeStyle = 'rgba(255,255,255,0.45)'; p.beginPath(); p.moveTo(10, yb); p.lineTo(W - 10, yb); p.stroke(); p.font = '11px system-ui,sans-serif'; p.fillStyle = 'rgba(255,255,255,0.65)';
+  [xa, xb].concat(xa < 0 && xb > 0 && P(0) > 80 && P(0) < W - 80 ? [0] : []).forEach(function (x) { p.fillRect(P(x) - 0.5, yb - 4, 1, 8); var s = f3(x) + ' m'; p.fillText(s, Math.max(4, Math.min(W - p.measureText(s).width - 4, P(x) - p.measureText(s).width / 2)), yb + 18); });
+  if (!cop) { var xp = P(Lg.x(t)), vv = Lg.v(t) / vm * 60; p.fillStyle = COL.x; p.beginPath(); p.arc(xp, yb, 7, 0, 2 * PI); p.fill(); if (Math.abs(vv) > 2) U.freccia(p, xp, yb - 14, xp + vv, yb - 14, COL.v, 2.2, 'v'); }
   U.grafico(cx, [{ x: X.x, y: X.y, col: COL.x }, { x: S.x, y: S.y, col: COL.s, tratt: true, larg: 1.6 }], { xlab: 't (s)', ylab: 'x (m)', punti: cop ? [] : [{ x: t, y: Lg.x(t), col: COL.x }], vert: [{ x: t }] });
   U.grafico(cv, [{ x: V.x, y: V.y, col: COL.v, area: COL.area, da: w[0], a: w[1] }], { xlab: 't (s)', ylab: 'v (m/s)', punti: cop ? [] : [{ x: t, y: Lg.v(t), col: COL.v }], vert: [{ x: w[0], col: COL.s }, { x: w[1], col: COL.s }, { x: t }] });
   U.grafico(ca, [{ x: A.x, y: A.y, col: COL.a }], { xlab: 't (s)', ylab: 'a (m/s²)', punti: cop ? [] : [{ x: t, y: Lg.a(t), col: COL.a }], vert: [{ x: t }] });
@@ -184,6 +191,7 @@ function toolMoto(el, opts) {
    ['intervallo', f3(w[0]) + ' → ' + f3(w[1]) + ' s'], ['Δx (area di v)', f3(spostamento(Lg, w[0], w[1])) + ' m'], ['distanza (area di |v|)', f3(distanza(Lg, w[0], w[1])) + ' m'],
    ['v media / rapidità media', w[1] > w[0] ? f3(spostamento(Lg, w[0], w[1]) / (w[1] - w[0])) + ' m/s · ' + f3(distanza(Lg, w[0], w[1]) / (w[1] - w[0])) + ' m/s' : '—'],
    ['v = 0 in', Lg.zeriV(0, T * 1.0001).map(function (z) { return f3(z) + ' s'; }).join(', ') || 'mai (nell\'intervallo mostrato)']]);
+  if (st.anim) return;
   UI.dati.classList.toggle('veil', cop);
   U.pannelloDomanda(UI.qbox, st, st.ex, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; upd(); });
  }

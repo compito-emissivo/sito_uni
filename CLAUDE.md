@@ -27,6 +27,8 @@
 - Collegamento voce → unità per contenuto; problemi misti al blocco più avanzato.
 - Strumenti: `window.AtlasB<N> = {version, tools:[{id,title,units}], mount(el,opts), _core}`; `opts.onResult('atlas-b<N>-<tool>-<k>', ok)`; un errore rimette "da rivedere" `units[0]` del tool. Tool con `nascosto:true` non compaiono come pulsanti (servono solo a mappare gli esiti). Stile: tema scuro con le variabili CSS (`--bg --card --tx --mu --ac --ok --rv --bd --hd`), pannelli con domande "prevedi e verifica" (dati coperti finché non si risponde), come `b1/esploratore.js` e `b2/atlante.js`.
 - Nessuna libreria esterna, niente fetch: tutto deve funzionare da `file://`.
+- Laboratori di fisica animati: `var an = U.animazione(st, durata, upd)` (▶, cursore del tempo, velocità) e in `upd` `an.tempo(cop)` (null = figura ferma). Il moto è una funzione pura in `_core` (`moto…`, `pos…`), controllata in `tests/animazioni_fisica_test.js`. Scritte sui canvas con `U.scrivi`/`testo` (pedici veri). In `upd` non chiamare `an` altre variabili.
+- Le classi CSS dei laboratori valgono in tutta la pagina e viceversa: prima di usarne una nuova in `css/app.css` controllare che i laboratori non la usino già (`.pr` era un pulsante).
 
 ## Calendario → pagina Oggi
 - `dati/calendario.js` è generato da solo dal workflow GitHub Actions `.github/workflows/calendario.yml` (3 volte al giorno, prima alle 6:30/7:30 italiane): scarica il calendario dall'indirizzo segreto iCal (secret `CALENDARIO_ICAL`, mai nel repo né nei log), lancia `node strumenti/calendario.js <oggi> calendario.ics`, fa i test e committa su main solo se gli impegni cambiano. Nessuna sessione di Claude deve aggiornarlo: non modificarlo a mano. Lettore iCal in `strumenti/ics.js` (test `tests/ics_test.js`).

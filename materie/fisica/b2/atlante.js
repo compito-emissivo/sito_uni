@@ -192,7 +192,8 @@ function toolProiettile(el, opts) {
   Y: U.cursore('bersaglio Y', -20, 40, 0.5, st.Y, 'm', function (v) { st.Y = v; upd(); })
  };
  var bOtt = h('button', { class: 'eb', text: 'angolo della gittata massima', onclick: function () { st.th = Math.round(angoloOttimo(st.v0, st.h0) * 2) / 2; upd(); } });
- var sx = [cv, c.v0, c.th, c.h0, c.t, h('div', { class: 'riga' }, [chk, h('span', { text: 'parabola di sicurezza (tutti i punti raggiungibili con questa v₀)' })]),
+ var an = U.animazione(st, function () { return lancio(st.v0, st.th, st.h0).T; }, function () { upd(); }, { senzaCursore: true, da: function () { return st.t; } });
+ var sx = [cv, c.v0, c.th, c.h0, c.t, an, h('div', { class: 'riga' }, [chk, h('span', { text: 'parabola di sicurezza (tutti i punti raggiungibili con questa v₀)' })]),
   h('div', { class: 'riga' }, [chk2, h('span', { text: 'bersaglio di Guglielmo Tell (relativo al punto di lancio)' })]), c.X, c.Y, h('div', { class: 'riga' }, [bOtt]),
   h('div', { class: 'nt', html: '<span class="leg" style="background:' + COL.x + '"></span>traiettoria · <span class="leg" style="background:' + COL.ex + '"></span>parabola di sicurezza · <span class="leg" style="background:' + COL.v + '"></span>v in t · <span class="leg" style="background:' + COL.a + '"></span>bersaglio. Stessa scala sui due assi.' })];
  var UI = U.struttura(el, 'Proiettili: gittata, quota massima, parabola di sicurezza', sx, [['pgitt', 'Gittata (anche da una quota)'], ['phmax', 'Quota massima'], ['pmira', 'Mirare un bersaglio (tiro teso)']], nuova);
@@ -200,6 +201,7 @@ function toolProiettile(el, opts) {
  function upd() {
   var cop = !!(st.ex && !st.esito);
   if (st.ex && st.ex.par) { st.v0 = st.ex.par.v0; st.h0 = st.ex.par.h0; if (!cop || st.ex.tipo !== 'pmira') st.th = st.ex.par.th; if (st.ex.bersaglio) { st.tell = true; chk2.checked = true; st.X = st.ex.bersaglio[0]; st.Y = st.ex.bersaglio[1]; } }
+  var ta = an.tempo(cop); if (ta !== null) st.t = ta;
   var L = lancio(st.v0, st.th, st.h0); st.t = Math.min(st.t, L.T);
   ['v0', 'th', 'h0', 'X', 'Y'].forEach(function (k) { c[k].set(st[k]); }); c.t.input.max = L.T; c.t.set(st.t);
   c.X.style.display = c.Y.style.display = st.tell ? '' : 'none';
@@ -210,13 +212,14 @@ function toolProiettile(el, opts) {
   var punti = cop ? [] : [{ x: L.x(L.ts), y: L.hmax, col: COL.s, et: 'h max' }, { x: L.R, y: 0, col: COL.s, et: 'R' }];
   if (st.tell) punti.push({ x: st.X, y: st.Y, col: COL.a, et: 'bersaglio' });
   var G2 = U.grafico(cv, serie, { xlab: 'x (m)', ylab: 'y (m)', xmin: P.xmin, xmax: P.xmax, ymin: P.ymin, ymax: P.ymax, punti: punti });
-  if (!cop) { var x = L.x(st.t), y = L.y(st.t), k = 0.25 * xmax / st.v0; U.freccia(G2.ctx, G2.px(x), G2.py(y), G2.px(x + L.vx * k), G2.py(y + L.vyt(st.t) * k), COL.v, 2.5, 'v'); }
+  if (!cop) { var x = L.x(st.t), y = L.y(st.t), k = 0.25 * xmax / st.v0; U.freccia(G2.ctx, G2.px(x), G2.py(y), G2.px(x + L.vx * k), G2.py(y + L.vyt(st.t) * k), COL.v, 2.5, 'v'); G2.ctx.fillStyle = '#fff'; G2.ctx.beginPath(); G2.ctx.arc(G2.px(x), G2.py(y), 6, 0, 2 * PI); G2.ctx.fill(); }
   var ang = st.tell ? angoliPer(st.v0, st.X, st.Y) : [];
   UI.kv.innerHTML = U.kvHtml([['lancio', 'v₀ = ' + f3(st.v0) + ' m/s, θ = ' + f3(st.th) + '°, h₀ = ' + f3(st.h0) + ' m'], ['componenti', 'v₀ₓ = ' + f3(L.vx) + ' m/s, v₀ᵧ = ' + f3(L.vy) + ' m/s'],
    ['tempo di volo', f3(L.T) + ' s (salita ' + f3(L.ts) + ' s)'], ['quota massima', f3(L.hmax) + ' m'], ['gittata', f3(L.R) + ' m'],
    ['gittata massima', f3(Rm) + ' m a θ = ' + f3(angoloOttimo(st.v0, st.h0)) + '°' + (st.h0 > 0 ? ' (< 45° perché si parte da h₀)' : '')],
    ['in t = ' + f3(st.t) + ' s', 'x = ' + f3(L.x(st.t)) + ' m, y = ' + f3(L.y(st.t)) + ' m, v = (' + f3(L.vx) + ', ' + f3(L.vyt(st.t)) + ') m/s']]
    .concat(st.tell ? [['bersaglio', ang.length ? 'raggiungibile con θ = ' + f3(ang[0]) + '° o ' + f3(ang[1]) + '°' : 'fuori dalla parabola di sicurezza: irraggiungibile']] : []));
+  if (st.anim) return;
   UI.dati.classList.toggle('veil', cop);
   U.pannelloDomanda(UI.qbox, st, st.ex, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; upd(); });
  }
@@ -231,13 +234,15 @@ function toolCurvo(el, opts) {
  var sel = U.selettore(Object.keys(PRESET_M).map(function (k) { return [k, moto(k, PRESET_M[k]).nome]; }), st.id, function (v) { st.id = v; st.par = JSON.parse(JSON.stringify(PRESET_M[v])); st.ex = null; cursori(); upd(); });
  var cT = U.cursore('istante t', 0, 1, 0.001, st.t, 's', function (v) { st.t = v; upd(); });
  function cursori() { boxC.innerHTML = ''; CURSORI_M[st.id].forEach(function (q) { boxC.appendChild(U.cursore(q[1], q[2], q[3], q[4], st.par[q[0]], '', function (v) { st.par[q[0]] = v; st.ex = null; upd(); })); }); }
- var sx = [h('div', { class: 'riga' }, [h('label', { text: 'moto' }), sel]), boxC, cT, cv,
+ var an = U.animazione(st, function () { return moto(st.id, st.par).T; }, function () { upd(); }, { senzaCursore: true, da: function () { return st.t; } });
+ var sx = [h('div', { class: 'riga' }, [h('label', { text: 'moto' }), sel]), boxC, cT, an, cv,
   h('div', { class: 'nt', html: '<span class="leg" style="background:' + COL.v + '"></span>v · <span class="leg" style="background:' + COL.a + '"></span>a · <span class="leg" style="background:' + COL.s + '"></span>aₜ (lungo v) · <span class="leg" style="background:' + COL.ex + '"></span>aₙ (verso il centro di curvatura) · tratteggio: cerchio osculatore di raggio ρ. Stessa scala sui due assi.' })];
  var UI = U.struttura(el, 'Accelerazione tangenziale e normale, raggio di curvatura', sx, [['cint', 'Circolare accelerato: a totale'], ['crho', 'Raggio di curvatura'], ['cat', 'aₜ con il segno']], nuova);
  var esito = U.esitoFn('b2', st, opts);
  function upd() {
   var cop = !!(st.ex && !st.esito);
   if (st.ex) { if (st.id !== st.ex.moto) { st.id = st.ex.moto; sel.value = st.id; } st.par = JSON.parse(JSON.stringify(st.ex.par)); st.t = st.ex.t; cursori(); }
+  var ta = an.tempo(cop); if (ta !== null) st.t = ta;
   var M = moto(st.id, st.par); st.t = Math.min(st.t, M.T); cT.input.max = M.T; cT.set(st.t);
   var S = U.campiona(function (t) { return t; }, 0, M.T, 500), X = S.y.map(function (t) { return M.r(t)[0]; }), Y = S.y.map(function (t) { return M.r(t)[1]; });
   var x0 = Math.min.apply(null, X), x1 = Math.max.apply(null, X), y0 = Math.min.apply(null, Y), y1 = Math.max.apply(null, Y), pd = 0.15 * Math.max(x1 - x0, y1 - y0, 1);
@@ -256,6 +261,7 @@ function toolCurvo(el, opts) {
   UI.kv.innerHTML = U.kvHtml([['moto', M.descr], ['in t = ' + f3(st.t) + ' s', 'r = (' + f3(r[0]) + ', ' + f3(r[1]) + ') m'], ['velocità', 'v = (' + f3(v[0]) + ', ' + f3(v[1]) + ') m/s, |v| = ' + f3(I.v) + ' m/s'],
    ['accelerazione', 'a = (' + f3(a[0]) + ', ' + f3(a[1]) + ') m/s², |a| = ' + f3(I.a) + ' m/s²'], ['tangenziale', 'aₜ = v·a/v = ' + f3(I.at) + ' m/s² (' + (I.at > 1e-9 ? 'la rapidità cresce' : I.at < -1e-9 ? 'la rapidità cala' : 'rapidità ferma') + ')'],
    ['normale', 'aₙ = |v × a|/v = ' + f3(I.an) + ' m/s²'], ['raggio di curvatura', isFinite(I.rho) ? 'ρ = v²/aₙ = ' + f3(I.rho) + ' m' : 'infinito (tratto rettilineo)'], ['controllo', 'aₜ² + aₙ² = ' + f3(I.at * I.at + I.an * I.an) + ' = |a|² = ' + f3(I.a * I.a)]]);
+  if (st.anim) return;
   UI.dati.classList.toggle('veil', cop);
   U.pannelloDomanda(UI.qbox, st, st.ex, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; upd(); });
  }
@@ -270,8 +276,9 @@ function toolFiume(el, opts) {
  var c = { L: U.cursore('larghezza L', 20, 400, 10, st.L, 'm', function (v) { st.L = v; upd(); }), vc: U.cursore('corrente v', 0.5, 6, 0.1, st.vc, 'm/s', function (v) { st.vc = v; upd(); }),
   k: U.cursore('k = v_barca/v', 0.2, 4, 0.05, st.k, '', function (v) { st.k = v; upd(); }), phi: U.cursore('prua (dalla corrente)', 1, 179, 0.5, st.phi, '°', function (v) { st.phi = v; upd(); }) };
  var b1 = h('button', { class: 'eb', text: 'minimo tempo', onclick: function () { st.phi = 90; upd(); } }), b2 = h('button', { class: 'eb', text: 'minimo tragitto', onclick: function () { st.phi = Math.round(minimoTragitto(st.k) * 2) / 2; upd(); } });
- var sx = [cv, c.L, c.vc, c.k, c.phi, h('div', { class: 'riga' }, [b1, b2]),
-  h('div', { class: 'nt', html: 'La corrente va verso destra. <span class="leg" style="background:' + COL.x + '"></span>corrente · <span class="leg" style="background:' + COL.v + '"></span>barca rispetto all\'acqua (prua) · <span class="leg" style="background:' + COL.s + '"></span>velocità rispetto a riva e percorso. v_barca/riva = v_barca/acqua + v_acqua/riva.' })];
+ var an = U.animazione(st, function () { var A = attraversa(st.L, st.vc, st.k, st.phi); return A.ok ? A.T : 0; }, function () { upd(); });
+ var sx = [cv, an, c.L, c.vc, c.k, c.phi, h('div', { class: 'riga' }, [b1, b2]),
+  h('div', { class: 'nt', html: 'La corrente va verso destra; nell\'animazione i puntini sono l\'acqua. <span class="leg" style="background:' + COL.x + '"></span>corrente · <span class="leg" style="background:' + COL.v + '"></span>barca rispetto all\'acqua (prua) · <span class="leg" style="background:' + COL.s + '"></span>velocità rispetto a riva e percorso. v_barca/riva = v_barca/acqua + v_acqua/riva.' })];
  var UI = U.struttura(el, 'Moto relativo: attraversare un fiume', sx, [['fderiva', 'Minimo tempo: deriva'], ['fangolo', 'Minimo tragitto: angolo'], ['ftempo', 'Minimo tragitto: tempo']], nuova);
  var esito = U.esitoFn('b2', st, opts);
  function upd() {
@@ -281,17 +288,23 @@ function toolFiume(el, opts) {
   var A = attraversa(st.L, st.vc, st.k, st.phi), d = A.ok ? A.drift : 0;
   var xa = Math.min(0, d) - 0.15 * st.L, xb = Math.max(0, d) + 0.15 * st.L, P = piano(cv, xa, xb, -0.12 * st.L, 1.12 * st.L);
   var Gf = U.grafico(cv, A.ok && !cop ? [{ x: [0, d], y: [0, st.L], col: COL.s }] : [], { xlab: 'x a valle (m)', ylab: 'y (m)', xmin: P.xmin, xmax: P.xmax, ymin: P.ymin, ymax: P.ymax, oriz: [{ y: 0, et: 'riva di partenza' }, { y: st.L, et: 'riva opposta' }] });
-  var ctx = Gf.ctx, sc = 0.45 * st.L / Math.max(st.vc, st.k * st.vc, A.ok ? A.vt : 0), o = [Gf.px(0), Gf.py(0)], vb = [st.k * st.vc * Math.cos(st.phi * RAD), st.k * st.vc * Math.sin(st.phi * RAD)];
-  if (!cop) {
+  var ctx = Gf.ctx, sc = 0.45 * st.L / Math.max(st.vc, st.k * st.vc, A.ok ? A.vt : 0), o = [Gf.px(0), Gf.py(0)], vb = [st.k * st.vc * Math.cos(st.phi * RAD), st.k * st.vc * Math.sin(st.phi * RAD)], ta = an.tempo(cop);
+  if (ta !== null) {
+   var larg = P.xmax - P.xmin; ctx.fillStyle = 'rgba(77,212,255,0.55)';
+   for (var i = 0; i < 40; i++) { var cas = function (n) { var z = Math.sin(n * 127.1 + 311.7) * 43758.5453; return z - Math.floor(z); }, fx = (cas(i) + st.vc * ta / larg) % 1; ctx.fillRect(Gf.L + fx * (Gf.W - Gf.L - Gf.R) - 3, Gf.py((0.04 + 0.92 * cas(i + 50)) * st.L), 6, 1.5); }
+   var bx = Gf.px(A.gx * ta), by = Gf.py(A.gy * ta), al = st.phi * RAD; ctx.save(); ctx.translate(bx, by); ctx.rotate(-al); ctx.fillStyle = COL.v; ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(-8, 7); ctx.lineTo(-8, -7); ctx.closePath(); ctx.fill(); ctx.restore();
+   ctx.fillStyle = '#fff'; ctx.font = '12px system-ui,sans-serif'; ctx.fillText('deriva ' + f3(A.gx * ta) + ' m, dalla riva ' + f3(A.gy * ta) + ' m', Gf.L + 60, Gf.T + 10);
+  } else if (!cop) {
    U.freccia(ctx, o[0], o[1], Gf.px(vb[0] * sc), Gf.py(vb[1] * sc), COL.v, 2.5);
    ctx.fillStyle = COL.v; ctx.font = 'bold 13px system-ui,sans-serif'; ctx.fillText('prua', Math.min(o[0], Gf.px(vb[0] * sc)) - 38, (o[1] + Gf.py(vb[1] * sc)) / 2);
    U.freccia(ctx, Gf.px(vb[0] * sc), Gf.py(vb[1] * sc), Gf.px((vb[0] + st.vc) * sc), Gf.py(vb[1] * sc), COL.x, 2.5);
-   ctx.fillStyle = COL.x; ctx.font = 'bold 13px system-ui,sans-serif'; ctx.fillText('corrente', Gf.px((vb[0] + st.vc / 2) * sc) - 28, Gf.py(vb[1] * sc) - 10);
+   ctx.fillStyle = COL.x; ctx.font = 'bold 13px system-ui,sans-serif'; ctx.fillText('corrente', Gf.px((vb[0] + st.vc / 2) * sc) - 60, Gf.py(vb[1] * sc) - 10);
    U.freccia(ctx, o[0], o[1], Gf.px((vb[0] + st.vc) * sc), Gf.py(vb[1] * sc), COL.s, 3, 'a riva');
   }
   UI.kv.innerHTML = U.kvHtml([['dati', 'L = ' + f3(st.L) + ' m, corrente ' + f3(st.vc) + ' m/s, barca ' + f3(st.k * st.vc) + ' m/s (k = ' + f3(st.k) + ')'], ['prua', f3(st.phi) + '° dalla corrente'],
    ['velocità a riva', A.ok ? '(' + f3(A.gx) + ', ' + f3(A.gy) + ') m/s, modulo ' + f3(A.vt) + ' m/s' : 'non si allontana dalla riva'], ['tempo', A.ok ? f3(A.T) + ' s' : '—'], ['deriva a valle', A.ok ? f3(A.drift) + ' m' : '—'], ['spazio percorso', A.ok ? f3(A.s) + ' m' : '—'],
    ['minimo tempo', 'prua a 90°: ' + f3(st.L / (st.k * st.vc)) + ' s'], ['minimo tragitto', 'prua a ' + f3(minimoTragitto(st.k)) + '°: ' + f3(attraversa(st.L, st.vc, st.k, minimoTragitto(st.k)).s) + ' m' + (st.k > 1 ? ' (dritta)' : ' (k < 1: non può andare dritta)')]]);
+  if (st.anim) return;
   UI.dati.classList.toggle('veil', cop);
   U.pannelloDomanda(UI.qbox, st, st.ex, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; upd(); });
  }

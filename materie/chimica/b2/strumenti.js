@@ -78,12 +78,13 @@ var SOST = {
 };
 var GRUPPI = [['CH₄', 'C₂H₆', 'C₃H₈', 'n-C₄H₁₀'], ['n-pentano', 'neopentano'], ['HF', 'HCl', 'HBr', 'HI'], ['H₂O', 'H₂S'], ['CH₃CH₂OH', 'CH₃OCH₃', 'C₃H₈'], ['F₂', 'Cl₂', 'Br₂', 'I₂'], ['CH₄', 'CF₄', 'CCl₄'], ['NH₃', 'PH₃'], ['C₆H₆', 'C₆H₅Cl']];
 var INAME = { L: 'solo forze di London', D: 'dipolo–dipolo', H: 'legame a idrogeno' };
+function gradi(k) { return String(SOST[k][0]).replace('-', '−'); }
 function spiegaEb(a, b) {
  var A1 = SOST[a], B1 = SOST[b], hi = A1[0] > B1[0] ? a : b, lo = hi === a ? b : a, H = SOST[hi], Lw = SOST[lo];
  var r = { H: 3, D: 2, L: 1 };
- if (r[H[1]] > r[Lw[1]]) return hi + ' (' + H[0] + ' °C) ha ' + INAME[H[1]] + ', ' + lo + ' (' + Lw[0] + ' °C) ' + (Lw[1] === 'L' ? 'solo London' : 'solo ' + INAME[Lw[1]]) + '.';
+ if (r[H[1]] > r[Lw[1]]) return hi + ' (' + gradi(hi) + ' °C) ha ' + INAME[H[1]] + ', ' + lo + ' (' + gradi(lo) + ' °C) ' + (Lw[1] === 'L' ? 'solo London' : 'solo ' + INAME[Lw[1]]) + '.';
  if (hi === 'neopentano' || lo === 'neopentano') return 'Stessa formula: il n-pentano è allungato, più superficie di contatto, London più intense (36 contro 10 °C).';
- return hi + ' (' + H[0] + ' °C) contro ' + lo + ' (' + Lw[0] + ' °C): ' + (H[1] === Lw[1] && H[1] !== 'H' ? 'molecole più grandi e polarizzabili, forze di London più intense.' : 'a parità di tipo di interazione conta la polarizzabilità (London).');
+ return hi + ' (' + gradi(hi) + ' °C) contro ' + lo + ' (' + gradi(lo) + ' °C): ' + (H[1] === Lw[1] && H[1] !== 'H' ? 'molecole più grandi e polarizzabili, forze di London più intense.' : 'a parità di tipo di interazione conta la polarizzabilità (London).');
 }
 
 /* ================= ESERCIZI ================= */
@@ -94,7 +95,7 @@ function genEs(tool, tipo, rng) {
  rng = rng || Math.random; var m, L, M, nome, i, x, y;
  if (tool === 'lewis') {
   if (tipo === 've') { m = pick(C.MOL, rng); L = C.lewis(m); return { tool: tool, mol: m[0], testo: 'Quanti elettroni di valenza in totale ha ' + m[0] + '?', opz: numOpz(L.ve, rng, 2), ok: String(L.ve), spiega: 'Somma delle valenze degli atomi' + (m[2] ? (m[2] < 0 ? ' + ' + (-m[2]) : ' − ' + m[2]) + ' per la carica' : '') + ' = ' + L.ve + '.' }; }
-  if (tipo === 'fc') { m = pick(C.MOL, rng); L = C.lewis(m); var f = (L.fcC > 0 ? '+' : '') + L.fcC; return { tool: tool, mol: m[0], testo: 'Nella struttura con le cariche formali minime, che carica formale ha l\'atomo centrale (' + m[1] + ') in ' + m[0] + '?', opz: ['−1', '0', '+1', '+2'], ok: f.replace('-', '−'), spiega: 'FC = valenza − elettroni di non legame − legami = ' + EL[m[1]][0] + ' − ' + (2 * L.lp) + ' − ' + m[3].reduce(function (a, t) { return a + t[1]; }, 0) + ' = ' + f + '.' }; }
+  if (tipo === 'fc') { m = pick(C.MOL, rng); L = C.lewis(m); var f = (L.fcC > 0 ? '+' : '') + L.fcC; return { tool: tool, mol: m[0], testo: 'Nella struttura con le cariche formali minime, che carica formale ha l\'atomo centrale (' + m[1] + ') in ' + m[0] + '?', opz: ['−1', '0', '+1', '+2'], ok: f.replace('-', '−'), spiega: 'FC = valenza − elettroni di non legame − legami = ' + EL[m[1]][0] + ' − ' + (2 * L.lp) + ' − ' + m[3].reduce(function (a, t) { return a + t[1]; }, 0) + ' = ' + f.replace('-', '−') + '.' }; }
   m = pick(C.MOL.filter(function (x) { return AMBIGUI.indexOf(x[0]) < 0; }), rng);
   return { tool: tool, mol: m[0], testo: 'L\'atomo centrale di ' + m[0] + ' come sta con l\'ottetto?', opz: ['ottetto', 'ottetto incompleto', 'guscio espanso'], ok: ottetto(m), spiega: 'Attorno a ' + m[1] + ' ci sono ' + C.lewis(m).elettroniCentrale + ' elettroni (legami + doppietti).' };
  }
@@ -193,14 +194,18 @@ function toolLewis(el, opts) {
    atomo(x, y, t[0]);
    var npair = t[0] === 'H' ? 0 : (8 - 2 * t[1]) / 2, angs = { 1: [0], 2: [-0.8, 0.8], 3: [-1.57, 0, 1.57] }[npair] || [];
    angs.forEach(function (da) { coppia(x, y, a + da, 28); });
-   if (st.fc && L.fcT[k]) fc(x + 18, y - 18, L.fcT[k]);
+   if (st.fc && L.fcT[k]) fc(x, y, L.fcT[k], [a + Math.PI].concat(angs.map(function (da) { return a + da; })));
   });
   atomo(cx, cy, m[1]); lpSlots.forEach(function (s) { coppia(cx, cy, angOf(s), 30); });
-  if (st.fc && L.fcC) fc(cx + 20, cy - 22, L.fcC);
+  if (st.fc && L.fcC) fc(cx, cy, L.fcC, slots.concat(lpSlots).map(angOf));
   if (m[2]) { g2.strokeStyle = '#9fb4ff'; g2.lineWidth = 1.5; g2.strokeRect(cx - R - 60, cy - R - 50, 2 * R + 120, 2 * R + 100); g2.fillStyle = '#9fb4ff'; g2.font = 'bold 18px sans-serif'; g2.fillText(Math.abs(m[2]) === 1 ? (m[2] > 0 ? '+' : '−') : fmtFc(m[2]), cx + R + 66, cy - R - 50); }
   function atomo(x, y, e) { g2.fillStyle = '#e8ecf8'; g2.font = 'bold 26px sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText(e, x, y); g2.textAlign = 'left'; g2.textBaseline = 'alphabetic'; }
   function coppia(x, y, a, r) { var px = x + r * Math.cos(a), py = y + r * Math.sin(a), nx = -Math.sin(a) * 5, ny = Math.cos(a) * 5; g2.fillStyle = '#c084fc'; g2.beginPath(); g2.arc(px + nx, py + ny, 3.4, 0, 7); g2.arc(px - nx, py - ny, 3.4, 0, 7); g2.fill(); }
-  function fc(x, y, v) { g2.fillStyle = '#ff9a3c'; g2.font = 'bold 15px sans-serif'; g2.fillText(fmtFc(v), x, y); }
+  function fc(x, y, v, occ) { // nel settore più largo lasciato libero da legami e doppietti (a parità, il più vicino all'alto a destra)
+   var due = 2 * Math.PI, o = occ.map(function (q) { return ((q % due) + due) % due; }).sort(function (p, q) { return p - q; }), best = null;
+   o.forEach(function (q, i) { var d = (i + 1 < o.length ? o[i + 1] : o[0] + due) - q, b = q + d / 2, c = Math.cos(b + Math.PI / 4); if (!best || d > best.d + 1e-6 || (d > best.d - 1e-6 && c > best.c)) best = { d: d, b: b, c: c }; });
+   g2.fillStyle = '#ff9a3c'; g2.font = 'bold 15px sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText(fmtFc(v), x + 31 * Math.cos(best.b), y + 31 * Math.sin(best.b)); g2.textAlign = 'left'; g2.textBaseline = 'alphabetic';
+  }
  }
  esercizi(ex, 'lewis', [['ve', 'Elettroni di valenza'], ['fc', 'Carica formale'], ['ott', 'Ottetto?']], opts, function (e) { st.m = C.molByName(e.mol); st.k = 0; upd(); }, function (v) { dati.classList.toggle('veil', v); });
  upd();
@@ -274,7 +279,7 @@ function toolInterazioni(el, opts) {
   h('p', { class: 'nt', text: 'Valori normali in °C arrotondati (CRC Handbook). Legame a idrogeno > dipolo–dipolo > London a parità di dimensioni; a parità di tipo, molecole più grandi e allungate hanno London più intense.' })]),
   h('div', { class: 'pan' }, [h('h3', { text: '★ Esercizi' }), ex])]));
  el.appendChild(root);
- tab.innerHTML = GRUPPI.map(function (G) { return '<b>' + G.map(function (k) { return k; }).join(' · ') + '</b><span>' + G.map(function (k) { return SOST[k][0] + ' °C (' + { L: 'L', D: 'D', H: 'H' }[SOST[k][1]] + ')'; }).join(' · ') + '</span>'; }).join('') + '<b>Legenda</b><span>L = solo London · D = dipolo–dipolo · H = legame a idrogeno</span>';
+ tab.innerHTML = GRUPPI.map(function (G) { return '<b>' + G.map(function (k) { return k; }).join(' · ') + '</b><span>' + G.map(function (k) { return gradi(k) + ' °C (' + { L: 'L', D: 'D', H: 'H' }[SOST[k][1]] + ')'; }).join(' · ') + '</span>'; }).join('') + '<b>Legenda</b><span>L = solo London · D = dipolo–dipolo · H = legame a idrogeno</span>';
  function upd() {
   var t = tipoLegame(s1.value, s2.value), g2 = cv.getContext('2d'); g2.clearRect(0, 0, 600, 120);
   out.innerHTML = s1.value + ' (' + en(s1.value).toFixed(2) + ') – ' + s2.value + ' (' + en(s2.value).toFixed(2) + '): ΔEN = <b>' + t.d.toFixed(2) + '</b> → <b>' + t.tipo + '</b>';

@@ -64,6 +64,14 @@ function genEnergia(tipo) {
  return e;
 }
 
+/* moto nella buca: parte da fermo dal punto d'inversione di sinistra, x″ = F(x)/m; dura 3 piccole oscillazioni (o finché esce dal grafico) */
+function motoBuca(p) {
+ var I = inversioni(p); if (!I || p.E + p.U0 < 1e-9) return null;
+ var Pt = potenziale(p), T0 = 2 * PI * Math.sqrt(p.m / Pt.k), S = N.rk4(function (t, y) { return [y[1], Pt.F(y[0]) / p.m]; }, [I[0], 0], 0, 3 * T0, 4000), n = S.t.length;
+ for (var i = 0; i < n; i++) if (S.y[i][0] > Pt.a) { n = i; break; }
+ return { T: S.t[n - 1], f: U.interpola(S.t.slice(0, n), S.y.slice(0, n)) };
+}
+
 /* ================= pendolo ================= */
 /* p = {modo: 'lasciato'|'lanciato', L (m), m (kg), th0 (° da cui parte, se lasciato), v0 (m/s in basso, se lanciato)}; θ dal basso */
 function pendolo(p) {
@@ -75,6 +83,17 @@ function pendolo(p) {
  else if (v02 <= 2 * GR * p.L) { r.esito = 'oscilla'; r.thMax = Math.acos(1 - v02 / (2 * GR * p.L)); }
  else { r.esito = 'allenta'; r.thMax = Math.acos((2 * GR * p.L - v02) / (3 * GR * p.L)); r.vStacco = Math.sqrt(v2(r.thMax)); }
  return r;
+}
+/* moto del pendolo: finché il filo è teso θ″ = −(g/L) sin θ; se si allenta, volo da proiettile finché il filo torna teso.
+ * Restituisce { T, f(t) → [x, y (verso l'alto, dal perno), teso (1 o 0)], tStacco } */
+function motoPendolo(p) {
+ var R = pendolo(p), L = p.L, T0 = 2 * PI * Math.sqrt(L / GR), der = function (t, y) { return [y[1], -GR / L * Math.sin(y[0])]; }, y0 = p.modo === 'lasciato' ? [p.th0 * RAD, 0] : [0, p.v0 / L];
+ var pos = function (y) { return [L * Math.sin(y[0]), -L * Math.cos(y[0]), 1]; }, dur = R.esito === 'giro' ? 2 * T0 : 2.5 * T0;
+ if (R.esito !== 'allenta') { var S = N.rk4(der, y0, 0, dur, 4000); return { T: dur, f: U.interpola(S.t, S.y.map(pos)), tStacco: null }; }
+ var E = N.rk4Evento(der, y0, 0, T0 / 2000, function (t, y) { return y[0] >= R.thMax; }, 3 * T0), A = N.rk4(der, y0, 0, E.t, 2000), t = A.t.slice(), Y = A.y.map(pos);
+ var a = pos(E.y), vx = L * E.y[1] * Math.cos(E.y[0]), vy = L * E.y[1] * Math.sin(E.y[0]), volo = function (s) { return [a[0] + vx * s, a[1] + vy * s - 0.5 * GR * s * s, 0]; };
+ for (var i = 1; i <= 4000; i++) { var s = i * T0 / 2000, q = volo(s); if (i > 5 && Math.hypot(q[0], q[1]) >= L) break; t.push(E.t + s); Y.push(q); }
+ return { T: t[t.length - 1], f: U.interpola(t, Y), tStacco: E.t };
 }
 function genPendolo(tipo) {
  var e = { tipo: tipo, tool: tipo }, L = U.rnd(3, 30) / 10, m = U.rnd(1, 20) / 10, th0 = U.rnd(2, 18) * 5;
@@ -175,13 +194,14 @@ genEnergia = quattro(genEnergia); genPendolo = quattro(genPendolo); genMolla = q
 var h = U.h, COL = U.COL, ROSSO = '#ff4d4d';
 function nuovaDomanda(st, e, upd) { st.ex = e; st.esito = null; st.scelta = undefined; st.ultimaRisposta = ''; upd(); }
 function tela(cv) { var dpr = g.devicePixelRatio || 1, W = cv.clientWidth || 600, H = cv.clientHeight || 360; cv.width = W * dpr; cv.height = H * dpr; var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); return { c: c, W: W, H: H }; }
-function testo(c, s, x, y, col) { c.fillStyle = col || 'rgba(255,255,255,0.8)'; c.font = '12px system-ui,sans-serif'; c.fillText(s, x, y); }
+function testo(c, s, x, y, col) { c.fillStyle = col || 'rgba(255,255,255,0.8)'; c.font = '12px system-ui,sans-serif'; var p = U.dentro(c, s, x, y); U.scrivi(c, s, p[0], p[1]); }
 function cursoriDa(box, st, lista, upd) {
  box.innerHTML = ''; var r = {};
  lista.forEach(function (q) { r[q[0]] = U.cursore(q[1], q[2], q[3], q[4], st.par[q[0]], q[5], function (v) { st.par[q[0]] = v; st.ex = null; upd(); }); box.appendChild(r[q[0]]); });
  return r;
 }
 function finale(UI, st, cop, esito, nuova, upd) {
+ if (st.anim) return;
  UI.dati.classList.toggle('veil', cop);
  U.pannelloDomanda(UI.qbox, st, st.ex, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; upd(); });
 }
@@ -192,8 +212,11 @@ function toolEnergia(el, opts) {
  var cg = h('canvas', { class: 'medio' }), box = h('div', {});
  var sel = U.selettore([['doppia', 'doppia buca: U₀((x/a)⁴ − 2(x/a)²)'], ['morse', 'buca di Morse: U₀((1 − e^(−(x−1)/a))² − 1)']], st.par.pot, function (v) { st.par.pot = v; st.ex = null; cursoriDa(box, st, L, upd); upd(); });
  var L = [['U0', 'profondità U₀', 0.5, 10, 0.1, 'J'], ['a', 'larghezza a', 0.2, 1.5, 0.05, 'm'], ['m', 'massa', 0.1, 2, 0.1, 'kg'], ['E', 'energia meccanica E', -10, 20, 0.05, 'J']];
- var sx = [h('div', { class: 'riga' }, [h('label', { text: 'potenziale' }), sel]), box, cg,
-  h('div', { class: 'nt', html: '<span class="leg" style="background:' + COL.v + '"></span>U(x) · <span class="leg" style="background:' + COL.ex + '"></span>energia E · <span class="leg" style="background:' + COL.x + '"></span>tratto in cui E ≥ U, l\'unica zona permessa (il corpo parte dal minimo di destra). <span class="leg" style="background:' + COL.ok + '"></span>equilibrio stabile · <span class="leg" style="background:' + COL.no + '"></span>instabile · <span class="leg" style="background:#fff"></span>punti d\'inversione.' })];
+ var moto = null, chiave = '';
+ function traccia() { var k = JSON.stringify(st.par); if (k !== chiave) { chiave = k; moto = motoBuca(st.par); } return moto; }
+ var an = U.animazione(st, function () { var M = traccia(); return M ? M.T : 0; }, function () { upd(); });
+ var sx = [h('div', { class: 'riga' }, [h('label', { text: 'potenziale' }), sel]), box, an, cg,
+  h('div', { class: 'nt', html: '<span class="leg" style="background:' + COL.v + '"></span>U(x) · <span class="leg" style="background:' + COL.ex + '"></span>energia E · <span class="leg" style="background:' + COL.x + '"></span>tratto in cui E ≥ U, l\'unica zona permessa (il corpo parte dal minimo di destra). <span class="leg" style="background:' + COL.ok + '"></span>equilibrio stabile · <span class="leg" style="background:' + COL.no + '"></span>instabile · <span class="leg" style="background:#fff"></span>punti d\'inversione. ▶ Avvia: il corpo parte da fermo dal punto d\'inversione di sinistra; il segmento verde è l\'energia cinetica K = E − U.' })];
  var UI = U.struttura(el, 'Diagramma dell\'energia potenziale', sx, [['einv', 'Punto d\'inversione'], ['eomega', 'Piccole oscillazioni'], ['evel', 'Velocità nel minimo']], nuova);
  var esito = U.esitoFn('b5', st, opts);
  function upd() {
@@ -202,7 +225,13 @@ function toolEnergia(el, opts) {
   var p = st.par, Pt = potenziale(p), I = inversioni(p), S = U.campiona(Pt.U, Pt.da, Pt.a, 400), ymax = Math.max(p.U0 * 1.5, p.E + p.U0 * 0.3);
   var perm = { x: S.x, y: S.y.map(function (u, i) { return I && S.x[i] >= I[0] - 1e-9 && S.x[i] <= I[1] + 1e-9 ? u : NaN; }), col: COL.x };
   var punti = cop ? [] : Pt.eq.map(function (q) { return { x: q.x, y: Pt.U(q.x), col: q.stabile ? COL.ok : COL.no }; }).concat(I ? I.filter(isFinite).filter(function (x) { return x >= Pt.da && x <= Pt.a; }).map(function (x) { return { x: x, y: p.E, col: '#fff' }; }) : []);
-  U.grafico(cg, cop ? [{ x: S.x, y: S.y, col: COL.v }] : [{ x: S.x, y: S.y, col: COL.v }, perm], { xlab: 'x (m)', ylab: 'U (J)', xmin: Pt.da, xmax: Pt.a, ymin: -p.U0 * 1.2, ymax: ymax, oriz: cop ? [] : [{ y: p.E, col: COL.ex, et: 'E' }], vert: cop || !I ? [] : I.filter(function (x) { return isFinite(x) && x >= Pt.da && x <= Pt.a; }).map(function (x) { return { x: x, col: 'rgba(255,255,255,0.5)' }; }), punti: punti });
+  var ta = an.tempo(cop);
+  var Gr = U.grafico(cg, cop ? [{ x: S.x, y: S.y, col: COL.v }] : [{ x: S.x, y: S.y, col: COL.v }, perm], { xlab: 'x (m)', ylab: 'U (J)', xmin: Pt.da, xmax: Pt.a, ymin: -p.U0 * 1.2, ymax: ymax, oriz: cop ? [] : [{ y: p.E, col: COL.ex, et: 'E' }], vert: cop || !I ? [] : I.filter(function (x) { return isFinite(x) && x >= Pt.da && x <= Pt.a; }).map(function (x) { return { x: x, col: 'rgba(255,255,255,0.5)' }; }), punti: punti });
+  if (ta !== null) {
+   var q = traccia().f(ta), xp = Gr.px(q[0]), cc = Gr.ctx; cc.strokeStyle = COL.ok; cc.lineWidth = 4; cc.beginPath(); cc.moveTo(xp, Gr.py(p.E)); cc.lineTo(xp, Gr.py(Pt.U(q[0]))); cc.stroke(); cc.lineWidth = 1;
+   cc.fillStyle = '#fff'; cc.strokeStyle = '#0b1020'; cc.beginPath(); cc.arc(xp, Gr.py(Pt.U(q[0])), 8, 0, 2 * PI); cc.fill(); cc.stroke();
+   testo(cc, 'x = ' + f3(q[0]) + ' m, v = ' + f3(q[1]) + ' m/s, K = ' + f3(p.E - Pt.U(q[0])) + ' J', Gr.L + 70, Gr.T + 10, '#fff');
+  }
   var w = Math.sqrt(Pt.k / p.m);
   UI.kv.innerHTML = U.kvHtml([['equilibri', Pt.eq.map(function (q) { return 'x = ' + f3(q.x) + ' m ' + (q.stabile ? '(stabile)' : '(instabile)'); }).join(' · ')],
    ['punti d\'inversione', !I ? 'nessuno: E è sotto il minimo di U, moto impossibile' : f3(I[0]) + ' m e ' + (isFinite(I[1]) ? f3(I[1]) + ' m' : '∞ (il corpo se ne va)')],
@@ -219,7 +248,10 @@ function toolPendolo(el, opts) {
  var cv = h('canvas', { class: 'basso' }), cg = h('canvas', { class: 'basso' }), box = h('div', {});
  var sel = U.selettore([['lasciato', 'lasciato da fermo a un angolo θ₀'], ['lanciato', 'lanciato dal basso con velocità v₀']], st.par.modo, function (v) { st.par.modo = v; st.ex = null; cursoriDa(box, st, lista(), upd); upd(); });
  function lista() { return [['L', 'lunghezza del filo', 0.2, 3, 0.05, 'm'], ['m', 'massa', 0.1, 2, 0.1, 'kg']].concat(st.par.modo === 'lasciato' ? [['th0', 'angolo di partenza θ₀', 0, 90, 1, '°']] : [['v0', 'velocità in basso v₀', 0, 15, 0.05, 'm/s']]); }
- var sx = [h('div', { class: 'riga' }, [h('label', { text: 'partenza' }), sel]), box, cv, h('div', { class: 'nt', text: 'Tensione e velocità in funzione dell\'angolo dal basso, finché il filo è teso.' }), cg,
+ var moto = null, chiave = '';
+ function traccia() { var k = JSON.stringify(st.par); if (k !== chiave) { chiave = k; moto = motoPendolo(st.par); } return moto; }
+ var an = U.animazione(st, function () { return st.par.modo === 'lasciato' ? st.par.th0 && traccia().T : st.par.v0 && traccia().T; }, function () { upd(); });
+ var sx = [h('div', { class: 'riga' }, [h('label', { text: 'partenza' }), sel]), box, an, cv, h('div', { class: 'nt', text: 'Tensione e velocità in funzione dell\'angolo dal basso, finché il filo è teso.' }), cg,
   h('div', { class: 'nt', html: '<span class="leg" style="background:' + COL.v + '"></span>v(θ) · <span class="leg" style="background:' + COL.no + '"></span>T(θ)/(mg). Con il filo il giro completo richiede v₀² ≥ 5gL; tra 2gL e 5gL il filo si allenta sopra l\'orizzontale (scheda cap. 7 es. 2, 3 e 5).' })];
  var UI = U.struttura(el, 'Pendolo e giro completo', sx, [['pvel', 'Velocità in basso'], ['pten', 'Tensione in basso'], ['pgiro', 'Velocità per il giro completo'], ['pstacco', 'Dove si allenta il filo']], nuova);
  var esito = U.esitoFn('b5', st, opts);
@@ -234,7 +266,15 @@ function toolPendolo(el, opts) {
    if (R.esito === 'allenta') { var xs = xc + r * Math.sin(R.thMax), ys = yc + r * Math.cos(R.thMax); c.fillStyle = ROSSO; c.beginPath(); c.arc(xs, ys, 6, 0, 2 * PI); c.fill(); testo(c, 'filo allentato', xs + 8, ys - 6, ROSSO); }
   }
   var th = p.modo === 'lasciato' ? p.th0 * RAD : 0, mx = xc + r * Math.sin(th), my = yc + r * Math.cos(th);
-  c.strokeStyle = 'rgba(255,255,255,0.8)'; c.beginPath(); c.moveTo(xc, yc); c.lineTo(mx, my); c.stroke(); c.fillStyle = COL.ex; c.beginPath(); c.arc(mx, my, 9, 0, 2 * PI); c.fill();
+  var ta = an.tempo(cop), teso = true;
+  if (ta !== null) {
+   var M = traccia(), q = M.f(ta), sc = r / p.L; mx = xc + q[0] * sc; my = yc - q[1] * sc; teso = q[2] > 0.5;
+   var v2 = R.v02 - 2 * GR * (p.L + q[1]); testo(c, 'v = ' + f3(Math.sqrt(Math.max(0, v2))) + ' m/s' + (teso ? '' : ', filo lento: volo libero'), 10, 18, teso ? '#fff' : ROSSO);
+   if (!teso) { c.strokeStyle = 'rgba(255,77,77,0.6)'; c.setLineDash([3, 4]); c.beginPath(); for (var i = 0; i <= 60; i++) { var w = M.f(M.tStacco + (ta - M.tStacco) * i / 60); if (i) c.lineTo(xc + w[0] * sc, yc - w[1] * sc); else c.moveTo(xc + w[0] * sc, yc - w[1] * sc); } c.stroke(); c.setLineDash([]); }
+  }
+  c.strokeStyle = 'rgba(255,255,255,0.8)'; c.beginPath(); c.moveTo(xc, yc);
+  if (teso) c.lineTo(mx, my); else { var corto = Math.sqrt(Math.max(0, r * r - Math.pow(Math.hypot(mx - xc, my - yc), 2))); c.quadraticCurveTo((xc + mx) / 2, (yc + my) / 2 + 0.6 * corto, mx, my); }
+  c.stroke(); c.fillStyle = COL.ex; c.beginPath(); c.arc(mx, my, 9, 0, 2 * PI); c.fill();
   var thm = Math.min(R.thMax, PI), Sv = U.campiona(function (x) { var v2 = R.v2(x * RAD); return v2 >= -1e-9 ? Math.sqrt(Math.max(0, v2)) : NaN; }, 0, thm / RAD, 300), St = U.campiona(function (x) { return R.T(x * RAD) / (p.m * GR); }, 0, thm / RAD, 300);
   U.grafico(cg, cop ? [] : [{ x: Sv.x, y: Sv.y, col: COL.v }, { x: St.x, y: St.y, col: COL.no }], { xlab: 'θ (°)', ylab: 'v (m/s) · T/mg', xmin: 0, xmax: 180 });
   UI.kv.innerHTML = U.kvHtml([['velocità in basso', f3(R.vBasso) + ' m/s'], ['tensione in basso', f3(R.TBasso) + ' N = ' + f3(R.TBasso / (p.m * GR)) + ' mg'], ['velocità per il giro completo', f3(R.vGiro) + ' m/s = √(5gL)'],
@@ -249,7 +289,8 @@ function toolMolla(el, opts) {
  var st = U.nuovoStato(); st.par = { k: 100, m: 1, mu: 0.2, x0: -0.2354 };
  var cv = h('canvas', { class: 'basso' }), cg = h('canvas', { class: 'basso' }), box = h('div', {});
  var L = [['k', 'costante k', 10, 400, 10, 'N/m'], ['m', 'massa', 0.5, 5, 0.5, 'kg'], ['mu', 'μs = μd', 0, 0.6, 0.01, ''], ['x0', 'posizione iniziale x₀ (− = compressa)', -0.5, 0.5, 0.001, 'm']];
- var sx = [box, cv, h('div', { class: 'nt', text: 'Posizione nel tempo: ogni mezza oscillazione è un coseno attorno a ±μmg/k, e l\'ampiezza cala ogni volta di 2μmg/k.' }), cg,
+ var an = U.animazione(st, function () { var Lm = leggeMolla(st.par); return Lm.M.d > 0 ? Lm.T : 6 * PI / Lm.M.w; }, function () { upd(); });
+ var sx = [box, an, cv, h('div', { class: 'nt', text: 'Posizione nel tempo: ogni mezza oscillazione è un coseno attorno a ±μmg/k, e l\'ampiezza cala ogni volta di 2μmg/k.' }), cg,
   h('div', { class: 'nt', html: '<span class="leg" style="background:' + COL.x + '"></span>x(t) · <span class="leg" style="background:' + COL.ex + '"></span>fascia ±μmg/k: se il corpo si ferma lì dentro, la molla non vince l\'attrito statico. Scheda cap. 6 es. 6: x₀ = −12μmg/k.' })];
  var UI = U.struttura(el, 'Molla con attrito', sx, [['mstop', 'Dove si ferma'], ['mnum', 'Quante mezze oscillazioni']], nuova);
  var esito = U.esitoFn('b5', st, opts);
@@ -259,13 +300,13 @@ function toolMolla(el, opts) {
   var p = st.par, Lm = leggeMolla(p), M = Lm.M, T = tela(cv), c = T.c, W = T.W, H = T.H, x0p = W * 0.55, sc = W * 0.4 / 0.5, yb = H * 0.7;
   c.fillStyle = 'rgba(255,255,255,0.2)'; c.fillRect(8, 10, 8, yb - 10); c.fillRect(8, yb, W - 16, 3);
   c.fillStyle = 'rgba(255,200,80,0.15)'; c.fillRect(x0p - M.d * sc, 10, 2 * M.d * sc, yb - 10);
-  var xb = x0p + p.x0 * sc, xs = [16]; for (var i = 1; i <= 16; i++) xs.push(16 + (xb - 36 - 16) * i / 16);
+  var ta = an.tempo(cop), xb = x0p + (ta === null ? p.x0 : Lm.x(ta)) * sc, xs = [16]; for (var i = 1; i <= 16; i++) xs.push(16 + (xb - 36 - 16) * i / 16);
   c.strokeStyle = 'rgba(255,255,255,0.7)'; c.beginPath(); c.moveTo(16, yb - 20); xs.forEach(function (x, i) { c.lineTo(x, yb - 20 + (i % 2 ? -8 : 8) * (i > 0 && i < 16 ? 1 : 0)); }); c.lineTo(xb - 20, yb - 20); c.stroke();
   c.fillStyle = COL.ex; c.fillRect(xb - 20, yb - 40, 40, 40);
   c.strokeStyle = 'rgba(255,255,255,0.4)'; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x0p, 10); c.lineTo(x0p, yb); c.stroke(); c.setLineDash([]); testo(c, 'molla a riposo', x0p + 4, 22);
   if (!cop) M.punti.forEach(function (x, i) { var X = x0p + x * sc; c.fillStyle = i === M.punti.length - 1 ? COL.ok : '#fff'; c.beginPath(); c.arc(X, yb + 14, 4, 0, 2 * PI); c.fill(); });
-  var tf = Math.max(Lm.T * 1.1, 0.5), S = U.campiona(Lm.x, 0, tf, 600);
-  U.grafico(cg, cop ? [] : [{ x: S.x, y: S.y.map(function (y) { return y * 100; }), col: COL.x }], { xlab: 't (s)', ylab: 'x (cm)', xmin: 0, xmax: tf, oriz: cop ? [] : [{ y: M.d * 100, col: COL.ex }, { y: -M.d * 100, col: COL.ex, et: '±μmg/k' }] });
+  var tf = Math.max(M.d > 0 ? Lm.T * 1.1 : 6 * PI / M.w, 0.5), S = U.campiona(Lm.x, 0, tf, 600);
+  U.grafico(cg, cop ? [] : [{ x: S.x, y: S.y.map(function (y) { return y * 100; }), col: COL.x }], { xlab: 't (s)', ylab: 'x (cm)', xmin: 0, xmax: tf, oriz: cop ? [] : [{ y: M.d * 100, col: COL.ex }, { y: -M.d * 100, col: COL.ex, et: '±μmg/k' }], punti: ta === null ? [] : [{ x: ta, y: Lm.x(ta) * 100, col: '#fff' }] });
   UI.kv.innerHTML = U.kvHtml([['μmg/k', f3(M.d * 100) + ' cm'], ['x₀ in unità μmg/k', M.d > 0 ? f3(p.x0 / M.d) : '∞ (senza attrito)'],
    ['punti d\'inversione', M.d > 0 ? M.punti.slice(0, 30).map(function (x) { return f3(x * 100); }).join(', ') + ' cm' : 'oscilla per sempre tra ±' + f3(Math.abs(p.x0) * 100) + ' cm'],
    ['si ferma', M.d > 0 ? 'in x = ' + f3(M.fine * 100) + ' cm dopo ' + M.mezze + ' mezze oscillazioni (' + f3(Lm.T) + ' s)' : 'mai']]);
@@ -325,7 +366,7 @@ g.AtlasFisB5 = {
   if (fn) { var a = h('div', {}); el.appendChild(a); fn(a, opts); return; }
   Object.keys(FN).forEach(function (k, i) { var d = h('div', { style: i ? 'margin-top:16px' : '' }); el.appendChild(d); FN[k](d, opts); });
  },
- _core: { potenziale: potenziale, inversioni: inversioni, genEnergia: genEnergia, pendolo: pendolo, genPendolo: genPendolo, molla: molla, leggeMolla: leggeMolla, genMolla: genMolla, potenza: potenza, genPotenza: genPotenza, TOOLS: TOOLS }
+ _core: { potenziale: potenziale, inversioni: inversioni, genEnergia: genEnergia, motoBuca: motoBuca, pendolo: pendolo, motoPendolo: motoPendolo, genPendolo: genPendolo, molla: molla, leggeMolla: leggeMolla, genMolla: genMolla, potenza: potenza, genPotenza: genPotenza, TOOLS: TOOLS }
 };
 if (typeof module !== 'undefined') module.exports = g.AtlasFisB5;
 })(typeof window !== 'undefined' ? window : globalThis);

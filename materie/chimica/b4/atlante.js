@@ -274,10 +274,10 @@ function toolGas(el, opts, risultato) {
  GAS.forEach(function (x) { selA.appendChild(h('option', { value: x.nome, text: x.nome })); selB.appendChild(h('option', { value: x.nome, text: x.nome })); });
  selA.value = st.gA; selB.value = st.gB;
  var cost = h('div');
- var sN = slider('n gas A (mol)', 0.01, 5, 0.01, 1, function (v) { return fN(v, 2); }, function (v) { cambia('nA', v); });
- var sNB = slider('n gas B (mol)', 0, 5, 0.01, 0, function (v) { return v ? fN(v, 2) : '0'; }, function (v) { cambia('nB', v); });
- var sT = slider('T (K)', 100, 1000, 5, 300, function (v) { return v.toFixed(0) + ' K = ' + (v - K0).toFixed(0) + ' °C'; }, function (v) { cambia('T', v); });
- var sV = slider('V (L)', 0.5, 50, 0.5, 10, function (v) { return v.toFixed(1) + ' L'; }, function (v) { cambia('V', v); });
+ var sN = slider('n gas A (mol)', 0.01, 5, 0.01, 1, function (v) { return fN(v, 3); }, function (v) { cambia('nA', v); });
+ var sNB = slider('n gas B (mol)', 0, 5, 0.01, 0, function (v) { return v ? fN(v, 3) : '0'; }, function (v) { cambia('nB', v); });
+ var sT = slider('T (K)', 100, 1000, 5, 300, function (v) { return v.toFixed(0) + ' K = ' + (v - K0).toFixed(0).replace('-', '−') + ' °C'; }, function (v) { cambia('T', v); });
+ var sV = slider('V (L)', 0.5, 50, 0.5, 10, function (v) { return fN(v, 3) + ' L'; }, function (v) { cambia('V', v); });
  var ctl = h('div', { class: 'ctl' }, [].concat(sN.row, sNB.row, sT.row, sV.row));
  var left = h('div', { class: 'pan' }, [h('h3', { text: '1 · Laboratorio dei gas' }), cv,
   h('div', { class: 'nt', text: 'Molecole in moto (illustrative: velocità ∝ √(T/M), urti elastici con le pareti). Il pistone a destra segna il volume. I numeri vengono dalle formule, non dall\'animazione.' }),
@@ -407,9 +407,9 @@ function toolFasi(el, opts, risultato) {
   fonte.textContent = 'Fonti: ' + S.fonte;
   c.clearRect(0, 0, W, H); c.fillStyle = '#aab4d8'; c.font = '12px sans-serif';
   c.strokeStyle = '#2a3358'; c.beginPath(); c.moveTo(x0, y1); c.lineTo(x0, y0); c.lineTo(x1, y0); c.stroke();
-  [1e-4, 1e-2, 1, 1e2, 1e4].forEach(function (p) { c.fillText(p >= 1 ? String(p) : p.toExponential(0), 4, Y(p) + 4); c.strokeStyle = '#1a2240'; c.beginPath(); c.moveTo(x0, Y(p)); c.lineTo(x1, Y(p)); c.stroke(); });
+  [1e-4, 1e-2, 1, 1e2, 1e4].forEach(function (p) { c.fillText({ 0.0001: '0,0001', 0.01: '0,01', 10000: '10 000' }[p] || String(p), 4, Y(p) + 4); c.strokeStyle = '#1a2240'; c.beginPath(); c.moveTo(x0, Y(p)); c.lineTo(x1, Y(p)); c.stroke(); });
   [200, 300, 400, 500, 600, 700].forEach(function (t) { c.fillText(t + ' K', X(t) - 14, y0 + 16); });
-  c.fillText('P (atm, log)', x0 + 4, y1 + 12);
+  c.fillText('P (atm, log)', x1 - 84, y1 + 16);
   // regioni colorate (campionamento a griglia)
   var col = { solido: 'rgba(74,210,255,.10)', liquido: 'rgba(60,207,142,.12)', gas: 'rgba(255,210,74,.08)', supercritico: 'rgba(255,143,168,.10)' };
   for (var i = x0; i < x1; i += 6) for (var j = y1; j < y0; j += 6) { var tt = Tmin + (i + 3 - x0) / (x1 - x0) * (Tmax - Tmin), pp = Math.exp(lPmin + (y0 - j - 3) / (y0 - y1) * (lPmax - lPmin)); c.fillStyle = col[fase(S, tt, pp)]; c.fillRect(i, j, 6, 6); }
@@ -417,7 +417,7 @@ function toolFasi(el, opts, risultato) {
   c.strokeStyle = '#ffd24a'; c.beginPath(); for (T = S.Tt, first = true; T <= S.Tc; T += 1) { if (first) c.moveTo(X(T), Y(pVap(S, T))); else c.lineTo(X(T), Y(pVap(S, T))); first = false; } c.lineTo(X(S.Tc), Y(S.Pc)); c.stroke();
   c.strokeStyle = '#4ad2ff'; c.beginPath(); for (T = Tmin, first = true; T <= S.Tt; T += 1) { var ps = pSub(S, T); if (ps < 1e-4) continue; if (first) c.moveTo(X(T), Y(ps)); else c.lineTo(X(T), Y(ps)); first = false; } c.lineTo(X(S.Tt), Y(S.Pt)); c.stroke();
   c.strokeStyle = '#3ccf8e'; c.beginPath(); c.moveTo(X(S.Tt), Y(S.Pt)); for (var lp = Math.log(S.Pt); lp <= lPmax; lp += 0.02) { var P = Math.exp(lp); c.lineTo(X(tFus(S, P)), Y(P)); } c.stroke(); c.lineWidth = 1;
-  c.fillStyle = '#e8ecf8'; [[S.Tt, S.Pt, 'punto triplo'], [S.Tc, S.Pc, 'punto critico']].forEach(function (q) { c.beginPath(); c.arc(X(q[0]), Y(q[1]), 4, 0, 7); c.fill(); c.fillText(q[2], X(q[0]) + 6, Y(q[1]) - 6); });
+  c.fillStyle = '#e8ecf8'; [[S.Tt, S.Pt, 'punto triplo', 10, 14], [S.Tc, S.Pc, 'punto critico', 8, 14]].forEach(function (q) { c.beginPath(); c.arc(X(q[0]), Y(q[1]), 4, 0, 7); c.fill(); c.fillText(q[2], X(q[0]) + q[3], Y(q[1]) + q[4]); });
   if (!st.vel) { c.font = 'bold 13px sans-serif'; c.fillStyle = 'rgba(232,236,248,.55)'; [['solido', S.Tt - 40, S.Pt * 50], ['liquido', (S.Tt + S.Tc) / 2, S.Pc * 2], ['gas', S.Tc + 60, S.Pt / 50], ['fluido supercritico', S.Tc + 40, S.Pc * 8]].forEach(function (q) { if (q[1] > Tmin && q[1] < Tmax) c.fillText(q[0], X(q[1]) - 18, Y(q[2])); }); }
   c.fillStyle = '#aab4d8'; c.font = '13px sans-serif';
   if (st.path) { var p = st.path; c.strokeStyle = '#ff8fa8'; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(X(p[0]), Y(p[1])); c.lineTo(X(p[2]), Y(p[3])); c.stroke(); c.setLineDash([]); }

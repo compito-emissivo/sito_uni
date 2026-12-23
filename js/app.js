@@ -216,7 +216,7 @@ function vPiano(m) {
   var b = m.blocchi.filter(function (y) { return y.id === x.id; })[0], ses = PUNTI.sessioni(C, SITO, m.id, x.id, t), qui = P.oggi === x.id;
   var s = R.riepilogo(S, keysBlocco(m, b));
   var quando = x.mancano === 0 ? 'completo' : x.da ? (qui ? '<b class="oggi-t">oggi</b> · ' : '') + esc(x.da === x.a ? giornoIt(x.da) : giornoIt(x.da) + ' → ' + giornoIt(x.a)) + ' · ~' + Math.ceil(x.mancano / x.giorni) + ' al giorno' : '';
-  h += '<div class="pr' + (qui ? ' qui' : '') + '"><div class="nm"><a href="#m/' + m.id + '/' + b.id + '">' + esc(b.titolo) + '</a><span class="pg">' + quando + (ses ? ' · in calendario: ' + ses + (ses === 1 ? ' sessione' : ' sessioni') : '') + '</span></div>' +
+  h += '<div class="riga-p' + (qui ? ' qui' : '') + '"><div class="nm"><a href="#m/' + m.id + '/' + b.id + '">' + esc(b.titolo) + '</a><span class="pg">' + quando + (ses ? ' · in calendario: ' + ses + (ses === 1 ? ' sessione' : ' sessioni') : '') + '</span></div>' +
    '<div class="bar" title="' + s.ok + ' sicure su ' + s.n + '"><i style="width:' + (s.n ? 100 * s.ok / s.n : 0) + '%"></i></div>' +
    '<div class="st">' + s.ok + '/' + s.n + ' sicure' + (s.rv ? ' · <span style="color:var(--rv)">' + s.rv + ' da rivedere</span>' : '') + '</div></div>';
  });
@@ -253,9 +253,9 @@ function vMateria(m) {
  m.blocchi.forEach(function (b) { if (!piano.some(function (p) { return p[0] === b.n; })) piano.push([b.n, b.titolo.replace(/^Blocco \d+\s*[–·-]\s*/, '')]); });
  piano.sort(function (x, y) { return x[0] - y[0]; }).forEach(function (p) {
   var b = m.blocchi.filter(function (x) { return x.n === p[0]; })[0];
-  if (!b) { h += '<div class="pr"><div class="nm"><b>Blocco ' + p[0] + ' · ' + esc(p[1]) + '</b> <span class="tag">in preparazione</span></div></div>'; return; }
+  if (!b) { h += '<div class="riga-p"><div class="nm"><b>Blocco ' + p[0] + ' · ' + esc(p[1]) + '</b> <span class="tag">in preparazione</span></div></div>'; return; }
   var s = R.riepilogo(S, keysBlocco(m, b)), nl = strumentiDi(b).length;
-  h += '<div class="pr"><div class="nm"><a href="#m/' + m.id + '/' + b.id + '">Blocco ' + p[0] + ' · ' + esc(p[1]) + '</a><span class="pg">' + b.dispense.length + ' ' + et(m, b.dispense.length === 1 ? 'dispensa' : 'dispense') + (nl ? ' · 🔬 ' + nl + (nl === 1 ? ' laboratorio' : ' laboratori') : '') + '</span></div>' +
+  h += '<div class="riga-p"><div class="nm"><a href="#m/' + m.id + '/' + b.id + '">Blocco ' + p[0] + ' · ' + esc(p[1]) + '</a><span class="pg">' + b.dispense.length + ' ' + et(m, b.dispense.length === 1 ? 'dispensa' : 'dispense') + (nl ? ' · 🔬 ' + nl + (nl === 1 ? ' laboratorio' : ' laboratori') : '') + '</span></div>' +
    '<div class="bar"><i style="width:' + (s.n ? 100 * s.ok / s.n : 0) + '%"></i></div><div class="st">' + s.ok + '/' + s.n + ' sicure' + (s.rv ? ' · <span style="color:var(--rv)">' + s.rv + ' da rivedere</span>' : '') + '</div></div>';
  });
  return h + '</div></div>';
