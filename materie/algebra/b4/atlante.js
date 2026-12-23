@@ -861,7 +861,7 @@ function toolParametro(el, opts) {
  };
  var left = h('div', { class: 'pan' }, [h('h3', { text: 'Sistema con parametro · muovi k e guarda le equazioni' }), cv, h('div', { class: 'riga' }, [viste]),
   h('p', { class: 'nt', text: 'Ogni riga è una retta (2 incognite) o un piano (3 incognite), disegnata per il k scelto; in bianco le soluzioni. Il cursore si aggancia ai valori speciali di k.' }),
-  h('div', { class: 'riga' }, [sel]), ta, h('div', { class: 'riga' }, [bCarica, h('span', { class: 'nt', text: 'Una riga per equazione: coefficienti | termine noto. Entrate senza spazi interni: 1-k, 2k+1, k^2-1, (k+1)/2.' })]), terr]);
+  h('div', { class: 'riga' }, [sel]), ta, h('div', { class: 'riga' }, [bCarica, h('span', { class: 'nt', 'data-grezzo': '1', text: 'Una riga per equazione: coefficienti | termine noto. Entrate senza spazi interni: 1-k, 2k+1, k^2-1, (k+1)/2.' })]), terr]);
  var tipi = [['kvalore', 'Quante soluzioni per k = …?'], ['kgenerico', 'k generico'], ['knessuna', 'Quando nessuna?'], ['kinfinite', 'Quando infinite?']];
  var right = h('div', { class: 'pan' }, [h('h3', { text: 'Matrice completa [a | b] con il parametro' }), tab,
   h('div', { class: 'riga' }, [slider]), h('div', { class: 'riga' }, [kLab, kin, bK, kerr, spBox]),

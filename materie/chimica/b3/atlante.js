@@ -191,7 +191,7 @@ function mount(el, opts) {
   body.appendChild(h('div', { class: 'pan' }, [h('h3', { text: '★ Prevedi e verifica · numeri di ossidazione' }), h('div', { class: 'nt', text: 'Prima rispondi, poi guarda la tabella con le regole applicate in ordine di priorità (slide 7, pag. 7).' }), qbox,
    h('button', { class: 'eb pr', text: 'Nuova domanda', onclick: nuova })]));
   body.appendChild(h('div', { class: 'pan' }, [h('h3', { text: 'Calcolatore guidato' }), h('div', {}, [inp, ' ', h('button', { class: 'eb pr', text: 'Calcola', onclick: mostra }), ' oppure ', sel]),
-   h('div', { class: 'nt', text: 'Scrivi le cariche con ^ in fondo: SO4^2-, NH4^+, Fe^3+. Per un n.o. frazionario il valore è MEDIO: gli atomi reali hanno valori interi diversi (C₃H₈, I₃⁻, Na₂S₂O₃).' }), out]));
+   h('div', { class: 'nt', 'data-grezzo': '1', text: 'Scrivi le cariche con ^ in fondo: SO4^2-, NH4^+, Fe^3+. Per un n.o. frazionario il valore è MEDIO: gli atomi reali hanno valori interi diversi (C₃H₈, I₃⁻, Na₂S₂O₃).' }), out]));
   function tabella(f, r) {
    var p = C.parse(f), t = h('table'), s = [];
    t.appendChild(h('tr', {}, ['Elemento', 'Atomi', 'n.o.', 'Perché'].map(function (x) { return h('th', { text: x }); })));
