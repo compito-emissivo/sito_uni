@@ -269,9 +269,11 @@ function vista(pezzi, v, opz) {
    } else passi(cv.f, cv.t0, cv.t1, cv.n, S, T, cv);
   }
   function passi(f, a, b, n, S, T, cv) {
-   var h = (b - a) / n, st = [], i, E = [a], tipi = []; function t(i) { return a + (i + 0.4937) * h; }
-   for (i = 0; i < n; i++) { var X = f(t(i)); st.push(X ? stato(X, S, T) : 0); }
-   for (i = 0; i + 1 < n; i++) if (st[i] !== st[i + 1]) { var p = t(i), q = t(i + 1), sp = st[i]; for (var j = 0; j < 36; j++) { var m = (p + q) / 2; if (stato(f(m), S, T) === sp) p = m; else q = m; } E.push((p + q) / 2); tipi.push(sp); }
+   var h = (b - a) / n, st = [], ts = [], i, E = [a], tipi = [];
+   for (i = 0; i < n; i++) ts.push(a + (i + 0.4937) * h);
+   if (!cv.retta && !cv.cerchio) { ts.unshift(a + 1e-7 * h); ts.push(b - 1e-7 * h); } // una curva può uscire dal pezzo a meno di mezzo passo dagli estremi (parabole e iperboli vicino alla base)
+   n = ts.length; for (i = 0; i < n; i++) { var X = f(ts[i]); st.push(X ? stato(X, S, T) : 0); }
+   for (i = 0; i + 1 < n; i++) if (st[i] !== st[i + 1]) { var p = ts[i], q = ts[i + 1], sp = st[i]; for (var j = 0; j < 36; j++) { var m = (p + q) / 2; if (stato(f(m), S, T) === sp) p = m; else q = m; } E.push((p + q) / 2); tipi.push(sp); }
    E.push(b); tipi.push(st[n - 1]);
    tipi.forEach(function (tp, i) { if (tp && !(tp === 1 && opz.soloVisibili)) proietta(f, E[i], E[i + 1], h, tp === 2 ? 'v' : 'n', cv); });
   }
