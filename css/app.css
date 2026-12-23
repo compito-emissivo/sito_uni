@@ -203,3 +203,7 @@ details[open]>summary .apri i{transform:rotate(90deg)}
 .sol[open]>summary{color:var(--mu)}
 /* pedici ed esponenti (js/core/testo.js): non allargano l'interlinea */
 sub,sup{font-size:.74em;line-height:0;pointer-events:none}
+/* lezioni: etichette, filtro, elenco */
+.tag.lez{color:var(--hd);border-color:var(--hd)}.tag.nolez{border-style:dashed}
+.filtro-lez{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.filtro-lez .pill{cursor:pointer;font:inherit;font-size:15px}
+.unita-lez{display:flex;flex-direction:column;gap:4px;margin-top:4px;font-size:14px}

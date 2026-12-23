@@ -90,9 +90,37 @@ function corpo(v) {
  }
  return h + '</div>';
 }
+/* ---------- lezioni: etichetta e filtro (SITO.lezioni in registro.js) ---------- */
+var KLEZ = 'sito_uni_solo_lezione';
+function soloLez(m) { return !!m.lezioni && localStorage.getItem(KLEZ + '_' + m.id) === '1'; }
+function tagLez(v) {
+ var x = SITO.aLezione(v); if (!x) return '';
+ if (x.fatto === 'si') {
+  var dd = x.date.map(fmt).join(', '), L = SITO.byMateria[v.materia].lezioni, t = (v.typ === 'l' ? 'Tema svolto in aula il ' : v.typ === 'u' ? 'Trattato a lezione: ' : 'Fatto a lezione il ') + dd + (x.p ? ' · ' + L.fonte + ', p. ' + x.p : '') + (x.avviso ? ' · ' + x.avviso : '');
+  return '<span class="tag lez" title="' + esc(t) + '"><span aria-hidden="true">🎓</span> a lezione ' + dd + (x.avviso ? ' (?)' : '') + '</span> ';
+ }
+ return x.fatto === 'no' ? '<span class="tag nolez" title="Non compare nelle lezioni registrate: resta qui perché viene dagli appunti, dalle schede o dai compiti">non fatto a lezione</span> ' : '';
+}
+/* con il filtro attivo restano gli argomenti trattati, le loro domande di teoria e gli esercizi svolti in aula */
+function passaLez(m, v) { if (!soloLez(m)) return true; var x = SITO.aLezione(v); return x.fatto === 'si' || x.fatto === 'tema'; }
+function filtroLez(m, voci) {
+ if (!m.lezioni) return '';
+ var n = voci.filter(function (v) { var x = SITO.aLezione(v); return x.fatto === 'si' || x.fatto === 'tema'; }).length, on = soloLez(m);
+ if (!n) return '';
+ var p = function (att, val, txt) { return '<button class="pill' + (att ? ' on' : '') + '" aria-pressed="' + att + '" onclick="App.lezFiltro(\'' + m.id + '\',' + val + ')">' + txt + '</button>'; };
+ return '<div class="filtro-lez">' + p(!on, 0, 'Tutto (' + voci.length + ')') + ' ' + p(on, 1, '🎓 Solo fatto a lezione (' + n + ')') + '</div>';
+}
+function vLezioni(m) {
+ var L = m.lezioni; if (!L) return '';
+ var dove = {}; m.blocchi.forEach(function (b) { b.dispense.forEach(function (d) { d.unita.forEach(function (u) { dove[u.id] = { b: b, u: u }; }); }); });
+ return '<div class="card"><details data-k="lezioni-' + m.id + '"><summary><h2 style="display:inline">▸ 🎓 Lezione per lezione</h2> <span class="pg">(' + L.lezioni.length + ')</span></summary><div class="mu" style="margin:6px 0">' + esc(L.nota) + ' <a href="' + esc(L.url) + '" target="_blank" rel="noopener">' + esc(L.fonte) + '</a>.</div>' +
+  L.lezioni.map(function (x) {
+   return '<div class="row"><div class="lab"><b>' + fmt(x.d) + '</b> · ' + esc(x.t) + ' <span class="pg">libro p. ' + x.p + '</span>' + (x.u.length ? '<div class="unita-lez">' + x.u.map(function (id) { var y = dove[id]; return '<a href="#m/' + m.id + '/' + y.b.id + '/disp/' + id + '">Blocco ' + y.b.n + ': ' + esc(y.u.nome.replace(/^\d+ · /, '')) + '</a>'; }).join('') + '</div>' : '') + '</div></div>';
+  }).join('') + '</details></div>';
+}
 function row(v, first, showType) {
  var b = bloccoDi(v), q = b.quesiti[v.id], has = q || b.testi[v.id];
- var lab = '<div class="lab"><b>' + esc(v.label) + '</b> <span class="pg">' + [showType ? tipoNome(SITO.byMateria[b.materia], v.typ) : '', esc(v.pg || '')].filter(Boolean).join(' · ') + '</span><br>' + tag(v.key) + '</div>';
+ var lab = '<div class="lab"><b>' + esc(v.label) + '</b> <span class="pg">' + [showType ? tipoNome(SITO.byMateria[b.materia], v.typ) : '', esc(v.pg || '')].filter(Boolean).join(' · ') + '</span><br>' + tagLez(v) + tag(v.key) + '</div>';
  if (!has) return '<div class="row ' + (first ? 'first' : '') + '">' + lab + btns(v.key) + '</div>';
  // la valutazione sta dentro: prima si legge e si risponde, poi si segna com'è andata
  return '<details class="voce' + (first ? ' first' : '') + '" data-k="' + v.key + '"><summary><div class="row first">' + lab + '<span class="apri">' + (q ? 'Rispondi' : 'Apri') + ' <i aria-hidden="true">▸</i></span></div></summary>' +
@@ -258,7 +286,7 @@ function vMateria(m) {
   h += '<div class="riga-p"><div class="nm"><a href="#m/' + m.id + '/' + b.id + '">Blocco ' + p[0] + ' · ' + esc(p[1]) + '</a><span class="pg">' + b.dispense.length + ' ' + et(m, b.dispense.length === 1 ? 'dispensa' : 'dispense') + (nl ? ' · 🔬 ' + nl + (nl === 1 ? ' laboratorio' : ' laboratori') : '') + '</span></div>' +
    '<div class="bar"><i style="width:' + (s.n ? 100 * s.ok / s.n : 0) + '%"></i></div><div class="st">' + s.ok + '/' + s.n + ' sicure' + (s.rv ? ' · <span style="color:var(--rv)">' + s.rv + ' da rivedere</span>' : '') + '</div></div>';
  });
- return h + '</div></div>';
+ return h + '</div></div>' + vLezioni(m);
 }
 function moduli(b) { return [].concat(b.atlante || []).map(function (n) { return window[n]; }).filter(Boolean); }
 function toolBtns(b, u) {
@@ -286,9 +314,10 @@ function vBlocco(m, b, sub) {
    strumentiDi(b).map(function (t) { return '<button class="lab-b" onclick="App.openAtlas(\'' + m.id + '\',\'' + b.id + '\',\'' + t.id + '\')"><b>🔬 ' + esc(t.title) + '</b><span>' + esc(t.units.map(function (u) { return nomeU[u]; }).filter(Boolean).slice(0, 3).join(' · ')) + '</span></button>'; }).join('') + '</div></div>';
   return h + moduli(b).map(function (M, i) { return '<div class="' + (i ? 'card' : '') + '" id="atlas' + i + '"></div>'; }).join('');
  }
+ h += filtroLez(m, voci);
  if (sub === 'tipo') {
   (m.tipi || []).forEach(function (tp, j) {
-   var its = b.voci.filter(function (v) { return v.typ === tp[0]; }).map(function (v) { return vb(v.id); });
+   var its = b.voci.filter(function (v) { return v.typ === tp[0]; }).map(function (v) { return vb(v.id); }).filter(function (v) { return passaLez(m, v); });
    if (its.length) h += '<div class="card"><details data-k="tipo-' + b.id + '-' + tp[0] + '"><summary><h2 style="display:inline">▸ ' + esc(tp[1]) + '</h2> <span class="pg">(' + its.length + ')</span>' + sumHTML(its.map(function (v) { return v.key; })) + '</summary>' + its.map(function (v, i) { return row(v, i === 0, false); }).join('') + '</details></div>';
   });
   return h;
@@ -296,8 +325,9 @@ function vBlocco(m, b, sub) {
  b.dispense.forEach(function (d) {
   h += '<div class="card"><h2>' + esc(d.nome) + '</h2><div class="mu">' + esc(d.nota || '') + '</div>' + sumHTML(keysDisp(m, b, d));
   d.unita.forEach(function (u) {
-   var uk = SITO.key(m.id, SITO.unitId(b.id, u.id)), its = b.voci.filter(function (v) { return v.u === u.id; }).map(function (v) { return vb(v.id); }), nl = strumentiDi(b, u.id).length;
-   h += '<details class="arg" data-k="' + uk + '"><summary><div class="row first"><div class="lab"><b>' + esc(u.nome) + '</b><br><span class="pg">' + esc(u.rif || '') + ' · ' + its.length + (its.length === 1 ? ' esercizio' : ' esercizi') + (nl ? ' · 🔬 ' + nl + (nl === 1 ? ' laboratorio' : ' laboratori') : '') + '</span></div>' + tagStato(uk) + '<span class="apri">Apri <i aria-hidden="true">▸</i></span></div></summary>';
+   var uk = SITO.key(m.id, SITO.unitId(b.id, u.id)), its = b.voci.filter(function (v) { return v.u === u.id; }).map(function (v) { return vb(v.id); }).filter(function (v) { return passaLez(m, v); }), nl = strumentiDi(b, u.id).length;
+   if (!its.length && !passaLez(m, BYKEY[uk])) return;
+   h += '<details class="arg" data-k="' + uk + '"><summary><div class="row first"><div class="lab"><b>' + esc(u.nome) + '</b><br><span class="pg">' + esc(u.rif || '') + ' · ' + its.length + (its.length === 1 ? ' esercizio' : ' esercizi') + (nl ? ' · 🔬 ' + nl + (nl === 1 ? ' laboratorio' : ' laboratori') : '') + '</span>' + (m.lezioni ? '<br>' + tagLez(BYKEY[uk]) : '') + '</div>' + tagStato(uk) + '<span class="apri">Apri <i aria-hidden="true">▸</i></span></div></summary>';
    h += '<div class="dentro"><div class="val"><span class="pg">' + esc(et(m, 'studiato')) + '</span> ' + btns(uk) + '</div>' + toolBtns(b, u.id) + (its.length ? its.map(function (v, i) { return row(v, i === 0, true); }).join('') : '<div class="mu">Nessun esercizio collegato.</div>') + '</div></details>';
   });
   h += '</div>';
@@ -523,6 +553,7 @@ function atlasResult(m, b, id, ok) {
 }
 
 window.App = {
+ lezFiltro: function (mid, on) { localStorage.setItem(KLEZ + '_' + mid, on ? '1' : '0'); render(); },
  vaiA: function (id) { var e = document.getElementById(id); if (e) { e.scrollIntoView({ block: 'start' }); var f = e.querySelector('summary,button,a'); if (f) f.focus({ preventScroll: true }); } },
  cerca: function (ev) {
   if (ev && ev.preventDefault && ev.type === 'submit') ev.preventDefault();
