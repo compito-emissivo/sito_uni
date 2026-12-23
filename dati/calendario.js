@@ -1,75 +1,9 @@
 /* Generato da strumenti/calendario.js: impegni di studio dal calendario (solo argomenti). Non modificare a mano. */
 window.CALENDARIO = {
- "aggiornato": "2026-12-22T17:51:21.043Z",
- "da": "2026-12-22",
- "a": "2026-12-28",
+ "aggiornato": "2026-12-23T12:35:55.602Z",
+ "da": "2026-12-23",
+ "a": "2026-12-29",
  "eventi": [
-  {
-   "d": "2026-12-22",
-   "fascia": "mattina",
-   "tipo": "Recupero attivo",
-   "materia": "chimica",
-   "titolo": "Blocco 1 (domande rimandate)",
-   "testo": "A libro chiuso, senza appunti né soluzioni né indizi. Rispondere a voce o per iscritto, poi segnare ogni domanda \"sicura\" o \"da rivedere\".",
-   "voci": [],
-   "dispense": [
-    "d3"
-   ],
-   "blocchi": [
-    "b1"
-   ]
-  },
-  {
-   "d": "2026-12-22",
-   "fascia": "mattina",
-   "tipo": "Recupero attivo",
-   "materia": "chimica",
-   "titolo": "Richiamo blocco 3",
-   "testo": "A libro chiuso: ricapitola nomenclatura, n.o. e stechiometria dal giorno prima.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": [
-    "b3"
-   ]
-  },
-  {
-   "d": "2026-12-22",
-   "fascia": "mattina",
-   "tipo": "Teoria",
-   "materia": "chimica",
-   "titolo": "Dispense 10 + 11 (stati di aggregazione, gas ideali)",
-   "testo": "Dispensa 10 (solido, liquido, gas, passaggi di stato, diagramma PT, Clapeyron) e dispensa 11 (PV=nRT, leggi semplici, Avogadro, Dalton).",
-   "voci": [],
-   "dispense": [
-    "d10",
-    "d11"
-   ],
-   "blocchi": [
-    "b4"
-   ]
-  },
-  {
-   "d": "2026-12-22",
-   "fascia": "pomeriggio",
-   "tipo": "Esercizi",
-   "materia": "chimica",
-   "titolo": "Gas ideali",
-   "testo": "Problemi nuovi con PV=nRT: scrivi i dati con le unita, converti, scegli R coerente, controlla l ordine di grandezza.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2026-12-22",
-   "fascia": "pomeriggio",
-   "tipo": "Fisica",
-   "materia": "fisica",
-   "titolo": "Rotolamento ed energia",
-   "testo": "2 problemi Cap. 9 (rotolamento puro, energia). Niente indizi finché non li chiedi.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
   {
    "d": "2026-12-23",
    "fascia": "mattina",
@@ -293,6 +227,68 @@ window.CALENDARIO = {
   },
   {
    "d": "2026-12-28",
+   "fascia": "sera",
+   "tipo": "Revisione",
+   "materia": "chimica",
+   "titolo": "Da rivedere (slot serale)",
+   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2026-12-29",
+   "fascia": "mattina",
+   "tipo": "Recupero attivo",
+   "materia": "chimica",
+   "titolo": "Termodinamica e soluzioni",
+   "testo": "A libro chiuso: i quattro casi di segno di H e S, Hess, differenza tra molarita, molalita e frazione molare.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2026-12-29",
+   "fascia": "mattina",
+   "tipo": "Esercizi",
+   "materia": "chimica",
+   "titolo": "Blocco 5 (pretest + problemi)",
+   "testo": "Sezione Esercizi e domande da esame del blocco 5 (pag. 206 degli appunti). Senza guardare le soluzioni.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": [
+    "b5"
+   ]
+  },
+  {
+   "d": "2026-12-29",
+   "fascia": "pomeriggio",
+   "tipo": "Ripasso",
+   "materia": "chimica",
+   "titolo": "Misti blocchi 1-4",
+   "testo": "Quesiti misti su mole, stechiometria con gas, Lewis, interazioni e stati. Segna cosa e sicuro e cosa da rivedere.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": [
+    "b1",
+    "b2",
+    "b3",
+    "b4"
+   ]
+  },
+  {
+   "d": "2026-12-29",
+   "fascia": "pomeriggio",
+   "tipo": "Fisica",
+   "materia": "fisica",
+   "titolo": "Recupero Cap. 4-7",
+   "testo": "Domande di recupero Cap. 4-7 a libro chiuso, poi v dv = a dx e il teorema dell'energia cinetica a memoria.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2026-12-29",
    "fascia": "sera",
    "tipo": "Revisione",
    "materia": "chimica",
