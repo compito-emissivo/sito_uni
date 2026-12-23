@@ -60,22 +60,33 @@ function btns(k) {
   '<button class="b rv ' + (it.s === 'rv' ? 'on' : '') + '" onclick="App.mark(\'' + k + '\',\'rv\')">? Da rivedere</button>' +
   '<button class="b" onclick="App.mark(\'' + k + '\',\'reset\')" title="Azzera la valutazione" aria-label="Azzera la valutazione">↺</button>';
 }
+/* Lettera davanti a un'opzione che non ce l'ha già ("a) ..."): il verdetto cita la lettera */
+function opzione(o, i) { return (/^[a-e]\) /.test(o) ? '' : 'abcde'[i] + ') ') + esc(o); }
+/* Spiegazione di un quiz (dopo la risposta) e risposta svolta di una domanda aperta (coperta finché non la si apre) */
+function spiega(b, id) {
+ var q = b.quesiti[id], t = [q.f, b.risposte[id]].filter(Boolean).join('\n');
+ return t ? '<div class="spiega"><b>Spiegazione</b>' + esc(t.charAt(0).toUpperCase() + t.slice(1)) + '</div>' : '';
+}
+function svolta(b, id, k) {
+ var r = b.risposte[id];
+ return r ? '<details class="sol" data-k="sol-' + k + '"><summary>Mostra la risposta <i aria-hidden="true">▸</i></summary><div class="spiega">' + esc(r) + '</div></details>' : '';
+}
 function corpo(v) {
  var b = bloccoDi(v), q = b.quesiti[v.id], tx = b.testi[v.id], k = v.key;
- if (tx) return '<div class="ex">' + esc(tx.t) + '<div class="pg" style="margin-top:6px">Risposta aperta: rispondi a libro chiuso, poi valuta tu con i pulsanti sopra.</div></div>';
+ if (tx) return '<div class="ex">' + esc(tx.t) + '<div class="pg" style="margin-top:6px">Risposta aperta: rispondi a libro chiuso' + (b.risposte[v.id] ? ', confronta con la risposta svolta e valuta tu' : ', poi valuta tu') + ' con i pulsanti qui sotto.</div>' + svolta(b, v.id, k) + '</div>';
  if (!q) return '';
  var s = SEL[k], fatto = s !== undefined && q.a !== null, h = '<div class="ex">' + esc(q.t) + '<div class="opts">';
  q.o.forEach(function (o, i) {
   var c = 'opt';
   if (fatto) { if (i === q.a) c += ' good'; else if (i === s) c += ' bad'; } else if (s === i) c += ' sel';
-  h += '<button class="' + c + '" ' + (fatto ? 'disabled' : '') + ' onclick="App.answer(\'' + k + '\',' + i + ')">' + esc(o) + '</button>';
+  h += '<button class="' + c + '" ' + (fatto ? 'disabled' : '') + ' onclick="App.answer(\'' + k + '\',' + i + ')">' + opzione(o, i) + '</button>';
  });
  h += '</div>';
- if (q.a === null) h += '<div class="warn">Correzione non attivata: ' + esc(q.f || '') + '. Rispondi a mente e valuta tu.</div>';
+ if (q.a === null) h += '<div class="warn">Correzione non attivata: ' + esc(q.f || '') + '. Rispondi a mente e valuta tu.</div>' + svolta(b, v.id, k);
  else if (fatto) {
   var ok = s === q.a;
   h += '<div class="fb ' + (ok ? 'okk' : 'no') + '">' + (ok ? '✅ Corretta' : '❌ Sbagliata · risposta giusta: ' + 'abcde'[q.a] + ')') + '</div><button class="b" onclick="App.retry(\'' + k + '\')">Riprova</button>';
-  if (q.f) h += '<div class="warn">⚠ ' + esc(q.f) + '</div>';
+  h += spiega(b, v.id);
  }
  return h + '</div>';
 }
@@ -237,7 +248,10 @@ function vPunti() {
 }
 function vMateria(m) {
  var h = '<div class="card"><h2>' + esc(m.nome) + '</h2><div class="mu">' + esc(cdText(m)) + '</div>' + (m.fonte ? '<div class="pg" style="margin-top:4px">' + esc(m.fonte) + '</div>' : '') + '</div><div class="card"><h2>Blocchi</h2><div class="piano">';
- (m.piano || m.blocchi.map(function (b) { return [b.n, b.titolo]; })).forEach(function (p, i) {
+ // blocchi previsti dal piano (anche in preparazione) più quelli già caricati che il piano non nomina (simulatori, ...)
+ var piano = (m.piano || []).slice();
+ m.blocchi.forEach(function (b) { if (!piano.some(function (p) { return p[0] === b.n; })) piano.push([b.n, b.titolo.replace(/^Blocco \d+\s*[–·-]\s*/, '')]); });
+ piano.sort(function (x, y) { return x[0] - y[0]; }).forEach(function (p) {
   var b = m.blocchi.filter(function (x) { return x.n === p[0]; })[0];
   if (!b) { h += '<div class="pr"><div class="nm"><b>Blocco ' + p[0] + ' · ' + esc(p[1]) + '</b> <span class="tag">in preparazione</span></div></div>'; return; }
   var s = R.riepilogo(S, keysBlocco(m, b)), nl = strumentiDi(b).length;
@@ -386,17 +400,17 @@ function vRapidoCarta() {
   q.o.forEach(function (o, i) {
    var cl = 'opt';
    if (s !== null) { if (i === q.a) cl += ' good'; else if (i === s) cl += ' bad'; }
-   h += '<button class="' + cl + '" ' + (s !== null ? 'disabled' : '') + ' onclick="App.rapRisp(' + i + ')">' + esc(o) + '</button>';
+   h += '<button class="' + cl + '" ' + (s !== null ? 'disabled' : '') + ' onclick="App.rapRisp(' + i + ')">' + opzione(o, i) + '</button>';
   });
   h += '</div>';
   if (s !== null) {
-   h += '<div class="fb ' + (s === q.a ? 'okk' : 'no') + '">' + (s === q.a ? '✅ Corretta' : '❌ Sbagliata · giusta: ' + 'abcde'[q.a] + ')') + '</div>' + (q.f ? '<div class="warn">⚠ ' + esc(q.f) + '</div>' : '') +
+   h += '<div class="fb ' + (s === q.a ? 'okk' : 'no') + '">' + (s === q.a ? '✅ Corretta' : '❌ Sbagliata · giusta: ' + 'abcde'[q.a] + ')') + '</div>' + spiega(b, v.id) +
     '<button class="go" onclick="App.rapAvanti()">' + (RAP.i + 1 < RAP.mazzo.length ? 'Avanti' : 'Fine') + '</button>';
   }
  } else {
   h += '<div class="rq">' + esc(q ? q.t : tx.t) + '</div>';
-  if (q) h += '<div class="opts">' + q.o.map(function (o) { return '<div class="opt" style="cursor:default">' + esc(o) + '</div>'; }).join('') + '</div><div class="warn">Correzione non attivata: ' + esc(q.f || '') + '.</div>';
-  h += '<div class="mu" style="margin:8px 0">Rispondi a mente (o su un foglio), poi valuta tu.</div><div class="due"><button class="go ok" onclick="App.rapAuto(\'ok\')">✓ Sicura</button><button class="go rv" onclick="App.rapAuto(\'rv\')">? Da rivedere</button></div>' +
+  if (q) h += '<div class="opts">' + q.o.map(function (o, i) { return '<div class="opt" style="cursor:default">' + opzione(o, i) + '</div>'; }).join('') + '</div><div class="warn">Correzione non attivata: ' + esc(q.f || '') + '.</div>';
+  h += '<div class="mu" style="margin:8px 0">Rispondi a mente (o su un foglio), poi valuta tu.</div>' + svolta(b, v.id, c.key) + '<div class="due"><button class="go ok" onclick="App.rapAuto(\'ok\')">✓ Sicura</button><button class="go rv" onclick="App.rapAuto(\'rv\')">? Da rivedere</button></div>' +
    '<button class="go alt" onclick="App.rapAuto(null)">Salta</button>';
  }
  return h + '</div>';
@@ -414,7 +428,7 @@ function vRapidoFine() {
 var ALTRO = [['punti', 'Punti deboli', 'Gli argomenti dove sbagli di più, con gli esercizi da rifare'], ['errori', 'Errori', 'Registro degli errori ricorrenti (segni, unità, formule...)'], ['timer', 'Timer', 'Recupero attivo, blurting, pretest a tempo, sessione lunga'], ['dati', 'Dati', 'Salvataggio, backup dei progressi e controllo dei contenuti']];
 function navVoci() {
  var it = [['oggi', 'Oggi', '🏠', 'Oggi']];
- SITO.materie.forEach(function (m) { it.push(['m/' + m.id, m.nome, m.icona || (m.id === 'chimica' ? '⚗️' : '📚'), m.nome]); });
+ SITO.materie.forEach(function (m) { it.push(['m/' + m.id, m.nome, m.icona || (m.id === 'chimica' ? '⚗️' : '📚'), m.breve || m.nome]); });
  it.push(['rapido', 'Ripasso rapido', '⚡', 'Ripasso']);
  if (window.Formulario) it.push(['formule', 'Formule', '📐', 'Formule']);
  return it;

@@ -403,6 +403,7 @@ formule('ex-A3-2223-1', {
  'x = (vₓ/g)(v_y + √(v_y² + 2gH)) con vₓ = v₀(M cos 2α + m sin²α)/(M + m sin²α), v_y = v₀ M sin 2α/(M + m sin²α)': function (p) { var s2 = Math.pow(Math.sin(p.a), 2), d = p.M + p.m * s2, vx = p.v * (p.M * Math.cos(2 * p.a) + p.m * s2) / d, vy = p.v * p.M * Math.sin(2 * p.a) / d; return vx / G * (vy + S(vy * vy + 2 * G * p.H)); },
  'x = (v₀/g)(v₀ sin 2α + √(v₀² sin²2α + 2gH))·cos 2α': function (p) { var s = Math.sin(2 * p.a); return p.v / G * (p.v * s + S(p.v * p.v * s * s + 2 * G * p.H)) * Math.cos(2 * p.a); },
  'x = (vₓ/g)(v_y + √(v_y² + 2gH)) con vₓ = v₀ cos 2α, v_y = v₀ sin 2α': function (p) { var vx = p.v * Math.cos(2 * p.a), vy = p.v * Math.sin(2 * p.a); return vx / G * (vy + S(vy * vy + 2 * G * p.H)); },
+ 'x = v₀ cos 2α·√(2H/g)': function (p) { return p.v * Math.cos(2 * p.a) * S(2 * p.H / G); },
  'x = v₀√(2H/g)': function (p) { return p.v * S(2 * p.H / G); }
 }, function () { return { m: rnd(0.2, 2), M: rnd(0.5, 5), v: rnd(1, 6), a: rnd(0.1, 0.7), H: rnd(0.3, 3) }; }, function (p) {
  var r = urtoFaccia(p.m, p.M, [p.v, 0], [-Math.sin(p.a), Math.cos(p.a)]); return cade(0, p.H, r.vm[0], r.vm[1]);
