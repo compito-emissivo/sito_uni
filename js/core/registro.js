@@ -44,6 +44,41 @@ SITO.risposteProblemi = function (materia, blocco, elenco) {
  });
 };
 
+/* Voci in più per un blocco già caricato (da un file della materia, non dal dati.js del blocco):
+ * x = { voci: [...], quesiti: {...}, testi: {...}, risposte: {...} }, stesso formato del blocco. */
+SITO.aggiungi = function (materia, blocco, x) {
+ var b = ((SITO.byMateria[materia] || {}).blocchi || []).filter(function (y) { return y.id === blocco; })[0];
+ if (!b) throw new Error('aggiungi: blocco sconosciuto ' + materia + '/' + blocco + ' (caricare prima dati.js)');
+ (x.voci || []).forEach(function (v) { b.voci.push(v); });
+ ['quesiti', 'testi', 'risposte'].forEach(function (k) {
+  for (var id in x[k] || {}) { if (b[k][id]) throw new Error('aggiungi: ' + k + ' doppio ' + materia + '/' + id); b[k][id] = x[k][id]; }
+ });
+};
+
+/* Registro delle lezioni di una materia (facoltativo): che cosa è stato fatto in aula e quando.
+ * L = { fonte, url, nota, lezioni: [{ d: 'AAAA-MM-GG', t: argomenti, p: pagina, u: [unità] }], voci: { id: [data, pagina] },
+ *       avvisi: { id: testo }, nonFatti: { unita: [...], voci: [...] } }.
+ * Da caricare dopo tutti i blocchi della materia. */
+SITO.lezioni = function (materia, L) {
+ var m = SITO.byMateria[materia];
+ if (!m) throw new Error('lezioni: materia sconosciuta ' + materia);
+ L.voci = L.voci || {}; L.avvisi = L.avvisi || {}; L.nonFatti = L.nonFatti || {};
+ L.unita = {};
+ L.lezioni.forEach(function (x) { x.u.forEach(function (u) { var a = L.unita[u] || (L.unita[u] = []); if (a.indexOf(x.d) < 0) a.push(x.d); }); });
+ m.lezioni = L;
+};
+/* Stato di una voce o di un'unità (v da SITO.vociBlocco) rispetto alle lezioni:
+ * null = la materia non ha un registro; fatto: 'si' (esercizio svolto in aula, argomento trattato), 'tema' (domanda su un
+ * argomento trattato), 'no' (dichiarato non fatto) oppure '' (esercizio della scheda o compito non svolto in aula). */
+SITO.aLezione = function (v) {
+ var L = (SITO.byMateria[v.materia] || {}).lezioni; if (!L) return null;
+ var nu = L.nonFatti.unita || [], nv = L.nonFatti.voci || [], unita = v.typ === 'u';
+ if (nu.indexOf(v.u) >= 0 || (!unita && nv.indexOf(v.id) >= 0)) return { fatto: 'no', date: [] };
+ if (unita) return { fatto: L.unita[v.u] ? 'si' : '', date: L.unita[v.u] || [] };
+ if (L.voci[v.id]) return { fatto: 'si', date: [L.voci[v.id][0]], p: L.voci[v.id][1], avviso: L.avvisi[v.id] };
+ return { fatto: L.unita[v.u] && (v.typ === 'ra' || v.typ === 'q' || v.typ === 'd') ? 'tema' : '', date: [] };
+};
+
 /* Chiave globale di una voce nel tracker: "<materia>/<id>". Gli id delle unità sono "<blocco>-u-<unita>". */
 SITO.key = function (materia, id) { return materia + '/' + id; };
 SITO.unitId = function (blocco, unita) { return blocco + '-u-' + unita; };
@@ -85,6 +120,12 @@ SITO.controlla = function () {
    Object.keys(b.testi).forEach(function (id) { if (!seen[id]) err.push(m.id + '/' + id + ': testo senza voce'); });
    Object.keys(b.risposte).forEach(function (id) { if (!b.testi[id] && !b.quesiti[id]) err.push(m.id + '/' + id + ': risposta senza domanda'); });
   });
+  if (m.lezioni) {
+   var L = m.lezioni, un = {}; m.blocchi.forEach(function (b) { b.dispense.forEach(function (d) { d.unita.forEach(function (u) { un[u.id] = 1; }); }); });
+   Object.keys(L.unita).concat(L.nonFatti.unita || []).forEach(function (u) { if (!un[u]) err.push(m.id + ': lezioni, unità inesistente ' + u); });
+   Object.keys(L.voci).concat(Object.keys(L.avvisi), L.nonFatti.voci || []).forEach(function (id) { if (!seen[id]) err.push(m.id + ': lezioni, voce inesistente ' + id); });
+   (L.nonFatti.voci || []).forEach(function (id) { if (L.voci[id]) err.push(m.id + ': lezioni, ' + id + ' è sia fatta sia non fatta'); });
+  }
  });
  return err;
 };

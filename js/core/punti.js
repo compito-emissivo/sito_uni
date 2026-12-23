@@ -61,7 +61,7 @@ P.argomenti = function (SITO, S, materia) {
 /* Esercizi proposti per un insieme di chiavi (di solito un argomento debole): prima i "da rivedere" scaduti,
  * poi quelli in arrivo, poi le voci mai provate (prima quiz/problemi/esami, poi recupero attivo e domande aperte),
  * infine le voci con più sbagli. Le voci già sicure non vengono proposte. `voce(k)` restituisce la voce o null. */
-P.TIPI_ESERCIZIO = { q: 1, p: 1, ex: 1 };
+P.TIPI_ESERCIZIO = { q: 1, p: 1, l: 1, ex: 1 };
 P.proposti = function (S, keys, voce, oggi, max) {
  oggi = oggi || R.today(); max = max || 6;
  var L = keys.map(function (k) { return { k: k, v: voce(k), c: P.conta(S.items[k]) }; }).filter(function (x) { return x.v && x.v.typ !== 'u' && x.c.stato !== 'ok'; });

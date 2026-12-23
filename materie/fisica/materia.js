@@ -13,7 +13,7 @@ SITO.materia({
  prova: '1° compitino',
  fonte: 'Primo compitino il 12/02/2027, ore 9:30 (capitoli 1–9 del Tipler, senza momento angolare): 3 esercizi in 3 ore, 30 punti. Pagine "p. X" = appunti LaTeX di Edoardo; "scheda cap. N" = esercizi del prof con i suoi risultati.',
  etichette: {
-  tipi: { u: 'Argomento', q: 'Domanda breve', p: 'Esercizio della scheda', ex: 'Compito vero' },
+  tipi: { u: 'Argomento', q: 'Domanda breve', p: 'Esercizio della scheda', l: 'Esercizio dalle lezioni', ex: 'Compito vero' },
   dispensa: 'capitolo', dispense: 'capitoli',
   perArgomenti: 'per capitolo, in ordine',
   perTipo: 'per tipo: domande brevi, esercizi delle schede, compiti veri',
@@ -24,6 +24,7 @@ SITO.materia({
   ['ra', 'Recupero attivo (a libro chiuso)'],
   ['q', 'Domande brevi: concetti e conti veloci'],
   ['p', 'Esercizi delle schede del prof (risultati del prof, ricontrollati dal codice)'],
+  ['l', 'Esercizi dalle lezioni (stessi temi svolti in aula, testi e numeri nostri)'],
   ['d', 'Dimostrazioni e domande aperte (orale)'],
   ['ex', 'Compiti e compitini veri']
  ],

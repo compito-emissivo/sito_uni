@@ -12,6 +12,7 @@ require('../materie/algebra/materia.js');
 var N = require('../materie/fisica/core/num.js');
 require('../materie/fisica/materia.js');
 for (var n = 1; n <= 9; n++) require('../materie/fisica/b' + n + '/dati.js');
+require('../materie/fisica/lezioni.js');
 require('../materie/chimica/formulario.js');
 require('../materie/fisica/formulario.js');
 require('../js/formulario.js');
@@ -325,6 +326,13 @@ D.formule.forEach(function (f) {
  });
 });
 t('dati impossibili: messaggio, mai NaN', !cattivi.length, cattivi.slice(0, 60).join(' ; '));
+
+/* formule nate dalle lezioni registrate */
+ug('cilindro cavo: integrale', U('cilindro-cavo', { m: 3, a: 0.2, b: 0.5 })[0], simpson(function (r) { return r * r * r; }, 0.2, 0.5, 400) / simpson(function (r) { return r; }, 0.2, 0.5, 400) * 3, 1e-9);
+(function () { var b = 0, tm = 1e9; for (var v = 5; v < 90; v += 0.001) { var T = 1 / v + (150 + 0.4 * v * v) / 5e4; if (T < tm) { tm = T; b = v; } } ug('crociera: minimo cercato a tappeto', U('crociera-ricarica', { P: 5e4, c: 0.4, F: 150 })[0], b, 1e-4); })();
+(function () { // due corpi che si scambiano massa a piccoli passi, solo con la conservazione della quantità di moto
+ var m = 5, v = 3, u = -4, F = 7, k = 0.6, dt = 1e-6, dm = k * dt; var v2 = (m * v + dm * u + F * dt) / (m + dm); ug('massa variabile che entra', U('massa-variabile', { m: m, F: F, k: k, u: u, v: v })[1], (v2 - v) / dt, 1e-5);
+ v2 = (m * v - dm * u + F * dt) / (m - dm); ug('massa variabile che esce', U('massa-variabile', { m: m, F: F, k: -k, u: u, v: v })[1], (v2 - v) / dt, 1e-5); })();
 
 /* ================= 6) pagina ================= */
 Fc.scegliMat('fisica');
