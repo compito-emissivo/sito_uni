@@ -33,6 +33,8 @@ function filInt(d, c, a, al) { return { d: d, c: c, a: a, da: 0, al: al, int: tr
 
 /* ================= complessivi ================= */
 /* pezzo: { id, nome, q, sigla (se unificato), mat, copie: [argomenti], fa(copia), fil(copia), intero (motivo), via: [dx, dy, dz] posizione nell'esploso, var: { errore: solido alternativo } } */
+/* linguetta (o cava) di forma A: estremità tonde, come le lascia la fresa a bottone; x0 inizio, L lunghezza, w larghezza */
+function tonda(x0, L, w, z0, h) { return u(b(x0 + w / 2, -w / 2, z0, L - w, w, h), cil([x0 + w / 2, 0, z0], Z, w / 2, h, { senzaAsse: true }), cil([x0 + L - w / 2, 0, z0], Z, w / 2, h, { senzaAsse: true })); }
 function giri(r, n, da) { var o = []; for (var i = 0; i < n; i++) { var t = (da + i * 360 / n) * RAD; o.push([r * Math.cos(t), r * Math.sin(t)]); } return o; }
 var CAVA = 'viti, dadi, rosette, perni, alberi e linguette restano interi';
 function puleggia(rm, rf, Lm, re, xw, w) { // mozzo rm × Lm, corona re larga w che inizia a xw, gola a V, foro rf
@@ -43,8 +45,8 @@ var INS = [
   base: 'albero', aperti: { albero: [{ x0: 1.5, x1: 34.5, z0: 4 }] },
   pezzi: [
    { id: 'albero', nome: 'Albero', mat: 'C40', intero: 'un albero pieno non si seziona per il lungo', via: [0, 0, 0],
-     fa: function (k, v) { var L = v === 'corta' ? 42 : 38, s = u(cil([-45, 0, 0], X, 16, 45), cil([0, 0, 0], X, 11, L), cil([L, 0, 0], X, 8, 28)); return v === 'senzacava' ? s : m(s, b(4, -3, 7.5, 28, 6, 5)); }, fil: function (k, v) { return [filExt(16, [v === 'corta' ? 42 : 38, 0, 0], X, 4, 28)]; } },
-   { id: 'linguetta', nome: 'Linguetta', sigla: 'Linguetta B 6 × 6 × 28 UNI 6604', intero: 'una linguetta non si seziona per il lungo', via: [0, 0, 60], fa: function () { return b(4, -3, 7.5, 28, 6, 6); } },
+     fa: function (k, v) { var L = v === 'corta' ? 42 : 38, s = u(cil([-45, 0, 0], X, 16, 45), cil([0, 0, 0], X, 11, L), cil([L, 0, 0], X, 8, 28)); return v === 'senzacava' ? s : m(s, tonda(4, 28, 6, 7.5, 5)); }, fil: function (k, v) { return [filExt(16, [v === 'corta' ? 42 : 38, 0, 0], X, 4, 28)]; } },
+   { id: 'linguetta', nome: 'Linguetta', sigla: 'Linguetta A 6 × 6 × 28 UNI 6604', intero: 'una linguetta non si seziona per il lungo', via: [0, 0, 60], fa: function () { return tonda(4, 28, 6, 7.5, 6); } },
    { id: 'puleggia', nome: 'Puleggia', mat: 'EN-GJL-200', via: [75, 0, 0], fa: function (k, v) { var s = puleggia(22, v === 'foro16' ? 8 : 11, 40, 48, 8, 24); return v === 'senzacava' ? s : v === 'cieca' ? m(s, b(4, -3, 0, 28, 6, 14.3)) : m(s, b(-1, -3, 0, 42, 6, v === 'gioco' ? 13.5 : 14.3)); } },
    { id: 'rosetta', nome: 'Rosetta', sigla: 'Rosetta ISO 7089 - 16', intero: 'una rosetta non si seziona', via: [125, 0, 0], fa: function (k, v) { return rosetta(16, [v === 'corta' ? 42 : 40, 0, 0], X); } },
    { id: 'dado', nome: 'Dado', sigla: 'Dado ISO 4032 - M16', intero: 'un dado non si seziona', via: [150, 0, 0], fa: function (k, v) { return dado(16, [v === 'corta' ? 45 : 43, 0, 0], X); } }] },
@@ -52,9 +54,9 @@ var INS = [
   base: 'albero', aperti: { albero: [{ x0: 1.5, x1: 29.5, z1: -5 }, { x0: 20.3, x1: 60, z0: 3.5 }] },
   pezzi: [
    { id: 'albero', nome: 'Albero', mat: 'C40', intero: 'un albero pieno non si seziona per il lungo: si apre solo attorno a cava e fori', via: [0, 0, 0],
-     fa: function (k, v) { var L = v === 'corta' ? 41 : 39, s = [u(cil([-45, 0, 0], X, 20, 45), cil([0, 0, 0], X, 15, L)), b(4, -4, -16, 22, 8, 5)]; if (v === 'cavasola') return m.apply(null, s); giri(9, 3, 90).forEach(function (p) { s.push(v === 'lisci' ? cil([L + 1, p[0], p[1]], [-1, 0, 0], 2.75, 16, { senzaAsse: Math.abs(p[0]) > 0.1 }) : foroFil(5, [L, p[0], p[1]], [-1, 0, 0], v === 'corta' ? 9 : !v || v === 'fondo' ? 10 : 0, v === 'fondo' ? 10 : 15)); }); return m.apply(null, s); },
+     fa: function (k, v) { var L = v === 'corta' ? 41 : 39, s = [u(cil([-45, 0, 0], X, 20, 45), cil([0, 0, 0], X, 15, L)), tonda(4, 22, 8, -16, 5)]; if (v === 'cavasola') return m.apply(null, s); giri(9, 3, 90).forEach(function (p) { s.push(v === 'lisci' ? cil([L + 1, p[0], p[1]], [-1, 0, 0], 2.75, 16, { senzaAsse: Math.abs(p[0]) > 0.1 }) : foroFil(5, [L, p[0], p[1]], [-1, 0, 0], v === 'corta' ? 9 : !v || v === 'fondo' ? 10 : 0, v === 'fondo' ? 10 : 15)); }); return m.apply(null, s); },
      fil: function (k, v) { return v === 'lisci' || v === 'cavasola' ? [] : giri(9, 3, 90).map(function (p) { return filInt(5, [v === 'corta' ? 41 : 39, p[0], p[1]], [-1, 0, 0], v === 'fondo' ? 10 : 12.5); }); } },
-   { id: 'linguetta', nome: 'Linguetta', sigla: 'Linguetta B 8 × 7 × 22 UNI 6604', intero: 'una linguetta non si seziona per il lungo', via: [0, 0, -55], fa: function () { return b(4, -4, -18, 22, 8, 7); } },
+   { id: 'linguetta', nome: 'Linguetta', sigla: 'Linguetta A 8 × 7 × 22 UNI 6604', intero: 'una linguetta non si seziona per il lungo', via: [0, 0, -55], fa: function () { return tonda(4, 22, 8, -18, 7); } },
    { id: 'puleggia', nome: 'Puleggia', mat: 'EN-GJL-200', via: [70, 0, 0], fa: function (k, v) { return m(puleggia(27, 15, 40, 52, 8, 24), b(-1, -4, v === 'gioco' ? -18 : -18.8, 42, 8, 18)); } },
    { id: 'piastrina', nome: 'Piastrina', mat: 'S235', via: [115, 0, 0], fa: function (k, v) { var x = v === 'corta' ? 41 : 40; return m.apply(null, [cil([x, 0, 0], X, 22, 5)].concat(giri(9, 3, 90).map(function (p) { return cil([x - 1, p[0], p[1]], X, v === 'stretto' ? 2.5 : 2.75, 7, { senzaAsse: Math.abs(p[0]) > 0.1 }); }))); } },
    { id: 'vite', nome: 'Vite a testa esagonale', sigla: 'Vite ISO 4017 - M5 × 16', intero: 'una vite non si seziona', copie: giri(9, 3, 90), via: [145, 0, 0], fa: function (p, v) { return viteTE(5, 16, [v === 'corta' ? 46 : 45, p[0], p[1]], [-1, 0, 0]); }, fil: function (p, v) { return [filExt(5, [v === 'corta' ? 46 : 45, p[0], p[1]], [-1, 0, 0], 0, 16)]; } }] },
@@ -237,6 +239,6 @@ var PARTI = [
 ];
 function particolare(I, id, v) { var o = { solo: [id] }; if (v) { o.err = {}; o.err[id] = v; } return sezione(I, o); }
 
-g.DisInsiemi = { M: M, elenco: INS, trova: trova, pezzo: pezzo, solidi: solidi, via: via, trasla: trasla, tratteggi: tratteggi, contatti: contatti, box: box, sezione: sezione, chi: chi, numeri: numeri, blocchi: blocchi, mossa: mossa, FRASI: FRASI, CASI: CASI, conErrore: conErrore, PARTI: PARTI, particolare: particolare, foroFil: foroFil, viteTE: viteTE, viteCI: viteCI, dado: dado, rosetta: rosetta, filInt: filInt, filExt: filExt };
+g.DisInsiemi = { M: M, elenco: INS, trova: trova, pezzo: pezzo, solidi: solidi, via: via, trasla: trasla, tratteggi: tratteggi, contatti: contatti, box: box, sezione: sezione, chi: chi, numeri: numeri, blocchi: blocchi, mossa: mossa, FRASI: FRASI, CASI: CASI, conErrore: conErrore, PARTI: PARTI, particolare: particolare, tonda: tonda, foroFil: foroFil, viteTE: viteTE, viteCI: viteCI, dado: dado, rosetta: rosetta, filInt: filInt, filExt: filExt };
 if (typeof module !== 'undefined') module.exports = g.DisInsiemi;
 })(typeof window !== 'undefined' ? window : globalThis);
