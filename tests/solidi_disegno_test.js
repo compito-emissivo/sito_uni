@@ -94,4 +94,9 @@ P.tutti.forEach(p => {
 /* due piani paralleli: la faccia del gradino non dà righe */
 const pp = S.meno(S.scatola(0, 0, 0, 80, 40, 20), cil([20, 10, -1], [0, 0, 1], 5, 22), cil([60, 30, -1], [0, 0, 1], 5, 22)), pr = S.vista(pp, 'A', { sezione: { tratti: [[null, 40, 10], [40, null, 30]] } });
 t('piani paralleli: niente riga nel cambio di piano', !pr.linee.some(l => near(l.a[0], 40, 0.01) && near(l.b[0], 40, 0.01))); t('piani paralleli: tutti e due i fori in vista', [15, 25, 55, 65].every(x => haL(pr, x, 0, x, 20, 'v'))); t('piani paralleli: tre zone', pr.zone.length === 3, pr.zone.length);
+/* cono tagliato da un piano obliquo: la curva finisce sulla base, non un po' oltre */
+[[45.54, 0.9487, 0.3162], [45, 0.8, 0.6], [40, 0.9, Math.sqrt(1 - 0.81)], [46, 0.96, 0.28]].forEach(function (q) {
+ const n = [-q[1], 0, q[2]], s = S.meno(S.cono([-35, -40, 0], [0, 0, 1], 20, 0, 60), S.semispazio(n, q[0]));
+ ['A', 'C'].forEach(v => { const R = S.vista(s, v), z = [].concat(...R.curve.map(c => c.p.map(p => p[1])), ...R.linee.map(l => [l.a[1], l.b[1]])); t('cono obliquo ' + q[0] + ' ' + v, Math.min(...z) > -1e-3 && Math.min(...z) < 1e-3, Math.min(...z)); });
+});
 console.log('solidi_disegno: ' + ok + ' OK, ' + ko + ' KO'); process.exit(ko ? 1 : 0);
