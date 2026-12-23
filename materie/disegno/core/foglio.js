@@ -55,20 +55,30 @@ function colpito(sup, sol, vi, p) {
  return null;
 }
 /* crea(canvas, solido, {az, el, frecce: {A: true, ...}, onGira}) → { solido(s), disegna(), vista(az, el) } */
+/* più pezzi insieme: [{ solido, col: [r, g, b] }]; il primo colpito dallo sguardo */
+function insieme(sol) {
+ var P = sol.map(function (q) { return { sup: S.superfici(q.solido), sol: q.solido, col: q.col }; }), b = sol.reduce(function (a, q) { var k = q.solido.box; return [k[0].map(function (x, i) { return Math.min(a[0][i], x); }), k[1].map(function (x, i) { return Math.max(a[1][i], x); })]; }, [[1e9, 1e9, 1e9], [-1e9, -1e9, -1e9]]);
+ return { box: b, pezzi: P, elenco: sol.map(function (q) { return { solido: q.solido }; }) };
+}
+function finestre(I, vi) { I.pezzi.forEach(function (q) { var w = [1e9, 1e9, -1e9, -1e9]; for (var i = 0; i < 8; i++) { var X = [q.sol.box[i & 1][0], q.sol.box[i >> 1 & 1][1], q.sol.box[i >> 2 & 1][2]], a = V.dot(X, vi.r), z = V.dot(X, vi.u); w = [Math.min(w[0], a), Math.min(w[1], z), Math.max(w[2], a), Math.max(w[3], z)]; } q.w = w; }); }
+function colpitoInsieme(I, vi, p) { var m = null, d = Infinity; I.pezzi.forEach(function (q) { if (p[0] < q.w[0] || p[0] > q.w[2] || p[1] < q.w[1] || p[1] > q.w[3]) return; var c = colpito(q.sup, q.sol, vi, p); if (c) { var t = V.dot(c.X, vi.l); if (t < d) { d = t; m = c; m.col = q.col; } } }); return m; }
 function gira3D(cv, sol, opz) {
- opz = opz || {}; var st = { az: opz.az === undefined ? 0.6 : opz.az, el: opz.el === undefined ? 0.5 : opz.el, sol: sol, sup: null }, presa = null, fine = null;
+ opz = opz || {}; var st = { az: opz.az === undefined ? 0.6 : opz.az, el: opz.el === undefined ? 0.5 : opz.el, sol: null, sup: null, ins: null }, presa = null, fine = null;
+ function metti(q) { if (Array.isArray(q)) { st.ins = insieme(q); st.sol = st.ins; } else { st.ins = null; st.sol = q; } st.sup = null; }
+ metti(sol);
  function ombre(W, H, k, c, vi, passo) {
   var w = Math.ceil(W / passo), h = Math.ceil(H / passo), im = document.createElement('canvas'); im.width = w; im.height = h; var x = im.getContext('2d'), D = x.createImageData(w, h);
-  for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) { var q = colpito(st.sup, st.sol, vi, [((i + 0.5) * passo - W / 2) / k + c[0], (H / 2 - (j + 0.5) * passo) / k + c[1]]); if (!q) continue; var m = 0.38 + 0.62 * Math.max(0, V.dot(q.n, LUCE)), z = 4 * (j * w + i), col = q.S.taglio ? [255, 150, 90] : [126, 160, 235]; D.data[z] = col[0] * m; D.data[z + 1] = col[1] * m; D.data[z + 2] = col[2] * m; D.data[z + 3] = 255; }
+  for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) { var pt = [((i + 0.5) * passo - W / 2) / k + c[0], (H / 2 - (j + 0.5) * passo) / k + c[1]], q = st.ins ? colpitoInsieme(st.ins, vi, pt) : colpito(st.sup, st.sol, vi, pt); if (!q) continue; var m = 0.38 + 0.62 * Math.max(0, V.dot(q.n, LUCE)), z = 4 * (j * w + i), col = q.S.taglio ? [255, 150, 90] : q.col || [126, 160, 235]; D.data[z] = col[0] * m; D.data[z + 1] = col[1] * m; D.data[z + 2] = col[2] * m; D.data[z + 3] = 255; }
   x.putImageData(D, 0, 0); return im;
  }
  function disegna(veloce) {
   var dpr = g.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return; if (cv.width !== Math.round(W * dpr)) cv.width = Math.round(W * dpr); if (cv.height !== Math.round(H * dpr)) cv.height = Math.round(H * dpr);
   var x = cv.getContext('2d'), vi = sguardo(st.az, st.el), b = st.sol.box, C = [0, 1, 2].map(function (i) { return (b[0][i] + b[1][i]) / 2; }), dg = V.len(V.sub(b[1], b[0])), k = Math.min(W, H * 1.15) / (dg * (opz.frecce ? 1.35 : 1.08)), c = [V.dot(C, vi.r), V.dot(C, vi.u)];
-  if (!st.sup) st.sup = S.superfici(st.sol);
+  if (st.ins) finestre(st.ins, vi); else if (!st.sup) st.sup = S.superfici(st.sol);
   x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H); x.imageSmoothingEnabled = true; var ps = veloce ? 4 : 2, im = ombre(W, H, k, c, vi, ps); x.drawImage(im, 0, 0, im.width * ps, im.height * ps);
   function P(p) { return [W / 2 + (p[0] - c[0]) * k, H / 2 - (p[1] - c[1]) * k]; } function T(X) { return P([V.dot(X, vi.r), V.dot(X, vi.u)]); }
-  var R = S.vista(st.sol, vi, { soloVisibili: true, senzaAssi: true }); x.strokeStyle = '#f2f5ff'; x.lineWidth = 1.6; x.lineCap = 'round'; x.beginPath();
+  if (st.ins && veloce) return; // con molti pezzi gli spigoli si ricalcolano solo da fermi
+  var R = S.vista(st.ins ? st.ins.elenco : st.sol, vi, { soloVisibili: true, senzaAssi: true }); x.strokeStyle = '#f2f5ff'; x.lineWidth = 1.6; x.lineCap = 'round'; x.beginPath();
   R.linee.forEach(function (l) { var a = P(l.a), z = P(l.b); x.moveTo(a[0], a[1]); x.lineTo(z[0], z[1]); });
   R.curve.forEach(function (q) { q.p.forEach(function (p, i) { var a = P(p); if (i) x.lineTo(a[0], a[1]); else x.moveTo(a[0], a[1]); }); });
   R.archi.forEach(function (q) { var a = P(q.c); x.moveTo(a[0] + q.r * k * Math.cos(q.a0), a[1] - q.r * k * Math.sin(q.a0)); x.arc(a[0], a[1], q.r * k, -q.a0, -q.a1, true); }); x.stroke();
@@ -83,7 +93,7 @@ function gira3D(cv, sol, opz) {
  cv.addEventListener('pointermove', function (e) { if (!presa) return; st.az = presa[2] + (e.clientX - presa[0]) * 0.011; st.el = Math.max(-1.5, Math.min(1.5, presa[3] + (e.clientY - presa[1]) * 0.011)); if (!att) { att = true; g.requestAnimationFrame(function () { att = false; disegna(true); }); } });
  function lascia() { if (!presa) return; presa = null; clearTimeout(fine); fine = setTimeout(function () { disegna(); }, 60); } cv.addEventListener('pointerup', lascia); cv.addEventListener('pointercancel', lascia);
  function rid() { if (!cv.isConnected) { g.removeEventListener('resize', rid); return; } disegna(); } g.addEventListener('resize', rid);
- return { disegna: disegna, solido: function (s) { st.sol = s; st.sup = null; disegna(); }, vista: function (az, el) { st.az = az; st.el = el; disegna(); }, frecce: function (f) { opz.frecce = f; } };
+ return { disegna: disegna, solido: function (s, veloce) { metti(s); disegna(veloce); }, vista: function (az, el) { st.az = az; st.el = el; disegna(); }, frecce: function (f) { opz.frecce = f; } };
 }
 
 g.DisFoglio = { GAP: GAP, STILE: STILE, INCH: INCH, linea: linea, arco: arco, curva: curva, vista: vista, posti: posti, campo: campo, svg: svg, simbolo: simbolo, sguardo: sguardo, colpito: colpito, gira3D: gira3D };
