@@ -44,3 +44,9 @@
 - `core/calc.js` (AnCalc): frazioni, sviluppi di Taylor esatti, `formula(testo)`, `limiteEsatto(albero, punto)`. `core/grafico.js` (AnGraf): grafico con zoom e trascinamento, `G.funzione` regge salti e oscillazioni fitte. Pannelli delle domande: FisUI. Laboratori: `window.AtlasAnB<N>` (modello: `b4/atlante.js`).
 - Formule: `b<N>/formule.js` chiama `FORMULARI.analisi.blocco(N, titolo, function (f) {...})`; in `index.html` ogni blocco ha due segnaposto, `<!-- analisi-b<N> -->` e `<!-- analisi-b<N>-formule -->`. `cond` è obbligatorio.
 - Test di un blocco: `dati_analisi_b<N>_test.js` ricalcola ogni risposta senza AnCalc e controlla che coincida solo l'opzione giusta; `atlante_analisi_b<N>_test.js`; `formulario_analisi_test.js` è comune.
+
+## Disegno tecnico (`materie/disegno`)
+- Motore comune in `core/`: `solidi.js` (DisSolidi: pezzi come unione/differenza di prismi, cilindri, coni, sfere → viste, sezioni, tratteggi, zone), `pezzi.js` (DisPezzi: catalogo e `casuale(seme, livello)`), `foglio.js` (DisFoglio: SVG in mm, posti delle viste, pezzo 3D da girare), `tavolo.js` (DisTavolo: `confronta`, `monta`, `stampa`). Usa anche `materie/fisica/core/ui.js` (FisUI), che va caricato prima.
+- Assi: X destra, Y verso il fondo, Z alto; pezzi con lo spigolo in (0, 0, 0) e misure multiple di 5. Viste A–F come nella slide 5, p. 49. Mai disegnare a mano una vista: farla calcolare da `vista(...)`.
+- Riferimenti: "slide N, p. X" = pagina del PDF. Sito pubblico: disegni e testi rifatti da zero, mai copiati da slide o libro.
+- Evitare pezzi con tangenze esatte tra foro e cava (pareti di spessore nullo): `T.adatto(p, vista)` dice se una vista si può disegnare sul tavolo.
