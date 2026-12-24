@@ -52,7 +52,7 @@ function disegna(S, st) {
  if (!q) return;
  var bx = m.X(q.x), by = taglia(m.Y(q.U)), rb = (s2 ? 7 : 8) + 4 * Math.cbrt(p.m); S.car0.bx = bx; S.car0.by = by; S.car0.rb = rb;
  if (st.vedi.traccia && st.t > 0) F.traccia(S, function (t) { return [m.X(M.moto(t)[0]), yb - rb - 2]; }, st.t, F.passoTraccia(M.periodo && M.periodo < 1e3 ? Math.min(M.periodo, st.T) : st.T), { linea: false, col: 'rgba(77,212,255,.55)', r: 3 });
- S.riga(bx, by, bx, m.Y(p.E), F.E.K, 6); if (q.K > 0.02 * p.U0) S.scrivi('K', bx + 10, (by + m.Y(p.E)) / 2, { b: 'middle', d: 14, p: 700, c: F.E.K });
+ S.riga(bx, by, bx, m.Y(p.E), F.E.K, 6); if (q.K > 0.02 * p.U0) S.scrivi('K', bx + 10, (by + m.Y(p.E)) / 2, { b: 'middle', d: 14, p: 700, c: F.E.K, f: 'rgba(9,13,30,.84)' });
  S.riga(bx, by, bx, yb, 'rgba(77,212,255,.5)', 1.3, [3, 4]);
  if (st.vedi.pend) { var t0 = 46, pm = -q.F * m.ky / m.kx, l = Math.hypot(1, pm); S.riga(bx - t0 / l, by + t0 * pm / l, bx + t0 / l, by - t0 * pm / l, F.C.forza, 2.4); }
  F.palla(S, bx, by, rb, F.C.uno); F.palla(S, bx, yb - rb - 2, rb, F.C.uno);

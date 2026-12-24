@@ -8,6 +8,7 @@
  *   modello(p) → M, durata(p, M) → secondi (0 = fermo), ciclo: true (o funzione di st) se a fine corsa riparte,
  *   disegna(S, st), descrivi(S, st) → testo, maniglie(S, st, A) → [...] (con par: nome del parametro che muovono; A.man le costruisce),
  *   comandi(C, st) → elementi (C.cur, C.menu, C.scelta, C.int legati ai parametri), rifai: [parametri che cambiano l'elenco dei comandi],
+ *   tengono: [parametri che cambiano solo il punto di vista: il tempo resta dov'è],
  *   vincola(p, k): aggiusta gli altri parametri dopo aver cambiato k, vedi: [[id, nome, acceso]],
  *   letture: [{id, nome, unita}], valori(st) → {id: testo | [testo, stato, unita]}, sempre: [id mai coperti],
  *   conti(st) → [[nome, formula con i numeri]], grafici: [{titolo, nome, x, y, alto, dati(st) → {serie, segni, x, y}, istante(st) → {punti, segni}}],
@@ -76,6 +77,10 @@ F.blocco = function (S, cx, cy, w, hh, o) {
  q = x.createLinearGradient(0, -hh / 2, 0, hh / 2); q.addColorStop(0, chiaro(c, 0.45)); q.addColorStop(0.16, c); q.addColorStop(1, scuro(c, 0.42)); S.tondo(-w / 2, -hh / 2, w, hh, Math.min(6, w * 0.14)); x.fillStyle = q; x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 8 * S.k; x.shadowOffsetY = 3 * S.k; x.fill(); x.shadowColor = 'transparent'; x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = 1.2; x.stroke(); x.restore();
  if (o.testo) S.scrivi(o.testo, cx, cy, { a: 'center', b: 'middle', d: o.d || 15, p: 700, c: '#08122b', alfa: o.alfa });
 };
+/* cerchio semplice: riempito, bordato, tratteggiato */
+F.cerchio = function (S, cx, cy, r, dentro, bordo, sp, tratto) { var x = S.x; x.save(); x.beginPath(); x.arc(cx, cy, Math.max(r, 0), 0, 7); if (dentro) { x.fillStyle = dentro; x.fill(); } if (bordo) { x.strokeStyle = bordo; x.lineWidth = sp || 1.4; if (tratto) x.setLineDash(tratto); x.stroke(); } x.restore(); };
+/* numero o sigla su un corpo colorato: bollo scuro, scritta bianca */
+F.bollo = function (S, cx, cy, t, d) { F.cerchio(S, cx, cy, S.dim(d || 13) * 0.82, 'rgba(8,18,43,.92)'); S.scrivi(t, cx, cy, { a: 'center', b: 'middle', d: d || 13, p: 700, c: '#ffffff' }); };
 /* pallina o massa puntiforme */
 F.palla = function (S, cx, cy, r, col, o) { o = o || {}; var x = S.x; x.save(); if (o.alfa !== undefined) x.globalAlpha *= o.alfa; else { x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 8 * S.k; x.shadowOffsetY = 3 * S.k; } L().ogg.sfera(x, cx, cy, r, col || F.C.uno); x.restore(); if (o.testo) S.scrivi(o.testo, cx, cy, { a: 'center', b: 'middle', d: o.d || 14, p: 700, c: '#08122b' }); };
 /* corpo che rotola, girato di phi (rad, antiorario): 'cilindro' | 'sfera' | 'anello' | 'guscio' | 'disco' */
@@ -121,7 +126,7 @@ F.vettore = function (S, px, py, dx, dy, nome, col, o) {
  var tx = px + dx, ty = py - dy, ux = dx / l, uy = dy / l; S.x.save(); S.x.shadowColor = 'rgba(5,8,20,.9)'; S.x.shadowBlur = 4 * S.k; S.freccia(px, py, tx, ty, col, o.sp || 3.4, { tratto: o.tratto, punta: o.punta }); S.x.restore();
  if (nome) {
   var w = S.largo(nome, { d: o.d || 14, p: 700 }), L = o.lato || 0, P = F.posto(S, nome, w + 6, d * 1.25, [[L, 0], [L + 0.85, 0], [L - 0.85, 0], [L, d * 1.3], [L + 1.7, 0], [L - 1.7, 0], [L + 0.85, -d * 1.4], [L - 0.85, -d * 1.4]].map(function (c) { return [lim(tx + ux * (9 + w / 2 + c[1]) - c[0] * uy * (d + w / 2), S.x0 + w / 2 + 4, S.x1 - w / 2 - 4), lim(ty - uy * (6 + d * 0.65 + c[1]) - c[0] * ux * d, S.y0 + d * 0.8, S.y1 - d * 0.7)]; }));
-  S.scrivi(nome, P[0], P[1], { a: 'center', b: 'middle', d: o.d || 14, p: 700, c: col, f: 'rgba(9,13,30,.62)' });
+  S.scrivi(nome, P[0], P[1], { a: 'center', b: 'middle', d: o.d || 14, p: 700, c: col, f: 'rgba(9,13,30,.84)' });
  }
 };
 /* arco di un angolo tra a0 e a1 (rad, antiorario) con la scritta */
@@ -185,7 +190,7 @@ F.monta = function (el, rep, dati, c) {
  }
  var C = { cur: function (k, o) { return lega(k, o, l.cursore); }, menu: function (k, o) { return lega(k, o, l.menu); }, scelta: function (k, o) { return lega(k, o, l.scelta); }, int: function (k, o) { return lega(k, o, l.interruttore); },
   gruppo: l.gruppo, riga: function (K) { return h('div', { class: 'lb-riga' }, K); }, nota: function (t) { return h('p', { class: 'fl-nota', html: t }); }, pulsante: l.pulsante };
- function cambiato(k) { st.compito = ''; if (c.vincola) c.vincola(st.p, k); if ((c.rifai || []).indexOf(k) >= 0) comandi(); rifai(); }
+ function cambiato(k) { st.compito = ''; if (c.vincola) c.vincola(st.p, k); if ((c.rifai || []).indexOf(k) >= 0) comandi(); rifai((c.tengono || []).indexOf(k) >= 0); }
  function sincronizza() { for (var k in cur) cur[k].forEach(function (x) { x.metti(typeof st.p[k] === 'number' ? st.p[k] * x.scala : st.p[k]); x.attivo(!fisso(k)); }); if (mCompiti) { mCompiti.metti(st.compito); scriviNota(); } }
  var boxM, boxC = h('div', { style: 'display:contents' }), boxG = h('div', { style: 'display:contents' }), boxV = h('div', { style: 'display:contents' }), boxK, mCompiti = null, nCompiti = null;
  function scriviNota() { if (nCompiti) { var q = (c.compiti || []).filter(function (x) { return x.id === st.compito; })[0]; nCompiti.textContent = q && q.nota || ''; nCompiti.style.display = q && q.nota ? '' : 'none'; } }
@@ -197,7 +202,7 @@ F.monta = function (el, rep, dati, c) {
   K.forEach(function (e) { boxC.appendChild(e); }); for (var k in cur) cur[k].forEach(function (x) { x.attivo(!fisso(k)); });
  }
  /* ----- tutto quello che dipende dai parametri; il moto torna all'inizio */
- function rifai(tieni) { modello(); if (!tieni) { st.t = 0; st.stop = null; S.partita = false; } st.t = Math.min(st.t, st.T); if (S.viva && !tieni) S.ferma(false); sincronizza(); aggiorna(true); S.ferma(false); }
+ function rifai(tieni) { modello(); if (!tieni) { st.t = 0; st.stop = null; S.partita = false; } st.t = Math.min(st.t, st.T); if (S.viva && !tieni) S.ferma(false); sincronizza(); aggiorna(true); if (!(tieni && S.viva)) S.ferma(false); }
  A.metti = function (p, o) { o = o || {}; for (var k in p) st.p[k] = p[k]; st.compito = ''; if (o.fissi) st.fissi = o.fissi; if (o.vedi) for (var v in o.vedi) st.vedi[v] = o.vedi[v]; if (o.fissi || o.vedi || c.rifai) comandi(); rifai(); if (o.t !== undefined) A.tempo(o.t); if (o.via) { if (fermo()) A.tempo(st.T); else S.avvia(); } };
  A.imposta = function (k, v) { if (fisso(k) || st.p[k] === v) return; st.p[k] = v; cambiato(k); };
  A.tempo = function (t) { if (S.viva) S.ferma(false); st.stop = null; st.t = lim(t, 0, st.T); S.partita = st.t > 0 && st.t < st.T; S.ferma(false); aggiorna(); S.ridisegna(); };
