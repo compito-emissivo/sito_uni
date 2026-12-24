@@ -96,14 +96,14 @@ function controlli(t, n, tool, o) {
  t(nome + ': strumento registrato, largo e con una descrizione', me && me.largo === true && me.desc && me.desc.length > 30 && c.id === tool, me && me.desc);
  t(nome + ': ha figura, introduzione, valori, conti, almeno 3 sfide e una vista per il telefono', !!(c.disegna && c.intro && c.nome && c.letture && c.conti && c.sfide && c.stretta && c.sfide(A, st).length >= 3));
  t(nome + ': ogni comando muove un parametro che esiste', Object.keys(X.campi).every(function (k) { return k.indexOf('__') === 0 || k in c.par; }), Object.keys(X.campi).filter(function (k) { return k.indexOf('__') && !(k in c.par); }).join(' '));
- for (i = 0; i < (o.giri || 250); i++) { aCaso(X); if (!isFinite(st.T) || st.T < 0) segna(['durata ' + st.T]); for (j = 0; j < 3; j++) { A.tempo(st.T * (j === 2 ? 1 : j ? caso() : 0)); segna(guarda(X, i % 3 === 0)); } (c.vedi || []).forEach(function (v) { if (caso() < 0.15) st.vedi[v[0]] = !st.vedi[v[0]]; }); if (caso() < 0.05) { st.p = copia(c.par); X.modello(); } }
+ for (i = 0; i < (o.giri || 250); i++) { aCaso(X); if (!isFinite(st.T) || st.T < 0) segna(['durata ' + st.T]); for (j = 0; j < 3; j++) { A.tempo(st.T * (j === 2 ? 1 : j ? caso() : 0)); segna(guarda(X, i % 3 === 0)); } (c.vedi || []).forEach(function (v) { if (caso() < 0.15) st.vedi[v[0]] = !st.vedi[v[0]]; }); if (caso() < 0.05) { st.p = copia(c.par); st.t = 0; X.modello(); } }
  t(nome + ': numeri finiti in figura, valori, conti e grafici con comandi a caso', !bad.length, bad.join('\n     ')); bad = [];
  if (c.maniglie) { // trascinamenti e frecce a caso: mai fuori dagli estremi, mai NaN
-  st.p = copia(c.par); st.fissi = []; X.modello(); var nomi = {};
+  st.p = copia(c.par); st.fissi = []; st.t = 0; X.modello(); var nomi = {};
   for (i = 0; i < 400; i++) {
    var S = X.S(i % 3 === 0); try { c.disegna(S, st, A); var H = c.maniglie(S, st, A).filter(Boolean); if (H.length) { var m = H[Math.floor(caso() * H.length)]; nomi[m.id] = 1; if (m.inizio) m.inizio(m.x, m.y); if (caso() < 0.6) { var dx = (caso() - 0.5) * 300, dy = (caso() - 0.5) * 300; m.muovi(m.x + dx, m.y + dy, dx, -dy); } else m.passo([1, -1, 0, 0][i % 4], [0, 0, 1, -1][i % 4], caso() < 0.3); if (m.fine) m.fine(); } } catch (e) { segna([e.message + ' ' + String(e.stack).split('\n')[1].trim()]); }
-   Object.keys(X.campi).forEach(function (k) { var q = X.campi[k]; if (q.tipo === 'cur') { var v = st.p[k] * (q.o.scala || 1), e = 1e-6 * Math.max(1, Math.abs(q.o.max)); if (!(v >= q.o.min - e && v <= q.o.max + e)) segna([k + ' = ' + v + ' fuori da ' + q.o.min + '…' + q.o.max]); } });
-   if (caso() < 0.3) A.tempo(st.T * caso()); segna(guarda(X, i % 3 === 0)); if (i % 40 === 39) { st.p = copia(c.par); aCaso(X); }
+   Object.keys(X.campi).forEach(function (k) { var q = X.campi[k]; if (q.tipo === 'cur') { var v = st.p[k] * (q.o.scala || 1), e = 1e-6 * Math.max(1, Math.abs(q.o.max)); if (!(v >= (q.o.minVero === undefined ? q.o.min : q.o.minVero) - e && v <= (q.o.maxVero === undefined ? q.o.max : q.o.maxVero) + e)) segna([k + ' = ' + v + ' fuori da ' + q.o.min + '…' + q.o.max]); } });
+   if (caso() < 0.3) A.tempo(st.T * caso()); segna(guarda(X, i % 3 === 0)); if (i % 40 === 39) { st.p = copia(c.par); st.t = 0; X.modello(); aCaso(X); }
   }
   t(nome + ': maniglie (' + Object.keys(nomi).join(', ') + ') sempre nei limiti', !bad.length && Object.keys(nomi).length > 0, bad.join('\n     ')); bad = [];
  }
