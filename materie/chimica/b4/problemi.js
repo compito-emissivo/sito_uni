@@ -10,7 +10,7 @@ var f = function (x, n) { return g.CompitoChimica._core.fmt(x, n); };
 function nGas(P, V, T) { return P * V / (R * T); }
 
 var P = [];
-P.push({ id: 'P4.1', tool: 'p41', voce: 'b4-P4.1', u: 'd11-3', titolo: 'Formula del freon', fonte: 'appello 31/01/2024, problema 3', calc: function () {
+P.push({ id: 'P4.1', lab: ['gas', 'P4.1'], tool: 'p41', voce: 'b4-P4.1', u: 'd11-3', titolo: 'Formula del freon', fonte: 'appello 31/01/2024, problema 3', calc: function () {
  var pc = { C: 9.92, Cl: 58.68, F: 31.4 }, n = {}, min = Infinity, k;
  for (k in pc) { n[k] = pc[k] / MA[k]; min = Math.min(min, n[k]); }
  var r = { C: Math.round(n.C / min), Cl: Math.round(n.Cl / min), F: Math.round(n.F / min) };
@@ -24,7 +24,7 @@ P.push({ id: 'P4.1', tool: 'p41', voce: 'b4-P4.1', u: 'd11-3', titolo: 'Formula 
    'A c.n. (0 °C, 1 atm) il volume molare è RT/P = 0,08206·273,15 = ' + f(Vm) + ' L/mol, quindi n = 4,63/' + f(Vm) + ' = ' + f(ng) + ' mol.',
    'M = 25,0 g / ' + f(ng) + ' mol = ' + f(Mg) + ' g/mol ≈ ' + fat + ' × ' + f(Mmin) + ': formula molecolare = formula minima = <b>CCl₂F₂</b>.'] };
 } });
-P.push({ id: 'P4.2', tool: 'p42', voce: 'b4-P4.2', u: 'd11-1', titolo: 'Purezza di un solfato', fonte: 'appello 12/01/2024, problema 4', calc: function () {
+P.push({ id: 'P4.2', lab: ['gas', 'P4.2'], tool: 'p42', voce: 'b4-P4.2', u: 'd11-1', titolo: 'Purezza di un solfato', fonte: 'appello 12/01/2024, problema 4', calc: function () {
  var T = 18 + K0, Pa = 720 / 760, n = nGas(Pa, 0.45, T), M = 2 * (MA.N + 4 * MA.H) + MA.S + 4 * MA.O, m = n * M, pur = m / 4.92 * 100;
  return { r: [{ k: '1', lab: 'Moli di N₂ prodotte', u: 'mol', v: n, tol: 0.01 }, { k: '2', lab: 'Purezza del (NH₄)₂SO₄', u: '% in peso', v: pur, tol: 0.01 }],
   passi: [
@@ -34,7 +34,7 @@ P.push({ id: 'P4.2', tool: 'p42', voce: 'b4-P4.2', u: 'd11-1', titolo: 'Purezza 
    'M((NH₄)₂SO₄) = ' + f(M, 5) + ' g/mol → massa pura = ' + f(m) + ' g.',
    'Purezza = ' + f(m) + '/4,92·100 = <b>' + f(pur, 3) + ' %</b>.'] };
 } });
-P.push({ id: 'P4.3', tool: 'p43', voce: 'b4-P4.3a', u: 'd11-1', titolo: 'Massa molare da una misura', fonte: 'costruito (appunti p. 165)', calc: function () {
+P.push({ id: 'P4.3', lab: ['gas', 'P4.3'], tool: 'p43', voce: 'b4-P4.3a', u: 'd11-1', titolo: 'Massa molare da una misura', fonte: 'costruito (appunti p. 165)', calc: function () {
  var T = 20 + K0, Pa = 740 / 760, n = nGas(Pa, 0.250, T), M = 0.612 / n, d = 0.612 / 0.250, dcn = M / (R * K0);
  return { r: [{ k: 'a', lab: 'Massa molare', u: 'g/mol', v: M, tol: 0.01 }, { k: 'b1', lab: 'Densità nel pallone', u: 'g/L', v: d, tol: 0.01 }, { k: 'b2', lab: 'Densità a c.n.', u: 'g/L', v: dcn, tol: 0.01 },
   { k: 'c', lab: 'Rispetto all\'aria (29 g/mol) nelle stesse condizioni il gas è', scelte: ['più denso', 'meno denso'], v: M > 29 ? 0 : 1 }],
@@ -45,7 +45,7 @@ P.push({ id: 'P4.3', tool: 'p43', voce: 'b4-P4.3a', u: 'd11-1', titolo: 'Massa m
    'A c.n.: d = PM/RT = 1·' + f(M) + '/(0,08206·273,15) = <b>' + f(dcn) + ' g/L</b>.',
    'A pari T e P la densità è proporzionale a M: ' + f(M, 3) + ' > 29, quindi il gas è più denso dell\'aria e in un recipiente aperto tende a restare sul fondo (scende, non sfugge verso l\'alto).'] };
 } });
-P.push({ id: 'P4.4', tool: 'p44', voce: 'b4-P4.4a', u: 'd11-4', titolo: 'Gas da una reazione, con limitante', fonte: 'costruito (appunti p. 166)', calc: function () {
+P.push({ id: 'P4.4', lab: ['miscela', 'P4.4'], tool: 'p44', voce: 'b4-P4.4a', u: 'd11-4', titolo: 'Gas da una reazione, con limitante', fonte: 'costruito (appunti p. 166)', calc: function () {
  var M = MA.Ca + MA.C + 3 * MA.O, nCa = 5.00 / M, nH = 0.100 * 0.200, lim = nH / 2 < nCa ? 'HCl' : 'CaCO₃', nCO2 = Math.min(nCa, nH / 2), T = 25 + K0;
  var V1 = nCO2 * R * T / (745 / 760), pCO2 = 745 - 23.8, V2 = nCO2 * R * T / (pCO2 / 760);
  return { r: [{ k: 'a1', lab: 'Reagente limitante', scelte: ['CaCO₃', 'HCl'], v: lim === 'HCl' ? 1 : 0 }, { k: 'a2', lab: 'Moli di CO₂', u: 'mol', v: nCO2, tol: 0.01 },
@@ -57,7 +57,7 @@ P.push({ id: 'P4.4', tool: 'p44', voce: 'b4-P4.4a', u: 'd11-4', titolo: 'Gas da 
    'Sull\'acqua la pressione totale è la somma (Dalton): P(CO₂) = 745 − 23,8 = <b>' + f(pCO2) + ' mmHg</b>.',
    'Il volume della miscela è quello in cui la CO₂ ha pressione parziale ' + f(pCO2) + ' mmHg: V = nRT/P(CO₂) = <b>' + f(V2) + ' L</b> (più grande: il vapore d\'acqua "occupa" una parte della pressione).'] };
 } });
-P.push({ id: 'P4.5', tool: 'p45', voce: 'b4-P4.5a', u: 'd11-3', titolo: 'Combustione del propano a T e P costanti', fonte: 'costruito (appunti p. 166)', calc: function () {
+P.push({ id: 'P4.5', lab: ['miscela', 'P4.5'], tool: 'p45', voce: 'b4-P4.5a', u: 'd11-3', titolo: 'Combustione del propano a T e P costanti', fonte: 'costruito (appunti p. 166)', calc: function () {
  // C3H8 + 5 O2 -> 3 CO2 + 4 H2O(l): volumi proporzionali alle moli (Avogadro)
  var Vp = 2.0, Vo = 20, servO = 5 * Vp, lim = servO <= Vo ? 'C₃H₈' : 'O₂', ext = Math.min(Vp, Vo / 5), Vco2 = 3 * ext, Vores = Vo - 5 * ext, Vp_res = Vp - ext, Vt = Vco2 + Vores + Vp_res;
  return { r: [{ k: 'a', lab: 'Reagente limitante', scelte: ['C₃H₈', 'O₂'], v: lim === 'C₃H₈' ? 0 : 1 }, { k: 'b1', lab: 'Volume finale dei gas', u: 'L', v: Vt, tol: 0.01 },
@@ -69,7 +69,7 @@ P.push({ id: 'P4.5', tool: 'p45', voce: 'b4-P4.5a', u: 'd11-3', titolo: 'Combust
    'Volume finale = ' + f(Vco2, 2) + ' + ' + f(Vores, 2) + ' = <b>' + f(Vt, 2) + ' L</b>; x(CO₂) = ' + f(Vco2 / Vt, 3) + ', x(O₂) = ' + f(Vores / Vt, 3) + '.',
    'c) Da PV = nRT, a T e P fissate V = (RT/P)·n: volume e moli sono proporzionali con la stessa costante per ogni gas, quindi i coefficienti valgono anche per i volumi.'] };
 } });
-P.push({ id: 'P4.6', tool: 'p46', voce: 'b4-P4.6a', u: 'd11-4', titolo: 'Miscela H₂ + He: pressioni e velocità', fonte: 'costruito (appunti p. 167)', calc: function () {
+P.push({ id: 'P4.6', lab: ['miscela', 'P4.6'], tool: 'p46', voce: 'b4-P4.6a', u: 'd11-4', titolo: 'Miscela H₂ + He: pressioni e velocità', fonte: 'costruito (appunti p. 167)', calc: function () {
  var T = 27 + K0, MH = 2 * MA.H, nH = 2.0 / MH, nHe = 8.0 / MA.He, pH = nH * R * T / 10, pHe = nHe * R * T / 10;
  var vH = Math.sqrt(3 * RJ * T / (MH / 1000)), vHe = Math.sqrt(3 * RJ * T / (MA.He / 1000)), Ec = 1.5 * kB * T;
  return { r: [{ k: 'a1', lab: 'P(H₂)', u: 'atm', v: pH, tol: 0.01 }, { k: 'a2', lab: 'P(He)', u: 'atm', v: pHe, tol: 0.01 }, { k: 'a3', lab: 'P totale', u: 'atm', v: pH + pHe, tol: 0.01 },
@@ -81,7 +81,7 @@ P.push({ id: 'P4.6', tool: 'p46', voce: 'b4-P4.6a', u: 'd11-4', titolo: 'Miscela
    'v = √(3RT/M) in SI (R = 8,314, M in kg/mol): v(H₂) = √(3·8,314·300,15/' + f(MH / 1000) + ') = <b>' + f(vH) + ' m/s</b>; v(He) = <b>' + f(vHe) + ' m/s</b>.',
    'Ec media = 3/2·kT = ' + f(Ec) + ' J per entrambi: dipende solo da T. Cambia la velocità: la molecola più leggera è più veloce.'] };
 } });
-P.push({ id: 'P4.7', tool: 'p47', voce: 'b4-P4.7a', u: 'd13-2', titolo: 'CO₂: gas reale e gas ideale', fonte: 'costruito (appunti p. 168)', calc: function () {
+P.push({ id: 'P4.7', lab: ['reale', 'P4.7'], tool: 'p47', voce: 'b4-P4.7a', u: 'd13-2', titolo: 'CO₂: gas reale e gas ideale', fonte: 'costruito (appunti p. 168)', calc: function () {
  var a = 3.59, b = 0.0427, n = 2, V = 5;
  function vdw(T) { return n * R * T / (V - n * b) - a * n * n / (V * V); }
  var pi = n * R * 300 / V, pv = vdw(300), d1 = (pv - pi) / pi * 100, pi2 = n * R * 450 / V, pv2 = vdw(450), d2 = (pv2 - pi2) / pi2 * 100;
@@ -93,7 +93,7 @@ P.push({ id: 'P4.7', tool: 'p47', voce: 'b4-P4.7a', u: 'd13-2', titolo: 'CO₂: 
    'Differenza = ' + f(d1, 3) + ' %: negativa, quindi a 300 K pesano di più le attrazioni (an²/V², riducono la pressione) del volume proprio (nb, la aumenterebbe).',
    'A 450 K: P_id = ' + f(pi2) + ' atm, P_vdW = ' + f(pv2) + ' atm, differenza ' + f(d2, 3) + ' %: <b>diminuisce</b>. Ad alta T l\'agitazione rende meno importanti le attrazioni, il gas è più vicino all\'ideale.'] };
 } });
-P.push({ id: 'P4.8', tool: 'p48', voce: 'b4-P4.8a', u: 'd13-4', titolo: 'Tensione di vapore (Clausius–Clapeyron)', fonte: 'costruito (appunti p. 168)', calc: function () {
+P.push({ id: 'P4.8', lab: ['vapore', 'P4.8'], tool: 'p48', voce: 'b4-P4.8a', u: 'd13-4', titolo: 'Tensione di vapore (Clausius–Clapeyron)', fonte: 'costruito (appunti p. 168)', calc: function () {
  var dH = 33000, Tb = 80 + K0, T1 = 50 + K0, P1 = 760 * Math.exp(-dH / RJ * (1 / T1 - 1 / Tb)), T2 = 1 / (1 / Tb - RJ * Math.log(300 / 760) / dH);
  return { r: [{ k: 'a', lab: 'Tensione di vapore a 50,0 °C', u: 'mmHg', v: P1, tol: 0.01 }, { k: 'b', lab: 'Temperatura a cui vale 300 mmHg', u: '°C', v: T2 - K0, tol: 0.01 }],
   passi: [
@@ -102,7 +102,7 @@ P.push({ id: 'P4.8', tool: 'p48', voce: 'b4-P4.8a', u: 'd13-4', titolo: 'Tension
    'b) 1/T = 1/353,15 − (8,314/33000)·ln(300/760) → T = ' + f(T2) + ' K = <b>' + f(T2 - K0) + ' °C</b>.',
    'c) Ipotesi: ΔH_vap costante nell\'intervallo; vapore come gas ideale; volume molare del liquido trascurabile rispetto a quello del vapore.'] };
 } });
-P.push({ id: 'P4.9', tool: 'p49', voce: 'b4-P4.9a', u: 'd12-3', titolo: 'Diffusione di un gas incognito (Graham)', fonte: 'costruito (appunti p. 169)', calc: function () {
+P.push({ id: 'P4.9', lab: ['maxwell', 'P4.9'], tool: 'p49', voce: 'b4-P4.9a', u: 'd12-3', titolo: 'Diffusione di un gas incognito (Graham)', fonte: 'costruito (appunti p. 169)', calc: function () {
  var r = 0.354, M = 2.016 / (r * r), T = 100 + K0, v = Math.sqrt(3 * RJ * T / (M / 1000));
  return { r: [{ k: 'a', lab: 'Massa molare del gas', u: 'g/mol', v: M, tol: 0.01 }, { k: 'b', lab: 'v quadratica media a 100 °C', u: 'm/s', v: v, tol: 0.01 }],
   passi: [
@@ -110,7 +110,7 @@ P.push({ id: 'P4.9', tool: 'p49', voce: 'b4-P4.9a', u: 'd12-3', titolo: 'Diffusi
    'v = √(3RT/M) = √(3·8,314·373,15/' + f(M / 1000) + ') = <b>' + f(v) + ' m/s</b>.',
    'c) Alla stessa T le molecole hanno la stessa Ec media ½mv²: il rapporto delle velocità dipende solo dal rapporto delle masse.'] };
 } });
-P.push({ id: 'P4.10', tool: 'p410', voce: 'b4-P4.10a', u: 'd10-3', titolo: 'Diagramma P–T della CO₂', fonte: 'costruito (appunti p. 169)', calc: function () {
+P.push({ id: 'P4.10', lab: ['fasi', 'P4.10'], tool: 'p410', voce: 'b4-P4.10a', u: 'd10-3', titolo: 'Diagramma P–T della CO₂', fonte: 'costruito (appunti p. 169)', calc: function () {
  return { r: [
   { k: 'a1', lab: 'CO₂ a 25 °C e 1 atm', scelte: ['solida', 'liquida', 'gassosa', 'supercritica'], v: 2 },
   { k: 'a2', lab: 'CO₂ a −80 °C e 1 atm', scelte: ['solida', 'liquida', 'gassosa'], v: 0 },
@@ -124,7 +124,7 @@ P.push({ id: 'P4.10', tool: 'p410', voce: 'b4-P4.10a', u: 'd10-3', titolo: 'Diag
    'c) 40 °C > Tc: non si può liquefare per compressione. Oltre Pc = 72,8 atm è fluido supercritico, raggiunto senza attraversare alcuna linea: <b>nessuna transizione di fase</b>.',
    'd) Fusione: ΔH > 0; il solido è più denso, quindi ΔV = V_liq − V_sol > 0. dP/dT = ΔH/(TΔV) > 0: pendenza <b>positiva</b>, la T di fusione sale con P (al contrario dell\'acqua).'] };
 } });
-P.push({ id: 'Es. docente', tool: 'pdoc', voce: 'b4-u-d13-2', u: 'd13-2', titolo: 'O₂: van der Waals contro gas ideale (slide 11, file 13)', fonte: 'esercizio della slide 11 della dispensa 13 (risposte della docente: −0,16 % e −0,3 %)', testo: 'Esercizio (slide 11, dispensa 13). a) Si stabilisca la differenza percentuale tra la pressione prevista da van der Waals e quella prevista dall\'eq. dei gas ideali per una mole di O₂ contenuta in un volume di 15 L alla T = 20 °C. Per l\'O₂: a = 1,36 L²·atm·mol⁻² e b = 0,03183 L·mol⁻¹. b) Si valuti tale differenza percentuale a T = −60 °C.', calc: function () {
+P.push({ id: 'Es. docente', lab: ['reale', 'slide 11'], tool: 'pdoc', voce: 'b4-u-d13-2', u: 'd13-2', titolo: 'O₂: van der Waals contro gas ideale (slide 11, file 13)', fonte: 'esercizio della slide 11 della dispensa 13 (risposte della docente: −0,16 % e −0,3 %)', testo: 'Esercizio (slide 11, dispensa 13). a) Si stabilisca la differenza percentuale tra la pressione prevista da van der Waals e quella prevista dall\'eq. dei gas ideali per una mole di O₂ contenuta in un volume di 15 L alla T = 20 °C. Per l\'O₂: a = 1,36 L²·atm·mol⁻² e b = 0,03183 L·mol⁻¹. b) Si valuti tale differenza percentuale a T = −60 °C.', calc: function () {
  function d(T) { var pi = R * T / 15, pv = R * T / (15 - 0.03183) - 1.36 / 225; return (pv - pi) / pi * 100; }
  var d1 = d(20 + K0), d2 = d(-60 + K0);
  return { r: [{ k: 'a', lab: 'Differenza % a 20 °C', u: '%', v: d1, tol: 0.05 }, { k: 'b', lab: 'Differenza % a −60 °C', u: '%', v: d2, tol: 0.05 }],

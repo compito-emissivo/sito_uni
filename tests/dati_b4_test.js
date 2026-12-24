@@ -55,24 +55,17 @@ t('docente: −0,16 % e −0,3 % come nella slide', Math.round(r('Es. docente', 
 t('ogni problema ha la sua voce o un testo proprio', ProblemiB4.every(function (p) { return p.testo || B.testi[p.voce]; }));
 t('ogni problema ha un tool nascosto con unità esistente', ProblemiB4.every(function (p) { return AtlasB4.tools.some(function (x) { return x.id === p.tool && x.nascosto && x.units[0] === p.u; }); }));
 
-// 4) diagramma di fase: punti noti e coerenza con P4.10
-var W = C.sostanza('H₂O'), D = C.sostanza('CO₂');
-t('H₂O: curva vapore passa per triplo, 1 atm a 373,124 K e critico', vicino(C.pVap(W, 273.16), W.Pt, 1e-9) && vicino(C.pVap(W, 373.124), 1, 1e-9) && vicino(C.pVap(W, 647.096), W.Pc, 1e-9));
-t('H₂O: tensione di vapore a 25 °C entro il 5 % del dato (0,0313 atm)', vicino(C.pVap(W, 298.15), 3169.9 / 101325, 0.05), C.pVap(W, 298.15));
-t('H₂O: tensione a 50 °C entro il 5 % (12,352 kPa)', vicino(C.pVap(W, 323.15), 12352 / 101325, 0.05), C.pVap(W, 323.15) * 101325);
-t('H₂O: ghiaccio a −20 °C, tensione entro il 5 % (103,3 Pa)', vicino(C.pSub(W, 253.15), 103.26 / 101325, 0.05), C.pSub(W, 253.15) * 101325);
-t('CO₂: sublimazione a 1 atm a 194,69 K', vicino(C.tSub(D, 1), 194.69, 1e-9));
-t('CO₂: tensione di vapore a 0 °C entro il 5 % (3,4851 MPa)', vicino(C.pVap(D, 273.15), 3.4851e6 / 101325, 0.05), C.pVap(D, 273.15) * 101325 / 1e6);
+// 4) diagramma di fase del laboratorio (lab_fasi.js): punti noti e coerenza con P4.10
+var F = require('../materie/chimica/b4/lab_fasi.js')._core, W = F.SOST.H2O, D = F.SOST.CO2;
+t('H₂O: tensione di vapore a 25 °C (3169,9 Pa)', vicino(F.pVap(W, 298.15), 3169.9 / 101325, 0.002), F.pVap(W, 298.15)); t('H₂O: a 50 °C (12,352 kPa)', vicino(F.pVap(W, 323.15), 12352 / 101325, 0.002));
+t('H₂O: ghiaccio a −20 °C (103,26 Pa)', vicino(F.pSub(W, 253.15), 103.26 / 101325, 0.002)); t('CO₂: sublima a 1 atm a 194,69 K', vicino(F.tSub(D, 1), 194.69, 3e-4)); t('CO₂: tensione di vapore a 0 °C (3,4851 MPa)', vicino(F.pVap(D, 273.15), 3.4851e6 / 101325, 0.002));
 t('CO₂: punto triplo 5,11 atm, critico 72,8 atm', Math.abs(D.Pt - 5.11) < 0.01 && Math.abs(D.Pc - 72.8) < 0.1);
-t('tFus inversa di pFus (CO₂ e H₂O)', [300, 1000, 3000].every(function (p) { return vicino(C.pFus(D, C.tFus(D, p)), p, 1e-9) && vicino(C.pFus(W, C.tFus(W, p)), p, 1e-9); }));
-t('H₂O: T di fusione scende con P; CO₂: sale', C.tFus(W, 100) < C.tFus(W, 1) && C.tFus(D, 100) > C.tFus(D, 10));
 var casi = [[W, 298.15, 1, 'liquido'], [W, 383.15, 1, 'gas'], [W, 263.15, 1, 'solido'], [W, 700, 300, 'supercritico'], [W, 700, 100, 'gas'], [W, 263.15, 0.001, 'gas'],
  [D, 298.15, 1, 'gas'], [D, 193.15, 1, 'solido'], [D, 298.15, 100, 'liquido'], [D, 313.15, 200, 'supercritico'], [D, 233.15, 50, 'liquido']];
-casi.forEach(function (c) { t(c[0].nome + ' a ' + c[1] + ' K e ' + c[2] + ' atm: ' + c[3], C.fase(c[0], c[1], c[2]) === c[3], C.fase(c[0], c[1], c[2])); });
-t('P4.10 b): CO₂ a 25 °C da 1 a 100 atm = condensazione', C.descriviPercorso(D, 298.15, 1, 298.15, 100) === 'condensazione');
-t('P4.10 c): CO₂ a 40 °C fino a 200 atm = nessun passaggio', C.descriviPercorso(D, 313.15, 1, 313.15, 200) === 'nessun passaggio di stato');
-t('P4.10 a): CO₂ a 1 atm da −80 a 25 °C = sublimazione', C.descriviPercorso(D, 193.15, 1, 298.15, 1) === 'sublimazione');
-t('H₂O a 1 atm da −20 a 120 °C = fusione, poi vaporizzazione', C.descriviPercorso(W, 253.15, 1, 393.15, 1) === 'fusione, poi vaporizzazione');
+casi.forEach(function (c) { t(c[0].id + ' a ' + c[1] + ' K e ' + c[2] + ' atm: ' + c[3], F.fase(c[0], c[1], c[2]) === c[3], F.fase(c[0], c[1], c[2])); });
+function strada(S, a, b) { return F.racconta(F.percorso(S, a, b)); }
+t('P4.10 b): CO₂ a 25 °C da 1 a 100 atm = condensazione', strada(D, [298.15, 1], [298.15, 100]) === 'condensazione'); t('P4.10 c): CO₂ a 40 °C fino a 200 atm = nessun passaggio', strada(D, [313.15, 1], [313.15, 200]) === 'nessun passaggio di stato');
+t('P4.10 a): CO₂ a 1 atm da −80 a 25 °C = sublimazione', strada(D, [193.15, 1], [298.15, 1]) === 'sublimazione'); t('H₂O a 1 atm da −20 a 120 °C = fusione, poi vaporizzazione', strada(W, [253.15, 1], [393.15, 1]) === 'fusione, poi vaporizzazione');
 
 // 5) gas e Maxwell
 t('vrms N₂ a 300,15 K = 517 m/s (appunti)', Math.abs(C.vrms(300.15, 28.0) - 517) < 1);
@@ -85,23 +78,12 @@ var sm = C.statoGas({ gA: 'N₂', nA: 0.2, gB: 'O₂', nB: 0.05, T: 298.15, V: 1
 t('laboratorio: esempio Dalton degli appunti (0,611 e 0,122 atm)', Math.abs(sm.pTot - 0.611) < 0.001 && Math.abs(sm.pB - 0.122) < 0.001);
 t('Tc di van der Waals CO₂ (8a/27Rb) tra 280 e 320 K', C.tcVdw(3.59, 0.0427) > 280 && C.tcVdw(3.59, 0.0427) < 320, C.tcVdw(3.59, 0.0427));
 
-// 6) generatori: la risposta data è ricalcolata e compare tra le opzioni
-var nG = 0, bad = 0;
-for (var i = 0; i < 400; i++) ['gasleggi', 'gaspv', 'gasdalton', 'gasreale'].forEach(function (k) {
- var d = C.domandaGas(k); nG++;
- if (d.opz.indexOf(d.ok) < 0 || new Set(d.opz).size !== d.opz.length) bad++;
- if (k === 'gasreale') { var G = C.gasBy(d.stato.gA), s = d.stato; if ((C.pVdw(s.nA, s.V, s.T, G.a, G.b) > C.pIdeale(s.nA, s.V, s.T) ? 'maggiore' : 'minore') !== d.ok) bad++; }
- if (k === 'gasdalton') { var s2 = d.stato, pB = s2.nB / (s2.nA + s2.nB) * C.statoGas(s2).pTot; if (Math.abs(parseFloat(d.ok.replace(',', '.')) - pB) / pB > 0.01) bad++; }
+// 6) le domande dei laboratori sono provate nei test lab_*_b4_test.js; qui: ogni esito va a uno strumento nascosto che esiste, con un'unità del blocco
+['gas', 'miscela', 'maxwell', 'reale', 'fasi', 'vapore'].forEach(function (nome) {
+ var L4 = require('../materie/chimica/b4/lab_' + nome + '.js')._core, visti = {}, sm = 7; function rnd() { sm = (sm + 0x6D2B79F5) | 0; var z = Math.imul(sm ^ (sm >>> 15), 1 | sm); z = (z + Math.imul(z ^ (z >>> 7), 61 | z)) ^ z; return ((z ^ (z >>> 14)) >>> 0) / 4294967296; }
+ for (var i = 0; i < 600; i++) visti[L4.domanda(rnd).sotto] = 1;
+ t(nome + ': esiti ' + Object.keys(visti).join(', '), Object.keys(visti).length >= 2 && Object.keys(visti).every(function (k) { var T = AtlasB4.tools.filter(function (x) { return x.id === k && x.nascosto; })[0]; return T && B.dispense.some(function (d) { return d.unita.some(function (u) { return u.id === T.units[0]; }); }); }));
 });
-t('1600 domande sui gas coerenti (opzioni distinte, risposta ricalcolata)', bad === 0, bad + '/' + nG);
-bad = 0;
-for (i = 0; i < 300; i++) {
- var df = C.domandaFasi('fstato'), S = C.sostanza(df.stato.sost);
- if (C.fase(S, df.stato.T, df.stato.P) !== df.ok || C.margine(S, df.stato.T, df.stato.P) < 0.5 || df.opz.indexOf(df.ok) < 0) bad++;
- var dp = C.domandaFasi('fpercorso'); if (dp.opz.indexOf(dp.ok) < 0 || new Set(dp.opz).size !== dp.opz.length) bad++;
- var dm = C.domandaMx('mxvel'); if (dm.opz.indexOf(dm.ok) < 0) bad++;
-}
-t('900 domande su fasi e velocità coerenti', bad === 0, bad);
 // 7) motore del compito
 var CC = CompitoChimica._core;
 t('parseNum: 1,23 · 1.23 · −4,1 · 3,6e4 · 3,6·10^4 · 3,6x10^-2 · 1.234,5', CC.parseNum('1,23') === 1.23 && CC.parseNum('1.23') === 1.23 && CC.parseNum('−4,1') === -4.1 && CC.parseNum('3,6e4') === 36000 && CC.parseNum('3,6·10^4') === 36000 && Math.abs(CC.parseNum('3,6x10^-2') - 0.036) < 1e-12 && CC.parseNum('1.234,5') === 1234.5);

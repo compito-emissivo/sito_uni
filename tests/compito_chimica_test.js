@@ -4,7 +4,7 @@ var vm = require('vm'), fs = require('fs'), path = require('path'), ok = 0, ko =
 function t(n, c) { if (c) ok++; else { ko++; if (ko < 30) console.log('FALLITO: ' + n); } }
 var W = { console: console, Math: Math }; W.window = W; W.globalThis = W; W.SITO = { blocco: function () {}, risposte: function () {}, risposteProblemi: function () {} }; vm.createContext(W);
 function carica(f) { vm.runInContext(fs.readFileSync(f, 'utf8'), W, { filename: f }); }
-carica(path.join(__dirname, '../js/lab/lab.js')); ['b4/compito.js', 'b4/problemi.js', 'b5/problemi.js', 'b5/atlante.js', 'b5/lab_soluzioni.js', 'b5/lab_raoult.js', 'b5/lab_cilindro.js', 'b5/lab_hess.js', 'b5/lab_gibbs.js', 'b5/lab_calore.js'].forEach(function (f) { carica(B + f); });
+carica(path.join(__dirname, '../js/lab/lab.js')); ['b4/compito.js', 'b4/problemi.js', 'b5/problemi.js', 'b5/atlante.js', 'b5/lab_soluzioni.js', 'b5/lab_raoult.js', 'b5/lab_cilindro.js', 'b5/lab_hess.js', 'b5/lab_gibbs.js', 'b5/lab_calore.js', 'b4/atlante.js', 'b4/lab_gas.js', 'b4/lab_miscela.js', 'b4/lab_maxwell.js', 'b4/lab_reale.js', 'b4/lab_fasi.js', 'b4/lab_vapore.js'].forEach(function (f) { carica(B + f); });
 var C = W.CompitoChimica._core, D = C.diagnosi, P = (W.ProblemiB4 || []).concat(W.ProblemiB5 || []), n = 0, nT = 0;
 t('ci sono i problemi dei due blocchi', (W.ProblemiB4 || []).length >= 10 && W.ProblemiB5.length === 17);
 P.forEach(function (p) {
@@ -27,4 +27,5 @@ var L5 = W.B5LAB, noti = {}; function ids(L) { return L.map(function (c) { retur
 noti.colligative = ids(L5.colligative._core.COMPITI); noti.raoult = ids(L5.raoult._core.COMPITI); noti.calore = ['P5.13', 'slide 24', 'nitrato', 'corpi', 'acqua']; noti.gibbs = ids(L5.gibbs._core.PROCESSI).concat(['P5.15', 'P5.16']);
 var H = L5.entalpie._core; noti.entalpie = ['P5.2', 'P5.8']; Object.keys(H).forEach(function (k) { if (Array.isArray(H[k]) && H[k][0] && H[k][0].id) noti.entalpie = noti.entalpie.concat(ids(H[k])); });
 W.ProblemiB5.forEach(function (p) { t(p.id + ' ha un laboratorio', !!p.lab); var T = W.AtlasB5.tools.filter(function (x) { return x.id === p.lab[0] && !x.nascosto; })[0]; t(p.id + ': strumento ' + p.lab[0], !!T); t(p.id + ': dati ' + p.lab[1], noti[p.lab[0]].indexOf(p.lab[1]) >= 0); });
+W.ProblemiB4.forEach(function (p) { t(p.id + ' ha un laboratorio', !!p.lab); var T = W.AtlasB4.tools.filter(function (x) { return x.id === p.lab[0] && !x.nascosto; })[0]; t(p.id + ': strumento ' + p.lab[0], !!T); t(p.id + ': dati ' + p.lab[1], ids(W.B4LAB[p.lab[0]]._core.COMPITI).indexOf(p.lab[1]) >= 0); });
 console.log('Compito con correzione (chimica): ' + ok + ' ok, ' + ko + ' falliti'); process.exitCode = ko ? 1 : 0;
