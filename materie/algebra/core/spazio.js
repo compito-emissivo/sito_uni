@@ -9,7 +9,9 @@
  *   {t:'segmento', a, b, c, s, sp, tr}         {t:'retta', p, v, c, s, sp, tr, ombra}
  *   {t:'piano', n, d, c, s, centro, r, alfa}   lastra quadrata con i quadretti da una unità, centrata nel punto del piano più vicino a "centro"
  *   {t:'poligono', v: [vertici], c, alfa, s}   {t:'angolo', o, u, w, r, c, s}   {t:'retto', o, u, w, l, c}   {t:'giro', o, u, w, r, c, s}
- *   {t:'scritta', p, s, c}
+ *   {t:'linea', v: [punti], c, sp, chiusa, sottile, alfa, s}   curva per punti      {t:'scritta', p, s, c}
+ *   {t:'ellissoide', m: matrice, c, s, centro}   la sfera di raggio 1 trasformata da m      {t:'telo', o, u, w, lim, c, alfa, tr, s}   i punti o + iu + jw, |i|, |j| ≤ lim
+ * AlgSpazio.taglio(A, B): il tratto in cui due oggetti 'piano' si tagliano, [a, b].
  * Maniglie: {id, nome, p, metti(p), passo: 1, lim, alto: false}, oppure con su: {p, v} (sta su una retta: metti(t)). Si trascinano sul piano
  *   orizzontale alla loro altezza; il pomello ↕ e i tasti Pag↑ Pag↓ cambiano l'altezza. fine(id): lo spostamento è finito.
  * Viste: V.vai(camera), V.guarda(direzione) toglie la prospettiva e mostra le misure vere, V.intera() torna alla vista di partenza. */
@@ -101,6 +103,12 @@ function arco(o, u, w, r, n) {
  n = n || Math.max(4, Math.ceil(th / 0.13)); var P = [], i; for (i = 0; i <= n; i++) { var f = th * i / n; P.push(som(o, som(per(a, r * Math.cos(f)), per(e, r * Math.sin(f))))); }
  return { punti: P, th: th, e: e, a: a, n: vet(a, e), a_th: function (f) { return som(o, som(per(a, r * Math.cos(f)), per(e, r * Math.sin(f)))); } };
 }
+/* tratto comune a due lastre (oggetti 'piano' con centro e r): [a, b], oppure null se sono parallele o non si toccano */
+function taglio(P, Q) {
+ var v = vet(P.n, Q.n), q = sca(v, v); if (q < 1e-12 * sca(P.n, P.n) * sca(Q.n, Q.n)) return null; var p = per(som(per(vet(Q.n, v), P.d), per(vet(v, P.n), Q.d)), 1 / q), t0 = -Infinity, t1 = Infinity;
+ [P, Q].forEach(function (o) { var T = telaio(o.n, o.d, o.centro || [0, 0, 0]), m = dif(p, T.c); [T.h, T.g].forEach(function (e) { var a = sca(v, e), b = sca(m, e); if (Math.abs(a) < 1e-12) { if (Math.abs(b) > o.r) t1 = -Infinity; return; } var x = (-o.r - b) / a, y = (o.r - b) / a; t0 = Math.max(t0, Math.min(x, y)); t1 = Math.min(t1, Math.max(x, y)); }); });
+ return t0 < t1 ? [som(p, per(v, t0)), som(p, per(v, t1))] : null;
+}
 /* quadretti: 1, 2, 5, 10... in modo da non averne troppi */
 function quadretto(E) { var p = 1, L0 = [1, 2, 5, 10, 20, 50, 100, 200, 500], i; for (i = 0; i < L0.length; i++) { p = L0[i]; if (E / p <= 8.01) break; } return p; }
 /* semilato "comodo" che contiene un valore */
@@ -142,6 +150,7 @@ var FAI = {
   if (o.s) P.eti.push({ id: 'v' + (o.id || o.s), a: o.meta ? [tra(a, b, 0.55)] : [b, tra(a, b, 0.62)], s: o.s, c: c, gap: o.meta ? 8 : 12, pri: 0 });
  },
  segmento: function (o, P, A) { var c = rgb(o.c || '#eef1fb'); filo(P, A, o.a, o.b, { c: c, sp: o.sp || 3, tr: o.tr, tipo: o.sottile ? 'sottile' : 'tubo', alfa: o.alfa }); if (o.s) P.eti.push({ id: 's' + (o.id || o.s), a: [tra(o.a, o.b, 0.5), tra(o.a, o.b, 0.3), tra(o.a, o.b, 0.7)], s: o.s, c: c, gap: 7, pri: 1 }); },
+ linea: function (o, P, A) { var c = rgb(o.c || '#4ad2ff'), n = o.v.length, i; for (i = o.chiusa ? 0 : 1; i < n; i++) P.seg.push({ a: o.v[(i + n - 1) % n], b: o.v[i], c: c, sp: o.sp || 2.4, sf: 1, tipo: o.sottile ? 'sottile' : 'tubo', alfa: o.alfa, strato: 3 }); if (o.s) P.eti.push({ id: 'l' + (o.id || o.s), a: [o.v[Math.floor(n * 0.12)], o.v[Math.floor(n * 0.62)]], s: o.s, c: c, gap: 8, pri: 1 }); },
  retta: function (o, P, A) {
   var T = nellaSfera(o.p, o.v, A.C, A.R), c = rgb(o.c || '#4ad2ff'); if (!T) return; var a = som(o.p, per(o.v, T[0])), b = som(o.p, per(o.v, T[1]));
   if (o.ombra) filo(P, A, [a[0], a[1], 0], [b[0], b[1], 0], { c: c, sp: 2.2, tipo: 'sottile', alfa: 0.28, sfuma: true });
@@ -179,6 +188,29 @@ var FAI = {
   for (i = 1; i < V.length; i++) if (a.th * i / 22 <= f + 1e-9) P.seg.push({ a: V[i - 1], b: V[i], c: c, sp: 2.6, sf: 1, tipo: 'tubo', strato: 4 });
   var b = a.a_th(f), t = a.a_th(a.th), d = ver(dif(t, b)); P.pun.push({ p: tra(b, t, 0.5), tipo: 'cono', b: b, dir: d, h: h, r: h * 0.42, c: c });
   if (o.s) P.eti.push({ id: 'gi' + (o.id || ''), a: [a.a_th(a.th / 2)], s: o.s, c: c, gap: 8, pri: 2 });
+ },
+ /* sfera di raggio 1 trasformata dalla matrice m (sfera, ellissoide, oppure schiacciata su un piano o su una retta): facce piane ombreggiate, più decise davanti */
+ ellissoide: function (o, P, A) {
+  var m = o.m, C = o.centro || [0, 0, 0], c = rgb(o.c || ORO), na = 24, nb = 12, Q = [], i, j, eps = 1e-9; function T(p) { return som(C, [sca(m[0], p), sca(m[1], p), sca(m[2], p)]); }
+  for (j = 0; j <= nb; j++) { Q.push([]); for (i = 0; i <= na; i++) { var b = PI * j / nb, a = 2 * PI * i / na, r = Math.sin(b); Q[j].push(T([r * Math.cos(a), r * Math.sin(a), Math.cos(b)])); } }
+  for (j = 0; j < nb; j++) for (i = 0; i < na; i++) {
+   var v = [Q[j][i], Q[j + 1][i], Q[j + 1][i + 1], Q[j][i + 1]]; if (!j) v.pop(); if (j === nb - 1) v.splice(2, 1);
+   var n = vet(dif(v[1], v[0]), dif(v[v.length - 1], v[0])), l = lun(n); if (l < eps) continue; n = per(n, 1 / l); if (sca(n, dif(v[0], C)) < 0) n = per(n, -1);
+   var F = { n: n, d: sca(n, v[0]) }, su = A.cam.lato(F) >= 0, lu = su ? 0.62 + 0.55 * Math.max(0, sca(n, A.luce)) : 0.5;
+   P.pol.push({ v: v, P: F, tipo: 'lastra', c: c, src: { v: v, riemp: css(c.map(function (k) { return Math.min(255, k * lu); }), (su ? 0.34 : 0.16) * (o.alfa || 1)) }, area: l / 2, strato: 2 });
+  }
+  function linea(L0) { for (var k = 1; k < L0.length; k++) if (lun(dif(L0[k], L0[k - 1])) > eps) P.seg.push({ a: L0[k - 1], b: L0[k], c: mista(c, [255, 255, 255], 0.2), sp: 1.2, sf: 1, tipo: 'sottile', alfa: 0.6, strato: 3 }); }
+  for (j = 2; j < nb; j += 2) linea(Q[j]); for (i = 0; i < na; i += 3) linea(Q.map(function (r) { return r[i]; }));
+  if (o.s) P.eti.push({ id: 'e' + (o.id || o.s), a: [T([0, 0, 1.05]), T([0.8, 0.8, 0]), T([0, -1.05, 0])], s: o.s, c: c, gap: 8, pri: 1 });
+ },
+ /* pezzo di piano con le sue righe: i punti o + iu + jw con |i|, |j| ≤ lim. Se u e w sono sulla stessa retta diventa un segmento, se sono nulli un punto */
+ telo: function (o, P, A) {
+  var c = rgb(o.c || '#7d8cff'), l = o.lim || 3, O = o.o || [0, 0, 0], u = o.u, w = o.w, n = vet(u, w), a = lun(n), i; function T(i, j) { return som(O, som(per(u, i), per(w, j))); }
+  if (a < 1e-9) { var d = lun(u) > lun(w) ? u : w, k = lun(d); if (k < 1e-9) { P.pun.push({ p: O, tipo: 'sfera', c: c, r: 7.5, forte: true }); if (o.s) P.eti.push({ id: 'te' + (o.id || o.s), a: [O], s: o.s, c: c, gap: 12, pri: 1 }); return; } k = l * (lun(u) + lun(w)) / k; filo(P, A, som(O, per(d, -k)), som(O, per(d, k)), { c: c, sp: 4.6 }); if (o.s) P.eti.push({ id: 'te' + (o.id || o.s), a: [som(O, per(d, k * 0.7)), som(O, per(d, -k * 0.7))], s: o.s, c: c, gap: 9, pri: 1 }); return; }
+  var v = [T(-l, -l), T(l, -l), T(l, l), T(-l, l)]; n = per(n, 1 / a); P.pol.push({ v: v, P: { n: n, d: sca(n, O) }, tipo: 'lastra', c: c, alfa: o.alfa || 0.3, src: { v: v }, area: 4 * l * l * a, strato: 1 });
+  if (!o.tr) for (i = -l + 1; i < l; i++) [[T(i, -l), T(i, l)], [T(-l, i), T(l, i)]].forEach(function (s) { filo(P, A, s[0], s[1], { c: c, sp: i ? 1.1 : 1.8, tipo: 'sottile', alfa: i ? 0.5 : 0.85, strato: 2 }); });
+  for (i = 0; i < 4; i++) filo(P, A, v[i], v[(i + 1) % 4], { c: mista(c, [255, 255, 255], 0.25), sp: o.tr ? 1.4 : 2, tr: o.tr ? 8 : false, tipo: 'sottile', alfa: o.tr ? 0.7 : 0.9, strato: 2 });
+  if (o.s) P.eti.push({ id: 'te' + (o.id || o.s), a: v.map(function (p) { return tra(p, O, 0.08); }), s: o.s, c: mista(c, [255, 255, 255], 0.35), gap: 6, pri: 2 });
  },
  scritta: function (o, P) { P.eti.push({ id: 't' + (o.id || o.s), a: [o.p], s: o.s, c: rgb(o.c || '#eef1fb'), gap: o.gap === undefined ? 6 : o.gap, pri: 1, d: o.d }); }
 };
@@ -297,15 +329,16 @@ function versoDi(d, st) { d = ver(d); var w = [Math.cos(st.pitch) * Math.cos(st.
 
 /* vista da cui si legge meglio la figura: nessuna delle direzioni d di scorcio o sovrapposta a un asse o a un'altra direzione, nessuno dei piani di
  * normale n di taglio, il più vicino possibile alla vista solita */
-function migliore(dir, nor, casa) {
+function migliore(dir, nor, casa, lungo) {
  var D = dir.map(ver).filter(function (d) { return lun(d) > 0; }), N = nor.map(ver).filter(function (d) { return lun(d) > 0; }), b = null, i, j, AX = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], CO = [];
  D.forEach(function (d, k) { AX.forEach(function (a) { if (lun(vet(d, a)) > 0.02) CO.push([d, a, 0.42, 2.2]); }); D.slice(k + 1).forEach(function (a) { if (lun(vet(d, a)) > 0.02) CO.push([d, a, 0.3, 2.2]); }); });
  CO.push([AX[0], AX[2], 0.1, 1.3], [AX[1], AX[2], 0.1, 1.3]);
- for (i = 0; i < 36; i++) for (j = 0; j < 3; j++) {
-  var y = casa.yaw + i * PI / 18, pi = [casa.pitch, 0.26, 0.66][j], w = [Math.cos(pi) * Math.cos(y), Math.cos(pi) * Math.sin(y), Math.sin(pi)], m = 1;
+ for (i = 0; i < 36; i++) for (j = 0; j < (lungo ? 5 : 3); j++) {
+  var y = casa.yaw + i * PI / 18, pi = [casa.pitch, 0.26, 0.66, 0.9, 1.15][j], w = [Math.cos(pi) * Math.cos(y), Math.cos(pi) * Math.sin(y), Math.sin(pi)], m = 1;
   D.forEach(function (d) { m = Math.min(m, 1.15 * Math.sqrt(Math.max(0, 1 - Math.pow(sca(d, w), 2)))); }); N.forEach(function (n) { m = Math.min(m, 1.6 * Math.abs(sca(n, w))); });
   // angolo che si vede sullo schermo tra le proiezioni: |w·(d × a)| diviso le lunghezze proiettate
   CO.forEach(function (p) { var a = Math.sqrt(Math.max(1e-9, 1 - Math.pow(sca(p[0], w), 2))), c = Math.sqrt(Math.max(1e-9, 1 - Math.pow(sca(p[1], w), 2))); m = Math.min(m, p[2] + p[3] * Math.abs(sca(w, vet(p[0], p[1]))) / a / c); });
+  if (lungo) m = 1 - 1.6 * Math.abs(Math.acos(Math.min(1, Math.abs(sca(ver(lungo), w)))) - 0.4); // quasi in fila con una direzione: i piani che la contengono si vedono di taglio
   var c = Math.min(m, 0.86) - 0.16 * Math.abs(Math.atan2(Math.sin(y - casa.yaw), Math.cos(y - casa.yaw))) / PI - (j ? 0.05 : 0); if (!b || c > b.c + 1e-9) b = { c: c, yaw: Math.atan2(Math.sin(y), Math.cos(y)), pitch: pi, m: m };
  }
  return b;
@@ -319,13 +352,41 @@ function centra(b, punti, E, W, H, giu) {
 }
 
 /* ---------------------------------------------------------------- vista */
-var CSS = '.alg-leg{list-style:none;margin:0;padding:0;font-size:.92rem;line-height:1.35;color:var(--tx)}.alg-leg li{display:flex;align-items:baseline;gap:8px;margin:0 0 3px}.alg-leg i{flex:none;width:18px;height:0;border-top:4px solid;border-radius:2px;transform:translateY(-4px)}.alg-leg i.pn{height:12px;border:1.5px solid;border-radius:3px;transform:translateY(1px)}.alg-leg i.pt{width:11px;height:11px;border:0;border-radius:50%;margin:0 3.5px;transform:translateY(1px)}.alg-leg i.tr{border-top-style:dashed}.lb-scena>.alg-leg{position:absolute;left:12px;top:10px;max-width:56%;pointer-events:none;text-shadow:0 0 4px #0b1020,0 0 8px #0b1020}.lb-sx>.alg-leg,.lb-corpo>.alg-leg{margin:8px 2px 0}@media(min-width:860px){.lb-scena.alg-sc{position:relative}}@media(max-width:700px){.lb-barra .alg-pc{display:none}}';
+var CSS = '.alg-leg{list-style:none;margin:0;padding:0;font-size:.92rem;line-height:1.35;color:var(--tx)}.alg-leg li{display:flex;align-items:baseline;gap:8px;margin:0 0 3px}.alg-leg i{flex:none;width:18px;height:0;border-top:4px solid;border-radius:2px;transform:translateY(-4px)}.alg-leg i.pn{height:12px;border:1.5px solid;border-radius:3px;transform:translateY(1px)}.alg-leg i.pt{width:11px;height:11px;border:0;border-radius:50%;margin:0 3.5px;transform:translateY(1px)}.alg-leg i.tr{width:22px;height:3px;border:0;border-radius:0;background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 9px)}.alg-leg{display:flex;flex-wrap:wrap;gap:0 18px;margin:8px 2px 0}.lb-scena>.alg-leg{display:block;margin:0;position:absolute;left:7px;top:7px;max-width:56%;padding:5px 10px 3px 7px;border-radius:9px;background:rgba(11,17,38,.72);pointer-events:none}.alg-leg:empty{display:none!important}@media(min-width:860px){.lb-scena.alg-sc{position:relative}}@media(max-width:700px){.lb-barra .alg-pc{display:none}}';
 function stile() { var D = g.document; if (D && !D.getElementById('algspaziocss')) { var s = D.createElement('style'); s.id = 'algspaziocss'; s.textContent = CSS; D.head.appendChild(s); } }
 function fermo() { return !!(g.ASPETTO && g.ASPETTO.fermo && g.ASPETTO.fermo()) || L.quieto(); }
 
+/* ---------------------------------------------------------------- comune allo spazio e al piano (core/piano.js) */
+/* V.anima(dur, fn(f), fine, chiave): fn riceve f da 0 a 1, subito 1 se si è chiesto meno movimento; un'animazione nuova sostituisce quella con la stessa chiave.
+ * V.passo(dt) manda avanti le animazioni e dice se ce ne sono ancora */
+function motore(V, scena, altro) {
+ var A = []; function via(a) { A = A.filter(function (b) { return b !== a; }); }
+ V.anima = function (dur, fn, fine, chiave) {
+  if (chiave) V.togli(chiave); var S = scena();
+  if (fermo() || !dur || !S.canvas.isConnected) { fn(1); if (fine) fine(); S.ridisegna(); return; }
+  fn(0); A.push({ t: 0, dur: dur, fn: fn, fine: fine, chiave: chiave }); S.avvia();
+ };
+ V.togli = function (chiave) { A = A.filter(function (a) { return a.chiave !== chiave; }); };
+ V.finisci = function () { var B = A; A = []; B.forEach(function (a) { a.fn(1); if (a.fine) a.fine(); }); if (!altro || !altro()) scena().ferma(false); };
+ V.passo = function (dt) { if (dt) A.slice().forEach(function (a) { a.t += dt; var f = Math.min(1, a.t / a.dur); a.fn(f < 1 ? f * f * (3 - 2 * f) : 1); if (f >= 1) { via(a); if (a.fine) a.fine(); } }); return A.length > 0; };
+}
+/* riserva = altezza da lasciare libera sotto la figura: un numero, o una funzione se cambia (V.misura() la rilegge) */
+function quota(r) { return typeof r === 'function' ? r() : r; }
+/* numero o lettera di un asse, con il contorno scuro che lo stacca da quello che ha sotto. a = {d: grandezza (12), p: peso, a: 'center' | 'right', c: colore} */
+function cifra(S, t, X, Y, a) { var x = S.x, d = S.dim(a.d || 12); x.save(); x.font = (a.p || 500) + ' ' + d + 'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'; x.textAlign = a.a || 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 5; x.strokeStyle = 'rgba(9,14,32,.85)'; x.strokeText(t, X, Y); x.fillStyle = a.c; x.fillText(t, X, Y); x.restore(); }
+/* legenda: sopra la figura sul computer, sotto sul telefono */
+function faiLegenda(V, o, scena) {
+ var chiave = ''; V.leg = L.h('ul', { class: 'alg-leg' });
+ return function () {
+  if (!o.legenda) return; var S = scena(), R = (o.legenda(V) || []).filter(Boolean), k = JSON.stringify(R) + S.stretta; if (k === chiave) return; chiave = k; V.leg.innerHTML = '';
+  R.forEach(function (r) { var i = L.h('i', { 'aria-hidden': 'true', class: { piano: 'pn', punto: 'pt', tratto: 'tr' }[r[1]] }); if (r[1] === 'punto') i.style.background = r[0]; else i.style.borderColor = i.style.color = r[0]; if (r[1] === 'piano') i.style.background = r[0] + '55'; V.leg.appendChild(L.h('li', {}, [i, L.h('span', { html: r[2] })])); });
+  if (S.stretta) { if (V.leg.parentNode === S.el || !V.leg.parentNode) { if (S.el.parentNode) S.el.parentNode.insertBefore(V.leg, S.el.nextSibling); } } else if (V.leg.parentNode !== S.el) S.el.appendChild(V.leg);
+ };
+}
+
 function vista(o) {
  stile();
- var V = { E: o.E || 5, C: o.centro || [0, 0, 0], attiva: null, st: { yaw: BASE.yaw, pitch: BASE.pitch, zoom: 1, q: BASE.q } }, casa = {}, S, cam, anime = [], posti = {}, legKey = '', M3 = [], gira = false, bGira;
+ var V = { E: o.E || 5, C: o.centro || [0, 0, 0], attiva: null, st: { yaw: BASE.yaw, pitch: BASE.pitch, zoom: 1, q: BASE.q } }, casa = {}, S, cam, posti = {}, M3 = [], gira = false, bGira;
  ['yaw', 'pitch', 'zoom'].forEach(function (k) { if (o.camera && o.camera[k] !== undefined) V.st[k] = o.camera[k]; casa[k] = V.st[k]; }); V.st.c = V.C.slice(); var solita = { yaw: casa.yaw, pitch: casa.pitch };
  var ED = V.E; // semilato mostrato davvero: segue V.E con un'animazione
  function aggiorna() { cam = V.cam = camera(V.st, S.W, S.H, ED); }
@@ -337,7 +398,7 @@ function vista(o) {
   ordina(P.pol, P.seg, P.pun, cam.lato, ED * 1e-7).forEach(function (e) { PENNELLO[e.tipo](x, A, e); });
   x.restore(); if (A.assi && o.numeri !== false) numeri();
   var AS = []; P.assi.forEach(function (a) { var p = cam.px(a.a), q = cam.px(a.da), l = Math.hypot(p[0] - q[0], p[1] - q[1]); if (l < 2) return; var X = p[0] + (p[0] - q[0]) / l * 13, Y = p[1] + (p[1] - q[1]) / l * 13, u = AS.filter(function (b) { return Math.hypot(b.X - X, b.Y - Y) < 15; })[0]; if (u) { u.s += ', ' + a.s; u.X += 8; } else AS.push({ s: a.s, X: X, Y: Y, c: a.c }); });
-  AS.forEach(function (a) { S.scrivi(a.s, a.X, a.Y, { d: 16, p: 700, a: 'center', b: 'middle', c: css(mista(a.c, [255, 255, 255], 0.25)) }); });
+  AS.forEach(function (a) { cifra(S, a.s, a.X, a.Y, { d: 16, p: 700, c: css(mista(a.c, [255, 255, 255], 0.25)) }); });
   M3 = o.maniglie ? (o.maniglie(V) || []).filter(Boolean) : []; var occ = [], ost = P.ost.map(cam.px);
   P.pun.forEach(function (p) { if (p.tipo === 'sfera') { var q = cam.px(p.p); occ.push([q[0] - 8, q[1] - 8, 16, 16]); if (p.forte) { x.save(); x.strokeStyle = css(mista(p.c, [255, 255, 255], 0.3), 0.85); x.lineWidth = 1.8; x.beginPath(); x.arc(q[0], q[1], p.r * q[3] + 5, 0, 7); x.stroke(); x.restore(); } } });
   M3.forEach(function (m) { var q = cam.px(posMan(m)); if (V.attiva === m.id && haAltezza(m)) { var y = q[1] - 40; occ.push([q[0] - 12, y - 12, 24, 34]); } });
@@ -356,7 +417,7 @@ function vista(o) {
  function numeri() {
   var q = quadretto(ED), n = Math.floor(ED / q + 1e-9), i, j; if (cam.k * q < 26) q *= 2;
   for (i = 0; i < 3; i++) { var a = [0, 0, 0], b = [0, 0, 0]; a[i] = 1; var p0 = cam.px([0, 0, 0]), p1 = cam.px(per(a, ED)), l = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]); if (l < 60) continue; var nx = -(p1[1] - p0[1]) / l, ny = (p1[0] - p0[0]) / l; if (ny < 0 || (Math.abs(ny) < 0.2 && nx > 0)) { nx = -nx; ny = -ny; }
-   for (j = -n; j <= n; j++) { if (!j || Math.abs(j * q) > ED + 1e-9) continue; b[i] = j * q; var p = cam.px(b), f = nebbia({ E: ED }, p[2]); S.riga(p[0] - nx * 3, p[1] - ny * 3, p[0] + nx * 3, p[1] + ny * 3, css(rgb(ASSI[i]), 0.8 - f * 0.7), 1.2); S.scrivi(String(j * q).replace('-', '−'), p[0] + nx * 12, p[1] + ny * 12, { d: 12, a: 'center', b: 'middle', c: css(mista(rgb(ASSI[i]), FONDO, 0.12 + f * 0.45)) }); } }
+   for (j = -n; j <= n; j++) { if (!j || Math.abs(j * q) > ED + 1e-9) continue; b[i] = j * q; var p = cam.px(b), f = nebbia({ E: ED }, p[2]); S.riga(p[0] - nx * 3, p[1] - ny * 3, p[0] + nx * 3, p[1] + ny * 3, css(rgb(ASSI[i]), 0.9 - f * 0.5), 1.3); cifra(S, String(j * q).replace('-', '−'), p[0] + nx * 12, p[1] + ny * 12, { c: css(mista(rgb(ASSI[i]), FONDO, f * 0.12)) }); } }
  }
 
  /* ----- maniglie ----- */
@@ -386,18 +447,11 @@ function vista(o) {
  }
 
  /* ----- movimenti della camera e animazioni: partono solo dopo un comando ----- */
+ motore(V, function () { return S; }, function () { return gira; });
  function passo(dt) {
   if (gira) { V.st.yaw += dt * 0.28; if (V.st.q < BASE.q) V.st.q = Math.min(BASE.q, V.st.q + dt * 0.4); }
-  anime.slice().forEach(function (a) { a.t += dt; var f = Math.min(1, a.t / a.dur); a.fn(f < 1 ? f * f * (3 - 2 * f) : 1); if (f >= 1) { anime.splice(anime.indexOf(a), 1); if (a.fine) a.fine(); } });
-  if (!anime.length && !gira) S.ferma(false);
+  if (!V.passo(dt) && !gira) S.ferma(false);
  }
- /* fn(f) con f da 0 a 1; subito alla fine se si è chiesto meno movimento. chiave: un'animazione nuova sostituisce quella con la stessa chiave */
- V.anima = function (dur, fn, fine, chiave) {
-  if (chiave) anime = anime.filter(function (a) { return a.chiave !== chiave; });
-  if (fermo() || !dur || !S.canvas.isConnected) { fn(1); if (fine) fine(); S.ridisegna(); return; }
-  fn(0); anime.push({ t: 0, dur: dur, fn: fn, fine: fine, chiave: chiave }); S.avvia();
- };
- V.finisci = function () { var A = anime; anime = []; A.forEach(function (a) { a.fn(1); if (a.fine) a.fine(); }); if (!gira) S.ferma(false); };
  V.vai = function (m, dur) {
   var a = { yaw: V.st.yaw, pitch: V.st.pitch, zoom: V.st.zoom, q: V.st.q, c: V.st.c.slice() }, b = { yaw: m.yaw === undefined ? a.yaw : m.yaw, pitch: m.pitch === undefined ? a.pitch : m.pitch, zoom: m.zoom || a.zoom, q: m.q === undefined ? BASE.q : m.q, c: m.c || V.C.slice() };
   b.yaw = a.yaw + Math.atan2(Math.sin(b.yaw - a.yaw), Math.cos(b.yaw - a.yaw)); if (gira) V.gira(false);
@@ -408,21 +462,15 @@ function vista(o) {
  V.intera = function (dur) { V.vai({ yaw: casa.yaw, pitch: casa.pitch, zoom: casa.zoom, c: casa.c }, dur); };
  /* sceglie la vista in cui si leggono bene le direzioni e i piani dati, la centra sui punti dati e la fa diventare quella di partenza.
     V.sotto = altezza da lasciare libera in basso nella figura */
- V.inquadra = function (dir, nor, punti, subito) { var b = migliore(dir || [], nor || [], solita), q = centra(b, punti || [], V.E, S.W, S.H, V.sotto); casa.yaw = b.yaw; casa.pitch = b.pitch; casa.zoom = q.zoom; casa.c = q.c; V.intera(subito ? 0 : 0.7); };
+ V.inquadra = function (dir, nor, punti, subito, lungo) { var b = migliore(dir || [], nor || [], solita, lungo), q = centra(b, punti || [], V.E, S.W, S.H, V.sotto); casa.yaw = b.yaw; casa.pitch = b.pitch; casa.zoom = q.zoom; casa.c = q.c; V.intera(subito ? 0 : 0.7); };
  /* mezzo lato e centro dello spazio mostrato */
  V.spazio = function (E, C, subito) { var a = ED, c0 = V.C, c1 = C || [0, 0, 0]; if (E === V.E && c0.join() === c1.join()) return; V.E = E; V.C = c1; var s0 = V.st.c.slice(); V.anima(subito ? 0 : 0.6, function (f) { ED = a * Math.pow(E / a, f); V.st.c = tra(s0, c1, f); }, null, 'spazio'); };
- V.gira = function (si) { gira = si; if (bGira) { bGira.classList.toggle('on', si); bGira.setAttribute('aria-pressed', String(si)); } if (si) S.avvia(); else if (!anime.length) S.ferma(false); };
- function ruota(dx, dy) { anime = anime.filter(function (a) { return a.chiave !== 'camera'; }); if (gira) V.gira(false); V.st.yaw -= dx; V.st.pitch = limita(V.st.pitch + dy, -1.35, 1.5533); if (V.st.q < BASE.q) V.st.q = Math.min(BASE.q, V.st.q + 0.02); }
+ V.gira = function (si) { gira = si; if (bGira) { bGira.classList.toggle('on', si); bGira.setAttribute('aria-pressed', String(si)); } if (si) S.avvia(); else if (!V.passo(0)) S.ferma(false); };
+ function ruota(dx, dy) { V.togli('camera'); if (gira) V.gira(false); V.st.yaw -= dx; V.st.pitch = limita(V.st.pitch + dy, -1.35, 1.5533); if (V.st.q < BASE.q) V.st.q = Math.min(BASE.q, V.st.q + 0.02); }
 
- /* ----- legenda: sopra la figura sul computer, sotto sul telefono ----- */
- V.leg = L.h('ul', { class: 'alg-leg' });
- function legenda() {
-  if (!o.legenda) return; var R = (o.legenda(V) || []).filter(Boolean), k = JSON.stringify(R) + S.stretta; if (k === legKey) return; legKey = k; V.leg.innerHTML = '';
-  R.forEach(function (r) { var i = L.h('i', { 'aria-hidden': 'true', class: { piano: 'pn', punto: 'pt', tratto: 'tr' }[r[1]] }); if (r[1] === 'punto') i.style.background = r[0]; else i.style.borderColor = r[0]; if (r[1] === 'piano') i.style.background = r[0] + '55'; V.leg.appendChild(L.h('li', {}, [i, L.h('span', { html: r[2] })])); });
-  if (S.stretta) { if (V.leg.parentNode === S.el || !V.leg.parentNode) { if (S.el.parentNode) S.el.parentNode.insertBefore(V.leg, S.el.nextSibling); } } else if (V.leg.parentNode !== S.el) S.el.appendChild(V.leg);
- }
+ var legenda = faiLegenda(V, o, function () { return S; });
 
- S = V.S = L.scena({ nome: o.nome || 'Spazio con gli assi x, y, z', file: o.file || 'spazio', larga: o.larga || [860, 540], stretta: o.stretta || [380, 340], soglia: 560, riserva: o.riserva, quota: o.quota,
+ S = V.S = L.scena({ nome: o.nome || 'Spazio con gli assi x, y, z', file: o.file || 'spazio', larga: o.larga || [860, 540], stretta: o.stretta || [380, 340], soglia: 560, get riserva() { return quota(o.riserva); }, quota: o.quota,
   disegna: disegna, passo: passo, descrivi: o.descrivi ? function () { return o.descrivi(V); } : null, maniglie: maniglie, sorvola: function () { if (S.sopra && S.sopra !== V.attiva && M3.some(function (m) { return m.id === S.sopra; })) V.attiva = S.sopra; },
   trascina: function (dx, dy) { ruota(dx * 0.009, dy * 0.008); }, frecce: function (dx, dy, grande) { ruota(dx * (grande ? 0.35 : 0.1), dy * (grande ? 0.3 : 0.08)); }, zoom: function (f) { V.st.zoom = limita(V.st.zoom * f, 0.4, 5); }, iniziale: function () { V.intera(); },
   tasti: (o.maniglie ? 'P sceglie il punto da muovere, frecce e Pag↑ Pag↓ lo spostano (Maiusc = passo doppio), Esc lo lascia; senza punto scelto le frecce girano la vista' : 'frecce girano la vista') + ', + e − ingrandiscono, 0 rimette la vista iniziale' });
@@ -439,11 +487,12 @@ function vista(o) {
   bGira = bot('↻', function () { V.gira(!gira); }, 'Gira piano la figura'); bGira.setAttribute('aria-pressed', 'false');
  }
  V.barra = function (t, fn, a) { return bot(t, fn, a); };
- V.ridisegna = S.ridisegna; V.px = function (p) { aggiorna(); return cam.px(p); };
+ V.misura = function () { S.pronta = false; S.ridisegna(); }; V.ridisegna = S.ridisegna; V.px = function (p) { aggiorna(); return cam.px(p); };
  return V;
 }
 
-g.AlgSpazio = { vista: vista, quadretto: quadretto, semilato: semilato, ASSI: ASSI, som: som, dif: dif, per: per, sca: sca, vet: vet, lun: lun, ver: ver, tra: tra, scriviNum: scriviNum,
+g.AlgSpazio = { vista: vista, quadretto: quadretto, semilato: semilato, ASSI: ASSI, som: som, dif: dif, per: per, sca: sca, vet: vet, lun: lun, ver: ver, tra: tra, taglio: taglio, scriviNum: scriviNum,
+ _comune: { stile: stile, fermo: fermo, motore: motore, faiLegenda: faiLegenda, cifra: cifra, quota: quota, rgb: rgb, mista: mista, css: css, limita: limita },
  _core: { camera: camera, ordina: ordina, tagliaPoligono: tagliaPoligono, componi: componi, nellaSfera: nellaSfera, telaio: telaio, arco: arco, involucro: involucro, disponi: disponi, trascinaPunto: trascinaPunto, trascinaSuRetta: trascinaSuRetta, assiFrecce: assiFrecce, versoDi: versoDi, migliore: migliore, centra: centra, arrotonda: arrotonda, BASE: BASE } };
 if (typeof module !== 'undefined') module.exports = g.AlgSpazio;
 })(typeof window !== 'undefined' ? window : globalThis);
