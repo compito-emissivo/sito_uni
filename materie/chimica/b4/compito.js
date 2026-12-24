@@ -49,7 +49,7 @@ function diagnosi(x, v, tol, u) {
 function maiuscola(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
 
 var CSS = '.cp .cp-tx{background:#0f1730;border:1px solid var(--bd);border-radius:9px;padding:10px 13px;margin:8px 0;line-height:1.55}.cp .cp-r{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--bd)}.cp .cp-c{display:flex;flex-wrap:wrap;align-items:center;gap:7px}.cp .cp-c input{width:128px}.cp .cp-e{grid-column:1/-1;margin:0;font-weight:600}.cp .cp-e:empty{display:none}.cp .cp-e.ok{color:var(--ok)}.cp .cp-e.no{color:var(--rv)}.cp .cp-u{color:var(--mu);font-size:.88rem}' +
- '.cp .cp-t{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.cp .cp-t .lb-campo{flex:1;min-width:220px;margin:0}.cp ol{margin:6px 0 10px;padding-left:22px}.cp li{margin:6px 0;line-height:1.5}.cp .cp-f{color:var(--mu);margin:0 0 2px;font-size:.9rem}.cp .lb-corpo{margin-top:10px}.cp .cp-a{display:inline-block;padding:6px 0;font-weight:600}@media(max-width:700px){.cp .cp-r{grid-template-columns:1fr}}';
+ '.cp .cp-t{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.cp .cp-t .lb-campo{flex:1;min-width:220px;margin:0}.cp ol{margin:6px 0 10px;padding-left:22px}.cp li{margin:6px 0;line-height:1.5}.cp .cp-f{color:var(--mu);margin:0 0 2px;font-size:.9rem}.cp .lb-corpo{margin-top:10px}.cp .cp-a{display:inline-block;padding:11px 0;line-height:1.4;font-weight:600}@media(max-width:700px){.cp .cp-r{grid-template-columns:1fr}}';
 
 /* problemi: lista; opts.onResult(id, ok); prefisso: 'atlas-b4' → itemId 'atlas-b4-<toolProblema>-<k>'.
  * Un problema con lab: [strumento, dati] ha il collegamento al laboratorio già impostato con i suoi numeri. */
