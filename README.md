@@ -16,6 +16,7 @@ js/core/registro.js         SITO: registro di materie e blocchi + controlli di c
 js/core/ripasso.js          RIPASSO: logica del ripasso a intervalli (funzioni pure, testate)
 js/core/copie.js            COPIE: copie automatiche dei progressi (funzioni pure, testate)
 js/core/cerca.js            CERCA: ricerca in tutto il sito (funzioni pure, testate)
+js/core/domande.js          DOMANDE: testo di una domanda diviso in punti a) b) c) e riga che dice di che cosa parla (funzioni pure, testate)
 js/core/aspetto.js          ASPETTO: le scelte del pannello Aa
 js/core/accesso.js          ACCESSO: nomi per i lettori di schermo, esiti letti ad alta voce, selezione che resta al suo posto
 js/core/disegni.js          DISEGNI: usare i disegni dei laboratori senza mouse
@@ -49,7 +50,8 @@ La correttezza viene prima di tutto: ogni risposta è calcolata dal codice o ver
 - "Indietro" ritrova la pagina com'era: punto dello scorrimento e riquadri aperti.
 - Ricerca: `js/core/cerca.js` (test `tests/cerca_test.js` e `tests/cerca_tutto_test.js`): codici (Q2.15, P1.1 c, D2.3) o parole, singolare e plurale insieme, correzione degli errori di battitura.
 - Stampa: ogni pagina esce su carta bianca, senza menu (`@media print` in `css/app.css`); in Formule, "Stampa queste formule" e "Stampa tutte" preparano un foglio su due colonne (test `tests/stampa_test.js`).
-- Pagina Oggi: le materie in breve; "Mostra i piani completi" (o il pannello Aa) rimette i piani blocco per blocco sempre aperti. I ripassi del giorno sono divisi per materia. In Oggi e in Punti deboli una domanda resta al suo posto dopo la risposta, con esito e spiegazione; sparisce solo riaprendo la pagina.
+- Pagina Oggi: prima il programma del calendario (se oggi c'è qualcosa), poi i ripassi del giorno divisi per materia, poi le materie in breve; "Mostra i piani completi" (o il pannello Aa) rimette i piani blocco per blocco sempre aperti. Con più di 12 ripassi si apre solo la prima materia, con le 8 voci più vecchie, e "Mostra le altre" fa vedere il resto; "Una alla volta" le passa tutte in Ripasso rapido.
+- Elenchi di domande: sotto il nome c'è una riga che dice di che cosa parla la domanda (`DOMANDE.riga`); aperta, un problema ha un punto per riga e in risalto quello della voce. In Oggi e in Punti deboli una domanda resta al suo posto dopo la risposta, con esito e spiegazione; sparisce solo riaprendo la pagina.
 - Dopo una domanda, "Prossima" (tasto `N`) chiude quella e apre la successiva dell'elenco. In un blocco, "Da fare" e "Da rivedere" tengono solo quelle voci.
 - Timer: pausa, "Riprendi" anche dopo Stop, non si perde ricaricando la pagina; da un'altra scheda del browser il tempo si legge nel titolo.
 - Rete che cade: se un file del sito non arriva, la pagina si ricarica da sola una volta, poi dice che cosa manca (controllo in testa a `index.html`; test in `strumenti/interfaccia.js`).
