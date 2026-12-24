@@ -93,6 +93,7 @@ function gira3D(cv, sol, opz) {
  cv.addEventListener('pointermove', function (e) { if (!presa) return; st.az = presa[2] + (e.clientX - presa[0]) * 0.011; st.el = Math.max(-1.5, Math.min(1.5, presa[3] + (e.clientY - presa[1]) * 0.011)); if (!att) { att = true; g.requestAnimationFrame(function () { att = false; disegna(true); }); } });
  function lascia() { if (!presa) return; presa = null; clearTimeout(fine); fine = setTimeout(function () { disegna(); }, 60); } cv.addEventListener('pointerup', lascia); cv.addEventListener('pointercancel', lascia);
  function rid() { if (!cv.isConnected) { g.removeEventListener('resize', rid); return; } disegna(); } g.addEventListener('resize', rid);
+ g.requestAnimationFrame(function () { disegna(); }); // prima figura da sola: chi crea il pezzo non deve ricordarsi di disegnarlo
  return { disegna: disegna, solido: function (s, veloce) { metti(s); disegna(veloce); }, vista: function (az, el) { st.az = az; st.el = el; disegna(); }, frecce: function (f) { opz.frecce = f; } };
 }
 
