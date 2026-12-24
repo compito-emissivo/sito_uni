@@ -1,5 +1,5 @@
 /* Disegno tecnico · laboratori del Blocco 11: complessivi e particolari. Sei strumenti:
- *  montaggio   – dall'esploso al gruppo montato, un pezzo alla volta: chi non passa e chi blocca gli altri lo calcola la geometria
+ *  montaggio   – dall'esploso alla sezione del gruppo, un pezzo alla volta (lab_montaggio.js)
  *  componi     – la sezione del gruppo si compone trascinando i pezzi al loro posto
  *  errore      – caccia all'errore nella sezione di un complessivo
  *  distinta    – numeri di posizione, nomi e quantità
@@ -9,42 +9,17 @@
 (function (g) {
 'use strict';
 var req = typeof require !== 'undefined' ? require : null;
-var S = g.DisSolidi || req('../core/solidi.js'), F = g.DisFoglio || req('../core/foglio.js'), T = g.DisTavolo || req('../core/tavolo.js'), D = g.DisInsiemi || req('./insiemi.js'), U = g.FisUI || req('../../fisica/core/ui.js');
-var h = U.h, COL = [[126, 160, 235], [240, 176, 84], [122, 200, 140], [226, 122, 122], [180, 142, 230], [96, 200, 210], [214, 206, 110]];
-function min(s) { return s.charAt(0).toLowerCase() + s.slice(1); } function num(x) { return String(Math.round(x * 100) / 100).replace('.', ','); }
+var S = g.DisSolidi || req('../core/solidi.js'), F = g.DisFoglio || req('../core/foglio.js'), T = g.DisTavolo || req('../core/tavolo.js'), D = g.DisInsiemi || req('./insiemi.js'), G = g.DisGruppo || req('./gruppo.js'), U = g.FisUI || req('../../fisica/core/ui.js');
+var h = U.h, min = G.min, scena = G.scena, disegno = G.disegno;
+function num(x) { return String(Math.round(x * 100) / 100).replace('.', ','); }
 
 /* ================= figure ================= */
-function disegno(R) { var s = ''; R.fini.forEach(function (l) { s += l.k === 'l' ? F.linea(l.a, l.b, 'f', [0, 0]) : F.curva({ p: l.p, tipo: 'f' }, [0, 0]); }); return s + F.vista(R, [0, 0]); }
 function palline(N, senza) { return N.map(function (n) { var a = Math.atan2(n.p[1] - n.c[1], n.p[0] - n.c[0]), q = [n.c[0] + 4.6 * Math.cos(a), n.c[1] + 4.6 * Math.sin(a)]; return F.linea(n.p, q, 'f', [0, 0]) + '<circle cx="' + n.p[0] + '" cy="' + (-n.p[1]) + '" r="0.9" fill="#1b2233"/><circle cx="' + n.c[0] + '" cy="' + (-n.c[1]) + '" r="4.6" fill="#fff" stroke="#1b2233" stroke-width="0.3"/><text x="' + n.c[0] + '" y="' + (-n.c[1] + 1.8) + '" font-size="5" text-anchor="middle" font-family="system-ui,sans-serif" fill="#1b2233">' + n.n + '</text>'; }).join(''); }
 function selInsieme(v, f) { return U.selettore(D.elenco.map(function (I) { return [I.id, I.nome]; }), v, f); }
 function griglia(a, b2) { return h('div', { class: 'fis dis' }, [h('div', { class: 'grid' }, [h('div', { class: 'pan' }, a), h('div', { class: 'pan' }, b2)])]); }
 function punti(st) { return h('span', { class: 'nt', style: 'margin-left:8px', text: st.punti.tot ? 'Giuste ' + st.punti.ok + ' su ' + st.punti.tot : '' }); }
 
 function esitoDi(tool, st, opts) { var f = U.esitoFn('b11', st, opts); return function (ok) { st.ex = st.ex || {}; st.ex.tool = tool; f(ok); }; }
-
-/* ================= montaggio ================= */
-function scena(I, dove, col) { // dove[id] = frazione di esploso
- var o = []; I.pezzi.forEach(function (p, i) { D.solidi(I, p).forEach(function (s, k) { o.push({ solido: D.trasla(s, D.via(p, k, dove[p.id])), col: (col && col[p.id]) || COL[i % COL.length] }); }); }); return o;
-}
-function toolMontaggio(el, opts) {
- T.stile(); var st = U.nuovoStato(), esito = esitoDi('montaggio', st, opts), I, dove, mont, err, corre = null, cv = h('canvas', { class: 'tred', style: 'height:460px' }), tre = null, q = h('div', {}), msg = h('div', {}), fo = h('div', { class: 'carta', style: 'margin-top:10px' });
- el.appendChild(griglia([h('h3', { text: 'Dall\'esploso al gruppo montato' }), cv, h('div', { class: 'nt', text: 'Trascina per girare.' }), fo], [h('div', { class: 'riga' }, [h('label', { text: 'Gruppo', style: 'min-width:0' }), selInsieme('puleggia', function (v) { metti(v); })]), q]));
- function metti(id) { I = D.trova(id); dove = {}; I.pezzi.forEach(function (p) { dove[p.id] = p.id === I.base ? 0 : 1; }); mont = [I.base]; err = 0; msg = h('div', {}); fo.style.display = 'none'; if (corre) cancelAnimationFrame(corre); corre = null; if (!tre) tre = F.gira3D(cv, scena(I, dove), { az: -0.55, el: 0.35 }), tre.disegna(); else tre.solido(scena(I, dove)); upd(); }
- function muovi(id, da, a, fine) { var t0 = null; function passo(t) { if (!cv.isConnected) return; if (t0 === null) t0 = t; var k = Math.min(1, (t - t0) / 700), e = k * k * (3 - 2 * k); dove[id] = da + (a - da) * e; tre.solido(scena(I, dove), k < 1); if (k < 1) corre = requestAnimationFrame(passo); else { corre = null; fine(); } } corre = requestAnimationFrame(passo); }
- function prova(p) {
-  if (corre) return; var r = D.mossa(I, mont, p.id); msg = h('div', { class: 'fbk ' + (r.ok ? 'si' : 'no'), text: r.ok ? '✅ ' + p.nome + (p.q > 1 ? ' (' + p.q + ' pezzi)' : '') + ': al suo posto' : '❌ ' + r.perche });
-  if (!r.ok) { err++; muovi(p.id, 1, 0.75, function () { muovi(p.id, 0.75, 1, upd); }); upd(); return; }
-  muovi(p.id, 1, 0, function () { mont.push(p.id); if (mont.length === I.pezzi.length) { esito(err === 0); fo.innerHTML = F.svg(disegno(D.sezione(I)), D.box(I), 6); fo.style.display = ''; } upd(); }); upd();
- }
- function upd() {
-  q.innerHTML = ''; var fin = mont.length === I.pezzi.length; q.appendChild(h('div', { style: 'margin:8px 0', text: I.scopo + ' (' + I.come + ')' }));
-  q.appendChild(h('h3', { text: fin ? 'Gruppo montato' : 'Quale pezzo monti adesso?' }));
-  I.pezzi.forEach(function (p, i) { var su = mont.indexOf(p.id), c = COL[i % COL.length]; var b = h('button', { class: 'eb', style: 'display:flex;gap:8px;align-items:center;width:100%;margin:4px 0;text-align:left' + (su >= 0 ? ';opacity:.6' : ''), onclick: function () { if (su < 0) prova(p); } }, [h('span', { style: 'flex:none;width:14px;height:14px;border-radius:4px;background:rgb(' + c.join() + ')' }), h('span', { text: p.nome + (p.q > 1 ? ' × ' + p.q : '') + (su >= 0 ? (su ? '  ✓ montato per ' + (su + 1) + 'º' : '  · punto di partenza') : '') })]); if (su >= 0) b.disabled = true; q.appendChild(b); });
-  q.appendChild(msg); if (fin) q.appendChild(h('div', { class: 'nt', style: 'margin-top:6px', text: (err ? 'Errori: ' + err + '. Riprova: conta quando lo monti senza sbagliare.' : 'Montato senza errori.') + ' Sotto il pezzo in 3D c\'è la sezione: provala prima su carta, poi confronta.' }));
-  q.appendChild(h('div', { style: 'margin-top:8px' }, [h('button', { class: 'eb', text: 'Ricomincia', onclick: function () { metti(I.id); } }), punti(st)]));
- }
- metti('puleggia'); setTimeout(function () { if (el.isConnected) { tre.disegna(); D.blocchi(I); } }, 60);
-}
 
 /* ================= componi la sezione ================= */
 /* fondo bianco dei pezzi interi: strisce orizzontali della sagoma */
@@ -187,16 +162,16 @@ function toolCatene(el, opts) {
 }
 
 var TOOLS = [
- { id: 'montaggio', title: 'Monta il gruppo in 3D', units: ['d11-2', 'd11-5'] },
+ { id: 'montaggio', title: 'Monta il gruppo in 3D', units: ['d11-2', 'd11-5'], largo: true, desc: 'Dall\'esploso al complessivo: monti un pezzo alla volta e la sezione si costruisce accanto' },
  { id: 'componi', title: 'Componi la sezione del gruppo', units: ['d11-3', 'd11-2'] },
  { id: 'errore', title: 'Caccia all\'errore nel complessivo', units: ['d11-4', 'd11-3'] },
  { id: 'distinta', title: 'Numeri di posizione e distinta', units: ['d11-1'] },
  { id: 'particolare', title: 'Dal complessivo al particolare', units: ['d11-6', 'd11-5'] },
  { id: 'catene', title: 'Catene di quote', units: ['d11-7'] }
 ];
-var FN = { montaggio: toolMontaggio, componi: toolComponi, errore: toolErrore, distinta: toolDistinta, particolare: toolParticolare, catene: toolCatene };
+var FN = { montaggio: function (el, o) { g.LabMontaggio.mount(el, o); }, componi: toolComponi, errore: toolErrore, distinta: toolDistinta, particolare: toolParticolare, catene: toolCatene };
 g.AtlasDisB11 = { version: '1.0', tools: TOOLS,
- mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolMontaggio)(a, opts); g.DisBanco.sistema(a); },
+ mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || FN.montaggio)(a, opts); g.DisBanco.sistema(a); },
  _core: { TOOLS: TOOLS, scena: scena, partenze: partenze, genErrore: genErrore, CATENE: CATENE, cammini: cammini, misura: misura, valore: valore, schizzo: schizzo, disegno: disegno, palline: palline } };
 if (typeof module !== 'undefined') module.exports = g.AtlasDisB11;
 })(typeof window !== 'undefined' ? window : globalThis);

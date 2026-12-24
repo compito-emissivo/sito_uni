@@ -1,11 +1,12 @@
 /* Disegno tecnico · Blocco 11: complessivi in 3D (DisInsiemi). Ogni complessivo è un elenco di pezzi già in posizione di montaggio;
- * da qui si calcolano la sezione y = 0, i filetti, il montaggio (chi blocca chi), la distinta, i particolari.
+ * da qui si calcolano la sezione y = 0, i filetti, il montaggio (chi blocca chi), la distinta, i particolari, il gruppo tagliato a metà per il 3D (meta)
+ * e quale pezzo si vede in ogni punto della sezione (mappa, zona).
  * I gruppi riprendono i tipi delle prove in itinere e della tavola 8, con forme e misure rifatte per il sito.
  * Il gioco sopra le linguette è disegnato più grande del vero (0,8 mm invece di 0,3) perché si veda, come si fa sulla carta.
  * Misure unificate (mm): viti ISO 4017 / 4762, dadi ISO 4032, rosette ISO 7089, fori passanti ISO 273 serie media, linguette UNI 6604. */
 (function (g) {
 'use strict';
-var req = typeof require !== 'undefined' ? require : null, S = g.DisSolidi || req('../core/solidi.js');
+var req = typeof require !== 'undefined' ? require : null, S = g.DisSolidi || req('../core/solidi.js'), G3 = g.DisMaglia || req('../core/maglia.js');
 var X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], u = S.unione, m = S.meno, b = S.scatola, V = S._vec, RAD = Math.PI / 180;
 /* d: { p passo, D1 nocciolo della madrevite, d3 nocciolo della vite, te [chiave, altezza testa], ci [diametro, altezza, chiave, profondità], dado, ro [foro, esterno, spessore], fp foro passante, lam [diametro, profondità] } */
 var M = {
@@ -32,7 +33,7 @@ function filExt(d, c, a, da, al) { return { d: d, c: c, a: a, da: da, al: al }; 
 function filInt(d, c, a, al) { return { d: d, c: c, a: a, da: 0, al: al, int: true }; }
 
 /* ================= complessivi ================= */
-/* pezzo: { id, nome, q, sigla (se unificato), mat, copie: [argomenti], fa(copia), fil(copia), intero (motivo), via: [dx, dy, dz] posizione nell'esploso, var: { errore: solido alternativo } } */
+/* pezzo: { id, nome, q, sigla (se unificato), mat, copie: [argomenti], fa(copia), fil(copia), intero (motivo), via: [dx, dy, dz] posizione nell'esploso, mai: [id] pezzi che, una volta montati, gli chiudono la strada più in là dell'esploso, dopo: id del pezzo su cui si avvita, var: { errore: solido alternativo } } */
 /* linguetta (o cava) di forma A: estremità tonde, come le lascia la fresa a bottone; x0 inizio, L lunghezza, w larghezza */
 function tonda(x0, L, w, z0, h) { return u(b(x0 + w / 2, -w / 2, z0, L - w, w, h), cil([x0 + w / 2, 0, z0], Z, w / 2, h, { senzaAsse: true }), cil([x0 + L - w / 2, 0, z0], Z, w / 2, h, { senzaAsse: true })); }
 function giri(r, n, da) { var o = []; for (var i = 0; i < n; i++) { var t = (da + i * 360 / n) * RAD; o.push([r * Math.cos(t), r * Math.sin(t)]); } return o; }
@@ -42,7 +43,7 @@ function puleggia(rm, rf, Lm, re, xw, w) { // mozzo rm × Lm, corona re larga w 
   m(cil([c - 6, 0, 0], X, re + 1, 12, { senzaAsse: true }), S.cono([c - 6, 0, 0], X, re, re - 9, 6, { senzaAsse: true }), S.cono([c, 0, 0], X, re - 9, re, 6, { senzaAsse: true }), cil([c - 0.5, 0, 0], X, re - 9, 1, { senzaAsse: true })), cil([-1, 0, 0], X, rf, Lm + 2)); }
 var INS = [
  { id: 'puleggia', nome: 'Puleggia calettata con linguetta e dado', come: 'come l\'esercizio 3 del 2023', scopo: 'La puleggia trascina l\'albero attraverso la linguetta; spallamento, rosetta e dado la tengono ferma lungo l\'asse.',
-  base: 'albero', aperti: { albero: [{ x0: 1.5, x1: 34.5, z0: 4 }] },
+  base: 'albero', aperti: { albero: [{ x0: 1.5, x1: 34.5, z0: 4 }] }, apre: 'alla linguetta nella sua cava',
   pezzi: [
    { id: 'albero', nome: 'Albero', mat: 'C40', intero: 'un albero pieno non si seziona per il lungo', via: [0, 0, 0],
      fa: function (k, v) { var L = v === 'corta' ? 42 : 38, s = u(cil([-45, 0, 0], X, 16, 45), cil([0, 0, 0], X, 11, L), cil([L, 0, 0], X, 8, 28)); return v === 'senzacava' ? s : m(s, tonda(4, 28, 6, 7.5, 5)); }, fil: function (k, v) { return [filExt(16, [v === 'corta' ? 42 : 38, 0, 0], X, 4, 28)]; } },
@@ -51,7 +52,7 @@ var INS = [
    { id: 'rosetta', nome: 'Rosetta', sigla: 'Rosetta ISO 7089 - 16', intero: 'una rosetta non si seziona', via: [125, 0, 0], fa: function (k, v) { return rosetta(16, [v === 'corta' ? 42 : 40, 0, 0], X); } },
    { id: 'dado', nome: 'Dado', sigla: 'Dado ISO 4032 - M16', intero: 'un dado non si seziona', via: [150, 0, 0], fa: function (k, v) { return dado(16, [v === 'corta' ? 45 : 43, 0, 0], X); } }] },
  { id: 'piastrina', nome: 'Puleggia bloccata da piastrina e tre viti', come: 'come l\'esercizio 2 del primo esempio di prova', scopo: 'La linguetta trasmette la coppia; la piastrina, avvitata in testa all\'albero, preme sul mozzo e non sull\'albero.',
-  base: 'albero', aperti: { albero: [{ x0: 1.5, x1: 29.5, z1: -5 }, { x0: 20.3, x1: 60, z0: 3.5 }] },
+  base: 'albero', aperti: { albero: [{ x0: 1.5, x1: 29.5, z1: -5 }, { x0: 20.3, x1: 60, z0: 3.5 }] }, apre: 'alla linguetta e al foro filettato in testa',
   pezzi: [
    { id: 'albero', nome: 'Albero', mat: 'C40', intero: 'un albero pieno non si seziona per il lungo: si apre solo attorno a cava e fori', via: [0, 0, 0],
      fa: function (k, v) { var L = v === 'corta' ? 41 : 39, s = [u(cil([-45, 0, 0], X, 20, 45), cil([0, 0, 0], X, 15, L)), tonda(4, 22, 8, -16, 5)]; if (v === 'cavasola') return m.apply(null, s); giri(9, 3, 90).forEach(function (p) { s.push(v === 'lisci' ? cil([L + 1, p[0], p[1]], [-1, 0, 0], 2.75, 16, { senzaAsse: Math.abs(p[0]) > 0.1 }) : foroFil(5, [L, p[0], p[1]], [-1, 0, 0], v === 'corta' ? 9 : !v || v === 'fondo' ? 10 : 0, v === 'fondo' ? 10 : 15)); }); return m.apply(null, s); },
@@ -68,9 +69,9 @@ var INS = [
    { id: 'cilindro', nome: 'Cilindro', mat: 'C40', via: [0, 0, 45], fa: function () { return m(cil([0, 0, 20], Z, 30, 60), cil([0, 0, 19], Z, 24, 62)); } },
    { id: 'coperchio', nome: 'Coperchio', mat: 'S235', via: [0, 0, 105], fa: function (k, v) { var r = v === 'stretto' ? 3 : v === 'filettati' ? M[6].D1 / 2 : 3.3, s = [v === 'piatto' ? b(-48, -32, 80, 96, 64, 10) : u(b(-48, -32, 80, 96, 64, 10), cil([0, 0, 76], Z, 24, 4)), cil([0, 0, 75], Z, 12, 16)]; if (v !== 'senzafori') s.push(cil([-38, 0, 79], Z, r, 12), cil([38, 0, 79], Z, r, 12)); return m.apply(null, s); }, fil: function (k, v) { return v === 'filettati' ? [filInt(6, [-38, 0, 90], [0, 0, -1], 10), filInt(6, [38, 0, 90], [0, 0, -1], 10)] : []; } },
    { id: 'prigioniero', nome: 'Vite prigioniera', sigla: 'Vite prigioniera M6 × 75', intero: 'una vite prigioniera non si seziona', copie: [-38, 38], via: [0, 0, 70], fa: function (x) { return cil([x, 0, 15], Z, 3, 85); }, fil: function (x) { return [filExt(6, [x, 0, 15], Z, 0, 10), { d: 6, c: [x, 0, 15], a: Z, da: 60, al: 85, fineda: true }]; } },
-   { id: 'dado', nome: 'Dado M6', sigla: 'Dado ISO 4032 - M6', intero: 'un dado non si seziona', copie: [-38, 38], via: [0, 0, 145], fa: function (x) { return dado(6, [x, 0, 90], Z); } },
+   { id: 'dado', nome: 'Dado M6', sigla: 'Dado ISO 4032 - M6', intero: 'un dado non si seziona', dopo: 'prigioniero', copie: [-38, 38], via: [0, 0, 145], fa: function (x) { return dado(6, [x, 0, 90], Z); } },
    { id: 'montante', nome: 'Montante', mat: 'C40', intero: 'un\'asta piena non si seziona per il lungo', via: [0, 0, 100], fa: function () { return m(u(cil([75, 0, 11], Z, 6, 84), cil([75, -6, 103], Y, 13, 12)), cil([75, -7, 103], Y, 6, 14)); }, fil: function () { return [{ d: 12, c: [75, 0, 11], a: Z, da: 0, al: 40 }]; } },
-   { id: 'controdado', nome: 'Dado M12', sigla: 'Dado ISO 4032 - M12', intero: 'un dado non si seziona', via: [0, 0, 30], fa: function () { return dado(12, [75, 0, 25], Z); } }] },
+   { id: 'controdado', nome: 'Dado M12', sigla: 'Dado ISO 4032 - M12', intero: 'un dado non si seziona', mai: ['montante'], via: [0, 0, 30], fa: function () { return dado(12, [75, 0, 25], Z); } }] },
  { id: 'supporto', nome: 'Supporto con bronzina e coperchio', come: 'come l\'esercizio 2 del 2023', scopo: 'La bronzina è stretta tra base e coperchio; le viti mordenti si avvitano nella base.',
   base: 'base',
   pezzi: [
@@ -80,7 +81,7 @@ var INS = [
    { id: 'coperchio', nome: 'Coperchio', mat: 'EN-GJL-200', via: [0, 0, 60], fa: function (k, v) { var r = v === 'stretto' ? 5 : v === 'filettati' ? M[10].D1 / 2 : 5.5, P = [b(-62, -30, 45, 124, 60, 20), b(-28, -30, 65, 56, 60, 10)]; if (v !== 'piatto') P.push(b(-25, -30, 40, 50, 60, 5)); P = [u.apply(null, P), cil([0, -31, 40], Y, 20, 62)]; if (v !== 'senzafori') P.push(cil([-45, 0, 44], Z, r, 22), cil([45, 0, 44], Z, r, 22)); return m.apply(null, P); }, fil: function (k, v) { return v === 'filettati' ? [-45, 45].map(function (x) { return filInt(10, [x, 0, 65], [0, 0, -1], 20); }) : []; } },
    { id: 'vite', nome: 'Vite a testa esagonale', sigla: 'Vite ISO 4017 - M10 × 35', intero: 'una vite non si seziona', copie: [-45, 45], via: [0, 0, 105], fa: function (x) { return viteTE(10, 35, [x, 0, 65], [0, 0, -1]); }, fil: function (x) { return [filExt(10, [x, 0, 65], [0, 0, -1], 0, 35)]; } }] },
  { id: 'rullo', nome: 'Rullo folle su due supporti', come: 'come la tavola 8', scopo: 'L\'asse è fermo, bloccato nei supporti dalle spine; il rullo gira sulle due boccole.',
-  base: 'rullo', aperti: { asse: [{ x0: -81, x1: -67 }, { x0: 67, x1: 81 }] },
+  base: 'rullo', aperti: { asse: [{ x0: -81, x1: -67 }, { x0: 67, x1: 81 }] }, apre: 'alle due spine che lo bloccano',
   pezzi: [
    { id: 'rullo', nome: 'Rullo', mat: 'C40', via: [0, 0, 0], fa: function () { return m(u(cil([-50, 0, 60], X, 26, 100), cil([-50, 0, 60], X, 42, 12), cil([38, 0, 60], X, 42, 12)), cil([-51, 0, 60], X, 14, 102), cil([-26, 0, 60], X, 17, 52, { senzaAsse: true })); } },
    { id: 'boccola', nome: 'Boccola', mat: 'CuSn12', copie: [-1, 1], via: [50, 0, 0], specchio: true, fa: function (s) { var a = [s, 0, 0]; return m(u(cil([s * 26, 0, 60], a, 14, 24), cil([s * 50, 0, 60], a, 19, 4)), cil([s * 25, 0, 60], a, 10, 30)); } },
@@ -126,6 +127,8 @@ function contatti(I) {
  Object.keys(C).forEach(function (a) { Object.keys(C[a]).forEach(function (q) { C[a][q] = C[a][q] >= 6; }); }); return I._co = C;
 }
 function box(I) { var B = [1e9, 1e9, -1e9, -1e9]; I.pezzi.forEach(function (p) { solidi(I, p).forEach(function (s) { B = [Math.min(B[0], s.box[0][0]), Math.min(B[1], s.box[0][2]), Math.max(B[2], s.box[1][0]), Math.max(B[3], s.box[1][2])]; }); }); return B; }
+/* rettangoli [x0, z0, x1, z1] in cui un pezzo intero è aperto da una sezione parziale */
+function finestre(s, L) { return L.map(function (T) { return [T.x0, T.z0 === undefined ? s.box[0][2] - 1 : T.z0, T.x1, T.z1 === undefined ? s.box[1][2] + 1 : T.z1]; }); }
 /* o: { solo: [id], err: variante per { id: nome }, tr: { id: tratteggio | null }, interi: { id: false } per tagliare anche un pezzo che andrebbe intero, senzaFil: { id: true } } */
 function sezione(I, o) {
  o = o || {}; var tr = tratteggi(I), el = [], AP = I.aperti || {}, rot = [], SEZ = { tratti: [[null, null, 0]] }, tutti = [];
@@ -135,7 +138,7 @@ function sezione(I, o) {
    if (s.box[1][1] <= 1e-6) return; // tutto nella metà tolta
    var h = (o.tr && o.tr[p.id]) || tr[p.id] || { ang: 45, passo: 3 }, passa = s.box[0][1] < 0; tutti.push({ p: p, s: s, intero: in0 && passa, v: v, c: p.copie[i] });
    if (AP[p.id] && in0 && passa) { // pezzo intero aperto da sezioni parziali
-    var W = AP[p.id].map(function (T) { return [T.x0, T.z0 === undefined ? s.box[0][2] - 1 : T.z0, T.x1, T.z1 === undefined ? s.box[1][2] + 1 : T.z1]; }), sc = W.map(function (w) { return b(w[0], -100, w[1], w[2] - w[0], 200, w[3] - w[1]); });
+    var W = finestre(s, AP[p.id]), sc = W.map(function (w) { return b(w[0], -100, w[1], w[2] - w[0], 200, w[3] - w[1]); });
     el.push({ solido: m.apply(null, [s].concat(sc)), intero: true, nome: p.id }); sc.forEach(function (q, k) { el.push({ solido: S.inter(s, q), nome: p.id, tratteggio: h }); rot.push({ w: W[k], s: s, T: AP[p.id][k] }); });
     tutti[tutti.length - 1].finestre = W; return;
    }
@@ -176,6 +179,34 @@ function sezione(I, o) {
 function chi(R, x, z) {
  var d = Infinity, c = null; R.tutti.forEach(function (q) { var B = q.s.box; if (x < B[0][0] || x > B[1][0] || z < B[0][2] || z > B[1][2]) return; var y0 = q.intero && !(q.finestre || []).some(function (w) { return x > w[0] && x < w[2] && z > w[1] && z < w[3]; }) ? B[0][1] - 1 : 1e-4; if (!q.sup) q.sup = S.superfici(q.s); var I = S.intervalli(q.s, q.sup, [x, 0, z], Y, y0, B[1][1] + 1); if (I.length && I[0][0] < d - 1e-6) { d = I[0][0]; c = q.p.id; } }); return c;
 }
+/* pezzo com'è dietro il piano di taglio y = 0, per il 3D: tagliato a metà se la sezione lo taglia, intero (con la finestra della sezione parziale, se c'è)
+ * se resta intero; null = copia che sta tutta nella metà tolta. Le facce tagliate hanno taglio: true */
+function meta(I, p) {
+ var k = 'meta/' + I.id + '/' + p.id, AP = I.aperti && I.aperti[p.id]; if (memo[k]) return memo[k];
+ return memo[k] = solidi(I, p).map(function (s) {
+  if (s.box[1][1] <= 1e-6) return null; if (!p.intero) return S.taglia(s, 'A', { tratti: [[null, null, 0]] }); if (!AP) return s;
+  return m.apply(null, [s].concat(finestre(s, AP).map(function (w) { var c = b(w[0], -100, w[1], w[2] - w[0], 100, w[3] - w[1]); c.sup.forEach(function (F) { if (Math.abs(F.n[1]) > 0.5 && Math.abs(F.d) < 1e-9) F.taglio = true; }); return c; })));
+ });
+}
+/* quale pezzo si vede in ogni punto della sezione: il gruppo tagliato a metà, guardato di fronte e dipinto con la memoria delle profondità (k punti per mm).
+ * Dà lo stesso risultato di chi, ma tutto insieme e in pochi millisecondi. solo = pezzi già montati */
+function mappa(I, solo, k) {
+ k = k || 4; var B = box(I), w = Math.round((B[2] - B[0]) * k) + 4, a = Math.round((B[3] - B[1]) * k) + 4, L = [], id = [], Q;
+ I.pezzi.forEach(function (p) { if (!solo || solo.indexOf(p.id) >= 0) meta(I, p).forEach(function (s) { if (s) { L.push({ solido: s }); id.push(p.id); } }); });
+ Q = G3.dipingi(G3.quadro(w, a), G3.corpi(L), { l: Y, r: X, u: Z, k: k, c: [(B[0] + B[2]) / 2, 0, (B[1] + B[3]) / 2], luce: Z, controluce: Z });
+ return { m: G3.mappa(Q).m, w: w, h: a, k: k, x0: (B[0] + B[2] - w / k) / 2, z1: (B[1] + B[3] + a / k) / 2, id: id };
+}
+function nella(M1, x, z) { var i = Math.floor((x - M1.x0) * M1.k), j = Math.floor((M1.z1 - z) * M1.k), c = i < 0 || j < 0 || i >= M1.w || j >= M1.h ? 0 : M1.m[j * M1.w + i]; return c ? M1.id[c - 1] : null; }
+/* zone visibili dei pezzi come tracciati SVG (y verso il basso): { id: 'M…' }, a strisce orizzontali unite in rettangoli quando il bordo è dritto */
+function zone(M1) {
+ var o = {}, aperte = {}, j, i, k = M1.k; function n(x) { return Math.round(x * 100) / 100; }
+ function chiudi(q, t) { var a = q.split('|'), x0 = M1.x0 + a[1] / k, x1 = M1.x0 + a[2] / k, y0 = -M1.z1 + aperte[q] / k; o[a[0]] = (o[a[0]] || '') + 'M' + n(x0) + ' ' + n(y0) + 'H' + n(x1) + 'V' + n(-M1.z1 + t / k) + 'H' + n(x0) + 'z'; }
+ for (j = 0; j <= M1.h; j++) {
+  var ora = {}, ini = 0, c = null; if (j < M1.h) for (i = 0; i <= M1.w; i++) { var d = i < M1.w && M1.m[j * M1.w + i] ? M1.id[M1.m[j * M1.w + i] - 1] : null; if (d !== c) { if (c) ora[c + '|' + ini + '|' + i] = 1; ini = i; c = d; } }
+  Object.keys(aperte).forEach(function (q) { if (!ora[q]) { chiudi(q, j); delete aperte[q]; } }); Object.keys(ora).forEach(function (q) { if (aperte[q] === undefined) aperte[q] = j; });
+ }
+ return o;
+}
 /* punti dei numeri di posizione: per ogni pezzo il punto più interno alla sua zona visibile */
 function numeri(I, R) {
  var B = box(I), ps = 1, n = Math.ceil((B[2] - B[0]) / ps), k = Math.ceil((B[3] - B[1]) / ps), G = [], out = [], i, j;
@@ -189,27 +220,42 @@ function numeri(I, R) {
 
 /* ================= montaggio: chi impedisce a chi di entrare ================= */
 function punti(s, ps) { var P = [], B = s.box, x, y, z; for (x = B[0][0] + 0.21; x < B[1][0]; x += ps) for (y = B[0][1] + 0.23; y < B[1][1]; y += ps) for (z = B[0][2] + 0.19; z < B[1][2]; z += ps) if (s.dentro([x, y, z])) P.push([x, y, z]); return P; }
-/* B[i][j] = true se il pezzo i, scendendo dalla sua posizione nell'esploso, urta il pezzo j già montato; T[i][j] = si toccano */
+/* B[i][j] = true se il pezzo i, scendendo dalla sua posizione nell'esploso, urta il pezzo j già montato; T[i][j] = si toccano.
+ * calcola impiega fino a un secondo per gruppo: qui c'è il risultato, una riga per pezzo nell'ordine dell'elenco; il test lo ricalcola e lo confronta */
+var TAB = {
+ puleggia: ['-0000 0-100 00-11 000-1 0000-', '-1101 1-100 11-10 001-1 1001-'], piastrina: ['-0000 0-100 00-10 000-1 0000-', '-1101 1-100 11-10 001-1 1001-'],
+ cilindro: ['-000000 0-10000 00-0100 000-000 0000-00 00000-0 000001-', '-101011 1-10000 01-0100 100-100 0011-00 10000-1 100001-'], supporto: ['-000 0-10 00-1 000-', '-111 1-10 11-1 101-'],
+ rullo: ['-0000 0-011 00-01 000-1 0000-', '-1000 1-110 01-11 011-1 0011-'], ruota: ['-00010 1-0110 00-000 100-11 0000-1 00000-', '-00111 0-1110 01-100 111-10 1101-1 10001-']
+};
 function blocchi(I) {
- if (I._bl) return I._bl; var N = I.pezzi, B = {}, T = {}, ps = 2.1;
+ if (I._bl) return I._bl; function leggi(t) { var o = {}; t.split(' ').forEach(function (r, i) { o[I.pezzi[i].id] = {}; I.pezzi.forEach(function (q, j) { if (i !== j) o[I.pezzi[i].id][q.id] = r.charAt(j) === '1'; }); }); return o; }
+ return I._bl = { B: leggi(TAB[I.id][0]), T: leggi(TAB[I.id][1]) };
+}
+function calcola(I) {
+ var N = I.pezzi, B = {}, T = {}, ps = 2.1;
  var PT = N.map(function (p) { return solidi(I, p).map(function (s) { var d = Math.min(s.box[1][0] - s.box[0][0], s.box[1][1] - s.box[0][1], s.box[1][2] - s.box[0][2]); return punti(s, d < 8 ? 1.1 : ps); }); });
  N.forEach(function (p, i) { B[p.id] = {}; T[p.id] = {}; N.forEach(function (q, j) {
   if (i === j) return; var urta = false, SO = solidi(I, q), L = V.len(p.via), n = Math.ceil(L / 0.9), k, a, c;
   if (!p.elastico) for (c = 0; c < PT[i].length && !urta; c++) for (k = 0; k <= n && !urta; k++) { var d = via(p, c, k / Math.max(1, n)); for (var w = 0; w < SO.length && !urta; w++) { var X = SO[w].box; if (N[i].copie.length && solidi(I, p)[c].box[1].some(function (x, t) { return x + d[t] <= X[0][t]; }) || solidi(I, p)[c].box[0].some(function (x, t) { return x + d[t] >= X[1][t]; })) continue; for (a = 0; a < PT[i][c].length; a++) { var P = PT[i][c][a], px = P[0] + d[0], py = P[1] + d[1], pz = P[2] + d[2]; if (px > X[0][0] && px < X[1][0] && py > X[0][1] && py < X[1][1] && pz > X[0][2] && pz < X[1][2] && SO[w].dentro([px, py, pz])) { urta = true; break; } } } }
-  B[p.id][q.id] = urta; T[p.id][q.id] = N.length > 0 && tocca(solidi(I, p), SO);
+  B[p.id][q.id] = urta || (p.mai || []).indexOf(q.id) >= 0; T[p.id][q.id] = N.length > 0 && tocca(solidi(I, p), SO);
  }); });
- return I._bl = { B: B, T: T };
+ return { B: B, T: T };
 }
-function tocca(A, C) { return A.some(function (s) { var sup = S.superfici(s); return C.some(function (r) { if ([0, 1, 2].some(function (i) { return s.box[0][i] > r.box[1][i] + 0.3 || s.box[1][i] < r.box[0][i] - 0.3; })) return false; var B = s.box, x, y, z, e = 0.35; for (x = B[0][0] + 0.2; x < B[1][0]; x += 1.7) for (y = B[0][1] + 0.2; y < B[1][1]; y += 1.7) for (z = B[0][2] + 0.2; z < B[1][2]; z += 1.7) { if (!s.dentro([x, y, z])) continue; for (var k = 0; k < 6; k++) { var P = [x, y, z], g2 = k >> 1; for (var t = e; t < 2.1; t += e) { P[g2] = [x, y, z][g2] + (k % 2 ? t : -t); if (!s.dentro(P)) { if (r.dentro(P)) return true; break; } } } } return false; }); }); }
+/* due pezzi si toccano: uscendo da uno si entra subito nell'altro (un foro con gioco non conta) */
+function tocca(A, C) { return A.some(function (s) { var sup = S.superfici(s); return C.some(function (r) { if ([0, 1, 2].some(function (i) { return s.box[0][i] > r.box[1][i] + 0.3 || s.box[1][i] < r.box[0][i] - 0.3; })) return false; var B = s.box, x, y, z, e = 0.35; for (x = B[0][0] + 0.2; x < B[1][0]; x += 1.7) for (y = B[0][1] + 0.2; y < B[1][1]; y += 1.7) for (z = B[0][2] + 0.2; z < B[1][2]; z += 1.7) { if (!s.dentro([x, y, z])) continue; for (var k = 0; k < 6; k++) { var P = [x, y, z], g2 = k >> 1; for (var t = e; t < 2.1; t += e) { P[g2] = [x, y, z][g2] + (k % 2 ? t : -t); if (!s.dentro(P)) { var a = t - e, c = t, v = [x, y, z][g2]; for (var i = 0; i < 12; i++) { var q = (a + c) / 2; P[g2] = v + (k % 2 ? q : -q); if (s.dentro(P)) a = q; else c = q; } P[g2] = v + (k % 2 ? c + 0.03 : -c - 0.03); if (r.dentro(P)) return true; break; } } } } return false; }); }); }
+function basso(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
 /* mossa: { ok, perche } con M = elenco dei montati */
 function mossa(I, mont, id) {
  var K = blocchi(I), p = pezzo(I, id), i, no = mont.filter(function (j) { return K.B[id][j]; });
- if (no.length) return { ok: false, tipo: 'bloccato', chi: no[0], perche: 'Non passa: ' + pezzo(I, no[0]).nome.toLowerCase() + ' è già in posizione e gli chiude la strada.' };
+ if (no.length) return { ok: false, tipo: 'bloccato', chi: no[0], perche: 'Non passa: un pezzo già montato gli chiude la strada (' + basso(pezzo(I, no[0]).nome) + ').' };
+ if (p.dopo && mont.indexOf(p.dopo) < 0) return { ok: false, tipo: 'sospeso', chi: p.dopo, perche: 'Non ha ancora dove avvitarsi (' + basso(pezzo(I, p.dopo).nome) + ').' };
  if (!mont.some(function (j) { return K.T[id][j] || K.T[j][id]; })) return { ok: false, tipo: 'sospeso', perche: 'Resterebbe sospeso: non appoggia ancora su nessun pezzo montato.' };
  var dopo = I.pezzi.filter(function (q) { return q.id !== id && mont.indexOf(q.id) < 0 && K.B[q.id][id]; });
- if (dopo.length) return { ok: false, tipo: 'blocca', chi: dopo[0].id, perche: 'Troppo presto: dopo, ' + dopo[0].nome.toLowerCase() + ' non riuscirebbe più a entrare.' };
+ if (dopo.length) return { ok: false, tipo: 'blocca', chi: dopo[0].id, perche: 'Troppo presto: lascerebbe chiuso fuori un pezzo che manca ancora (' + basso(dopo[0].nome) + ').' };
  return { ok: true };
 }
+/* un ordine di montaggio che funziona: a ogni passo un pezzo che si può montare (il primo dell'elenco, o uno a caso con rnd) */
+function ordine(I, rnd) { var o = [I.base]; while (o.length < I.pezzi.length) { var L = I.pezzi.filter(function (p) { return o.indexOf(p.id) < 0 && mossa(I, o, p.id).ok; }); if (!L.length) return null; o.push(L[rnd ? Math.floor(rnd() * L.length) : 0].id); } return o; }
 /* ================= errori da trovare nel disegno del complessivo ================= */
 /* ogni caso: k = tipo, o = opzioni per sezione(), p = spiegazione */
 var FRASI = {
@@ -239,6 +285,6 @@ var PARTI = [
 ];
 function particolare(I, id, v) { var o = { solo: [id] }; if (v) { o.err = {}; o.err[id] = v; } return sezione(I, o); }
 
-g.DisInsiemi = { M: M, elenco: INS, trova: trova, pezzo: pezzo, solidi: solidi, via: via, trasla: trasla, tratteggi: tratteggi, contatti: contatti, box: box, sezione: sezione, chi: chi, numeri: numeri, blocchi: blocchi, mossa: mossa, FRASI: FRASI, CASI: CASI, conErrore: conErrore, PARTI: PARTI, particolare: particolare, tonda: tonda, foroFil: foroFil, viteTE: viteTE, viteCI: viteCI, dado: dado, rosetta: rosetta, filInt: filInt, filExt: filExt };
+g.DisInsiemi = { M: M, elenco: INS, trova: trova, pezzo: pezzo, solidi: solidi, via: via, trasla: trasla, tratteggi: tratteggi, contatti: contatti, box: box, sezione: sezione, chi: chi, meta: meta, mappa: mappa, nella: nella, zone: zone, numeri: numeri, blocchi: blocchi, calcola: calcola, mossa: mossa, ordine: ordine, FRASI: FRASI, CASI: CASI, conErrore: conErrore, PARTI: PARTI, particolare: particolare, tonda: tonda, foroFil: foroFil, viteTE: viteTE, viteCI: viteCI, dado: dado, rosetta: rosetta, filInt: filInt, filExt: filExt };
 if (typeof module !== 'undefined') module.exports = g.DisInsiemi;
 })(typeof window !== 'undefined' ? window : globalThis);

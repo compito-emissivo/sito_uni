@@ -10,7 +10,8 @@
  *  3. ogni pezzetto si prova appena sopra e appena sotto la superficie: è una faccia se da una parte c'è materiale e dall'altra no.
  * Gli spigoli sono le curve esatte di DisSolidi (intersezioni delle superfici), con la stessa prova dei quattro settori usata per le viste; i contorni
  * apparenti si calcolano a ogni figura. Uno spigolo si vede se nel suo punto non è dipinto niente che gli stia davanti.
- * API: maglia(solido) → { s, P, N, T, facce, spigoli, tondi, box, sup }; corpi(pezzi); sagoma(solido); quadro(w, h); dipingi(Q, corpi, occhio); colora(Q, dati, opz); linee(Q, opz).
+ * API: maglia(solido) → { s, P, N, T, facce, spigoli, tondi, box, sup }; corpi(pezzi); sagoma(solido); quadro(w, h); dipingi(Q, corpi, occhio); colora(Q, dati, opz); linee(Q, opz);
+ *      mappa(Q) → quale corpo si vede in ogni punto; risalta(Q, dati, mappa, accesi, opz) mette in risalto alcuni corpi.
  * Prove: tests/maglia_disegno_test.js (confronto con il raggio esatto, punto per punto). */
 (function (g) {
 'use strict';
@@ -213,8 +214,8 @@ function colora(Q, dati, opz) {
  Q.corpi.forEach(function (B, c) { B.m.facce.forEach(function (f, j) {
   var q = f.S.taglio ? [255, 150, 90] : B.col || [126, 160, 235]; if (opz.col) q = opz.col(c, j, f) || q; tab.push(q[0], q[1], q[2]);
   if (!f.S.taglio) { tr.push(null); return; }
-  // righe parallele ogni 3 mm nel piano della faccia: la coordinata t è lineare nei punti del quadro
-  var e = V.base(f.S.n), a = B.ang === 135 ? -1 : 1, D = V.mul(Math.SQRT1_2, V.add(V.mul(a, e[0]), e[1])), nl = dot(f.S.n, o.l), d = B.d || [0, 0, 0]; if (Math.abs(nl) < 0.05) { tr.push(null); return; }
+  // righe parallele ogni 3 mm nel piano della faccia, inclinate come sul foglio (45° o 135°, guardando la faccia dritta); la coordinata t è lineare nei punti del quadro
+  var v = V.mul(-f.verso, f.S.n), su = Math.abs(v[2]) > 0.9 ? [0, -v[2], 0] : [0, 0, 1], D = V.mul(Math.SQRT1_2, V.mad(su, B.ang === 135 ? 1 : -1, V.cross(v, su))), nl = dot(f.S.n, o.l), d = B.d || [0, 0, 0]; if (Math.abs(nl) < 0.05) { tr.push(null); return; }
   function t(x, y) { var X = V.mad(V.mad(o.c, (x - Q.w / 2) / o.k, o.r), (Q.h / 2 - y) / o.k, o.u); X = V.sub(X, d); X = V.mad(X, (f.S.d - dot(f.S.n, X)) / nl, o.l); return dot(X, D) / (B.passo || 3); }
   var t0 = t(0, 0), tx = t(1, 0) - t0, ty = t(0, 1) - t0; tr.push([t0, tx, ty, Math.hypot(tx, ty)]);
  }); });
@@ -224,6 +225,21 @@ function colora(Q, dati, opz) {
   dati[z] = Math.min(223, tab[b] * m); dati[z + 1] = Math.min(223, tab[b + 1] * m); dati[z + 2] = Math.min(255, tab[b + 2] * m); dati[z + 3] = 255;
  }
  return dati;
+}
+/* quale corpo si vede in ogni punto del quadro: m = 0 niente, c + 1 = corpo c; vecchia = mappa da riusare */
+function mappa(Q, vecchia) {
+ var n = Q.w * Q.h, m = vecchia && vecchia.m.length >= n && vecchia.m.length < 4 * n ? vecchia.m : new Uint8Array(n), di = new Uint8Array(Q.n + 1), i;
+ Q.base.forEach(function (b, c) { for (i = b; i < (c + 1 < Q.base.length ? Q.base[c + 1] : Q.n); i++) di[i] = c + 1; });
+ for (i = 0; i < n; i++) m[i] = Q.id[i] < 0 ? 0 : di[Q.id[i]]; return { m: m, w: Q.w, h: Q.h };
+}
+/* corpi in risalto sulla figura già colorata: accesi[c + 1] = 1; attorno un contorno largo opz.largo punti, gli altri corpi più scuri (opz.smorza) */
+function risalta(Q, dati, M, accesi, opz) {
+ var w = Q.w, h = Q.h, m = M.m, s = opz.largo || 2, c = opz.col || [255, 210, 74], k = opz.smorza === undefined ? 1 : opz.smorza, i, j, d, p = 0, z, v;
+ for (j = 0; j < h; j++) for (i = 0; i < w; i++, p++) {
+  if (accesi[m[p]]) continue; v = false;
+  for (d = 1; d <= s && !v; d++) v = (i >= d && accesi[m[p - d]]) || (i + d < w && accesi[m[p + d]]) || (j >= d && accesi[m[p - d * w]]) || (j + d < h && accesi[m[p + d * w]]);
+  z = 4 * p; if (v) { dati[z] = c[0]; dati[z + 1] = c[1]; dati[z + 2] = c[2]; dati[z + 3] = 255; } else if (k < 1 && m[p]) { dati[z] *= k; dati[z + 1] *= k; dati[z + 2] *= k; }
+ }
 }
 /* spigoli e contorni in punti del quadro: { v: [polilinee in vista], n: [polilinee nascoste] } (le nascoste solo se opz.nascosti;
  * opz.esatto = nei punti dubbi decide il solido esatto, per le figure ferme).
@@ -302,6 +318,6 @@ function linee(Q, opz) {
  return { v: v, n: n };
 }
 
-g.DisMaglia = { maglia: maglia, corpi: corpi, sagoma: sagoma, spigoli: spigoli, quadro: quadro, dipingi: dipingi, colora: colora, linee: linee, quale: quale, _dist: dist, _costruisci: costruisci };
+g.DisMaglia = { maglia: maglia, corpi: corpi, sagoma: sagoma, spigoli: spigoli, quadro: quadro, dipingi: dipingi, colora: colora, mappa: mappa, risalta: risalta, linee: linee, quale: quale, _dist: dist, _costruisci: costruisci };
 if (typeof module !== 'undefined') module.exports = g.DisMaglia;
 })(typeof window !== 'undefined' ? window : globalThis);
