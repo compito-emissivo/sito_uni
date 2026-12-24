@@ -106,9 +106,9 @@ var memo = {};
 function solidi(I, p, v) { var k = I.id + '/' + p.id + '/' + (v || ''); return memo[k] || (memo[k] = p.copie.map(function (c) { return p.fa(c, v); })); }
 /* spostamento nell'esploso della copia i, frazione t (1 = esploso, 0 = montato) */
 function via(p, i, t) { var s = p.specchio ? p.copie[i] : 1; return V.mul(t * s, p.via); }
-function trasla(s, d) { // solido spostato: stessa forma, superfici traslate
+function trasla(s, d) { // solido spostato: stessa forma, superfici traslate; orig = pezzo di partenza e spostamento (il 3D riusa le sue facce)
  if (!d[0] && !d[1] && !d[2]) return s; var pr = (s.prim || [s]).map(function (q) { var n = Object.assign({}, q); n.sup = q.sup.map(function (F) { var f = Object.assign({}, F); delete f.e; if (f.c) f.c = V.add(f.c, d); if (f.t === 'P') f.d = f.d + V.dot(f.n, d); return f; }); n.box = q.box.map(function (B) { return V.add(B, d); }); if (n.asse) n.asse = Object.assign({}, n.asse, { c: V.add(n.asse.c, d) }); return n; });
- return { tipo: s.tipo, prim: pr, sup: s.prim ? undefined : pr[0].sup, asse: s.prim ? undefined : pr[0].asse, box: s.box.map(function (B) { return V.add(B, d); }), dentro: function (P) { return s.dentro(V.sub(P, d)); } };
+ var o = s.orig; return { orig: o ? { s: o.s, d: V.add(o.d, d) } : { s: s, d: d }, tipo: s.tipo, prim: pr, sup: s.prim ? undefined : pr[0].sup, asse: s.prim ? undefined : pr[0].asse, box: s.box.map(function (B) { return V.add(B, d); }), dentro: function (P) { return s.dentro(V.sub(P, d)); } };
 }
 
 /* ================= sezione y = 0 ================= */
