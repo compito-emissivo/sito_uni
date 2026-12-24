@@ -38,6 +38,13 @@
 - Ogni sfida ha `verifica`, `aiuto`, `mostra` (porta davvero alla soluzione) e `spiega`; le domande "Prevedi" sono generate da `domanda(rnd)` e un test ne rifà migliaia a partire dal testo.
 - Controllo nel browser (serve Playwright, non fa parte di run.js): `node strumenti/laboratori.js chimica/b6 --sec 6 --largo 1366,390` preme comandi a caso, cerca errori e testi sbagliati e verifica che ogni sfida si possa risolvere.
 
+## Interfaccia e accessibilità (dic 2026; indirizzi e file nel README)
+- Classi CSS: quelle del sito cominciano con `si-`, quelle della base dei laboratori con `lb-`. Testi in `rem`, mai sotto 13 px (`tests/aspetto_test.js` controlla `css/app.css` e il contrasto dei colori).
+- Un laboratorio per pagina (`#m/<materia>/<blocco>/vis/<strumento>[/<dati>]`): `montaLab` monta solo il modulo che contiene lo strumento, in `#atlas<i>`, e passa `opts.dati`. Non riscrivere `el.className` da fuori: tanti laboratori ci mettono la loro classe.
+- In un laboratorio nuovo: `<label>` o `aria-label` per ogni campo (`--nomi` elenca quelli senza), `role="img"` e `aria-label` sui disegni con dentro quello che si vede, comandi del disegno anche da tastiera con `tabindex="0"` e `data-tasti="frecce = gira · 0 = vista iniziale"`, esiti in `.fbk`/`.fb`/`[data-annuncia]` (li legge `ACCESSO`; da codice `SITO.annuncia(testo)`), niente informazione data solo dal colore, animazioni ferme all'inizio se `ASPETTO.fermo()`.
+- `js/core/accesso.js` riempie i vuoti (nomi, zone che scorrono, selezione che resta al suo posto quando un pannello si riscrive): è una rete di sicurezza, non un motivo per non mettere le etichette.
+- Prima di pubblicare: `node strumenti/interfaccia.js` e `node strumenti/accessibilita.js --pagine '<materia>/b<N>/vis' --usa` (anche con `--tel`); tutto il sito in un minuto circa senza `--pagine`.
+
 ## Calendario → pagina Oggi
 - `dati/calendario.js` è generato da solo dal workflow GitHub Actions `.github/workflows/calendario.yml` (3 volte al giorno, prima alle 6:30/7:30 italiane): scarica il calendario dall'indirizzo segreto iCal (secret `CALENDARIO_ICAL`, mai nel repo né nei log), lancia `node strumenti/calendario.js <oggi> calendario.ics`, fa i test e committa su main solo se gli impegni cambiano. Nessuna sessione di Claude deve aggiornarlo: non modificarlo a mano. Lettore iCal in `strumenti/ics.js` (test `tests/ics_test.js`).
 - Repo pubblico: passano solo gli eventi con titolo di studio (`TEORIA`, `ESERCIZI`, `RIPASSI`, `RECUPERO ATTIVO`, `REVISIONE`, `FISICA`, `ALGEBRA`, ...), solo fascia del giorno (niente orari), primo paragrafo del testo senza frasi con parole private (`PRIVATO` in strumenti/calendario.js). Il JSON grezzo del calendario non va mai committato.

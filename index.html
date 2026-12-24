@@ -2,19 +2,31 @@
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Studio · Ingegneria Meccanica</title>
+<meta name="theme-color" content="#0f1424">
+<script src="js/core/aspetto.js"></script>
 <link rel="stylesheet" href="css/app.css">
 </head><body>
-<header><div class="top"><h1>Studio <span>· Ingegneria Meccanica</span></h1><div id="cd"></div>
-<form id="cerca" role="search" onsubmit="App.cerca(event)"><input type="search" id="q" placeholder="Cerca: Q2.15, ibridazione…" aria-label="Cerca nel sito" autocomplete="off" oninput="App.cerca(event)"></form></div>
-<nav id="nav" aria-label="Sezioni del sito"></nav></header>
-<main id="main"></main>
-<nav id="bnav" aria-label="Sezioni del sito"></nav>
+<a class="si-salta" href="#main" onclick="App.salta(event)">Vai al contenuto</a>
+<header id="testata"><div class="si-barra">
+<a class="si-logo" href="#oggi">Studio</a>
+<nav id="nav" aria-label="Sezioni del sito"></nav>
+<a id="si-timer" href="#timer" hidden></a>
+<form id="cerca" role="search" onsubmit="App.cerca(event)"><input type="search" id="q" placeholder="Cerca" aria-label="Cerca nel sito" role="combobox" aria-expanded="false" aria-controls="q-lista" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><div id="q-lista" role="listbox" aria-label="Suggerimenti" hidden></div></form>
+<button type="button" id="si-aa" aria-expanded="false" aria-controls="si-aspetto" aria-label="Aa: grandezza del testo, contrasto, tasti">Aa</button>
+<div id="si-aspetto" role="group" aria-label="Aspetto del sito" hidden></div></div>
+<div id="cd"></div></header>
+<main id="main" tabindex="-1"></main>
+<nav id="bnav" aria-label="Sezioni principali"></nav>
+<div id="annuncio" class="si-voce" role="status" aria-live="polite"></div>
+<div id="si-avviso" role="alert"></div>
+<noscript><p style="padding:20px">Per usare il sito serve JavaScript attivo nel browser.</p></noscript>
 <!-- motore -->
 <script src="js/core/registro.js"></script><script src="js/core/testo.js"></script>
 <script src="js/core/ripasso.js"></script>
 <script src="js/core/punti.js"></script>
 <script src="js/core/rapido.js"></script>
 <script src="js/core/cerca.js"></script>
+<script src="js/core/accesso.js"></script>
 <!-- base comune dei laboratori: scene, grafici, oggetti, particelle -->
 <script src="js/lab/lab.js"></script><script src="js/lab/grafico.js"></script><script src="js/lab/oggetti.js"></script><script src="js/lab/particelle.js"></script>
 <!-- contenuti: per ogni materia prima materia.js, poi i blocchi e i loro strumenti -->
@@ -104,5 +116,6 @@
 <script src="materie/analisi/b10/formule.js"></script>
 <script src="js/formulario.js"></script>
 <!-- interfaccia (per ultima) -->
+<script src="js/testata.js"></script><script src="js/tastiera.js"></script>
 <script src="js/app.js"></script>
 </body></html>
