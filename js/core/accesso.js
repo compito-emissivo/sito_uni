@@ -112,8 +112,8 @@ function nominaCampo(e) {
  e.siNome = t; e.setAttribute('aria-label', t);
 }
 function nominaPulsante(e) {
+ var tx = testoDi(e).trim(), t = ''; if (tx.length > 3 && !e.siNome) return;              // quasi tutti: il nome è il testo
  if (haNome(e) && e.getAttribute('aria-label') !== e.siNome) return;
- var tx = testoDi(e).trim(), t = '';
  if (!tx) {                                                // casella vuota da riempire: la sua posizione nel gruppo
   if (e.querySelector('img[alt],svg[aria-label],title')) return;
   var F = Array.prototype.filter.call(e.parentElement.children, function (y) { return y.nodeName === e.nodeName; }); t = e.title || 'Casella ' + (F.indexOf(e) + 1) + ' di ' + F.length + ', vuota';
@@ -234,8 +234,8 @@ D.addEventListener('DOMContentLoaded', function () {
  new g.MutationObserver(function (M) {
   M.forEach(function (m) {
    var t = m.target.nodeType === 3 ? m.target.parentElement : m.target, x = t && m.type !== 'attributes' && t.closest(ESITI); if (x) CAMBIATI.push(x);
-   // i pezzi nuovi hanno subito un nome (diversi laboratori riscrivono i comandi a ogni fotogramma); il resto con calma
-   Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1 && n.isConnected) A.sistema(n, true); });
+   // i pezzi nuovi di un laboratorio hanno subito un nome (diversi riscrivono i comandi a ogni fotogramma); il resto con calma
+   if (m.addedNodes.length && t.closest('[id^=atlas]')) Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1 && n.nodeName !== 'X-MAT' && n.isConnected) A.sistema(n, true); });
   });
   if (!TA) TA = setTimeout(function () { TA = 0; leggiEsiti(); }, 150);
   if (!TN) TN = setTimeout(function () { TN = 0; A.sistema(main); }, 80);

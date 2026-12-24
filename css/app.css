@@ -62,9 +62,9 @@ button,a,input,select,summary{touch-action:manipulation;-webkit-tap-highlight-co
  main{padding:10px}
  .card{padding:12px;border-radius:12px;margin-bottom:10px}
  .grid2{grid-template-columns:1fr}
- .pill{padding:9px 14px;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+ .pill{padding:9px 14px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
  main .pill{white-space:normal;max-width:100%}
- .b{min-height:40px;padding:8px 12px;font-size:.9375rem}
+ .b{min-height:44px;padding:8px 12px;font-size:.9375rem}
  .opt{min-height:46px;padding:10px 12px}
  .lab{min-width:100%}
  summary{padding:2px 0}
