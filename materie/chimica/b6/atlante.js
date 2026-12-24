@@ -115,24 +115,22 @@ var TOOLS = [
  { id: 'kps', title: 'Solubilità e Kps', desc: 'Sciogli un sale, mescola due soluzioni, separa due ioni: Q contro Kps con il solido che si forma davvero.', units: ['d19-2', 'd19-1', 'd19-3'], m: function (el, rep, dati) { g.B6LAB.kps.mount(el, rep, dati); } },
  { id: 'pila', title: 'Costruisci una pila (Nernst e scarica)', desc: 'Due semicelle, ponte salino e voltmetro: chiudi il circuito e guarda elettroni, ioni, masse e fem fino a pila scarica.', units: ['d20-4', 'd20-1', 'd20-2', 'd20-3'], m: function (el, rep, dati) { g.B6LAB.pila.mount(el, rep, dati); } }
 ];
+/* Con opts.tool (una pagina per laboratorio) si apre solo quello; senza, c'è un menu per cambiare strumento. */
 function mount(el, opts) {
  opts = opts || {}; stile(); el.innerHTML = ''; el.classList.add('b6');
- var cont = {}, nav = h('div', { class: 'sub' }), body = h('div', { class: 'card' }), cur = opts.tool && TOOLS.some(function (t) { return t.id === opts.tool; }) ? opts.tool : TOOLS[0].id;
- el.appendChild(h('h2', { text: 'Laboratori del Blocco 6' })); el.appendChild(nav); el.appendChild(body);
- function apri(id) {
-  cur = id; nav.innerHTML = '';
-  TOOLS.forEach(function (t) { nav.appendChild(h('button', { class: 'pill' + (t.id === id ? ' on' : ''), text: t.title, onclick: function () { apri(t.id); } })); });
-  body.innerHTML = ''; var t = TOOLS.filter(function (x) { return x.id === id; })[0];
-  cont[id] = cont[id] || 0;
-  t.m(body, function (ok) { if (typeof opts.onResult === 'function') opts.onResult('atlas-b6-' + id + '-' + (++cont[id]), ok); }, id === opts.tool ? opts.dati : undefined);
+ var cont = {}, uno = TOOLS.filter(function (t) { return t.id === opts.tool; })[0], nav = h('div', { class: 'sub' }), body = h('div');
+ if (!uno) el.appendChild(nav); el.appendChild(body);
+ function apri(t) {
+  if (!uno) { nav.innerHTML = ''; TOOLS.forEach(function (x) { nav.appendChild(h('button', { class: 'pill' + (x === t ? ' on' : ''), text: x.title, onclick: function () { apri(x); } })); }); }
+  body.innerHTML = ''; cont[t.id] = cont[t.id] || 0; t.m(body, function (ok) { if (typeof opts.onResult === 'function') opts.onResult('atlas-b6-' + t.id + '-' + (++cont[t.id]), ok); }, t === uno ? opts.dati : undefined);
  }
- apri(cur);
+ apri(uno || TOOLS[0]);
 }
 
 g.AtlasB6 = {
  version: '2.0',
  stile: stile,
- tools: TOOLS.map(function (t) { return { id: t.id, title: t.title, units: t.units, desc: t.desc }; }),
+ tools: TOOLS.map(function (t) { return { id: t.id, title: t.title, units: t.units, desc: t.desc, largo: true }; }),
  mount: mount,
  _core: { C: C, REAZIONI: REAZIONI, ACIDI: ACIDI, BASI: BASI, SALI: SALI, COPPIE: COPPIE, rxDi: rxDi, espressioneK: espressioneK, disturbo: disturbo, versoDopo: versoDopo, casoPH: casoPH, zonaPH: zonaPH, classeSolubilita: classeSolubilita, semicella: semicella }
 };
