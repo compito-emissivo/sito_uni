@@ -387,7 +387,7 @@ function toolRette(el, opts) {
 }
 
 var TOOLS = [
- { id: 'vettori', title: 'Vettori nello spazio (somma, prodotto scalare, proiezione, prodotto vettoriale)', units: ['d3-1', 'd3-3', 'd3-5', 'd4-1', 'd4-3', 'd4-4'] },
+ { id: 'vettori', title: 'Vettori nello spazio', desc: 'Somma, angolo, proiezione e prodotto vettoriale in 3D: si trascinano le punte e ogni esercizio della scheda si costruisce passo per passo.', largo: true, units: ['d3-1', 'd3-3', 'd3-5', 'd4-1', 'd4-3', 'd4-4'] },
  { id: 'rette', title: 'Rette e piani (posizioni, intersezioni, proiezioni, distanze, angoli)', units: ['d3-2', 'd3-4', 'd4-2', 'd4-3', 'd4-5'] },
  // nascosti: servono a rimettere "da rivedere" l'argomento giusto quando una domanda è sbagliata
  { id: 'vscal', title: 'Prodotto scalare', units: ['d3-3'], nascosto: true },
@@ -401,13 +401,14 @@ var TOOLS = [
  { id: 'rpiano', title: 'Equazioni di rette e piani', units: ['d3-2'], nascosto: true },
  { id: 'rang', title: 'Angolo tra piani', units: ['d4-2'], nascosto: true }
 ];
+var nEsiti = 0;
 g.AtlasAlgB3 = {
  version: '1.0', tools: TOOLS,
  mount: function (el, opts) {
   opts = opts || {}; el.innerHTML = '';
   var a = h('div', {}), b = h('div', { style: 'margin-top:16px' });
   if (opts.tool === 'rette') { el.appendChild(a); toolRette(a, opts); return; }
-  if (opts.tool === 'vettori') { el.appendChild(a); toolVettori(a, opts); return; }
+  if (opts.tool === 'vettori') { el.appendChild(a); g.ALGLAB.vettori.mount(a, function (t, ok) { if (typeof opts.onResult === 'function') opts.onResult('atlas-b3-' + t + '-' + (++nEsiti), ok); }, opts.dati); return; }
   el.appendChild(a); el.appendChild(b); toolVettori(a, opts); toolRette(b, opts);
  },
  _core: { genVettori: genVettori, genRette: genRette, verificaNumero: verificaNumero, verificaVettore: verificaVettore, verificaRadicale: verificaRadicale, verificaPiano: verificaPiano, verificaRettaCart: verificaRettaCart, costruisci: costruisci, relazione: relazione, descrRetta: descrRetta, MODI: MODI }
