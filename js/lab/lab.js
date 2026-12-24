@@ -287,8 +287,14 @@ function scena(o) {
  var cv = h('canvas', { class: 'lb-cv' }), barra = h('div', { class: 'lb-barra' }), el = h('div', { class: 'lb-scena' }, [cv, barra]), x = cv.getContext('2d');
  var S = { el: el, canvas: cv, barra: barra, x: x, W: o.larga[0], H: o.larga[1], k: 1, ox: 0, oy: 0, stretta: false, viva: false, velocita: 1, scelta: null, sopra: null, t: 0, COL: COL, fermata: false };
  var dpr = 1, richiesta = 0, prec = 0, visibile = true, presa = null, tasti = !!(o.maniglie || o.frecce || o.trascina), bPlay = null, bV = null, bDa = null, ultimaDescr = 0, tDescr = null;
- if (tasti) { cv.tabIndex = 0; cv.setAttribute('role', 'application'); cv.setAttribute('data-tasti', o.tasti || (o.maniglie ? 'P sceglie che cosa muovere, frecce per muoverlo (Maiusc = passo grande), Esc per lasciarlo' : 'frecce per girare la figura') + (o.zoom ? ', + e − ingrandiscono, 0 rimette com’era' : '') + (o.animata ? ', spazio avvia o ferma' : '')); } else cv.setAttribute('role', 'img');
- cv.setAttribute('aria-label', o.nome || 'Figura del laboratorio'); if (o.altrove) cv.setAttribute('data-altrove', o.altrove);
+ var TASTI = o.tasti || (o.maniglie ? 'P sceglie che cosa muovere, frecce per muoverlo (Maiusc = passo grande), Esc per lasciarlo' : 'frecce per girare la figura') + (o.zoom ? ', + e − ingrandiscono, 0 rimette com’era' : '') + (o.animata ? ', spazio avvia o ferma' : ''), conTasti = null;
+ /* i tasti si dichiarano solo quando sulla figura c'è qualcosa da muovere: se no è una figura e basta, e ci si arriva coi comandi accanto */
+ function tastiera(si) {
+  if (si === conTasti || !si && D.activeElement === cv) return; conTasti = si;
+  if (si) { cv.tabIndex = 0; cv.setAttribute('role', 'application'); cv.setAttribute('data-tasti', TASTI); if (o.altrove) cv.setAttribute('data-altrove', o.altrove); else cv.removeAttribute('data-altrove'); }
+  else { cv.removeAttribute('tabindex'); cv.removeAttribute('data-tasti'); cv.setAttribute('role', 'img'); if (o.altrove || tasti) cv.setAttribute('data-altrove', o.altrove || 'adesso sulla figura non c’è niente da muovere, si usano i comandi accanto'); }
+ }
+ tastiera(tasti); cv.setAttribute('aria-label', o.nome || 'Figura del laboratorio');
 
  function altezzaMax(w) {
   var pieno = !!el.closest('.lb-pieno'), H = g.innerHeight || 700;
@@ -326,7 +332,7 @@ function scena(o) {
  }
  function pos(e) { var r = cv.getBoundingClientRect(), sc = r.width / (cv.width / dpr); return [((e.clientX - r.left) / sc - S.ox) / S.k, ((e.clientY - r.top) / sc - S.oy) / S.k]; }
  function maniglieDisegna() {
-  if (!o.maniglie) return; var M = manici(), fuoco = D.activeElement === cv;
+  if (!o.maniglie) return; var M = manici(), fuoco = D.activeElement === cv; tastiera(!!(M.length || o.frecce || o.trascina));
   M.forEach(function (m) {
    var on = m.id === S.scelta && fuoco, su = m.id === S.sopra || (presa && presa.m && presa.m.id === m.id);
    if (m.muto && !on && !su) return;
@@ -373,13 +379,14 @@ function scena(o) {
  S.dim = function (d) { return Math.max((d || 14) * S.car, 12 / S.k); };
  function fonte(d, p) { return (p || 400) + ' ' + d + 'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'; }
  S.largo = function (t, a) { a = a || {}; var d = S.dim(a.d), w = 0; pezzi(t).forEach(function (q) { x.font = fonte(q.l ? d * 0.72 : d, a.p); w += x.measureText(q.t).width; }); return w; };
- /* a = {d: grandezza, p: peso, c: colore, a: 'left'|'center'|'right', b: 'middle' per centrarlo in altezza, f: fondo, alfa} */
+ /* a = {d: grandezza, p: peso, c: colore, a: 'left'|'center'|'right', b: 'middle' per centrarlo in altezza, f: fondo, o: contorno (per leggerlo su qualunque colore), alfa} */
  S.scrivi = function (t, px, py, a) {
   a = a || {}; var d = S.dim(a.d), w = S.largo(t, a), X = a.a === 'center' ? px - w / 2 : a.a === 'right' ? px - w : px, Y = a.b === 'middle' ? py + d * 0.35 : py;
   x.save(); if (a.alfa !== undefined) x.globalAlpha *= a.alfa;
   if (a.f) { x.fillStyle = a.f; S.tondo(X - 6, Y - d * 0.95, w + 12, d * 1.35, 5); x.fill(); if (a.bordo) { x.strokeStyle = a.bordo; x.lineWidth = 1; x.stroke(); } }
   x.fillStyle = a.c || COL.tx; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
-  pezzi(t).forEach(function (q) { x.font = fonte(q.l ? d * 0.72 : d, a.p); x.fillText(q.t, X, Y + (q.l < 0 ? d * 0.22 : q.l > 0 ? -d * 0.38 : 0)); X += x.measureText(q.t).width; });
+  if (a.o) { x.strokeStyle = a.o; x.lineWidth = d * 0.26; x.lineJoin = 'round'; }
+  pezzi(t).forEach(function (q) { var y = Y + (q.l < 0 ? d * 0.22 : q.l > 0 ? -d * 0.38 : 0); x.font = fonte(q.l ? d * 0.72 : d, a.p); if (a.o) x.strokeText(q.t, X, y); x.fillText(q.t, X, y); X += x.measureText(q.t).width; });
   x.restore(); return w;
  };
  /* testo che va a capo da solo entro la larghezza w (una riga ogni d·1,3); restituisce quante righe ha scritto */

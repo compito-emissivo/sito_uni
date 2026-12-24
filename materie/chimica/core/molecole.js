@@ -48,7 +48,7 @@ function disegna(S, f, x, y, ang, r) {
 }
 function ione(S, simbolo, carica, x, y, r, col) {
  var c = col || (EL[simbolo] ? EL[simbolo][0] : '#9fb4ff'), p = g.Lab.ogg.parti(c), lum = (0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2]); g.Lab.ogg.sfera(S.x, x, y, r, c); S.x.strokeStyle = 'rgba(6,10,24,.5)'; S.x.lineWidth = 1; S.x.beginPath(); S.x.arc(x, y, r, 0, 7); S.x.stroke();
- if (r * S.k >= 8.5) S.scrivi(simbolo + (carica ? '^{' + carica + '}' : ''), x, y, { a: 'center', b: 'middle', d: Math.min(r * 0.82, 14), p: 700, c: lum > 118 ? '#0a1024' : '#fff' });
+ if (r * S.k >= 8.5) S.scrivi(simbolo + (carica ? '^{' + carica + '}' : ''), x, y, { a: 'center', b: 'middle', d: Math.min(r * 0.82, 14), p: 700, c: lum > 124 ? '#0a1024' : '#fff', o: lum > 124 ? null : 'rgba(8,14,34,.85)' });
 }
 /* mucchietto di n granelli dentro la larghezza w, base in y: cresce come un cono finché tocca le pareti, poi sale. L'ordine dei posti è fisso, così togliendone uno sparisce solo l'ultimo */
 var POSTI = {};
