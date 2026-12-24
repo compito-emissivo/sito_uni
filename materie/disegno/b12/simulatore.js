@@ -103,7 +103,7 @@ function toolTipo(tipo) { return function (el, opts) {
 
 var TIPI = ['complessivo', 'particolare', 'geometria', 'iso', 'sezione', 'assonometria'];
 var TOOLS = [{ id: 'sim', title: 'Simulazione del parziale', units: [] }].concat(TIPI.map(function (t) { return { id: t, title: 'Allenamento: ' + (t === 'iso' ? 'accoppiamento ISO' : M.NOMI[t].charAt(0).toLowerCase() + M.NOMI[t].slice(1)), units: [M.UNIT[t]] }; }));
-g.AtlasDisB12 = { version: '1.0', tools: TOOLS, mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (TIPI.indexOf(opts.tool) >= 0 ? toolTipo(opts.tool) : toolSim)(a, opts); },
+g.AtlasDisB12 = { version: '1.0', tools: TOOLS, mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (TIPI.indexOf(opts.tool) >= 0 ? toolTipo(opts.tool) : toolSim)(a, opts); g.DisBanco.sistema(a); },
  _core: { TOOLS: TOOLS, tempo: tempo, vera: vera, conta: conta, riuscito: riuscito, DUR: DUR, BLOCCHI: BLOCCHI, GVERA: GVERA } };
 if (typeof module !== 'undefined') module.exports = g.AtlasDisB12;
 })(typeof window !== 'undefined' ? window : globalThis);

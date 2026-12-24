@@ -201,7 +201,7 @@ function stampaProva(e) {
   '</section><section><h1>Soluzione – ' + nome + '</h1>' + svolgi(e.D, e.f, e.a).split('\n').map(function (x) { return '<p>' + U.esc(x).replace(/([GI])_(min|max)/g, '$1<sub>$2</sub>') + '</p>'; }).join('') + svg(zone(e.D, c.F, c.A, { quote: true })) + '</section></body></html>'); win.document.close(); return true;
 }
 function toolProva(el, opts) {
- stile(); var st = { n: 0, punti: { ok: 0, tot: 0 }, tab: false }, fo = h('div', { class: 'carta', style: 'touch-action:none', 'data-altrove': 'scrivi gli scostamenti nelle caselle: il disegno li segue' }), sx = h('div', {}), dx = h('div', {}), presa = null, inp = {};
+ stile(); var st = { n: 0, punti: { ok: 0, tot: 0 }, tab: false }, fo = h('div', { class: 'carta', 'data-lente': 'mano', style: 'touch-action:none', 'data-altrove': 'scrivi gli scostamenti nelle caselle: il disegno li segue' }), sx = h('div', {}), dx = h('div', {}), presa = null, inp = {};
  el.appendChild(h('div', { class: 'fis dis' }, [h('div', { class: 'grid' }, [h('div', { class: 'pan' }, [sx, fo, h('div', { class: 'nt', text: 'Trascina i cerchietti per spostare i bordi delle zone (1 µm alla volta), oppure scrivi gli scostamenti a destra: disegno e numeri vanno insieme.' })]), h('div', { class: 'pan' }, [dx])])]));
  function nuova() { var q = caso(function (c, D, s) { return s[1].indexOf('js') < 0; }); q.R = campoFisso(q.c); st.e = q; st.r = { ES: '', EI: '', es: '', ei: '', tipo: null, sis: null, v1: '', v2: '' }; st.esito = null; upd(); }
  function val(k, d) { var v = N.numero(st.r[k]); return v === null ? d : Math.max(-st.e.R, Math.min(st.e.R, v)); }
@@ -404,7 +404,7 @@ var TOOLS = [
 var FN = { prova: toolProva, vivo: toolVivo, posizioni: toolPosizioni, tabelle: toolTabelle, sigla: toolSigla, progetto: toolProgetto, lotto: toolLotto, calibro: toolCalibro };
 g.AtlasDisB13 = {
  version: '1.0', tools: TOOLS,
- mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolProva)(a, opts); },
+ mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolProva)(a, opts); g.DisBanco.sistema(a); },
  _core: { passiClasse: passiClasse, passiCond: passiCond, svolgi: svolgi, zone: zone, scalaZone: scalaZone, sezione: sezione, caso: caso, genVivo: genVivo, genPos: genPos, genClasse: genClasse, genSigla: genSigla, genProgetto: genProgetto, soluzioni: soluzioni, buona: buona, probInterf: probInterf, estrai: estrai, reale: reale, genLotto: genLotto, verdetto: verdetto, calibro: calibro, entra: entra, genCalibro: genCalibro, correggiProva: correggiProva, chiavi: chiavi, cellaF: cellaF, campoFisso: campoFisso, RACC: RACC, DIAM: DIAM, CON: CON, LETT: LETT, DOVE: DOVE, TOOLS: TOOLS }
 };
 if (typeof module !== 'undefined') module.exports = g.AtlasDisB13;

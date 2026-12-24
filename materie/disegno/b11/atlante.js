@@ -62,7 +62,7 @@ function partenze(I, rnd) { // spostamenti iniziali, multipli di 2,5 mm, lontani
  var o = {}, B = D.box(I), n = I.pezzi.length - 1, k = 0; I.pezzi.forEach(function (p) { if (p.id === I.base) { o[p.id] = [0, 0]; return; } var b = D.solidi(I, p).reduce(function (a, s) { return [Math.min(a[0], s.box[0][0]), Math.min(a[1], s.box[0][2]), Math.max(a[2], s.box[1][0]), Math.max(a[3], s.box[1][2])]; }, [1e9, 1e9, -1e9, -1e9]); var t = (k++ + 0.5) / n, x = B[0] + (B[2] - B[0]) * t, su = k % 2; o[p.id] = [2.5 * Math.round((x - (b[0] + b[2]) / 2) / 2.5), 2.5 * Math.round((su ? B[3] + 12 - b[1] : B[1] - 12 - b[3]) / 2.5) + 2.5 * Math.round((rnd || Math.random)() * 2)]; }); return o;
 }
 function toolComponi(el, opts) {
- T.stile(); var st = U.nuovoStato(), esito = esitoDi('componi', st, opts), I, pos, sel, fatto, primo, fo = h('div', { class: 'carta', 'data-altrove': 'scegli il pezzo con i pulsanti accanto, poi le frecce lo spostano di 2,5 mm alla volta' }), q = h('div', {}), svg = null, gr = {}, B = null;
+ T.stile(); var st = U.nuovoStato(), esito = esitoDi('componi', st, opts), I, pos, sel, fatto, primo, fo = h('div', { class: 'carta', 'data-lente': 'mano', 'data-altrove': 'scegli il pezzo con i pulsanti accanto, poi le frecce lo spostano di 2,5 mm alla volta' }), q = h('div', {}), svg = null, gr = {}, B = null;
  el.appendChild(griglia([h('h3', { text: 'Componi la sezione del gruppo' }), fo, h('div', { class: 'nt', text: 'Trascina ogni pezzo al suo posto. Il pezzo scelto si sposta anche con le frecce della tastiera (2,5 mm alla volta).' })], [h('div', { class: 'riga' }, [h('label', { text: 'Gruppo', style: 'min-width:0' }), selInsieme('puleggia', metti)]), q]));
  function metti(id) {
   I = D.trova(id); pos = partenze(I); sel = null; fatto = null; primo = true; B = D.box(I); I.pezzi.forEach(function (p) { D.solidi(I, p).forEach(function (s) { var d = pos[p.id]; B = [Math.min(B[0], s.box[0][0] + d[0]), Math.min(B[1], s.box[0][2] + d[1]), Math.max(B[2], s.box[1][0] + d[0]), Math.max(B[3], s.box[1][2] + d[1])]; }); }); foglio(); upd();
@@ -205,7 +205,7 @@ var TOOLS = [
 ];
 var FN = { montaggio: toolMontaggio, componi: toolComponi, errore: toolErrore, distinta: toolDistinta, particolare: toolParticolare, catene: toolCatene };
 g.AtlasDisB11 = { version: '1.0', tools: TOOLS,
- mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolMontaggio)(a, opts); },
+ mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolMontaggio)(a, opts); g.DisBanco.sistema(a); },
  _core: { TOOLS: TOOLS, scena: scena, partenze: partenze, genErrore: genErrore, CATENE: CATENE, cammini: cammini, misura: misura, valore: valore, schizzo: schizzo, disegno: disegno, palline: palline } };
 if (typeof module !== 'undefined') module.exports = g.AtlasDisB11;
 })(typeof window !== 'undefined' ? window : globalThis);

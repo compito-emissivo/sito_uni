@@ -264,7 +264,7 @@ var TOOLS = [
 var FN = { tornio: toolTornio, tecno: toolTecno, funz: toolFunz, fresa: toolFresa, quale: toolQuale };
 g.AtlasDisB8 = {
  version: '1.0', tools: TOOLS,
- mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolTornio)(a, opts); },
+ mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolTornio)(a, opts); g.DisBanco.sistema(a); },
  _core: { genPezzo: genPezzo, impedimento: impedimento, ordini: ordini, profilo: profilo, volume: volume, quoteCiclo: quoteCiclo, figTornio: figTornio, genAlbero: genAlbero, schemaQ: schemaQ, lavori: lavori, leggi: leggi, calcoli: calcoli, genTecno: genTecno, uscita: uscita, vertice: vertice, genFresa: genFresa, figFresa: figFresa, genFunz: genFunz, funzionale: funzionale, correggiFunz: correggiFunz, figFunz: figFunz, FAM: FAM, RA: RA, PROD: PROD, STRU: STRU, genQuale: genQuale, figRa: figRa, SCH: SCH }
 };
 if (typeof module !== 'undefined') module.exports = g.AtlasDisB8;

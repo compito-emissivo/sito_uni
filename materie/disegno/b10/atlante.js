@@ -209,7 +209,7 @@ var TOOLS = [
  { id: 'rrm', title: 'Carico di rottura', units: ['d8-7'], nascosto: true }, { id: 'rre', title: 'Carico di snervamento', units: ['d8-7'], nascosto: true }, { id: 'rcar', title: 'Forza allo snervamento', units: ['d8-7'], nascosto: true }
 ];
 var FN = { collega: toolCollega, progetta: toolProgetta, errori: toolErrori, montaggio: toolMontaggio, sicura: toolSicura, resistenza: toolResistenza };
-g.AtlasDisB10 = { version: '1.0', tools: TOOLS, mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolCollega)(a, opts); },
+g.AtlasDisB10 = { version: '1.0', tools: TOOLS, mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolCollega)(a, opts); g.DisBanco.sistema(a); },
  _core: { caso: caso, staccata: staccata, TIPI: TIPI, genProgetta: genProgetta, ERRORI: ERRORI, sbaglia: sbaglia, genErrore: genErrore, FASI: FASI, stato: stato, scena: scena, DISP: DISP, METODO: METODO, figDisp: figDisp, genSicura: genSicura, CLASSI: CLASSI, classe: classe, sezioneR: sezioneR, genResistenza: genResistenza, TOOLS: TOOLS } };
 if (typeof module !== 'undefined') module.exports = g.AtlasDisB10;
 })(typeof window !== 'undefined' ? window : globalThis);

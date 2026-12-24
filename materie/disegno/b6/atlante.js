@@ -195,7 +195,7 @@ var TOOLS = [
 var FN = { tavolo: toolTavolo, piano: toolPiano, giusta: toolGiusta, insieme: toolInsieme, prova: toolProva };
 g.AtlasDisB6 = {
  version: '1.0', tools: TOOLS,
- mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolTavolo)(a, opts); },
+ mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolTavolo)(a, opts); g.DisBanco.sistema(a); },
  _core: { conPiano: conPiano, firma: firma, genPiano: genPiano, sagoma: sagoma, area: area, genGiusta: genGiusta, PERCHE: PERCHE, INSIEMI: INSIEMI, contatti: contatti, correggiInsieme: correggiInsieme, VERA: VERA, perno: perno, varPerno: varPerno, domandePerno: domandePerno, TOOLS: TOOLS }
 };
 if (typeof module !== 'undefined') module.exports = g.AtlasDisB6;

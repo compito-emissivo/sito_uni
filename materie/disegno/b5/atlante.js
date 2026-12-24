@@ -221,7 +221,7 @@ var FN = { tavolo: toolTavolo, riconosci: toolRiconosci, disponi: toolDisponi, e
 g.AtlasDisB5 = {
  version: '1.0', tools: TOOLS,
  mount: function (el, opts) { // senza strumento scelto si apre il tavolo: uno alla volta, perché i disegni sono grandi
-  opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolTavolo)(a, opts);
+  opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolTavolo)(a, opts); g.DisBanco.sistema(a);
  },
  _core: { normale: normale, specchio: specchio, uguali: uguali, scambia: scambia, genRiconosci: genRiconosci, senzaCurve: senzaCurve, guasta: guasta, genFoglio: genFoglio, scalaMax: scalaMax, ingombro: ingombro, entra: entra, zona: zona, FORMATI: FORMATI, SCALE: SCALE, GRUPPI: GRUPPI, TIPI: TIPI, correggiLinee: correggiLinee, TOOLS: TOOLS }
 };

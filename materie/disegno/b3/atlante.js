@@ -268,7 +268,7 @@ var TOOLS = [
 var FN = { passo: toolPasso, curva: toolCurva, nascosto: toolNascosto, cilindri: toolCilindri, numeri: toolNumeri, tavole: toolTavole };
 g.AtlasDisB3 = {
  version: '1.0', tools: TOOLS,
- mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolPasso)(a, opts); },
+ mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolPasso)(a, opts); g.DisBanco.sistema(a); },
  _core: { perTavolo: perTavolo, parti: parti, iniziale: iniziale, combacia: combacia, proposte: proposte, elementi: elementi, gruppi: gruppi, misti: misti, curveCil: curveCil, freccia: freccia, semplice: semplice, SEMPL: SEMPL, genCil: genCil, puntoPiano: puntoPiano, sferaMin: sferaMin, matitaMax: matitaMax, genNum: genNum, TAVOLE: TAVOLE, consegna: consegna, foglioTav: foglioTav }
 };
 if (typeof module !== 'undefined') module.exports = g.AtlasDisB3;

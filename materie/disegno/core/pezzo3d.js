@@ -8,8 +8,9 @@
  *         barra: false nessun pulsante (figure ferme o molto piccole)
  *         sopra(x, T)  disegna altro sopra il pezzo: x = contesto 2D in px, T(punto dello spazio) → [px, py]
  *         onGira(st)   dopo ogni figura
- *         maniglie()   → [{ n: nome, X: punto, piano: [u, v] | retta: d (direzioni di scorrimento), vai(X), passo: 5, col }] punti da trascinare anche
- *                      in 3D; vai riceve il punto cercato e lo aggiusta (griglia, limiti). Da tastiera: P sceglie, le frecce spostano
+ *         maniglie()   → [{ n: nome, X: punto, piano: [u, v] | retta: d (direzioni di scorrimento), vai(X), passo: 5, col, tenue }] punti da trascinare
+ *                      anche in 3D; vai riceve il punto cercato e lo aggiusta (griglia, limiti); tenue = anello solo quando ci si passa sopra.
+ *                      Da tastiera: P sceglie, le frecce spostano
  *         scena        { punti(st), disegna(x, T, st, W, H) } figura a linee al posto del pezzo (gira(canvas, null, ...)): si inquadra sempre tutta
  *         occhio(st)   → [az, el] sguardo diverso da quello dell'utente (es. mentre i piani si aprono); limiti: { az: [a, b], el: [a, b] } }
  *  foto(solido, { az, el, w, h, frecce }) → immagine su carta bianca, per la stampa
@@ -23,6 +24,7 @@ var GIRI = { A: [0, 0], B: [0, PI / 2], C: [PI / 2, 0], D: [-PI / 2, 0], E: [0, 
 var CSS = 'svg .dis-nm{font-size:calc(var(--px,.27)*13px)}.d3{position:relative;min-width:0}.d3 canvas{touch-action:none;outline-offset:-3px;border-radius:10px}.d3-b{position:absolute;right:6px;bottom:6px;display:flex;gap:4px;align-items:center}.d3-b.vi{right:auto;left:6px}' +
  '.d3-b button{min-width:34px;min-height:34px;padding:0 6px;margin:0;border:1px solid var(--bd2,#3a4775);border-radius:9px;background:rgba(18,26,51,.86);color:var(--tx,#e8ecf8);font:600 15px/1 system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}' +
  '.d3-b button:hover{background:#2b3970}.d3-b button[aria-pressed=true]{background:#3355dd;border-color:#8fb0ff;color:#fff}.d3-b button:disabled{opacity:.45;cursor:default}.d3-b svg{width:18px;height:18px;display:block}' +
+ '.carta.dis-fer svg{touch-action:pan-y!important}.carta.dis-zz svg{touch-action:none!important}' +
  '@media(pointer:coarse){.d3-b button{min-width:44px;min-height:44px}}@media(max-width:700px){.d3 canvas{max-height:46vh}}@media print{.d3-b{display:none}}'; // sul telefono resta sempre un po' di pagina attorno, per scorrere
 var ICO = {
  cubo: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6 9 2.5 15.5 6v6L9 15.5 2.5 12zM2.5 6 9 9.5 15.5 6M9 9.5v6"/><path d="M9 2.5v6M2.5 12 9 8.5l6.5 3.5" stroke-dasharray="1.8 1.8" stroke-width="1.1"/></svg>',
@@ -141,7 +143,7 @@ function gira(cv, sol, opz) {
  function vicina(p, dito) { var m = dito ? 26 : 14, k = -1; if (TT) man().forEach(function (a, i) { var q = TT(a.X), d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < m) { m = d; k = i; } }); return k; }
  function nomeDi(i) { var a = man()[i]; return a ? a.n : null; }
  function anelli(x) {
-  man().forEach(function (a) { var q = TT(a.X), v = a.n === st.man || a.n === st.su; x.beginPath(); x.arc(q[0], q[1], v ? 11 : 9, 0, 2 * PI); x.lineWidth = v ? 2.6 : 1.3; x.strokeStyle = v ? '#fff' : a.col || 'rgba(255,255,255,.7)'; x.setLineDash(v ? [] : [3, 3]); x.stroke(); x.setLineDash([]); });
+  man().forEach(function (a) { var q = TT(a.X), v = a.n === st.man || a.n === st.su; if (a.tenue && !v) return; x.beginPath(); x.arc(q[0], q[1], v ? 11 : 9, 0, 2 * PI); x.lineWidth = v ? 2.6 : 1.3; x.strokeStyle = v ? '#fff' : a.col || 'rgba(255,255,255,.7)'; x.setLineDash(v ? [] : [3, 3]); x.stroke(); x.setLineDash([]); });
  }
  /* punto dello spazio che finisce in s (px) scorrendo nel piano [u, v] o lungo la retta d della maniglia; di taglio si muove solo lungo la direzione che si vede */
  function cerca(a, s) {

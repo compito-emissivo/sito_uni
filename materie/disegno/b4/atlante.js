@@ -360,7 +360,7 @@ var TOOLS = [
 var FN = { disegna: toolDisegna, riconosci: toolRiconosci, assi: toolAssi, ovale: toolOvale, tavole: toolTavole };
 g.AtlasDisB4 = {
  version: '1.0', tools: TOOLS,
- mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolDisegna)(a, opts); },
+ mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolDisegna)(a, opts); g.DisBanco.sistema(a); },
  _core: { puntoEl: puntoEl, contorno: contorno, tagliano: tagliano, cassa: cassa, forti: forti, aggancia: aggancia, lungo: lungo, accorcia: accorcia, attesa: attesa, confronta: confronta, commenti: commenti, daMettere: daMettere, cerchi: cerchi, adatto: adatto, ELENCO: ELENCO, delLivello: delLivello, firma: firma, varianti: varianti, genRic: genRic, SIS: SIS, misura: misura, terne: terne, classe: classe, daAngoli: daAngoli, genAssi: genAssi, FACCE: FACCE, ruota: ruota, passiOvale: passiOvale, scarto: scarto, genOvale: genOvale, TAVOLE: TAVOLE, pezzoTav: pezzoTav, consegna: consegna, numeriTav: numeriTav }
 };
 if (typeof module !== 'undefined') module.exports = g.AtlasDisB4;

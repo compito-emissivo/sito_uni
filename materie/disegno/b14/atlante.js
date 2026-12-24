@@ -142,7 +142,7 @@ function toolErrore(el, opts) {
 
 var TOOLS = [{ id: 'scegli', title: 'Scegli linguetta e cave', units: ['d14-3', 'd14-2'] }, { id: 'vista', title: 'Riconosci la cava', units: ['d14-4', 'd14-2'] }, { id: 'confronta', title: 'Linguetta o chiavetta?', units: ['d14-1', 'd14-5'] }, { id: 'errore', title: 'Caccia all\'errore nel collegamento', units: ['d14-4', 'd14-1'] }];
 var FN = { scegli: toolScegli, vista: toolVista, confronta: toolConfronta, errore: toolErrore };
-g.AtlasDisB14 = { version: '1.0', tools: TOOLS, mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolScegli)(a, opts); },
+g.AtlasDisB14 = { version: '1.0', tools: TOOLS, mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolScegli)(a, opts); g.DisBanco.sistema(a); },
  _core: { genScegli: genScegli, sigla: sigla, gruppoDi: gruppoDi, figScegli: figScegli, CAVE: CAVE, figCava: figCava, parCava: parCava, MOZ: MOZ, figMozzo: figMozzo, genVista: genVista, TIPI: TIPI, COP: COP, figTipo: figTipo, genConfronta: genConfronta, ERR: ERR, BASE: BASE, figErrore: figErrore, genErrore: genErrore, disegno: disegno } };
 if (typeof module !== 'undefined') module.exports = g.AtlasDisB14;
 })(typeof window !== 'undefined' ? window : globalThis);
