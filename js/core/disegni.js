@@ -51,7 +51,7 @@ function nuovo(cl) { var d = D.createElement('div'); d.className = cl; d.hidden 
 function scorri(e) { return e.closest('.lb-pieno') || g; }
 /* porta in vista un punto o un rettangolo dello schermo [x0, y0, x1, y1]; la testata fissa copre la parte alta */
 function inVista(e, r) {
- var t = D.getElementById('testata'), su = 12 + (t && !e.closest('.lb-pieno') && getComputedStyle(t).position === 'sticky' ? t.offsetHeight : 0), b = D.getElementById('bnav'), a = D.querySelector('.si-tasti:not([hidden])'), giu = g.innerHeight - 12 - (b ? b.offsetHeight : 0) - (a ? a.offsetHeight + 8 : 0);
+ var t = D.getElementById('testata'), su = 12 + (t && !e.closest('.lb-pieno') && getComputedStyle(t).position === 'sticky' ? t.offsetHeight : 0), a = D.querySelector('.si-tasti:not([hidden])'), giu = g.innerHeight - 12 - (g.TESTATA ? g.TESTATA.sotto() : 0) - (a ? a.offsetHeight + 8 : 0);
  var d = r[1] < su ? r[1] - su : r[3] > giu ? Math.min(r[3] - giu, r[1] - su) : 0; if (d) scorri(e).scrollBy(0, d); return d;
 }
 function manda(e, tipo, c, premuto) {

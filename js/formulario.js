@@ -202,7 +202,6 @@ var CSS = '.fx-f{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",
  '.fx-hid{filter:blur(7px);user-select:none;cursor:pointer}.fx-cost td{padding:4px 8px;border-top:1px solid var(--bd);vertical-align:top}' +
  '.fx-cerca{flex:1;min-width:220px}.fx-calc input.fx-txt{width:min(22em,100%)}.fx-res .fx-s{white-space:pre-wrap}.fx-res .fx-m{display:inline-block;vertical-align:top;white-space:pre;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9375rem;line-height:1.35}' +
  '.fx-fig svg{display:block;width:100%;max-width:340px;height:auto;margin:8px 0;background:var(--bg);border:1px solid var(--bd);border-radius:10px}.fx-in{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Georgia,serif;font-size:1.06em}.fx-der{line-height:1.75}' +
- '.fx-mat{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.fx-mat button{cursor:pointer;min-height:44px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;padding:8px 14px;font-size:1rem}.fx-mat button.on{border-color:var(--ac);background:#1a2a55;font-weight:600}' +
  'details.fx-cart>summary{cursor:pointer;list-style:none}details.fx-cart>summary::-webkit-details-marker{display:none}details.fx-cart>summary h2{display:inline;margin:0}details.fx-cart>summary .fx-fr2{color:var(--mu);margin-right:6px}details.fx-cart[open]>summary{margin-bottom:8px}' +
  '.fx-st{display:flex;justify-content:flex-end;margin:-2px 0 4px}' +
  '@media (max-width:700px){.fx-calc{padding:8px 6px}.fx-calc td{padding:3px 2px}.fx-calc td .pg{display:none}.fx-calc input[type=text]{width:6em}.fx-calc input.fx-txt{width:12em}.fx-calc select{max-width:5.5em}.fx-calc select.fx-opz{max-width:min(12.4em,46vw)}.fx-body{padding-left:8px}}';
@@ -287,12 +286,11 @@ function corpoHTML(F, ctx) {
  h += '<div class="fx-k">Esercizi del sito che la usano (' + (F.voci || []).length + ')</div>' + voceHTML(F, ctx);
  return h + '</div>';
 }
-function testo(F) { return (F.t + ' ' + F.id + ' ' + F.f.replace(/<[^>]+>/g, '') + ' ' + F.cond + ' ' + (F.nota || '')).toLowerCase(); }
-function visibili() {
- var D = FD(); if (!D) return [];
- var q = ST.q.toLowerCase().trim();
- return D.formule.filter(function (F) { return (!ST.b || F.b === ST.b) && (!q || q.split(/\s+/).every(function (p) { return testo(F).indexOf(p) >= 0; })); });
-}
+/* ricerca: senza accenti, v² come "v2", ω anche come "omega"; la formula si trova anche scritta tutta attaccata ("mv2") */
+function piano(s) { return String(s).normalize('NFKD').replace(/[\u0300-\u036f^_{}]/g, '').replace(/[−–]/g, '-').toLowerCase(); }
+function testo(F) { var f = F.f.replace(/<[^>]+>/g, ''); return piano(F.t + ' ' + F.id + ' ' + f + ' ' + F.cond + ' ' + (F.nota || '') + ' ' + f.replace(/\s+/g, '') + ' ' + (g.CERCA ? g.CERCA.greche(f + F.cond + (F.nota || '')) : '')); }
+function trovate(D, q) { var P = piano(q).trim().split(/\s+/).filter(Boolean); return P.length ? D.formule.filter(function (F) { var x = testo(F); return P.every(function (p) { return x.indexOf(p) >= 0; }); }) : D.formule; }
+function visibili() { var D = FD(); return D ? trovate(D, ST.q).filter(function (F) { return !ST.b || F.b === ST.b; }) : []; }
 function voceF(F, ctx) {
  var aperto = !!ST.open[ckey(F)], n = (F.voci || []).filter(function (id) { return ctx.voce(ST.mat, id); }).length;
  var calc = F.eq || F.fn || F.reaz;
@@ -309,8 +307,11 @@ function cartAperta(b, L) {
  return L.some(function (F) { return ST.open[ckey(F)]; });
 }
 function listaHTML(ctx) {
- var D = FD(), V = visibili(), h = '';
- if (!V.length) return '<div class="card mu">Nessuna formula corrisponde alla ricerca.</div>';
+ var D = FD(), V = visibili(), q = ST.q.trim(), h = q && V.length ? '<p class="mu" role="status">' + V.length + (V.length === 1 ? ' formula' : ' formule') + ' per «' + esc(q) + '»</p>' : '';
+ if (!V.length) {
+  var altre = materie().filter(function (m) { return m !== ST.mat; }).map(function (m) { return [m, trovate(g.FORMULARI[m], q).length]; }).filter(function (x) { return x[1]; });
+  return '<div class="card"><p class="mu" role="status">Nessuna formula di ' + esc(nomeMat(ST.mat)) + ' per «' + esc(q) + '».</p><div class="row first">' + altre.map(function (x) { return '<button type="button" class="b" onclick="Formulario.materia(\'' + x[0] + '\',true)">' + esc(nomeMat(x[0])) + ': ' + x[1] + (x[1] === 1 ? ' formula' : ' formule') + '</button>'; }).join('') + '<a class="b" href="#cerca/' + encodeURIComponent(q) + '">Cerca in tutto il sito</a></div></div>';
+ }
  Object.keys(D.blocchi).forEach(function (b) {
   var L = V.filter(function (F) { return F.b === +b; });
   if (!L.length) return;
@@ -357,7 +358,8 @@ function leggiRotta(route) {
 function introHTML(D) {
  var tot = D.formule.length, conCalc = D.formule.filter(function (F) { return F.eq || F.fn || F.reaz; }).length, bl = Object.keys(D.blocchi);
  var rng = bl.length > 1 ? bl[0] + '–' + bl[bl.length - 1] : bl[0];
- return tot + ' formule dei blocchi ' + rng + ', ' + conCalc + ' con calcolatrice. ' + (D.intro || 'Per ognuna: quando vale, errori tipici, pagina degli appunti e gli esercizi del sito che la usano (rispondi lì stesso). Le calcolatrici sono verificate sugli esempi svolti degli appunti.');
+ return '<div class="mu">' + tot + ' formule dei blocchi ' + rng + ', ' + conCalc + ' con calcolatrice.</div><details class="note" data-k="fx-come"><summary class="pg"><span aria-hidden="true">ⓘ</span> Che cosa c’è in ogni scheda</summary><div class="mu">' +
+  (D.intro || 'Per ognuna: quando vale, errori tipici, pagina degli appunti e gli esercizi del sito che la usano (rispondi lì stesso). Le calcolatrici sono verificate sugli esempi svolti degli appunti.') + '</div></details>';
 }
 function nomeMat(m) { var M = g.SITO && g.SITO.byMateria && g.SITO.byMateria[m]; return M ? M.nome : (g.FORMULARI[m].nome || m); }
 var CTX = null;
@@ -369,12 +371,12 @@ function html(route, ctx) {
  if (cart && D.blocchi[cart[1]]) { ST.b = 0; ST.q = ''; ST.cart = {}; ST.cart[ST.mat + '/' + cart[1]] = true; Object.keys(ST.open).forEach(function (k) { delete ST.open[k]; }); }
  else if (apri) { var F = byId(apri); if (F) { ST.open[ckey(F)] = true; ST.b = 0; ST.q = ''; ST.cart[ST.mat + '/' + F.b] = true; } }
  var L = materie();
- var h = '<style>' + CSS + '</style><div class="testa"><h1 class="tit">Formule</h1></div><div class="card">' +
-  (L.length > 1 ? '<div class="fx-mat" role="group" aria-label="Materia">' + L.map(function (m) { var on = m === ST.mat; return '<button aria-pressed="' + on + '" class="' + (on ? 'on' : '') + '" onclick="Formulario.materia(\'' + m + '\')"><span aria-hidden="true">' + (on ? '📂' : '📁') + '</span> ' + esc(nomeMat(m)) + ' <span class="pg">(' + g.FORMULARI[m].formule.length + ')</span></button>'; }).join('') + '</div>' : '') +
-  '<h2 style="margin-top:12px">' + esc(D.titolo) + '</h2><div class="mu">' + introHTML(D) + ' Apri una cartella per vedere le formule del blocco, anche da stampare.</div>' +
+ var h = '<style>' + CSS + '</style><div class="testa"><h1 class="tit">Formule</h1></div>' +
+  (L.length > 1 ? '<div class="si-filtri" role="group" aria-label="Materia">' + L.map(function (m) { var on = m === ST.mat; return '<button type="button" class="pill' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="Formulario.materia(\'' + m + '\')">' + (ctx.nome ? ctx.nome(m) : esc(nomeMat(m))) + ' (' + g.FORMULARI[m].formule.length + ')</button>'; }).join('') + '</div>' : '') +
+  '<div class="card"><h2>' + esc(D.titolo) + '</h2>' + introHTML(D) +
   '<div class="row first" style="margin-top:8px"><input class="fx-cerca" type="search" aria-label="Cerca tra le formule" placeholder="' + esc(D.cerca || 'Cerca (es. Nernst, pH, ΔG, molalità)') + '" value="' + esc(ST.q) + '" oninput="Formulario.cerca(this.value)">' +
   '<label class="pg"><input type="checkbox"' + (ST.nascondi ? ' checked' : '') + ' onchange="Formulario.nascondi(this.checked)"> Ripasso: copri le formule</label><button type="button" class="b" onclick="Formulario.stampa(0)"><span aria-hidden="true">🖨</span> Stampa tutte</button></div></div>';
- if (D.costanti && D.costanti.length) h += '<div class="card"><details data-k="fx-costanti"><summary><h2 style="display:inline">' + esc(D.costantiTitolo || 'Costanti e conversioni') + '</h2></summary><table class="fx-cost">' + D.costanti.map(function (c) { return '<tr><td class="fx-f" style="font-size:1rem;line-height:1.3">' + c[0] + '</td><td><b>' + c[1] + '</b><div class="pg">' + c[2] + ' (appunti ' + c[3] + ')</div></td></tr>'; }).join('') + '</table></details></div>';
+ if (D.costanti && D.costanti.length) h += '<div class="card"><details data-k="fx-costanti"><summary class="si-ap"><h2><span class="si-fr" aria-hidden="true">▸</span> ' + esc(D.costantiTitolo || 'Costanti e conversioni') + '</h2></summary><table class="fx-cost">' + D.costanti.map(function (c) { return '<tr><td class="fx-f" style="font-size:1rem;line-height:1.3">' + c[0] + '</td><td><b>' + c[1] + '</b><div class="pg">' + c[2] + ' (appunti ' + c[3] + ')</div></td></tr>'; }).join('') + '</table></details></div>';
  return h + '<div id="fx-lista">' + listaHTML(ctx) + '</div>';
 }
 function dopo(main, route) {
@@ -409,7 +411,7 @@ g.Formulario = {
  html: html, dopo: dopo, stampa: stampa,
  cerca: function (q) { ST.q = q; ridisegnaLista(); },
  blocco: function (b) { ST.b = b; ridisegnaLista(); },
- materia: function (m) { scegliMat(m); ST.q = ''; ST.b = 0; if (typeof location !== 'undefined' && location.hash !== '#formule/' + m) location.hash = '#formule/' + m; },
+ materia: function (m, tieni) { scegliMat(m); if (!tieni) ST.q = ''; ST.b = 0; if (typeof location !== 'undefined' && location.hash !== '#formule/' + m) location.hash = '#formule/' + m; },
  nascondi: function (on) { ST.nascondi = on; ridisegnaLista(); },
  inp: function (id, k, v) { var F = byId(id); if (!F) return; statoCalc(F).val[k] = v; aggiorna(id); },
  un: function (id, k, u) {

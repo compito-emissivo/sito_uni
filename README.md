@@ -17,6 +17,8 @@ js/core/ripasso.js          RIPASSO: logica del ripasso a intervalli (funzioni p
 js/core/copie.js            COPIE: copie automatiche dei progressi (funzioni pure, testate)
 js/core/cerca.js            CERCA: ricerca in tutto il sito (funzioni pure, testate)
 js/core/domande.js          DOMANDE: testo di una domanda diviso in punti a) b) c) e riga che dice di che cosa parla (funzioni pure, testate)
+js/core/errori.js           ERRORI: registro degli errori legato alle domande sbagliate (funzioni pure, testate)
+js/core/prove.js            PROVE: prove simulate in corso, lette dallo stato dei simulatori (funzioni pure, testate)
 js/core/aspetto.js          ASPETTO: le scelte del pannello Aa
 js/core/accesso.js          ACCESSO: nomi per i lettori di schermo, esiti letti ad alta voce, selezione che resta al suo posto
 js/core/disegni.js          DISEGNI: usare i disegni dei laboratori senza mouse
@@ -53,7 +55,11 @@ La correttezza viene prima di tutto: ogni risposta è calcolata dal codice o ver
 - Pagina Oggi: prima il programma del calendario (se oggi c'è qualcosa), poi i ripassi del giorno divisi per materia, poi le materie in breve; "Mostra i piani completi" (o il pannello Aa) rimette i piani blocco per blocco sempre aperti. Con più di 12 ripassi si apre solo la prima materia, con le 8 voci più vecchie, e "Mostra le altre" fa vedere il resto; "Una alla volta" le passa tutte in Ripasso rapido.
 - Elenchi di domande: sotto il nome c'è una riga che dice di che cosa parla la domanda (`DOMANDE.riga`); aperta, un problema ha un punto per riga e in risalto quello della voce. In Oggi e in Punti deboli una domanda resta al suo posto dopo la risposta, con esito e spiegazione; sparisce solo riaprendo la pagina.
 - Dopo una domanda, "Prossima" (tasto `N`) chiude quella e apre la successiva dell'elenco. In un blocco, "Da fare" e "Da rivedere" tengono solo quelle voci.
-- Timer: pausa, "Riprendi" anche dopo Stop, non si perde ricaricando la pagina; da un'altra scheda del browser il tempo si legge nel titolo.
+- Errori: dopo una risposta sbagliata "Che errore era?" segna il tipo con un tocco (segni, unità, calcoli, concetto...), con una nota se serve; se quella domanda era già stata sbagliata, lo dice dopo la risposta. La pagina Errori conta i tipi più frequenti, fa rifare in Ripasso rapido le domande di un tipo e riporta a ogni domanda (test `tests/errori_test.js`).
+- Formule: la ricerca trova anche senza accenti, con il nome delle lettere greche (`omega`, `delta`) e con le formule scritte di seguito (`mv2`); se non trova niente dice in quale altra materia c'è.
+- Laboratori: in cima quelli del blocco che si sta studiando; in una materia si salta al blocco.
+- Timer: pausa, "Riprendi" anche dopo Stop, non si perde ricaricando la pagina; da un'altra scheda del browser il tempo si legge nel titolo. Sul telefono il tempo sta in una striscia sopra il menu in basso.
+- Prova in corso (`js/core/prove.js`, test `tests/prove_test.js`): cominciata la simulazione di una materia, da ogni altra pagina si vede quanto manca e con un clic ci si torna; in Oggi è la prima scheda; se il tempo finisce mentre si guarda altro, lo dice.
 - Rete che cade: se un file del sito non arriva, la pagina si ricarica da sola una volta, poi dice che cosa manca (controllo in testa a `index.html`; test in `strumenti/interfaccia.js`).
 
 ## Accessibilità

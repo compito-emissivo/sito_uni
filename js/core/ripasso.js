@@ -98,7 +98,7 @@ R.unisci = function (A, B) {
   if (u.s !== a.s || u.stage !== a.stage || u.due !== a.due) agg++;
   S.items[k] = u;
  });
- var ord = function (e) { return { d: e.d, ref: e.ref, tag: e.tag, note: e.note, materia: e.materia }; };
+ var ord = function (e) { var o = { d: e.d, ref: e.ref, tag: e.tag, note: e.note, materia: e.materia }; if (e.k) o.k = e.k; return o; };
  S.errors = somma(S.errors.map(ord), B.errors.map(ord)).sort(perData(function (e) { return e.d; }));
  return { S: S, nuove: nuove, aggiornate: agg };
 };
