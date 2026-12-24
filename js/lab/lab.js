@@ -260,7 +260,8 @@ function sfide(o) {
 }
 
 /* passi del metodo in un elenco numerato: scrive in el le righe (testo semplice, con x^(1/n) e simili già leggibili) */
-function passi(el, righe) { el.innerHTML = '<ol class="lb-passi">' + righe.map(function (r) { return '<li>' + esc(r).replace(/\^\(([^)]+)\)/g, '<sup>$1</sup>') + '</li>'; }).join('') + '</ol>'; }
+function ricco(t) { return esc(t).replace(/\^\(([^)]+)\)/g, '<sup>$1</sup>').replace(/&lt;(\/?)b&gt;/g, '<$1b>'); } // testo semplice, più ^(…) e <b>…</b>
+function passi(el, righe) { el.innerHTML = '<ol class="lb-passi">' + righe.map(function (r) { return '<li>' + ricco(r) + '</li>'; }).join('') + '</ol>'; }
 /* I tre modi, uguali in ogni laboratorio: da passare a banco come onModo. o = {
  *  prepara(modo) riporta tutto allo stato normale, esplora() apre l'esperimento libero, sfide: elenco per Lab.sfide, esito(ok, sotto),
  *  domanda(rnd) → {testo, spiega (testo semplice), sotto (id dello strumento nascosto a cui va l'esito), opzioni + giusta | numero + toll o tollAss + unita + etichetta},
@@ -268,7 +269,7 @@ function passi(el, righe) { el.innerHTML = '<ol class="lb-passi">' + righe.map(f
 function guida(B, o) {
  function nuova() {
   var q = o.domanda(Math.random), p; B.sotto.innerHTML = ''; o.copri(q);
-  p = { testo: q.testo, spiega: esc(q.spiega || '').replace(/\^\(([^)]+)\)/g, '<sup>$1</sup>'), altra: nuova, onEsito: function (ok) { o.esito(ok, q.sotto); }, dopo: function (ok) { o.scopri(q, ok); } };
+  p = { testo: q.testo, spiega: ricco(q.spiega || ''), altra: nuova, onEsito: function (ok) { o.esito(ok, q.sotto); }, dopo: function (ok) { o.scopri(q, ok); } };
   if (q.numero !== undefined) { p.giusta = q.numero; ['toll', 'tollAss', 'unita', 'etichetta', 'scrivi'].forEach(function (k) { p[k] = q[k]; }); B.sotto.appendChild(domandaNumero(p)); } else { p.opzioni = q.opzioni; p.giusta = q.giusta; B.sotto.appendChild(domanda(p)); }
  }
  return function (m) {
@@ -425,6 +426,12 @@ function scena(o) {
  if (o.daCapo) { bDa = pulsante('↺ Da capo', function () { o.daCapo(S); ridisegna(); }); barra.appendChild(bDa); }
  /* laboratori dove solo alcuni esperimenti si muovono: S.animabile(false) toglie ▶, velocità e «da capo» finché non serve */
  S.animabile = function (si) { S.bloccata = !si; [bPlay, bV, bDa].forEach(function (b) { if (b) b.hidden = !si; }); if (!si && S.viva) S.ferma(false); };
+ /* movimento breve dopo un comando (una coppia che scivola, una barra che cresce): fa(f) con f da 0 a 1 in ms millisecondi, anche quando ▶ non c'è. Una nuova ferma quella in corso; con le animazioni ridotte si va subito alla fine */
+ var scivolo = null;
+ S.scivola = function (ms, fa, fine) {
+  if (scivolo) scivolo.via = true; scivolo = null; if (quieto() || !cv.isConnected) { fa(1); ridisegna(); if (fine) fine(); return; }
+  var io = scivolo = { t0: 0 }; g.requestAnimationFrame(function giro(t) { if (io.via || !cv.isConnected) return; io.t0 = io.t0 || t; var f = limita((t - io.t0) / ms, 0, 1); fa(f * f * (3 - 2 * f)); ridisegna(); if (f < 1) g.requestAnimationFrame(giro); else { scivolo = null; if (fine) fine(); } });
+ };
  S.spazio = h('span', { class: 'sp' }); barra.appendChild(S.spazio);
  barra.appendChild(pulsante('📷', function () { salva(); }, { aria: 'Salva la figura come immagine', titolo: 'Salva la figura come immagine' }));
  function salva() {

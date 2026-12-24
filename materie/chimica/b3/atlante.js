@@ -151,7 +151,7 @@ var CSS = '.a3{color:var(--tx)}.a3 .tabs{display:flex;flex-wrap:wrap;gap:6px;mar
  '.a3 .bar{height:12px;border-radius:6px;background:#0b1020;overflow:hidden;margin:2px 0}.a3 .bar i{display:block;height:100%}.a3 .ok{color:var(--ok)}.a3 .ko{color:var(--rv)}.a3 .pz{display:inline-block;padding:6px 10px;margin:3px;border-radius:8px;font-weight:700;color:#111}' +
  '.a3 ol{margin:6px 0;padding-left:20px}.a3 li{margin:4px 0}';
 
-function mount(el, opts) {
+function vecchio(el, opts) {
  opts = opts || {};
  var cnt = {}, emit = function (tool, ok) { cnt[tool] = (cnt[tool] || 0) + 1; if (opts.onResult) opts.onResult('atlas-b3-' + tool + '-' + cnt[tool], ok); };
  var rng = Math.random;
@@ -465,18 +465,27 @@ function mount(el, opts) {
 }
 
 var TOOLS = [
- { id: 'nox', title: 'Numeri di ossidazione', units: ['d7-1', 'd7-2'] },
+ { id: 'nox', title: 'Numeri di ossidazione: a chi vanno gli elettroni', desc: 'Sposta le coppie di elettroni sulle strutture di Lewis, fai tornare la somma delle cariche gradino per gradino, sali e scendi la scala dei n.o. di un elemento.', units: ['d7-1', 'd7-2', 'd9-4'], largo: true },
  { id: 'nomi', title: 'Nome ↔ formula', units: ['d8-4', 'd8-1', 'd8-2', 'd8-3'] },
  { id: 'bilancia', title: 'Bilancia l\'equazione', units: ['d9-1'] },
  { id: 'limitante', title: 'Reagente limitante', units: ['d9-2'] },
  { id: 'redox', title: 'Semireazioni redox', units: ['d9-5', 'd9-4'] },
  { id: 'combustione', title: 'Combustioni e aria', units: ['d9-6'] },
  { id: 'problemi', title: 'Problemi del compito', units: ['d9-2', 'd9-5', 'd9-6'] },
+ { id: 'noxmedio', title: 'N.o. medio e carica formale', units: ['d7-2'], nascosto: true },
+ { id: 'noscala', title: 'Ossidante, riducente, elettroni scambiati', units: ['d9-4'], nascosto: true },
  { id: 'pbst', title: 'Problemi: stechiometria', units: ['d9-2'], nascosto: true },
  { id: 'pbrx', title: 'Problemi: semireazioni', units: ['d9-5'], nascosto: true },
  { id: 'pbrd', title: 'Problemi: redox', units: ['d9-4'], nascosto: true },
  { id: 'pbcb', title: 'Problemi: combustioni', units: ['d9-6'], nascosto: true }
 ];
+/* strumento nascosto → laboratorio in cui si apre */
+var MAPPA = { noxmedio: 'nox', noscala: 'nox' };
+function mount(el, opts) {
+ opts = opts || {}; var id = MAPPA[opts.tool] || opts.tool, n = 0, lab = g.B3LAB && g.B3LAB[id];
+ if (!lab) return vecchio(el, opts);
+ el.innerHTML = ''; lab.mount(el, function (ok, sotto) { if (typeof opts.onResult === 'function') opts.onResult('atlas-b3-' + (sotto || id) + '-' + (++n), ok); }, opts.dati);
+}
 g.AtlasB3 = {
  version: '1.0', tools: TOOLS, mount: mount,
  _core: { NOX: NOX, BIL: BIL, RDX: RDX, COMB: COMB, REAZ: REAZ, PROB: PROB, domandaNox: domandaNox, domandaNome: domandaNome, verificaCoef: verificaCoef, confronta: confronta, leggiNum: leggiNum }
