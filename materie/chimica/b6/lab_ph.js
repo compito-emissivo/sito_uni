@@ -151,13 +151,11 @@ function mount(el, esito, dati) {
   if (n < vuoi) W.converti(da, a, quadro()); else if (n > vuoi) W.converti(a, da, quadro()); else if (n > 0 && W.converti(da, a, quadro())) W.converti(a, da, quadro());
  }
  function icona(S, r, x, y, R) { // stessa figura nella lente e nelle barre
-  var c = COL[r.ruolo] || COL.sp, X = S.x; function carica(t) { X.save(); X.strokeStyle = '#fff'; X.lineWidth = Math.max(1.3, R * 0.24); X.beginPath(); X.moveTo(x - R * 0.42, y); X.lineTo(x + R * 0.42, y); if (t > 0) { X.moveTo(x, y - R * 0.42); X.lineTo(x, y + R * 0.42); } X.stroke(); X.restore(); }
-  if (r.ruolo === 'H') { [[-0.95, 0.35], [0.95, 0.35], [0, -1]].forEach(function (p) { O.sfera(X, x + p[0] * R * 0.9, y + p[1] * R * 0.9, R * 0.5, '#eef2ff'); }); O.sfera(X, x, y, R, c); carica(1); }
-  else if (r.ruolo === 'OH') { O.sfera(X, x + R * 0.95, y - R * 0.3, R * 0.5, '#eef2ff'); O.sfera(X, x, y, R, c); carica(-1); }
-  else if (r.ruolo === 'HA') { O.sfera(X, x, y, R * 1.12, c); O.sfera(X, x + R * 1.15, y - R * 0.35, R * 0.5, '#eef2ff'); }
-  else if (r.ruolo === 'A') { O.sfera(X, x, y, R * 1.12, c); X.save(); X.strokeStyle = '#1c1500'; X.lineWidth = Math.max(1.3, R * 0.24); X.beginPath(); X.moveTo(x - R * 0.45, y); X.lineTo(x + R * 0.45, y); X.stroke(); X.restore(); }
-  else if (r.ruolo === 'B') O.sfera(X, x, y, R * 1.12, c); else if (r.ruolo === 'BH') { O.sfera(X, x, y, R * 1.12, c); O.sfera(X, x + R * 1.1, y - R * 0.4, R * 0.5, '#eef2ff'); X.save(); X.strokeStyle = '#04201a'; X.lineWidth = Math.max(1.3, R * 0.24); X.beginPath(); X.moveTo(x - R * 0.45, y); X.lineTo(x + R * 0.45, y); X.moveTo(x, y - R * 0.45); X.lineTo(x, y + R * 0.45); X.stroke(); X.restore(); }
-  else { O.sfera(X, x, y, R * 0.92, c); carica(/⁻/.test(r.nome) ? -1 : 1); }
+  var c = COL[r.ruolo] || COL.sp, X = S.x, H = '#eef2ff';
+  if (r.ruolo === 'H') { [[-0.95, 0.35], [0.95, 0.35], [0, -1]].forEach(function (p) { O.sfera(X, x + p[0] * R * 0.9, y + p[1] * R * 0.9, R * 0.5, H); }); O.sfera(X, x, y, R, c); O.segno(S, x, y, R, 1); }
+  else if (r.ruolo === 'OH') { O.sfera(X, x + R * 0.95, y - R * 0.3, R * 0.5, H); O.sfera(X, x, y, R, c); O.segno(S, x, y, R, -1); }
+  else if (r.ruolo === 'sp') { O.sfera(X, x, y, R * 0.92, c); O.segno(S, x, y, R, /⁻/.test(r.nome) ? -1 : 1); }
+  else { O.sfera(X, x, y, R * 1.12, c); if ((r.ruolo === 'HA' || r.ruolo === 'BH') && r.nome !== 'B⁺') O.sfera(X, x + R * 1.12, y - R * 0.38, R * 0.5, H); if (r.ruolo === 'A') O.segno(S, x, y, R, -1, '#1c1500'); if (r.ruolo === 'BH') O.segno(S, x, y, R, 1, '#04201a'); }
  }
 
  /* ----- figura ----- */
@@ -167,18 +165,15 @@ function mount(el, esito, dati) {
   var z = O.becher(S, { x: b.x, y: b.y, w: b.w, h: b.h, f: f, col: col, alfa: 0.5, tacche: t, t: S.t, agita: st.flusso > 0 ? 1 : 0 }); geo.pelo = z.y0;
   // rubinetto o pallone con la soluzione da versare
   var rx = b.x + 46, Bq = sol(st.b.id), ry = l ? 58 : 44, cb = Bq.tipo === 'h2o' ? [120, 180, 255] : st.gelo || !st.ind ? [140, 190, 160] : tinta(pHdi(Bq, st.b.C));
-  if (Bq.tipo === 'h2o') { x.save(); x.fillStyle = O.lin(x, 0, ry - 16, 0, ry + 2, [[0, '#dfe7ff'], [1, '#67749c']]); S.tondo(b.x - 6, ry - 14, 60, 13, 5); x.fill(); S.tondo(rx - 9, ry - 14, 18, 26, 5); x.fill(); S.tondo(rx - 26, ry - 26, 36, 8, 4); x.fill(); x.restore(); }
-  else { x.save(); x.strokeStyle = 'rgba(200,215,255,.8)'; x.lineWidth = 2.5; x.fillStyle = O.rgba(cb, 0.75); x.beginPath(); x.moveTo(rx - 32, ry - 34); x.lineTo(rx + 32, ry - 34); x.lineTo(rx + 32, ry - 8); x.lineTo(rx + 4, ry + 4); x.lineTo(rx + 4, ry + 14); x.lineTo(rx - 4, ry + 14); x.lineTo(rx - 4, ry + 4); x.lineTo(rx - 32, ry - 8); x.closePath(); x.fill(); x.stroke(); x.restore(); }
+  if (Bq.tipo === 'h2o') O.rubinetto(S, rx, ry); else O.imbuto(S, rx, ry, cb);
   S.scrivi(Bq.tipo === 'h2o' ? 'acqua' : Bq.nome.replace(/ \(.*/, '') + ' ' + num(st.b.C, 2) + ' M', rx + (Bq.tipo === 'h2o' ? 18 : 40), ry - 14, { d: 13, p: 600, b: 'middle' });
-  if (st.flusso > 0) { x.save(); x.strokeStyle = O.rgba(cb, 0.85); x.lineWidth = 6; x.beginPath(); x.moveTo(rx, ry + 12); x.lineTo(rx + Math.sin(S.t * 30) * 0.8, geo.pelo); x.stroke(); x.restore(); }
+  if (st.flusso > 0) O.getto(S, rx, ry + 12, geo.pelo, cb);
   // sonda e pH-metro
   var sx = b.x + b.w * 0.52, dy = l ? 14 : 8, dx = l ? 318 : 214, dw = l ? 190 : 192; x.save(); x.strokeStyle = '#59658d'; x.lineWidth = 3.5; x.beginPath(); x.moveTo(sx, b.y - 34); x.bezierCurveTo(sx + 4, b.y - 62, dx - 60, dy + (l ? 104 : 84), dx + 16, dy + (l ? 52 : 46)); x.stroke(); x.fillStyle = O.lin(x, sx - 7, 0, sx + 7, 0, [[0, '#6f7ca6'], [0.5, '#eef2ff'], [1, '#6f7ca6']]); S.tondo(sx - 7, b.y - 36, 14, b.h * 0.72 + 36, 6); x.fill(); x.fillStyle = 'rgba(150,220,255,.9)'; x.beginPath(); x.arc(sx, b.y + b.h * 0.72 + 2, 8, 0, 7); x.fill(); x.restore();
   O.display(S, dx, dy, dw, l ? 54 : 48, 'pH ' + (st.gelo ? '?' : dec(ora.pH, 2)), ''); S.scrivi(sol(st.a.id).nome.replace(/ \(.*/, '') + (st.VB > 0 && Bq.tipo !== 'h2o' ? ' + ' + Bq.nome.replace(/ \(.*/, '') : '') + ' ' + (st.VB > 0 && Bq.tipo !== 'h2o' ? '' : num(ora.L[0][1]) + ' M'), b.x + b.w / 2, b.y + b.h + 20, { a: 'center', d: 13.5, p: 600 });
   // lente
-  q = geo.lente; var lx = b.x + b.w * 0.24, ly = b.y + b.h - Math.max(16, (b.y + b.h - geo.pelo) * 0.45); x.save(); x.strokeStyle = 'rgba(220,230,255,.45)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(lx, ly - 9); x.lineTo(q[0] - q[2] * 0.5, q[1] - q[2] * 0.866); x.moveTo(lx, ly + 9); x.lineTo(q[0] - q[2] * 0.5, q[1] + q[2] * 0.866); x.stroke(); x.beginPath(); x.arc(lx, ly, 9, 0, 7); x.strokeStyle = '#fff'; x.lineWidth = 1.6; x.stroke();
-  x.beginPath(); x.arc(q[0], q[1], q[2], 0, 7); x.fillStyle = '#0c1836'; x.fill(); x.fillStyle = O.rgba(col, 0.16); x.fill(); x.save(); x.clip();
-  if (!st.gelo) { var di = {}; ora.sp.forEach(function (s) { di[s.nome] = s; }); W.p.forEach(function (p) { if (di[p.sp]) icona(S, di[p.sp], p.x, p.y, l ? 6.2 : 5.6); }); W.lampi.forEach(function (w) { var k = w.t / 0.55; x.strokeStyle = 'rgba(255,240,170,' + (1 - k) + ')'; x.lineWidth = 2.5; x.beginPath(); x.arc(w.x, w.y, 7 + 16 * k, 0, 7); x.stroke(); }); } x.restore();
-  x.beginPath(); x.arc(q[0], q[1], q[2], 0, 7); x.strokeStyle = '#cfdaff'; x.lineWidth = 4; x.stroke(); x.restore(); if (st.gelo) S.scrivi('?', q[0], q[1], { a: 'center', b: 'middle', d: 60, p: 700, c: L.COL.mu });
+  q = geo.lente; var lx = b.x + b.w * 0.24, ly = b.y + b.h - Math.max(16, (b.y + b.h - geo.pelo) * 0.45), di = {}; ora.sp.forEach(function (s) { di[s.nome] = s; });
+  O.lente(S, q, lx, ly, col, function () { W.p.forEach(function (p) { if (di[p.sp]) icona(S, di[p.sp], p.x, p.y, l ? 6.2 : 5.6); }); O.lampi(S, W.lampi); }, st.gelo);
   var lato = 'cubetto di ' + num(st.lato, 2).replace(/,0$/, '') + ' nm di lato'; S.scrivi(lato, q[0], q[1] + q[2] + 20, { a: 'center', d: 12.5, c: L.COL.mu }); if (l) S.scrivi('(acqua non disegnata: ' + num(55.3 * 6.022e26 * Math.pow(st.lato * 1e-9, 3), 2) + ' molecole)', q[0], q[1] + q[2] + 37, { a: 'center', d: 12, c: L.COL.mu });
   // barre delle concentrazioni in scala logaritmica
   if (l) { barre(S, 556, 30, 250); if (!st.gelo && !st.cela) verifica(S, 556, 30 + Math.min(7, ora.sp.length) * (ora.sp.length > 5 ? 36 : 42) + 34, 250); } else { // telefono: legenda sotto la lente
@@ -186,11 +181,7 @@ function mount(el, esito, dati) {
   scala(S, l ? 40 : 16, l ? 420 : 366, l ? 740 : 388);
  }
  function barre(S, a, b, w) {
-  var x = S.x, R = ora.sp.slice(0, 7), dy = R.length > 5 ? 36 : 42, x0 = a, ww = w - 4; S.scrivi('concentrazioni (mol/L), ogni tacca = ×100', a, b - 8, { d: 12.5, c: L.COL.mu });
-  R.forEach(function (s, i) {
-   var y = b + i * dy + 4; icona(S, s, a + 8, y + 7, 5.4); S.scrivi(s.nome, a + 24, y + 12, { d: 14, p: 600 }); if (s.ruolo === 'sp') S.scrivi('spettatore', a + 30 + S.largo(s.nome, { d: 14, p: 600 }), y + 12, { d: 11.5, c: L.COL.mu }); S.scrivi(st.gelo ? '?' : num(s.c), a + w, y + 12, { d: 13.5, p: 600, a: 'right' });
-   x.save(); x.fillStyle = 'rgba(159,180,255,.12)'; S.tondo(x0, y + 18, ww, 9, 4); x.fill(); if (!st.gelo) { var f = L.limita((Math.log10(s.c) + 14) / 14, 0, 1); x.fillStyle = COL[s.ruolo] || COL.sp; S.tondo(x0, y + 18, Math.max(3, f * ww), 9, 4); x.fill(); } x.strokeStyle = 'rgba(10,15,32,.75)'; x.lineWidth = 1; x.beginPath(); for (var k = 1; k < 7; k++) { x.moveTo(x0 + ww * k / 7, y + 18); x.lineTo(x0 + ww * k / 7, y + 27); } x.stroke(); x.restore();
-  });
+  var R = ora.sp.slice(0, 7), dy = R.length > 5 ? 36 : 42; O.barreLog(S, a, b, w, R.map(function (s) { return { nome: s.nome, c: s.c, colore: COL[s.ruolo] || COL.sp, nota: s.ruolo === 'sp' ? 'spettatore' : '', ruolo: s.ruolo }; }), { passo: dy, coperto: st.gelo, icona: function (r, X, Y) { icona(S, r, X, Y, 5.4); } });
   if (!st.gelo) S.scrivi('[H₃O⁺]·[OH⁻] = 1,0·10⁻¹⁴ sempre', a, b + R.length * dy + 14, { d: 12.5, c: L.COL.mu });
  }
  /* regola del compito, a colpo d'occhio: 50·x contro C */

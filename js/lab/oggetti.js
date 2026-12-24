@@ -102,6 +102,28 @@ O.barre = function (S, a, b, w, righe, o) {
  });
 };
 
+/* quello che si versa nel becher: rubinetto dell'acqua o imbuto con una soluzione; getto fino al pelo del liquido */
+O.rubinetto = function (S, X, Y) { var x = S.x; x.save(); x.fillStyle = lin(x, 0, Y - 16, 0, Y + 2, [[0, '#dfe7ff'], [1, '#67749c']]); S.tondo(X - 52, Y - 14, 60, 13, 5); x.fill(); S.tondo(X - 9, Y - 14, 18, 26, 5); x.fill(); S.tondo(X - 26, Y - 26, 36, 8, 4); x.fill(); x.restore(); };
+O.imbuto = function (S, X, Y, col) { var x = S.x; x.save(); x.strokeStyle = 'rgba(200,215,255,.8)'; x.lineWidth = 2.5; x.fillStyle = rgba(col, 0.75); x.beginPath(); x.moveTo(X - 32, Y - 34); x.lineTo(X + 32, Y - 34); x.lineTo(X + 32, Y - 8); x.lineTo(X + 4, Y + 4); x.lineTo(X + 4, Y + 14); x.lineTo(X - 4, Y + 14); x.lineTo(X - 4, Y + 4); x.lineTo(X - 32, Y - 8); x.closePath(); x.fill(); x.stroke(); x.restore(); };
+O.getto = function (S, X, Y0, Y1, col) { var x = S.x; x.save(); x.strokeStyle = rgba(col, 0.85); x.lineWidth = 6; x.beginPath(); x.moveTo(X, Y0); x.lineTo(X + Math.sin(S.t * 30) * 0.8, Y1); x.stroke(); x.restore(); };
+/* lente d'ingrandimento sul punto (lx, ly): q = [cx, cy, raggio], col = tinta di fondo; dentro() disegna ciò che si vede (già ritagliato); coperta = '?' */
+O.lente = function (S, q, lx, ly, col, dentro, coperta) {
+ var x = S.x; x.save(); x.strokeStyle = 'rgba(220,230,255,.45)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(lx, ly - 9); x.lineTo(q[0] - q[2] * 0.5, q[1] - q[2] * 0.866); x.moveTo(lx, ly + 9); x.lineTo(q[0] - q[2] * 0.5, q[1] + q[2] * 0.866); x.stroke(); x.beginPath(); x.arc(lx, ly, 9, 0, 7); x.strokeStyle = '#fff'; x.lineWidth = 1.6; x.stroke();
+ x.beginPath(); x.arc(q[0], q[1], q[2], 0, 7); x.fillStyle = '#0c1836'; x.fill(); x.fillStyle = rgba(col, 0.16); x.fill(); x.save(); x.clip(); if (!coperta) dentro(); x.restore();
+ x.beginPath(); x.arc(q[0], q[1], q[2], 0, 7); x.strokeStyle = '#cfdaff'; x.lineWidth = 4; x.stroke(); x.restore(); if (coperta) S.scrivi('?', q[0], q[1], { a: 'center', b: 'middle', d: 60, p: 700, c: C.mu });
+};
+O.lampi = function (S, L0) { var x = S.x; L0.forEach(function (w) { var k = w.t / 0.55; x.strokeStyle = 'rgba(255,240,170,' + (1 - k) + ')'; x.lineWidth = 2.5; x.beginPath(); x.arc(w.x, w.y, 7 + 16 * k, 0, 7); x.stroke(); }); };
+/* carica al centro di una pallina di raggio R: ±1 un segno, altrimenti "2+", "3−" */
+O.segno = function (S, X, Y, R, segno, col) { if (Math.abs(segno) > 1) { S.scrivi(Math.abs(segno) + (segno > 0 ? '+' : '−'), X, Y + 0.5, { a: 'center', b: 'middle', d: R * 1.35, p: 700, c: col || '#fff' }); return; } var x = S.x, q = R * 0.44; x.save(); x.strokeStyle = col || '#fff'; x.lineWidth = Math.max(1.3, R * 0.24); x.lineCap = 'butt'; x.beginPath(); x.moveTo(X - q, Y); x.lineTo(X + q, Y); if (segno > 0) { x.moveTo(X, Y - q); x.lineTo(X, Y + q); } x.stroke(); x.restore(); };
+/* barre di concentrazioni in scala logaritmica: righe = [{nome, c, colore, nota}], o = {da: -14, a: 0 (decadi), passo, icona(r, X, Y), coperto, titolo} */
+O.barreLog = function (S, a, b, w, righe, o) {
+ var x = S.x, d0 = o.da === undefined ? -14 : o.da, d1 = o.a || 0, n = Math.round((d1 - d0) / 2), ww = w - 4; S.scrivi(o.titolo || 'concentrazioni (mol/L), ogni tacca = ×100', a, b - 8, { d: 12.5, c: C.mu });
+ righe.forEach(function (s, i) {
+  var y = b + i * o.passo + 4; o.icona(s, a + 8, y + 7); S.scrivi(s.nome, a + 24, y + 12, { d: 14, p: 600 }); if (s.nota) S.scrivi(s.nota, a + 30 + S.largo(s.nome, { d: 14, p: 600 }), y + 12, { d: 11.5, c: C.mu }); S.scrivi(o.coperto ? '?' : L.num(s.c), a + w, y + 12, { d: 13.5, p: 600, a: 'right' });
+  x.save(); x.fillStyle = 'rgba(159,180,255,.12)'; S.tondo(a, y + 18, ww, 9, 4); x.fill(); if (!o.coperto && s.c > 0) { var f = L.limita((Math.log10(s.c) - d0) / (d1 - d0), 0, 1); x.fillStyle = s.colore; S.tondo(a, y + 18, Math.max(3, f * ww), 9, 4); x.fill(); } x.strokeStyle = 'rgba(10,15,32,.75)'; x.lineWidth = 1; x.beginPath(); for (var k = 1; k < n; k++) { x.moveTo(a + ww * k / n, y + 18); x.lineTo(a + ww * k / n, y + 27); } x.stroke(); x.restore();
+ });
+};
+
 /* rilievo sferico per atomi e ioni: colore esadecimale */
 O.sfera = function (x, a, b, r, col) {
  var q = x.createRadialGradient(a - r * 0.35, b - r * 0.4, r * 0.08, a, b, r); q.addColorStop(0, '#ffffff'); q.addColorStop(0.28, chiaro(col, 0.25)); q.addColorStop(0.75, col); q.addColorStop(1, scuro(col, 0.45)); x.fillStyle = q; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill();

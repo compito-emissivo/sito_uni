@@ -46,8 +46,13 @@ function ione(S, simbolo, carica, x, y, r, col) {
  var c = col || (EL[simbolo] ? EL[simbolo][0] : '#9fb4ff'), p = g.Lab.ogg.parti(c), lum = (0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2]); g.Lab.ogg.sfera(S.x, x, y, r, c); S.x.strokeStyle = 'rgba(6,10,24,.5)'; S.x.lineWidth = 1; S.x.beginPath(); S.x.arc(x, y, r, 0, 7); S.x.stroke();
  if (r * S.k >= 8.5) S.scrivi(simbolo + (carica ? '^{' + carica + '}' : ''), x, y, { a: 'center', b: 'middle', d: Math.min(r * 0.82, 14), p: 700, c: lum > 118 ? '#0a1024' : '#fff' });
 }
-/* mucchietto di n granelli dentro la larghezza w, base in y: posizioni fisse, così togliendone uno sparisce solo l'ultimo */
-function posti(n, w, r) { var P = [], riga = 0, passo = r * 1.72, max = Math.max(1, Math.floor(w / passo)); while (P.length < n && max > 0) { var q = Math.max(1, Math.min(max, Math.ceil((n - P.length) / 1))); q = Math.min(max, q); for (var i = 0; i < q && P.length < n; i++) P.push([(i - (max - 1) / 2) * passo + (riga % 2 ? passo * 0.12 : 0), -r - riga * passo * 0.88]); riga++; max -= 2; if (max < 1) max = 1; if (riga > 14) break; } return P; }
+/* mucchietto di n granelli dentro la larghezza w, base in y: cresce come un cono finché tocca le pareti, poi sale. L'ordine dei posti è fisso, così togliendone uno sparisce solo l'ultimo */
+var POSTI = {};
+function posti(n, w, r) {
+ var passo = r * 1.72, max = Math.max(1, Math.floor(w / passo)), k = max + '/' + r, P = POSTI[k];
+ if (!P) { P = []; for (var i = 0; i < 40; i++) for (var j = 0; j < max; j++) { var c = j - (max - 1) / 2; P.push([c * passo + (i % 2 ? passo * 0.12 : 0), -r - i * passo * 0.88, i + 0.42 * Math.abs(c) + 0.001 * j]); } P.sort(function (a, b) { return a[2] - b[2]; }); POSTI[k] = P; }
+ return P.slice(0, n);
+}
 function granelli(S, n, col, x, y, w, r) { r = r || 6; var P = posti(n, w, r); P.forEach(function (p, i) { var c = S.x; c.save(); c.translate(x + p[0], y + p[1]); c.rotate(((i * 37) % 11) / 11 * 0.9); c.fillStyle = col; c.strokeStyle = 'rgba(6,10,24,.55)'; c.lineWidth = 1; S.tondo(-r, -r, 2 * r, 2 * r, r * 0.45); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(-r * 0.6, -r * 0.65, r * 0.7, r * 0.35); c.restore(); }); return P; }
 /* legenda: molecola e nome in fila. voci = [[formula, scritta]]; o = {x, y, w} */
 g.ChiMol = { EL: EL, M: M, ascii: ascii, conta: conta, massa: massa, info: info, disegna: disegna, ione: ione, granelli: granelli, posti: posti, densita: densita, colore: function (e) { return EL[e] ? EL[e][0] : '#9fb4ff'; } };
