@@ -6,7 +6,7 @@ Contiene Chimica, Algebra lineare, Fisica generale I, Analisi 1 e Disegno tecnic
 ## Come si usa
 Apri `index.html` nel browser (doppio clic: funziona anche offline, senza server).
 La casella **Cerca** (tasto `/`) trova argomenti, laboratori, formule e domande, anche con un errore di battitura. Il pulsante **Aa** cambia grandezza del testo, distanza tra le righe, contrasto e animazioni. Il tasto `?` mostra tutti i tasti rapidi.
-I progressi restano nel browser di quel computer: dalla scheda **Dati** puoi esportarli in un file e reimportarli. Al primo avvio vengono ripresi in automatico i progressi della vecchia pagina `chimica_studio.html`, se aperta nello stesso browser; altrimenti si può importare il suo file esportato.
+I progressi restano nel browser di quel computer. Il sito ne tiene da solo una copia al giorno (le ultime cinque) e una prima di ogni operazione che li sostituisce; ogni valutazione si può annullare (↺ accanto alla voce, o Ctrl + Z). Dalla pagina **Dati** si torna a una copia, si salva un file e si riprende da un file: quello che c'è nel file si **unisce** a quello che c'è nel browser, quindi si può studiare su due computer. Al primo avvio vengono ripresi in automatico i progressi della vecchia pagina `chimica_studio.html`, se aperta nello stesso browser; altrimenti si può importare il suo file esportato.
 
 ## Struttura
 ```
@@ -14,6 +14,7 @@ index.html                  elenco degli script: motore, contenuti, interfaccia
 css/app.css                 stile (tema scuro, variabili --bg --card --tx --mu --ac --ok --rv --bd; testi in rem)
 js/core/registro.js         SITO: registro di materie e blocchi + controlli di coerenza dei dati
 js/core/ripasso.js          RIPASSO: logica del ripasso a intervalli (funzioni pure, testate)
+js/core/copie.js            COPIE: copie automatiche dei progressi (funzioni pure, testate)
 js/core/cerca.js            CERCA: ricerca in tutto il sito (funzioni pure, testate)
 js/core/aspetto.js          ASPETTO: le scelte del pannello Aa
 js/core/accesso.js          ACCESSO: nomi per i lettori di schermo, esiti letti ad alta voce, selezione che resta al suo posto
@@ -48,7 +49,10 @@ La correttezza viene prima di tutto: ogni risposta è calcolata dal codice o ver
 - "Indietro" ritrova la pagina com'era: punto dello scorrimento e riquadri aperti.
 - Ricerca: `js/core/cerca.js` (test `tests/cerca_test.js` e `tests/cerca_tutto_test.js`): codici (Q2.15, P1.1 c, D2.3) o parole, singolare e plurale insieme, correzione degli errori di battitura.
 - Stampa: ogni pagina esce su carta bianca, senza menu (`@media print` in `css/app.css`); in Formule, "Stampa queste formule" e "Stampa tutte" preparano un foglio su due colonne (test `tests/stampa_test.js`).
-- Pagina Oggi: le materie in breve; "Mostra i piani completi" (o il pannello Aa) rimette i piani blocco per blocco sempre aperti.
+- Pagina Oggi: le materie in breve; "Mostra i piani completi" (o il pannello Aa) rimette i piani blocco per blocco sempre aperti. I ripassi del giorno sono divisi per materia. In Oggi e in Punti deboli una domanda resta al suo posto dopo la risposta, con esito e spiegazione; sparisce solo riaprendo la pagina.
+- Dopo una domanda, "Prossima" (tasto `N`) chiude quella e apre la successiva dell'elenco. In un blocco, "Da fare" e "Da rivedere" tengono solo quelle voci.
+- Timer: pausa, "Riprendi" anche dopo Stop, non si perde ricaricando la pagina; da un'altra scheda del browser il tempo si legge nel titolo.
+- Rete che cade: se un file del sito non arriva, la pagina si ricarica da sola una volta, poi dice che cosa manca (controllo in testa a `index.html`; test in `strumenti/interfaccia.js`).
 
 ## Accessibilità
 Obiettivo: WCAG 2.2, livelli A e AA. Tutto si usa da tastiera, ogni comando ha un nome, testi mai sotto 13 px, contrasto almeno 4,5 : 1, comandi alti almeno 32 px con il mouse e 44 px con il dito.
@@ -60,4 +64,5 @@ export NODE_PATH=/opt/node22/lib/node_modules
 node strumenti/interfaccia.js                                        menu, ricerca, tastiera, Indietro, timer, telefono
 node strumenti/accessibilita.js --pagine 'fisica/b2/vis' --usa       un gruppo di laboratori, anche dopo averli usati
 node strumenti/accessibilita.js                                      tutto il sito (con --tel, --largo 320, --testo 150)
+node strumenti/accessibilita.js --pagine 'algebra/b3/vis' --foto /tmp/foto     fotografa i laboratori e incornicia in rosso le scritte poco leggibili
 ```

@@ -62,6 +62,47 @@ R.importa = function (d) {
  return S;
 };
 
+/* ---------- file e copie: controllare, contare, unire ---------- */
+var DATA = /^\d{4}-\d\d-\d\d$/, testo = function (x) { return x === undefined || x === null ? '' : String(x); };
+/* Toglie da uno stato letto dal browser o da un file quello che non ha senso, così una voce rovinata non blocca le pagine. Cambia d e lo restituisce. */
+R.pulisci = function (d, t) {
+ t = t || R.today();
+ if (!d || typeof d !== 'object' || !d.items || typeof d.items !== 'object' || Array.isArray(d.items)) throw new Error('file non valido');
+ Object.keys(d.items).forEach(function (k) {
+  var it = d.items[k]; if (!it || typeof it !== 'object') { delete d.items[k]; return; }
+  it.log = (Array.isArray(it.log) ? it.log : []).filter(function (l) { return Array.isArray(l) && DATA.test(l[0]) && typeof l[1] === 'string'; });
+  if (it.s !== 'ok' && it.s !== 'rv') it.s = null;
+  it.stage = it.s === 'rv' && it.stage > 0 && it.stage < R.INTERVALS.length ? Math.floor(it.stage) : 0;
+  it.due = it.s !== 'rv' ? null : DATA.test(it.due) ? it.due : t;
+ });
+ d.errors = (Array.isArray(d.errors) ? d.errors : []).filter(function (e) { return e && typeof e === 'object'; });
+ d.errors.forEach(function (e) { if (!DATA.test(e.d)) e.d = t; ['ref', 'tag', 'note'].forEach(function (c) { e[c] = testo(e[c]); }); });
+ return d;
+};
+var ultimaRiga = function (it) { return it.log.reduce(function (u, l) { return l[0] > u ? l[0] : u; }, ''); };
+R.segnate = function (S) { return Object.keys(S.items).filter(function (k) { return S.items[k].s; }).length; };
+/* quante cose sono state fatte in tutto: serve a sapere se dall'ultima copia è cambiato qualcosa */
+R.movimenti = function (S) { return Object.keys(S.items).reduce(function (n, k) { return n + S.items[k].log.length; }, S.errors.length); };
+/* giorno della prima e dell'ultima attività (null se non c'è niente) */
+R.ultimo = function (S) { return Object.keys(S.items).map(function (k) { return ultimaRiga(S.items[k]); }).concat(S.errors.map(function (e) { return e.d; })).reduce(function (u, d) { return d > u ? d : u; }, '') || null; };
+R.primo = function (S) { return Object.keys(S.items).map(function (k) { return S.items[k].log.length ? S.items[k].log[0][0] : ''; }).concat(S.errors.map(function (e) { return e.d; })).filter(Boolean).sort()[0] || null; };
+/* Unisce due stati (questo browser e un file, il PC e il telefono): per ogni voce vale quello usato più di recente, i registri si sommano senza
+ * contare due volte la stessa riga. Non cambia A e B. Restituisce { S, nuove, aggiornate }: voci che in A mancavano, voci che B ha cambiato. */
+R.unisci = function (A, B) {
+ var S = JSON.parse(JSON.stringify(A)), nuove = 0, agg = 0, chiave = function (x) { return JSON.stringify(x); };
+ var somma = function (a, b) { var c = {}, out = a.slice(); a.forEach(function (x) { c[chiave(x)] = (c[chiave(x)] || 0) + 1; }); b.forEach(function (x) { if (c[chiave(x)]) c[chiave(x)]--; else out.push(x); }); return out; };
+ var perData = function (f) { return function (x, y) { return f(x) < f(y) ? -1 : f(x) > f(y) ? 1 : 0; }; };
+ Object.keys(B.items).forEach(function (k) {
+  var a = S.items[k], b = JSON.parse(JSON.stringify(B.items[k])); if (!a) { S.items[k] = b; if (b.s) nuove++; return; }
+  var da = ultimaRiga(a), db = ultimaRiga(b), v = db > da || (db === da && b.log.length > a.log.length) ? b : a, u = { s: v.s, stage: v.stage, due: v.due, log: somma(v.log, (v === a ? b : a).log).sort(perData(function (l) { return l[0]; })) };
+  if (u.s !== a.s || u.stage !== a.stage || u.due !== a.due) agg++;
+  S.items[k] = u;
+ });
+ var ord = function (e) { return { d: e.d, ref: e.ref, tag: e.tag, note: e.note, materia: e.materia }; };
+ S.errors = somma(S.errors.map(ord), B.errors.map(ord)).sort(perData(function (e) { return e.d; }));
+ return { S: S, nuove: nuove, aggiornate: agg };
+};
+
 g.RIPASSO = R;
 if (typeof module !== 'undefined') module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);
