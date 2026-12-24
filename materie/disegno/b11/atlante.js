@@ -2,7 +2,7 @@
  *  montaggio   – dall'esploso alla sezione del gruppo, un pezzo alla volta (lab_montaggio.js)
  *  componi     – la sezione si compone trascinando i pezzi al loro posto, poi si scelgono i tratteggi (lab_componi.js)
  *  errore      – caccia all'errore nella sezione di un complessivo: dov'è e perché (lab_errore.js)
- *  distinta    – numeri di posizione, nomi e quantità
+ *  distinta    – numeri di posizione, nomi, quantità e sigle (lab_distinta.js)
  *  particolare – quattro disegni dello stesso pezzo: quale permette davvero il montaggio?
  *  catene      – catene di quote: gioco risultante, con le tolleranze
  * Pezzi e sezioni in insiemi.js; prove in tests/insiemi_disegno_b11_test.js e tests/atlante_disegno_b11_test.js. */
@@ -20,22 +20,6 @@ function griglia(a, b2) { return h('div', { class: 'fis dis' }, [h('div', { clas
 function punti(st) { return h('span', { class: 'nt', style: 'margin-left:8px', text: st.punti.tot ? 'Giuste ' + st.punti.ok + ' su ' + st.punti.tot : '' }); }
 
 function esitoDi(tool, st, opts) { var f = U.esitoFn('b11', st, opts); return function (ok) { st.ex = st.ex || {}; st.ex.tool = tool; f(ok); }; }
-
-/* ================= distinta ================= */
-function toolDistinta(el, opts) {
- T.stile(); var st = U.nuovoStato(), esito = esitoDi('distinta', st, opts), I, N, ris, ver, primo, nomi, fo = h('div', { class: 'carta', 'data-lente': 'clic' }), q = h('div', {});
- el.appendChild(griglia([h('h3', { text: 'Numeri di posizione' }), fo, h('div', { class: 'nt', text: 'Clicca per ingrandire. Quantità: conta anche i pezzi che la sezione non mostra, come quelli nella metà tolta.' })], [h('div', { class: 'riga' }, [h('label', { text: 'Gruppo', style: 'min-width:0' }), selInsieme('puleggia', metti)]), q]));
- function metti(id) { I = D.trova(id); var R = D.sezione(I); N = D.numeri(I, R); var cam = U.mescola(I.pezzi.map(function (_, i) { return i + 1; })); N.forEach(function (n, i) { n.n = cam[i]; }); N.sort(function (a, b) { return a.n - b.n; }); ris = {}; ver = false; primo = true; var altri = ['Copiglia', 'Ghiera', 'Molla', 'Cuscinetto']; nomi = U.mescola(I.pezzi.map(function (p) { return p.nome; }).concat(altri.slice(0, 2))); fo.innerHTML = F.svg(disegno(R) + palline(N), [D.box(I)[0] - 6, D.box(I)[1] - 19, D.box(I)[2] + 6, D.box(I)[3] + 19], 3); upd(); }
- function giusto(n) { var p = D.pezzo(I, n.id), r = ris[n.n] || {}; return { nome: r.nome === p.nome, q: +r.q === p.q, p: p }; }
- function upd() {
-  q.innerHTML = ''; q.appendChild(h('div', { style: 'margin:8px 0', text: I.scopo })); var t = h('table', { style: 'border-collapse:collapse;width:100%' }); t.appendChild(h('tr', {}, ['Pos.', 'Denominazione', 'Q.tà'].map(function (x) { return h('th', { style: 'text-align:left;padding:4px' + (x === 'Denominazione' ? ';width:100%' : ''), text: x }); })));
-  N.forEach(function (n) { var r = ris[n.n] = ris[n.n] || {}, g1 = giusto(n), bo = function (ok) { return ver ? 'border-color:' + (ok ? 'var(--ok)' : 'var(--rv)') : ''; }; var s1 = U.selettore([['', '—']].concat(nomi.map(function (x) { return [x, x]; })), r.nome || '', function (v) { r.nome = v; ver = false; upd(); }), s2 = U.selettore([['', '—'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']], r.q || '', function (v) { r.q = v; ver = false; upd(); }); s1.style.cssText = 'width:100%;min-width:0;' + bo(g1.nome); s2.style.cssText = bo(g1.q); s1.setAttribute('aria-label', 'nome della posizione ' + n.n); s2.setAttribute('aria-label', 'quantità della posizione ' + n.n);
-   t.appendChild(h('tr', {}, [h('td', { style: 'padding:4px;font-weight:600', text: String(n.n) }), h('td', { style: 'padding:4px' }, [s1]), h('td', { style: 'padding:4px' }, [s2])])); if (ver === 'ok') t.appendChild(h('tr', {}, [h('td', {}), h('td', { class: 'nt', colspan: '2', style: 'padding:0 4px 6px', text: g1.p.sigla ? g1.p.sigla : 'Materiale: ' + g1.p.mat })])); });
-  q.appendChild(t); q.appendChild(h('div', { style: 'margin-top:8px' }, [h('button', { class: 'eb prim', text: 'Verifica', onclick: function () { if (N.some(function (n) { return !ris[n.n].nome || !ris[n.n].q; })) { ver = 'manca'; upd(); ver = false; return; } var ok = N.every(function (n) { var x = giusto(n); return x.nome && x.q; }); if (primo) { primo = false; esito(ok); } ver = ok ? 'ok' : 'no'; upd(); } }), h('button', { class: 'eb', text: 'Rimescola i numeri', onclick: function () { metti(I.id); } }), punti(st)]));
-  if (ver === 'manca') q.appendChild(h('div', { class: 'fbk no', text: 'Completa tutte le righe.' })); if (ver === 'no') q.appendChild(h('div', { class: 'fbk no', text: '❌ Correggi le caselle in arancio' })); if (ver === 'ok') q.appendChild(h('div', { class: 'fbk si', text: '✅ Distinta giusta. Sotto ogni riga trovi la designazione unificata o il materiale, scelto qui come esempio.' }));
- }
- metti('puleggia');
-}
 
 /* ================= particolare ================= */
 function toolParticolare(el, opts) {
@@ -107,11 +91,11 @@ var TOOLS = [
  { id: 'montaggio', title: 'Monta il gruppo in 3D', units: ['d11-2', 'd11-5'], largo: true, desc: 'Dall\'esploso al complessivo: monti un pezzo alla volta e la sezione si costruisce accanto' },
  { id: 'componi', title: 'Componi la sezione del gruppo', units: ['d11-3', 'd11-2'], largo: true, desc: 'Trascini ogni pezzo al suo posto, poi scegli tu i tratteggi: va bene ogni scelta che rispetta le regole' },
  { id: 'errore', title: 'Caccia all\'errore nel complessivo', units: ['d11-4', 'd11-3'], largo: true, desc: 'Clicca il punto sbagliato di una sezione, poi spiega perché: 33 disegni, alcuni corretti' },
- { id: 'distinta', title: 'Numeri di posizione e distinta', units: ['d11-1'] },
+ { id: 'distinta', title: 'Numeri di posizione e distinta', units: ['d11-1'], largo: true, desc: 'Numeri i pezzi in ordine di montaggio, poi nomi, quantità e sigle: la distinta come sul foglio' },
  { id: 'particolare', title: 'Dal complessivo al particolare', units: ['d11-6', 'd11-5'] },
  { id: 'catene', title: 'Catene di quote', units: ['d11-7'] }
 ];
-var FN = { montaggio: function (el, o) { g.LabMontaggio.mount(el, o); }, componi: function (el, o) { g.LabComponi.mount(el, o); }, errore: function (el, o) { g.LabErrore.mount(el, o); }, distinta: toolDistinta, particolare: toolParticolare, catene: toolCatene };
+var FN = { montaggio: function (el, o) { g.LabMontaggio.mount(el, o); }, componi: function (el, o) { g.LabComponi.mount(el, o); }, errore: function (el, o) { g.LabErrore.mount(el, o); }, distinta: function (el, o) { g.LabDistinta.mount(el, o); }, particolare: toolParticolare, catene: toolCatene };
 g.AtlasDisB11 = { version: '1.0', tools: TOOLS,
  mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || FN.montaggio)(a, opts); g.DisBanco.sistema(a); },
  _core: { TOOLS: TOOLS, scena: scena, partenze: LC._core.partenze, genErrore: LE._core.genErrore, CATENE: CATENE, cammini: cammini, misura: misura, valore: valore, schizzo: schizzo, disegno: disegno, palline: palline } };

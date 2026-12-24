@@ -7,7 +7,6 @@
 'use strict';
 var req = typeof require !== 'undefined' ? require : null, D = g.DisInsiemi || req('./insiemi.js'), G = g.DisGruppo || req('./gruppo.js'), U = g.FisUI || req('../../fisica/core/ui.js');
 var h = U.h, min = G.min;
-function mesc(L, rnd) { L = L.slice(); for (var i = L.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = L[i]; L[i] = L[j]; L[j] = t; } return L; }
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
 /* ================= domande ================= */
@@ -18,7 +17,7 @@ function domanda(tipo, rnd) {
  rnd = rnd || Math.random; function uno(L) { return L[Math.floor(rnd() * L.length)]; }
  var I = uno(D.elenco), tutti = I.pezzi.map(function (p) { return p.id; }), q = { tipo: tipo, I: I, mont: tutti }, p, L;
  if (tipo === 'zona') {
-  p = uno(I.pezzi); L = mesc([p].concat(mesc(I.pezzi.filter(function (x) { return x !== p; }), rnd).slice(0, 3)), rnd); q.testo = 'Che pezzo è quello evidenziato nella sezione?'; q.opz = L.map(function (x) { return x.nome; }); q.ok = L.indexOf(p);
+  p = uno(I.pezzi); L = G.mescola([p].concat(G.mescola(I.pezzi.filter(function (x) { return x !== p; }), rnd).slice(0, 3)), rnd); q.testo = 'Che pezzo è quello evidenziato nella sezione?'; q.opz = L.map(function (x) { return x.nome; }); q.ok = L.indexOf(p);
   q.sol = p.nome + ' (' + (p.sigla || p.mat) + '). In sezione è ' + G.comeSezione(I, p.id) + '. Tocca ' + G.fila(G.vicini(I, p.id).map(function (x) { return min(x.nome); })) + '.';
  } else if (tipo === 'tratteggio') {
   var a = I.aperti || {}, gr = [I.pezzi.filter(function (x) { return !x.intero; }), I.pezzi.filter(function (x) { return x.intero && !a[x.id]; }), I.pezzi.filter(function (x) { return a[x.id]; })], r = rnd(); q.ok = r < 0.4 ? 0 : r < 0.7 || !gr[2].length ? 1 : 2; p = uno(gr[q.ok]); q.opz = COME.slice();
@@ -27,7 +26,7 @@ function domanda(tipo, rnd) {
  } else {
   for (;;) { // gruppo montato a metà: tra i pezzi che restano uno solo delle risposte si può montare
    var o = D.ordine(I, rnd), n = 1 + Math.floor(rnd() * (o.length - 2)), m = o.slice(0, n), v = I.pezzi.filter(function (x) { return m.indexOf(x.id) < 0; }).map(function (x) { return { p: x, r: D.mossa(I, m, x.id) }; }), si = v.filter(function (x) { return x.r.ok; }), no = v.filter(function (x) { return !x.r.ok; });
-   if (si.length && no.length) { p = uno(si).p; no = mesc(no, rnd).slice(0, 3); L = mesc([{ p: p }].concat(no), rnd); break; } I = q.I = uno(D.elenco);
+   if (si.length && no.length) { p = uno(si).p; no = G.mescola(no, rnd).slice(0, 3); L = G.mescola([{ p: p }].concat(no), rnd); break; } I = q.I = uno(D.elenco);
   }
   q.mont = m; q.testo = 'Il gruppo è montato a metà. Quale di questi pezzi si può montare adesso?'; q.opz = L.map(function (x) { return x.p.nome; }); q.ok = L.findIndex(function (x) { return x.p === p; });
   q.sol = no.map(function (x) { return x.p.nome + ': ' + min(x.r.perche); }).join(' ');
@@ -78,7 +77,7 @@ function mount(el, opts) {
  }
  function costruisci() { // elenco dei pezzi: in ordine di montaggio in Esplora, mescolato nella sfida
   elenco.innerHTML = ''; bott = {}; elenco.style.gridTemplateColumns = 'repeat(auto-fill,minmax(145px,1fr))';
-  (st.modo === 'sfida' ? mesc(st.ord, Math.random) : st.ord).forEach(function (id) { var t = h('span', { style: 'flex:1;min-width:0' }), s = h('span', { 'aria-hidden': 'true' }); bott[id] = { b: h('button', { type: 'button', class: 'lb-b', style: 'display:flex;gap:8px;align-items:center;text-align:left', onclick: function () { clic(id); }, onpointerenter: function () { sopra(id); }, onpointerleave: function () { sopra(null); } }, [h('span', { style: 'flex:none;width:14px;height:14px;border-radius:4px;background:' + G.rgb(G.colore(st.I, id)) }), t, s]), t: t, s: s }; elenco.appendChild(bott[id].b); });
+  (st.modo === 'sfida' ? G.mescola(st.ord, Math.random) : st.ord).forEach(function (id) { var t = h('span', { style: 'flex:1;min-width:0' }), s = h('span', { 'aria-hidden': 'true' }); bott[id] = { b: h('button', { type: 'button', class: 'lb-b', style: 'display:flex;gap:8px;align-items:center;text-align:left', onclick: function () { clic(id); }, onpointerenter: function () { sopra(id); }, onpointerleave: function () { sopra(null); } }, [h('span', { style: 'flex:none;width:14px;height:14px;border-radius:4px;background:' + G.rgb(G.colore(st.I, id)) }), t, s]), t: t, s: s }; elenco.appendChild(bott[id].b); });
   segnaElenco();
  }
  function segnaElenco() {

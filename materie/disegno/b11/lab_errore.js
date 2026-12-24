@@ -15,7 +15,7 @@ function genErrore(rnd, id, k) {
 /* le frasi tra cui scegliere il perché, quando il punto è già segnato: "nessun errore" non serve più */
 function perche(e) { return e.opz.filter(function (k) { return k !== 'nessuno'; }); }
 /* tutti i disegni, uno per caso più uno corretto per gruppo, mescolati */
-function mazzo(gruppo, rnd) { var L = []; D.elenco.forEach(function (I) { if (!gruppo || I.id === gruppo) for (var k = 0; k <= D.CASI[I.id].length; k++) L.push([I.id, k]); }); for (var i = L.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = L[i]; L[i] = L[j]; L[j] = t; } return L; }
+function mazzo(gruppo, rnd) { var L = []; D.elenco.forEach(function (I) { if (!gruppo || I.id === gruppo) for (var k = 0; k <= D.CASI[I.id].length; k++) L.push([I.id, k]); }); return G.mescola(L, rnd); }
 /* rettangoli attorno alle macchie di un pezzo, uno per copia */
 function riquadri(I, id) { return D.solidi(I, D.pezzo(I, id)).filter(function (s) { return s.box[1][1] > 1e-6; }).map(function (s) { return [s.box[0][0], s.box[0][2], s.box[1][0], s.box[1][2]]; }); }
 function segno(e, zone, col) {

@@ -7,7 +7,6 @@
 'use strict';
 var req = typeof require !== 'undefined' ? require : null, D = g.DisInsiemi || req('./insiemi.js'), F = g.DisFoglio || req('../core/foglio.js'), G = g.DisGruppo || req('./gruppo.js'), U = g.FisUI || req('../../fisica/core/ui.js');
 var h = U.h, min = G.min, PASSO = 2.5, INF = [1e9, 1e9, -1e9, -1e9];
-function rimescola(L, rnd) { L = L.slice(); for (var i = L.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = L[i]; L[i] = L[j]; L[j] = t; } return L; }
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function num(x) { return String(Math.round(x * 10) / 10).replace('.', ','); }
 function unisci(a, b) { return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]; }
@@ -23,7 +22,7 @@ function partenze(I, rnd, forma) {
  altri.forEach(function (p) { R[p.id] = riquadro(I, p.id); });
  function quanto(T) { return Math.max((T[2] - T[0] + 12) / forma, T[3] - T[1] + 12); }
  for (var t = 0; t < 40; t++) {
-  var L = [B], T = B, o = {}; rimescola(altri, rnd).forEach(function (p) {
+  var L = [B], T = B, o = {}; G.mescola(altri, rnd).forEach(function (p) {
    var r = R[p.id], w = r[2] - r[0], a = r[3] - r[1], xs = [], zs = [], best = null;
    L.forEach(function (q) { xs.push(q[0] - GIOCO - w, q[2] + GIOCO, q[0], q[2] - w); zs.push(q[1] - GIOCO - a, q[3] + GIOCO, q[1], q[3] - a); });
    xs.forEach(function (x) { zs.forEach(function (z) {
@@ -79,7 +78,7 @@ function schiarito(c, k) { var P = [246, 244, 236]; return G.rgb(c.map(function 
 
 var ricordo = {};
 function mount(el, opts) {
- var K = g.DisBanco, L = g.Lab, n = 0, st = { I: D.trova(opts.dati) || D.elenco[0], fase: 'posti', punti: { ok: 0, tot: 0 }, fatti: {}, vivo: null, penna: 0 }, B = K.banco(el, {}), gr = {}, bott = {}, corre = 0, nuovo = true;
+ var K = g.DisBanco, L = g.Lab, n = 0, st = { I: D.trova(opts.dati) || D.elenco[0], fase: 'posti', punti: { ok: 0, tot: 0 }, fatti: {}, vivo: null, penna: 0 }, B = K.banco(el, {}), gr = {}, bott = {}, corre = null, nuovo = true;
  function esito(ok) { st.punti.tot++; if (ok) st.punti.ok++; if (opts.onResult) opts.onResult('atlas-b11-componi-' + (++n), ok); }
  var fo = h('div', { class: 'carta dis-comp', 'data-lente': 'mano frecce', 'aria-label': 'Foglio della sezione' }), cv = h('canvas', { style: 'display:block;width:100%;aspect-ratio:4/3;max-height:40vh;background:#0b1020;border-radius:10px;touch-action:none' }), q = K.compito(), elenco = h('div', { style: 'display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))' });
  var mg = L.menu({ nome: 'Gruppo', opzioni: voci(), val: st.I.id, onch: apri }); mg.el.style.order = -2;
@@ -166,11 +165,8 @@ function mount(el, opts) {
  }
 
  /* ----- il gruppo si monta nel 3D quando i pezzi sono a posto ----- */
- function ferma() { if (corre) g.cancelAnimationFrame(corre); corre = 0; }
- function monta() {
-  ferma(); var I = st.I, o = D.ordine(I), N = o.length - 1, t0 = null; if (g.ASPETTO && g.ASPETTO.fermo && g.ASPETTO.fermo()) { o.forEach(function (id) { st.dove[id] = 0; }); tre.metti(I, st.dove); return; }
-  corre = g.requestAnimationFrame(function passo(t) { corre = 0; if (!cv.isConnected || st.I !== I) return; if (t0 === null) t0 = t; var x = Math.min(N, (t - t0) / 420); o.forEach(function (id, i) { var u = i ? Math.max(0, Math.min(1, x - i + 1)) : 1; st.dove[id] = i ? 1 - u * u * (3 - 2 * u) : 0; }); tre.metti(I, st.dove, x < N); if (x < N) corre = g.requestAnimationFrame(passo); });
- }
+ function ferma() { if (corre) corre.ferma(); corre = null; }
+ function monta() { ferma(); var I = st.I, z = {}; I.pezzi.forEach(function (p) { z[p.id] = 0; }); corre = G.porta(cv, st.dove, z, function (veloce) { if (st.I === I) tre.metti(I, st.dove, veloce); }, { ordine: D.ordine(I), ms: 420, poi: function () { corre = null; } }); }
 
  function titolo(t) { d3.querySelector('h3').textContent = t; }
 
