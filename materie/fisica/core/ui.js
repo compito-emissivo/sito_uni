@@ -131,7 +131,7 @@ function grafico(cv, serie, opz) {
  if (y1 - y0 < 1e-9) { y0 -= 1; y1 += 1; } var pad = (y1 - y0) * 0.08; if (opz.ymin === undefined) y0 -= pad; if (opz.ymax === undefined) y1 += pad;
  var L = 46, R = 10, T = 12, B = 26;
  function px(x) { return L + (x - x0) / (x1 - x0) * (W - L - R); } function py(y) { return T + (y1 - y) / (y1 - y0) * (H - T - B); }
- ctx.font = '11px system-ui,sans-serif'; ctx.lineWidth = 1;
+ ctx.font = '12px system-ui,sans-serif'; ctx.lineWidth = 1;
  var sx = scala(x0, x1), sy = scala(y0, y1), k;
  ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.fillStyle = 'rgba(255,255,255,0.6)';
  for (k = Math.ceil(x0 / sx) * sx; k <= x1 + 1e-9; k += sx) { ctx.beginPath(); ctx.moveTo(px(k), T); ctx.lineTo(px(k), H - B); ctx.stroke(); ctx.fillText(N.fmt(Math.abs(k) < sx * 1e-6 ? 0 : k, 3), px(k) - 8, H - B + 14); }
