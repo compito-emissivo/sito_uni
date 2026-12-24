@@ -3,7 +3,7 @@
  *  foglio(o)      la sezione con le zone dei pezzi colorate → { el, metti(I, { solo, err }), segna(), punto(e) }
  *  scheda(I, id)  righe [nome, valore] su un pezzo: sigla o materiale, come si disegna in sezione, che cosa tocca
  * o = { nome(id) → '' se non si può dire o scegliere, clic(id | null), sopra(id | null), acceso() → id, [id] o null, vivo() → id sotto il puntatore,
- *       nomi() → sì/no, meta() → sì/no, colori() → sì/no }. Un pezzo ha lo stesso colore nel 3D, nella sezione e negli elenchi (COL).
+ *       nomi() → sì/no, meta() → sì/no, tratti() → tratteggi da usare quando è tagliato, colori() → sì/no }. Un pezzo ha lo stesso colore nel 3D, nella sezione e negli elenchi (COL).
  * Prove: tests/gruppo_disegno_b11_test.js. */
 (function (g) {
 'use strict';
@@ -15,9 +15,9 @@ function rgb(c, a) { return a === undefined ? 'rgb(' + c.join() + ')' : 'rgba(' 
 /* nome con la quantità, e nomi in fila: "albero, linguetta e rosetta" */
 function conQ(p) { return p.nome + (p.q > 1 ? ' × ' + p.q : ''); }
 function fila(L) { return L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' e ' + L[L.length - 1]; }
-/* corpi per il 3D: dove[id] = frazione di esploso (0 = montato, 1 = esploso); meta = tagliato dal piano della sezione, con lo stesso tratteggio */
-function scena(I, dove, col, meta) {
- var T = meta ? D.tratteggi(I) : {}, o = []; I.pezzi.forEach(function (p) { (meta ? D.meta(I, p) : D.solidi(I, p)).forEach(function (s, k) { if (s) o.push({ id: p.id, solido: D.trasla(s, D.via(p, k, dove[p.id])), col: (col && col[p.id]) || colore(I, p.id), ang: T[p.id] && T[p.id].ang, passo: T[p.id] && T[p.id].passo }); }); }); return o;
+/* corpi per il 3D: dove[id] = frazione di esploso (0 = montato, 1 = esploso); meta = tagliato dal piano della sezione, con lo stesso tratteggio (o con tratti = { id: { ang, passo } }) */
+function scena(I, dove, col, meta, tratti) {
+ var T = meta ? tratti || D.tratteggi(I) : {}, o = []; I.pezzi.forEach(function (p) { (meta ? D.meta(I, p) : D.solidi(I, p)).forEach(function (s, k) { if (s) o.push({ id: p.id, solido: D.trasla(s, D.via(p, k, dove[p.id])), col: (col && col[p.id]) || colore(I, p.id), ang: T[p.id] && T[p.id].ang, passo: T[p.id] && T[p.id].passo }); }); }); return o;
 }
 /* tragitti dal posto nell'esploso al posto nel gruppo, uno per copia, lungo l'asse del pezzo; quelli in fila si uniscono */
 function assi(I, dove) {
@@ -27,7 +27,7 @@ function tre(cv, o) {
  var I = null, lista = [], fili = [], v;
  function chiaro(c) { return c.map(function (x) { return Math.round(x + (255 - x) * 0.45); }); }
  function metti(J, dove, veloce) {
-  var nuovo = J !== I; I = J; lista = scena(I, dove, null, o.meta && o.meta()); fili = assi(I, dove);
+  var nuovo = J !== I; I = J; lista = scena(I, dove, null, o.meta && o.meta(), o.tratti && o.tratti()); fili = assi(I, dove);
   if (!v) v = g.DisPezzo3D.gira(cv, lista, { az: AZ, el: EL, nome: o.titolo || 'Gruppo in 3D', nascosti: false, pezzi: { nome: function (id) { return o.nome ? o.nome(id) : ''; }, clic: o.clic, sopra: o.sopra, acceso: o.acceso, vivo: o.vivo, nomi: o.nomi, fili: function () { return fili; } }, col: function (c, j, f) { return f.S.taglio && lista[c] ? chiaro(lista[c].col) : null; } });
   else { v.solido(lista, veloce); if (nuovo) v.vista(AZ, EL); }
  }

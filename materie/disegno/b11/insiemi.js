@@ -175,6 +175,18 @@ function sezione(I, o) {
  });
  gr.forEach(function (l) { R.linee.push({ a: l.a, b: l.b, tipo: 'v' }); }); R.fini = st; R.tutti = tutti; return R;
 }
+/* righe di tratteggio di un pezzo solo, com'è montato nel gruppo, con l'angolo e il passo dati. Di un pezzo che resta intero: tutto = false solo dove lo apre
+ * la sezione parziale, tutto = true come se si tagliasse (l'errore da riconoscere) */
+function righe(I, id, tr, tutto) { var o = { solo: [id, id], tr: {}, interi: {} }; o.tr[id] = tr; if (tutto) o.interi[id] = false; return sezione(I, o).tratteggi; }
+/* parti da tratteggiare o da lasciare bianche: i pezzi e, per quelli interi aperti da una sezione parziale, anche la parte aperta (id + '*') */
+function parti(I) { var o = []; I.pezzi.forEach(function (p) { o.push(p.id); if (I.aperti && I.aperti[p.id]) o.push(p.id + '*'); }); return o; }
+/* coppie di parti tagliate che si toccano sul piano della sezione: [[a, b], ...] */
+function tocchi(I) {
+ if (I._to) return I._to; var pz = [], C = {}, B = box(I), pr = [], x, z; I.pezzi.forEach(function (p) { solidi(I, p).forEach(function (s) { if (s.box[1][1] > 1e-6) pz.push({ p: p, s: s, w: p.intero ? (I.aperti && I.aperti[p.id] ? finestre(s, I.aperti[p.id]) : []) : null }); }); });
+ function chi1(x, z) { for (var k = 0; k < pz.length; k++) { var q = pz[k], A = q.s.box; if (x > A[0][0] && x < A[1][0] && z > A[0][2] && z < A[1][2] && q.s.dentro([x, 1e-4, z])) return !q.w ? q.p.id : q.w.some(function (r) { return x > r[0] && x < r[2] && z > r[1] && z < r[3]; }) ? q.p.id + '*' : null; } return null; }
+ for (z = B[1] + 0.27; z < B[3]; z += 0.5) { var ri = [], sin = null; for (x = B[0] + 0.27; x < B[2]; x += 0.5) { var c = chi1(x, z), s = pr[ri.length]; [sin, s].forEach(function (w) { if (c && w && w !== c) { var n = [c, w].sort().join('|'); C[n] = (C[n] || 0) + 1; } }); ri.push(c); sin = c; } pr = ri; }
+ return I._to = Object.keys(C).filter(function (n) { return C[n] >= 6; }).map(function (n) { return n.split('|'); });
+}
 /* quale pezzo si vede nel punto (x, z) della sezione */
 function chi(R, x, z) {
  var d = Infinity, c = null; R.tutti.forEach(function (q) { var B = q.s.box; if (x < B[0][0] || x > B[1][0] || z < B[0][2] || z > B[1][2]) return; var y0 = q.intero && !(q.finestre || []).some(function (w) { return x > w[0] && x < w[2] && z > w[1] && z < w[3]; }) ? B[0][1] - 1 : 1e-4; if (!q.sup) q.sup = S.superfici(q.s); var I = S.intervalli(q.s, q.sup, [x, 0, z], Y, y0, B[1][1] + 1); if (I.length && I[0][0] < d - 1e-6) { d = I[0][0]; c = q.p.id; } }); return c;
@@ -298,6 +310,6 @@ var PARTI = [
 ];
 function particolare(I, id, v) { var o = { solo: [id] }; if (v) { o.err = {}; o.err[id] = v; } return sezione(I, o); }
 
-g.DisInsiemi = { M: M, elenco: INS, trova: trova, pezzo: pezzo, solidi: solidi, via: via, trasla: trasla, tratteggi: tratteggi, contatti: contatti, box: box, sezione: sezione, chi: chi, meta: meta, mappa: mappa, nella: nella, zone: zone, numeri: numeri, blocchi: blocchi, calcola: calcola, mossa: mossa, ordine: ordine, FRASI: FRASI, CASI: CASI, conErrore: conErrore, luogo: luogo, nelLuogo: nelLuogo, PARTI: PARTI, particolare: particolare, tonda: tonda, foroFil: foroFil, viteTE: viteTE, viteCI: viteCI, dado: dado, rosetta: rosetta, filInt: filInt, filExt: filExt };
+g.DisInsiemi = { M: M, elenco: INS, trova: trova, pezzo: pezzo, solidi: solidi, via: via, trasla: trasla, tratteggi: tratteggi, contatti: contatti, tocchi: tocchi, parti: parti, finestre: finestre, righe: righe, box: box, sezione: sezione, chi: chi, meta: meta, mappa: mappa, nella: nella, zone: zone, numeri: numeri, blocchi: blocchi, calcola: calcola, mossa: mossa, ordine: ordine, FRASI: FRASI, CASI: CASI, conErrore: conErrore, luogo: luogo, nelLuogo: nelLuogo, PARTI: PARTI, particolare: particolare, tonda: tonda, foroFil: foroFil, viteTE: viteTE, viteCI: viteCI, dado: dado, rosetta: rosetta, filInt: filInt, filExt: filExt };
 if (typeof module !== 'undefined') module.exports = g.DisInsiemi;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -69,8 +69,12 @@ function maglia(s) {
 function costruisci(s) {
  var sup = S.superfici(s), box = s.box, P = [], N = [], T = [], FT = [], facce = [], chiave = {};
  function faccia(i, b) { var k = i + '/' + b; if (chiave[k] === undefined) { chiave[k] = facce.length; facce.push({ S: sup[i], verso: b, i: i }); } return chiave[k]; }
+ var suoi = sup.map(function () { return []; }); (s.prim || [s]).forEach(function (p) { p.sup.forEach(function (q) { var i = sup.findIndex(function (T) { return G.stessa(T, q); }); if (i >= 0 && suoi[i].indexOf(p.box) < 0) suoi[i].push(p.box); }); });
  sup.forEach(function (F, iF) {
-  var C = carta(F, sup, box), altre = []; sup.forEach(function (q) { if (q !== F) altre.push({ T: q, dr: dritta(F, q, C.a), ro: Math.min(F.t === 'P' ? 1e9 : F.r || 1e9, q.t === 'P' ? 1e9 : q.r || 1e9) }); });
+  /* una faccia sta solo dove c'è il pezzo semplice a cui appartiene la superficie: fuori dal suo ingombro non si cerca */
+  var qui = [0, 1].map(function (k) { return [0, 1, 2].map(function (i) { var v = suoi[iF].map(function (B) { return B[k][i]; }), m = k ? Math.max.apply(null, v) : Math.min.apply(null, v); return k ? Math.min(box[1][i], m) : Math.max(box[0][i], m); }); });
+  if ([0, 1, 2].some(function (i) { return qui[0][i] > qui[1][i] + 1e-9; })) return;
+  var C = carta(F, sup, qui), altre = []; sup.forEach(function (q) { if (q !== F) altre.push({ T: q, dr: dritta(F, q, C.a), ro: Math.min(F.t === 'P' ? 1e9 : F.r || 1e9, q.t === 'P' ? 1e9 : q.r || 1e9) }); });
   function metti(Q, X, b) { // poligono convesso nei parametri → triangoli a ventaglio, in senso antiorario visti da fuori
    var f = faccia(iF, b), i0 = P.length / 3, m = Q.length, i, nc = null;
    for (i = 0; i < m; i++) { var Y = C.p(Q[i][0], Q[i][1]), n = G.normale(F, Y) || nc || (nc = G.normale(F, X)); P.push(Y[0], Y[1], Y[2]); N.push(b * n[0], b * n[1], b * n[2]); }

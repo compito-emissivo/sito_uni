@@ -167,7 +167,8 @@ function gira(cv, sol, opz) {
  function nomiPezzi(x, W, H) {
   var tutti = PZ.nomi && PZ.nomi(); if (PZ.fili) fili(x, PZ.fili()); if (!tutti && !st.pz) return;
   function c(px, py) { var i = Math.floor(px * mappa.w / W), j = Math.floor(py * mappa.h / H); return i < 0 || j < 0 || i >= mappa.w || j >= mappa.h ? 0 : mappa.m[j * mappa.w + i]; }
-  var L = visibili().filter(function (t) { return tutti || t.id === st.pz; }), s = scritte(x, W, H, function (r) { var k = 0, i, j; for (i = 0; i < 6; i++) for (j = 0; j < 3; j++) if (c(r[0] + (r[2] - r[0]) * i / 5, r[1] + (r[3] - r[1]) * j / 2)) k += 5; return k; });
+  var b = cv.parentNode && cv.parentNode.querySelector('.d3-b'), z = b && b.offsetWidth ? [b.offsetLeft - cv.offsetLeft, b.offsetTop - cv.offsetTop] : null; // niente nomi sotto i pulsanti
+  var L = visibili().filter(function (t) { return tutti || t.id === st.pz; }), s = scritte(x, W, H, function (r) { var k = z && r[2] > z[0] && r[0] < z[0] + b.offsetWidth && r[3] > z[1] && r[1] < z[1] + b.offsetHeight ? 400 : 0, i, j; for (i = 0; i < 6; i++) for (j = 0; j < 3; j++) if (c(r[0] + (r[2] - r[0]) * i / 5, r[1] + (r[3] - r[1]) * j / 2)) k += 5; return k; });
   L.sort(function (a, b) { return (b.id === st.pz) - (a.id === st.pz) || a.n - b.n; }).forEach(function (t) { x.fillStyle = '#fff'; x.beginPath(); x.arc(t.p[0], t.p[1], 2.5, 0, 2 * PI); x.fill(); var r = Math.sqrt(t.n / PI) * cv.clientWidth / mappa.w; s.metti(nomePezzo(t.id), t.p, t.id === st.pz ? '#ffd24a' : '#fff', { px: 14, lontano: r < 30 ? r + 4 : 8 }); }); // un pezzo piccolo non va coperto dal suo nome
  }
  function fili(x, L) { // si interrompono dietro e davanti ai pezzi: così non li coprono
