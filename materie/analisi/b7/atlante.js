@@ -309,7 +309,7 @@ function toolRaggio(el, opts) {
   function vai(v) { return function () { st.x = v; cx.set(v); upd(); }; } if (s.R > 0 && s.R < INF) { es.appendChild(h('button', { class: 'eb', text: 'x = ' + f3(c - s.R) + ' (estremo)', onclick: vai(c - s.R) })); es.appendChild(h('button', { class: 'eb', text: 'x = ' + f3(c + s.R) + ' (estremo)', onclick: vai(c + s.R) })); } es.appendChild(h('button', { class: 'eb', text: 'x = ' + f3(c) + ' (centro)', onclick: vai(c) }));
  }
  var G = R.crea({ vista: [-2, 2, -3, 3], titolo: 'somma parziale come polinomio e intervallo di convergenza', sfondo: function (G) { if (st.ex && !st.esito) return; var s = S(), c = s.x0 || 0; if (s.R > 0) G.fasciaX(s.R === INF ? G.V[0] : c - s.R, s.R === INF ? G.V[1] : c + s.R, COL.banda); }, disegna: function (G) {
-  if (st.ex && !st.esito) { coperto(G, 'Il grafico compare dopo la risposta'); return; } var s = S(), c = s.x0 || 0; if (s.f) G.funzione(s.f, { col: COL.f, tratt: true, larg: 2 }); G.funzione(function (x) { return polin(s, x, st.n); }, { col: COL.g, larg: 2.4 });
+  if (st.ex && !st.esito) { coperto(G, 'Il grafico compare dopo la risposta'); return; } var s = S(), c = s.x0 || 0; if (s.f) G.funzione(s.f, { col: COL.f, tratt: true, larg: 2, et: 'f' }); G.funzione(function (x) { return polin(s, x, st.n); }, { col: COL.g, larg: 2.4, et: 'S_' + st.n });
   if (s.R > 0 && s.R < INF) { G.vert(c - s.R, { col: COL.ok }); G.vert(c + s.R, { col: COL.ok }); G.punto(c - s.R, 0, { col: s.sx ? COL.ok : COL.no, vuoto: !s.sx, r: 6 }); G.punto(c + s.R, 0, { col: s.dx ? COL.ok : COL.no, vuoto: !s.dx, r: 6 }); }
   G.vert(st.x, { col: COL.x0, et: 'x' }); G.punto(st.x, polin(s, st.x, st.n), { col: COL.x0, r: 5 });
  } });

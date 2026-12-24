@@ -85,7 +85,10 @@ button,a,input,select,summary{touch-action:manipulation;-webkit-tap-highlight-co
  .esp .box{width:36px!important;height:36px!important;line-height:33px!important}
 }
 /* ---- veste v3: più leggibile e più chiara (dic 2026) ---- */
-:root{--bd:#3a4677;--mu:#b8c1e3;--tx:#eef1fb;--bd2:#4b5890}
+:root{--bd:#3a4677;--mu:#b8c1e3;--tx:#eef1fb;--bd2:#4b5890;--campo:#7484c6}
+/* campi: il bordo si distingue dallo sfondo (almeno 3 : 1). Si cambiano le variabili e non il bordo, così vale anche per gli stili dei laboratori e restano i colori di giusto e sbagliato */
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea{--bd:var(--campo);--bd2:var(--campo)}
+::placeholder{color:var(--mu);opacity:1}
 body{font-size:1.0625rem;line-height:1.5}
 .pg{font-size:.875rem}.mu{font-size:.9375rem}
 :focus-visible{outline:3px solid var(--s);outline-offset:2px;border-radius:6px}
@@ -269,8 +272,20 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;padding:1px 6px;borde
 }
 /* scelte del pannello Aa */
 html[data-righe]{--si-righe:1.8}html[data-righe] .ex,html[data-righe] .spiega,html[data-righe] .mu,html[data-righe] .rq{line-height:1.85}
-html[data-contrasto]{--bg:#000;--card:#0a0e1c;--tx:#fff;--mu:#e2e8ff;--bd:#7d8bc9;--bd2:#a9b6ee;--hd:#cdd8ff;--ok:#5cf0ae;--rv:#ffb469;--s:#ffe07a}
+html[data-contrasto]{--campo:#c3cdf7;--bg:#000;--card:#0a0e1c;--tx:#fff;--mu:#e2e8ff;--bd:#7d8bc9;--bd2:#a9b6ee;--hd:#cdd8ff;--ok:#5cf0ae;--rv:#ffb469;--s:#ffe07a}
 html[data-contrasto] body{background:#000}html[data-contrasto] .b,html[data-contrasto] .pill:not(.on),html[data-contrasto] .opt:not(.good):not(.bad),html[data-contrasto] .lab-b,html[data-contrasto] .apri{background:#10162b}
 html[data-fermo] *,html[data-fermo] *::before,html[data-fermo] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 @media (prefers-reduced-motion:reduce){.si-fr{transition:none}}
 @media (forced-colors:active){.bar i{background:Highlight}.pill.on,.b.on,#nav a.on,.tabs a.on{outline:2px solid Highlight}}
+/* stampa: carta bianca, testo nero, niente menu né pulsanti. Esce quello che è aperto sullo schermo; i disegni dei laboratori tengono il loro fondo scuro */
+@media print{
+ html[lang][lang]{--bg:#fff;--card:#fff;--tx:#000;--mu:#333;--bd:#aaa;--bd2:#999;--campo:#777;--hd:#1a2c6b;--ac:#1a2c6b;--ok:#0a5c31;--rv:#8a3a00;--s:#5f4700;--p:#00506e;--d:#7a1c35;color-scheme:light}
+ html[lang][lang] body{background:#fff;padding:0;font-size:11pt;line-height:1.4}
+ #testata,#bnav,#si-avviso,.si-salta,.crumb,.si-pp,.si-filtri,.si-campo,.tabs,main button:not(.opt),main .pill,main .b,main .apri,main .bar,main .sol:not([open]),.fx-t,main summary .si-fr,.lb-barra,.lb-schermo{display:none!important}
+ main{max-width:none;padding:0}
+ main *:not(canvas):not(svg):not(svg *){background:none!important;box-shadow:none!important;color:#000!important;border-color:#aaa!important}
+ main canvas,main svg{print-color-adjust:exact;-webkit-print-color-adjust:exact;max-width:100%}
+ .card{border:0;border-top:1px solid #aaa;border-radius:0;padding:8px 0;margin:0 0 8px}
+ .row,.opt,.ex,.fx>summary,.labs a,tr,li,canvas,svg{break-inside:avoid}h1,h2,h3{break-after:avoid}
+ main .opt{min-height:0;padding:3px 10px;font-size:10.5pt}
+}
