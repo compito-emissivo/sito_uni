@@ -1,9 +1,8 @@
 /* Algebra lineare · Blocco 3 · Laboratori: Vettori nello spazio (V3) e Rette e piani (V4).
- * Tutti i numeri mostrati e tutti i verdetti vengono da AlgCore (frazioni esatte); il disegno usa AlgVista3D.
- * Domande "prevedi e verifica": i dati del pannello restano coperti finché non rispondi. Le risposte si scrivono libere,
- * come nella prima parte del compitino, e sono corrette nella sostanza (stessa retta, stesso piano, stesso numero).
+ * Qui stanno i generatori di domande, la correzione delle risposte scritte e l'elenco degli strumenti: tutto esatto con AlgCore.
+ * L'interfaccia sta in lab_vettori.js e lab_rette.js (base comune js/lab, core/banco.js, core/spazio.js).
  * Esiti: opts.onResult('atlas-b3-<tool>-<n>', ok); <tool> è uno dei tool nascosti qui sotto, così un errore rimette
- * "da rivedere" proprio l'argomento della domanda. Test: tests/atlante_algebra_b3_test.js. */
+ * "da rivedere" proprio l'argomento della domanda. Test: tests/atlante_algebra_b3_test.js, lab_vettori_b3_test.js, lab_rette_b3_test.js. */
 (function (g) {
 'use strict';
 var C = g.AlgCore || (typeof require !== 'undefined' ? require('../core/esatto.js') : null);
@@ -108,152 +107,7 @@ function descrRetta(r) {
 }
 function descrPiano(p) { return { cart: C.strPiano(p), n: fv(C.primitivo(p.n)) }; }
 
-/* ---------- interfaccia ---------- */
-function h(tag, attrs, kids) {
- var e = document.createElement(tag), k;
- for (k in attrs || {}) { if (k === 'text') e.textContent = attrs[k]; else if (k === 'html') e.innerHTML = attrs[k]; else if (k.slice(0, 2) === 'on') e[k] = attrs[k]; else e.setAttribute(k, attrs[k]); }
- (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
- return e;
-}
-function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-var CSS = '.av{color:var(--tx)}.av .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:14px}' +
- '.av .pan{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}.av h3{color:var(--hd,#9fb4ff);font-size:15px;margin:0 0 8px}' +
- '.av canvas{background:#0b1020;border-radius:10px;width:100%;aspect-ratio:5/4;display:block}.av .nt{font-size:13px;color:var(--mu);line-height:1.45;margin:6px 0 0}' +
- '.av .eb{background:#222b4d;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 11px;margin:2px;cursor:pointer;font:inherit;font-size:14px}.av .eb:hover{border-color:var(--hd,#9fb4ff)}' +
- '.av .eb.on{background:#ff9a3c;color:#111;border-color:#ff9a3c}.av .eb.prim{background:var(--ac);border-color:var(--ac);color:#fff}' +
- '.av .kv{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:15px}.av .kv b{color:var(--mu);font-weight:600}' +
- '.av input[type=text]{font:inherit;font-size:15px;padding:6px 8px;width:150px;border-radius:8px;background:#0f1730;color:var(--tx);border:1px solid var(--bd);min-width:0}.av select{font:inherit;padding:6px;border-radius:8px;background:#0f1730;color:var(--tx);border:1px solid var(--bd)}' +
- '.av .riga{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.av .riga label{font-size:14px;color:var(--mu)}.av .qbox{background:#0f1730;border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:8px}' +
- '.av .fbk{font-weight:700;margin:8px 0 4px}.av .fbk.si{color:var(--ok)}.av .fbk.no{color:var(--rv)}.av .veil{filter:blur(7px);pointer-events:none;user-select:none}.av .err{color:var(--rv);font-size:13px}' +
- '.av input[type=range]{width:120px;vertical-align:middle}.av .leg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}' +
- '@media (min-width:1000px){.av .grid{grid-template-columns:minmax(0,3fr) minmax(320px,2fr)}}'; // disegno più grande su schermi larghi
-var COL = { u: '#ff9a3c', v: '#4dd4ff', s: '#c084fc', c: '#ffd24a', p: '#51cf66', x: '#ff6b9d', A: '#ff9a3c', B: '#4dd4ff', P: '#ffd24a' };
-
-/* pannello domande riusabile: e = esercizio, fatto(ok) = callback */
-function pannelloDomanda(qbox, st, e, onEsito, ridisegna) {
- qbox.innerHTML = '';
- if (!e) { qbox.appendChild(h('div', { class: 'nt', text: 'Scegli un tipo di domanda. Finché non rispondi, i dati del pannello restano coperti.' })); return; }
- qbox.appendChild(h('div', { style: 'font-size:16px;margin-bottom:8px', text: e.testo }));
- var esito = st.esito;
- function chiudi(ok, msg) { st.esito = { ok: ok, msg: msg }; onEsito(ok); ridisegna(); }
- if (e.opz) {
-  var r = h('div', {});
-  e.opz.forEach(function (o, i) {
-   var b = h('button', { class: 'eb', text: o, onclick: function () {
-    if (st.esito || st.scelta !== undefined) return;
-    st.scelta = i;
-    if (i !== e.ok) return chiudi(false);
-    if (e.dopo && i === 0) { st.fase2 = true; ridisegna(); return; } // serve anche il punto
-    chiudi(true);
-   } });
-   if (st.scelta !== undefined) { if (i === e.ok) b.style.cssText = 'background:var(--ok);color:#06281a;border-color:var(--ok)'; else if (i === st.scelta) b.style.cssText = 'background:var(--rv);color:#2b1400;border-color:var(--rv)'; }
-   r.appendChild(b);
-  });
-  qbox.appendChild(r);
- }
- if (e.forma && (!e.opz || st.fase2)) {
-  var in1 = h('input', { type: 'text', placeholder: { numero: 'es. −3/4', vettore: 'es. 1 −2 3/4 o (1, −2, 3/4)', radicale: 'es. 2√3/3', piano: 'es. 2x − y + 3z = 4', retta: 'prima equazione' }[e.forma], style: 'flex:1;min-width:180px' });
-  var in2 = e.forma === 'retta' ? h('input', { type: 'text', placeholder: 'seconda equazione', style: 'flex:1;min-width:180px' }) : null;
-  var msg = h('div', { class: 'err' });
-  var bv = h('button', { class: 'eb prim', text: 'Verifica', onclick: function () {
-   if (st.esito) return;
-   var v = e.forma === 'numero' ? verificaNumero(in1.value, e.att) : e.forma === 'vettore' ? verificaVettore(in1.value, e.att) : e.forma === 'radicale' ? verificaRadicale(in1.value, e.att) : e.forma === 'piano' ? verificaPiano(in1.value, e.att) : verificaRettaCart(in1.value, in2.value, e.att);
-   if (v.msg && !v.ok) { msg.textContent = v.msg; return; }
-   chiudi(v.ok);
-  } });
-  [in1, in2].forEach(function (x) { if (x) x.onkeydown = function (ev) { if (ev.key === 'Enter') bv.onclick(); }; });
-  if (!st.esito) { qbox.appendChild(h('div', { class: 'riga' }, [in1, in2, bv])); qbox.appendChild(msg); setTimeout(function () { in1.focus(); }, 0); }
-  else if (st.ultimaRisposta) qbox.appendChild(h('div', { class: 'nt', text: 'Tua risposta: ' + st.ultimaRisposta }));
-  in1.oninput = function () { st.ultimaRisposta = in1.value + (in2 ? ' ; ' + in2.value : ''); };
-  if (in2) in2.oninput = in1.oninput;
- }
- if (st.esito) {
-  qbox.appendChild(h('div', { class: 'fbk ' + (st.esito.ok ? 'si' : 'no'), text: st.esito.ok ? '✅ Giusto' : '❌ Non è giusto' }));
-  if (e.sol || e.att) qbox.appendChild(h('div', { class: 'nt', text: 'Soluzione: ' + (e.sol || solTesto(e)) }));
-  if (!st.esito.ok && e.opz && st.scelta !== e.ok) qbox.appendChild(h('div', { class: 'nt', text: 'Risposta giusta: ' + e.opz[e.ok] }));
- }
- if (!st.esito && (e.forma || e.opz)) qbox.appendChild(h('button', { class: 'eb', text: 'Mostra la soluzione', onclick: function () { if (!st.esito) chiudi(false, 'mostrata'); } }));
-}
-function solTesto(e) {
- if (e.forma === 'vettore') return fv(e.att);
- if (e.forma === 'numero') return fq(e.att);
- if (e.forma === 'radicale') return fsq(e.att);
- if (e.forma === 'piano') return C.strPiano(e.att);
- if (e.forma === 'retta') return descrRetta(e.att).cart;
- if (e.opz) return e.opz[e.ok];
- return '';
-}
-
-/* ======== V3 · Vettori nello spazio ======== */
-function toolVettori(el, opts) {
- var st = { u: V([1, 3, 0]), v: V([2, 1, 2]), a: 1, b: 1, mostra: { somma: true, comb: false, proj: false, cross: false }, ex: null, n: 0, punti: { ok: 0, tot: 0 } };
- var root = h('div', { class: 'av' }); root.appendChild(h('style', { text: CSS }));
- var cv = h('canvas', {});
- var iu = h('input', { type: 'text', size: 13 }), iv = h('input', { type: 'text', size: 13 }), ierr = h('div', { class: 'err' });
- function leggi() { var a = C.parseVettore(iu.value, 3), b = C.parseVettore(iv.value, 3); if (!a || !b) { ierr.textContent = 'Scrivi tre coordinate per vettore, es. 1 −2 1/2 oppure (1, −2, 1/2).'; return; } ierr.textContent = ''; st.u = a; st.v = b; nessunaDomanda(); upd(); }
- iu.onchange = iv.onchange = leggi;
- var sa = h('input', { type: 'range', min: -3, max: 3, step: 0.5, value: 1 }), sb = h('input', { type: 'range', min: -3, max: 3, step: 0.5, value: 1 }), lab = h('span', { class: 'nt' });
- sa.oninput = sb.oninput = function () { st.a = C.q(Math.round(+sa.value * 2), 2); st.b = C.q(Math.round(+sb.value * 2), 2); upd(); };
- st.a = C.ONE; st.b = C.ONE;
- var bt = {};
- [['somma', 'u + v'], ['comb', 'a·u + b·v'], ['proj', 'proiezione di u su v'], ['cross', 'u × v e area']].forEach(function (x) { bt[x[0]] = h('button', { class: 'eb', text: x[1], onclick: function () { st.mostra[x[0]] = !st.mostra[x[0]]; upd(); } }); });
- var viste = h('span', {}, [['3d', 'Vista 3D'], ['xy', 'dall\'alto'], ['xz', 'di fronte']].map(function (x) { return h('button', { class: 'eb', text: x[1], onclick: function () { vw.vista(x[0]); } }); }));
- var kv = h('div', { class: 'kv' }), qbox = h('div', { class: 'qbox' });
- var left = h('div', { class: 'pan' }, [h('h3', { text: 'Vettori nello spazio · trascina le punte di u e v, o lo sfondo per ruotare' }), cv,
-  h('div', { class: 'riga' }, [h('label', { html: '<span class="leg" style="background:' + COL.u + '"></span>u =' }), iu, h('label', { html: '<span class="leg" style="background:' + COL.v + '"></span>v =' }), iv]), ierr,
-  h('div', { class: 'riga' }, [bt.somma, bt.comb, bt.proj, bt.cross]),
-  h('div', { class: 'riga' }, [h('label', { text: 'a' }), sa, h('label', { text: 'b' }), sb, lab]),
-  h('div', { class: 'riga' }, [viste]),
-  h('p', { class: 'nt', text: 'Le punte si agganciano a mezzi interi. Rotellina o due dita per lo zoom. I numeri a destra sono esatti (frazioni e radici).' })]);
- var dati = h('div', {}, [kv]);
- var tipi = [['segno', 'Segno di ⟨u, v⟩'], ['scal', 'Calcola ⟨u, v⟩'], ['ang', 'Angolo'], ['proj', 'Proiezione'], ['cross', 'u × v'], ['area', 'Area']];
- var right = h('div', { class: 'pan' }, [h('h3', { text: 'Dati (esatti)' }), dati, h('h3', { text: '★ Prevedi e verifica', style: 'margin-top:14px' }),
-  h('div', {}, tipi.map(function (t) { return h('button', { class: 'eb', text: t[1], onclick: function () { nuova(t[0]); } }); })), qbox]);
- root.appendChild(h('div', { class: 'grid' }, [left, right])); el.appendChild(root);
-
- var vw = g.AlgVista3D.crea(cv, { L: 4 });
- function num(P) { return P.map(C.toNum); }
- function daFloat(P) { return P.map(function (x) { return C.q(Math.round(x * 2), 2); }); }
- vw.maniglie.push({ get: function () { return num(st.u); }, set: function (P) { st.u = daFloat(P); nessunaDomanda(); upd(true); }, col: COL.u, attiva: function () { return !st.ex || !!st.esito; } });
- vw.maniglie.push({ get: function () { return num(st.v); }, set: function (P) { st.v = daFloat(P); nessunaDomanda(); upd(true); }, col: COL.v, attiva: function () { return !st.ex || !!st.esito; } });
- vw.disegna(function (D) {
-  var O = [0, 0, 0], u = num(st.u), v = num(st.v), aperto = !st.ex || st.esito;
-  if (st.mostra.somma && aperto) { var s = num(C.vadd(st.u, st.v)); D.poligono([O, u, s, v], 'rgba(192,132,252,0.10)'); D.segmento(u, s, COL.s, 1.5, true); D.segmento(v, s, COL.s, 1.5, true); D.vettore(O, s, COL.s, 'u+v'); }
-  if (st.mostra.comb && aperto) { var au = num(C.vscale(st.a, st.u)), bv = num(C.vscale(st.b, st.v)), c = num(C.vadd(C.vscale(st.a, st.u), C.vscale(st.b, st.v))); D.segmento(O, au, COL.u, 1.5, true); D.segmento(au, c, COL.v, 1.5, true); D.segmento(O, bv, COL.v, 1.5, true); D.segmento(bv, c, COL.u, 1.5, true); D.vettore(O, c, COL.c, 'au+bv'); }
-  if (st.mostra.proj && aperto && !C.isNull(st.v)) { var p = num(C.proj(st.u, st.v)); D.retta(O, v, 'rgba(77,212,255,0.35)', null, true); D.vettore(O, p, COL.p, 'proj'); D.segmento(p, u, COL.p, 1.5, true); if (!C.isNull(C.vsub(st.u, C.proj(st.u, st.v))) && !C.isNull(C.proj(st.u, st.v))) D.angoloRetto(p, [-p[0], -p[1], -p[2]], [u[0] - p[0], u[1] - p[1], u[2] - p[2]], COL.p); }
-  if (st.mostra.cross && aperto) { var x = num(C.cross(st.u, st.v)); D.poligono([O, u, num(C.vadd(st.u, st.v)), v], 'rgba(255,107,157,0.16)', 'rgba(255,107,157,0.5)'); D.vettore(O, x, COL.x, 'u×v'); }
-  D.vettore(O, u, COL.u, 'u'); D.vettore(O, v, COL.v, 'v');
- });
- function nessunaDomanda() { if (st.ex && !st.esito) return; st.ex = null; st.esito = null; }
- function upd(daTrascinamento) {
-  if (!daTrascinamento || document.activeElement !== iu) iu.value = fv(st.u).replace(/[()]/g, '');
-  if (!daTrascinamento || document.activeElement !== iv) iv.value = fv(st.v).replace(/[()]/g, '');
-  iu.disabled = iv.disabled = !!(st.ex && !st.esito);
-  Object.keys(bt).forEach(function (k) { bt[k].classList.toggle('on', st.mostra[k]); });
-  lab.textContent = 'a = ' + fq(st.a) + ', b = ' + fq(st.b);
-  var u = st.u, v = st.v, d = C.dot(u, v), r = [];
-  r.push(['u', fv(u)], ['v', fv(v)], ['u + v', fv(C.vadd(u, v))], ['a·u + b·v', fv(C.vadd(C.vscale(st.a, u), C.vscale(st.b, v)))]);
-  r.push(['⟨u, v⟩', fq(d) + (C.isNull(u) || C.isNull(v) ? '' : d.n > 0 ? '  (angolo acuto)' : d.n < 0 ? '  (angolo ottuso)' : '  (ortogonali)')]);
-  r.push(['‖u‖, ‖v‖', fsq(C.norm2(u)) + ', ' + fsq(C.norm2(v))]);
-  if (!C.isNull(u) && !C.isNull(v)) { var A = C.angoloVettori(u, v); r.push(['cos θ', C.strCos(u, v)], ['θ', angTesto(A.cos2, A.segno, A.gradi)]); }
-  if (!C.isNull(v)) { var p = C.proj(u, v); r.push(['proiezione di u su v', fq(d) + '/' + fq(C.norm2(v)) + ' · v = ' + fv(p)], ['residuo u − proiezione', fv(C.vsub(u, p)) + ' ⟂ v']); }
-  var x = C.cross(u, v); r.push(['u × v', fv(x) + (C.isNull(x) ? '  (u, v proporzionali)' : '')], ['area parallelogramma', fsq(C.norm2(x))], ['area triangolo', fsq(C.div(C.norm2(x), 4))]);
-  kv.innerHTML = r.map(function (z) { return '<b>' + esc(z[0]) + '</b><span>' + esc(z[1]) + '</span>'; }).join('');
-  dati.classList.toggle('veil', !!(st.ex && !st.esito));
-  pannelloDomanda(qbox, st, st.ex, esito, upd);
-  if (st.ex) qbox.appendChild(h('div', { style: 'margin-top:8px' }, [h('button', { class: 'eb prim', text: 'Altra domanda', onclick: function () { nuova(st.ex.tipo); } }), h('span', { class: 'nt', style: 'margin-left:8px', text: st.punti.tot ? 'Sessione: ' + st.punti.ok + '/' + st.punti.tot : '' })]));
-  vw.ridisegna();
- }
- function esito(ok) { st.punti.tot++; if (ok) st.punti.ok++; if (typeof opts.onResult === 'function') opts.onResult('atlas-b3-' + st.ex.tool + '-' + (++st.n), ok); }
- function nuova(t) {
-  var e = genVettori(t); st.ex = e; st.esito = null; st.scelta = undefined; st.fase2 = false; st.ultimaRisposta = '';
-  st.u = e.u; st.v = e.v; st.mostra = { somma: false, comb: false, proj: t === 'proj', cross: t === 'cross' || t === 'area' };
-  upd();
- }
- upd();
-}
-
-/* ======== V4 · Rette e piani ======== */
+/* ---------- oggetti scritti a mano e loro rapporto ---------- */
 var MODI = [
  ['rpd', 'Retta: punto e direttore', ['punto', 'direttore'], ['(1, 0, 2)', '(2, 1, −1)']],
  ['rpp', 'Retta: per due punti', ['A', 'B'], ['(0, 0, 0)', '(2, 2, 1)']],
@@ -295,100 +149,10 @@ function relazione(A, B) {
  }
  return out;
 }
-function toolRette(el, opts) {
- var st = { A: { modo: 'rpp', testi: MODI[1][3].slice() }, B: { modo: 'pc', testi: MODI[3][3].slice() }, P: '(2, 0, 2)', usaP: true, ex: null, n: 0, punti: { ok: 0, tot: 0 } };
- var root = h('div', { class: 'av' }); root.appendChild(h('style', { text: CSS }));
- var cv = h('canvas', {}), boxA = h('div', {}), boxB = h('div', {}), errA = h('div', { class: 'err' }), errB = h('div', { class: 'err' });
- var iP = h('input', { type: 'text', size: 12, value: st.P }), bP = h('button', { class: 'eb', onclick: function () { st.usaP = !st.usaP; upd(); } });
- iP.onchange = function () { st.P = iP.value; upd(); };
- var kv = h('div', { class: 'kv' }), dati = h('div', {}, [kv]), qbox = h('div', { class: 'qbox' });
- var viste = h('span', {}, [['3d', 'Vista 3D'], ['xy', 'dall\'alto'], ['xz', 'di fronte']].map(function (x) { return h('button', { class: 'eb', text: x[1], onclick: function () { vw.vista(x[0]); } }); }));
- var left = h('div', { class: 'pan' }, [h('h3', { text: 'Rette e piani · trascina per ruotare' }), cv,
-  boxA, errA, boxB, errB,
-  h('div', { class: 'riga' }, [h('label', { html: '<span class="leg" style="background:' + COL.P + '"></span>Punto P =' }), iP, bP]), h('div', { class: 'riga' }, [viste]),
-  h('p', { class: 'nt', text: 'Scrivi le equazioni come negli appunti: coordinate con frazioni (1/2), piani come 2x − y + 3z = 4. Il programma calcola posizione, intersezione, distanze e angoli in modo esatto.' })]);
- var tipi = [['pos2r', 'Due rette: posizione'], ['rp', 'Retta e piano'], ['projr', 'Proiezione su retta'], ['projp', 'Proiezione su piano'], ['distp', 'Distanza punto–piano'], ['piano3', 'Piano per 3 punti'], ['cart', 'Cartesiane di una retta'], ['angpp', 'Angolo tra piani']];
- var right = h('div', { class: 'pan' }, [h('h3', { text: 'Dati (esatti)' }), dati, h('h3', { text: '★ Prevedi e verifica', style: 'margin-top:14px' }),
-  h('div', {}, tipi.map(function (t) { return h('button', { class: 'eb', text: t[1], onclick: function () { nuova(t[0]); } }); })), qbox]);
- root.appendChild(h('div', { class: 'grid' }, [left, right])); el.appendChild(root);
- function editor(box, S, err) {
-  box.innerHTML = '';
-  var nome = box === boxA ? 'A' : 'B';
-  box.appendChild(h('div', { html: '<b style="color:' + COL[nome] + '">' + (st.ex ? 'Dati della domanda' : 'Oggetto ' + nome) + '</b>', style: 'margin-top:6px' }));
-  var sel = h('select', { onchange: function () { S.modo = sel.value; var md = MODI.filter(function (m) { return m[0] === S.modo; })[0]; S.testi = md[3].slice(); nessunaDomanda(); editor(box, S, err); upd(); } }, MODI.map(function (m) { var o = h('option', { value: m[0], text: m[1] }); if (m[0] === S.modo) o.selected = true; return o; }));
-  var md = MODI.filter(function (m) { return m[0] === S.modo; })[0], r = h('div', { class: 'riga' }, [sel]);
-  md[2].forEach(function (nome, i) { var inp = h('input', { type: 'text', size: md[0] === 'rc' || md[0] === 'pc' ? 16 : 11, value: S.testi[i] || '' }); inp.onchange = function () { S.testi[i] = inp.value; nessunaDomanda(); upd(); }; r.appendChild(h('label', { text: nome })); r.appendChild(inp); });
-  box.appendChild(r);
- }
- function daOggetto(S, ob) { // imposta l'editor da un oggetto (per le domande)
-  if (!ob) { S.modo = 'pc'; S.testi = ['']; S.vuoto = true; return; }
-  S.vuoto = false;
-  if (ob.k === 'retta') { S.modo = 'rpd'; S.testi = [fv(ob.r.P), fv(ob.r.v)]; } else { S.modo = 'pc'; S.testi = [C.strPiano(ob.p)]; }
- }
- var vw = g.AlgVista3D.crea(cv, { L: 5 });
- function num(P) { return P.map(C.toNum); }
- var corrente = {};
- vw.disegna(function (D) {
-  var A = corrente.A, B = corrente.B, P = corrente.P, aperto = !st.ex || st.esito, cop = st.ex && st.ex.coperto && !st.esito;
-  if (cop) { D.schermo(14, 24, 'Il disegno compare dopo la risposta: prevedi dalle equazioni.', '#9fb4ff'); return; }
-  [[A, COL.A, st.ex ? (A && A.k === 'retta' ? 'r' : 'π₁') : 'A'], [B, COL.B, st.ex ? (B && B.k === 'retta' ? 's' : (A ? 'π₂' : 'π')) : 'B']].forEach(function (x) {
-   var ob = x[0]; if (!ob || ob.err) return;
-   if (ob.k === 'retta') D.retta(num(ob.r.P), num(ob.r.v), x[1], x[2]); else D.piano(num(ob.p.n), C.toNum(ob.p.d), x[1], x[2]);
-  });
-  if (st.ex && st.ex.punti) st.ex.punti.forEach(function (Q, i) { D.punto(num(Q), '#fff', 'ABC'[i]); });
-  if (aperto && corrente.rel) corrente.rel.disegno.forEach(function (d) {
-   if (d[0] === 'punto') D.punto(num(d[1]), '#fff', null, 6);
-   if (d[0] === 'seg') D.segmento(num(d[1]), num(d[2]), '#ffffff', 2, true);
-   if (d[0] === 'retta') D.retta(num(d[1].P), num(d[1].v), '#ffffff', null);
-  });
-  if (P) { D.punto(num(P), COL.P, 'P', 6); if (aperto) (corrente.proiezioni || []).forEach(function (H) { D.segmento(num(P), num(H), COL.P, 1.6, true); D.punto(num(H), COL.P, null, 4); }); }
- });
- function nessunaDomanda() { }
- function upd() {
-  bP.textContent = st.usaP ? 'P: sì' : 'P: no'; bP.classList.toggle('on', st.usaP); bP.style.display = st.ex ? 'none' : ''; iP.disabled = !!st.ex;
-  var A, B;
-  if (st.ex) { // durante una domanda gli oggetti vengono dall'esercizio; quello da trovare resta nascosto fino alla risposta
-   var nasc = (st.ex.tipo === 'piano3' || st.ex.tipo === 'cart') && !st.esito;
-   A = nasc ? null : st.ex.A || null; B = nasc ? null : st.ex.B || null;
-   daOggetto(st.A, A); daOggetto(st.B, B); st.A.vuoto = !A; st.B.vuoto = !B;
-  } else { A = costruisci(st.A.modo, st.A.testi); B = costruisci(st.B.modo, st.B.testi); }
-  editor(boxA, st.A, errA); editor(boxB, st.B, errB);
-  boxA.style.display = st.A.vuoto ? 'none' : ''; boxB.style.display = st.B.vuoto ? 'none' : '';
-  if (st.ex) [boxA, boxB].forEach(function (bx) { Array.prototype.forEach.call(bx.querySelectorAll('input,select'), function (x) { x.disabled = true; }); });
-  errA.textContent = A && A.err ? A.err : ''; errB.textContent = B && B.err ? B.err : '';
-  var P = null; if (st.ex) P = st.ex.P || null; else if (st.usaP) { P = C.parseVettore(st.P, 3); }
-  iP.value = P && st.ex ? fv(P) : st.P;
-  corrente = { A: A && !A.err ? A : null, B: B && !B.err ? B : null, P: P };
-  var r = [];
-  [['A', corrente.A], ['B', corrente.B]].forEach(function (x) {
-   var ob = x[1]; if (!ob) return; var nm = st.ex ? (ob.k === 'retta' ? (x[0] === 'A' ? 'r' : 's') : (corrente.A && corrente.B ? (x[0] === 'A' ? 'π₁' : 'π₂') : 'π')) : x[0];
-   if (ob.k === 'retta') { var d = descrRetta(ob.r); r.push([nm + ' (retta)', d.vett], ['  parametriche', d.par], ['  cartesiane', d.cart]); }
-   else { var e = descrPiano(ob.p); r.push([nm + ' (piano)', e.cart], ['  normale', e.n]); }
-  });
-  corrente.rel = corrente.A && corrente.B ? relazione(corrente.A, corrente.B) : null;
-  if (corrente.rel) corrente.rel.righe.forEach(function (x) { r.push(x); });
-  corrente.proiezioni = [];
-  if (P) [corrente.A, corrente.B].forEach(function (ob) {
-   if (!ob) return; var H = ob.k === 'retta' ? C.proiettaSuRetta(P, ob.r) : C.proiettaSuPiano(P, ob.p); corrente.proiezioni.push(H);
-   r.push(['proiezione di P su ' + (ob === corrente.A ? (st.ex ? (ob.k === 'retta' ? 'r' : 'π') : 'A') : (st.ex ? 'π' : 'B')), fv(H) + ',  distanza ' + fsq(C.dist2(P, H))]);
-  });
-  kv.innerHTML = r.map(function (z) { return '<b>' + esc(z[0]) + '</b><span>' + esc(z[1]) + '</span>'; }).join('');
-  dati.classList.toggle('veil', !!(st.ex && !st.esito));
-  pannelloDomanda(qbox, st, st.ex, esito, upd);
-  if (st.ex) qbox.appendChild(h('div', { style: 'margin-top:8px' }, [h('button', { class: 'eb prim', text: 'Altra domanda', onclick: function () { nuova(st.ex.tipo); } }), h('button', { class: 'eb', text: 'Esci dalle domande', onclick: function () { st.ex = null; st.esito = null; st.A = { modo: 'rpp', testi: MODI[1][3].slice() }; st.B = { modo: 'pc', testi: MODI[3][3].slice() }; upd(); } }), h('span', { class: 'nt', style: 'margin-left:8px', text: st.punti.tot ? 'Sessione: ' + st.punti.ok + '/' + st.punti.tot : '' })]));
-  vw.ridisegna();
- }
- function esito(ok) { st.punti.tot++; if (ok) st.punti.ok++; if (typeof opts.onResult === 'function') opts.onResult('atlas-b3-' + st.ex.tool + '-' + (++st.n), ok); }
- function nuova(t) {
-  var e = genRette(t); st.ex = e; st.esito = null; st.scelta = undefined; st.fase2 = false; st.ultimaRisposta = '';
-  upd();
- }
- upd();
-}
 
 var TOOLS = [
  { id: 'vettori', title: 'Vettori nello spazio', desc: 'Somma, angolo, proiezione e prodotto vettoriale in 3D: si trascinano le punte e ogni esercizio della scheda si costruisce passo per passo.', largo: true, units: ['d3-1', 'd3-3', 'd3-5', 'd4-1', 'd4-3', 'd4-4'] },
- { id: 'rette', title: 'Rette e piani (posizioni, intersezioni, proiezioni, distanze, angoli)', units: ['d3-2', 'd3-4', 'd4-2', 'd4-3', 'd4-5'] },
+ { id: 'rette', title: 'Rette e piani', desc: 'Posizioni, intersezioni, proiezioni, distanze e angoli: si trascinano rette e piani veri, e gli angoli si guardano in vera grandezza.', largo: true, units: ['d3-2', 'd3-4', 'd4-2', 'd4-3', 'd4-5'] },
  // nascosti: servono a rimettere "da rivedere" l'argomento giusto quando una domanda è sbagliata
  { id: 'vscal', title: 'Prodotto scalare', units: ['d3-3'], nascosto: true },
  { id: 'vang', title: 'Angolo tra vettori', units: ['d4-1'], nascosto: true },
@@ -403,13 +167,11 @@ var TOOLS = [
 ];
 var nEsiti = 0;
 g.AtlasAlgB3 = {
- version: '1.0', tools: TOOLS,
+ version: '2.0', tools: TOOLS,
  mount: function (el, opts) {
   opts = opts || {}; el.innerHTML = '';
-  var a = h('div', {}), b = h('div', { style: 'margin-top:16px' });
-  if (opts.tool === 'rette') { el.appendChild(a); toolRette(a, opts); return; }
-  if (opts.tool === 'vettori') { el.appendChild(a); g.ALGLAB.vettori.mount(a, function (t, ok) { if (typeof opts.onResult === 'function') opts.onResult('atlas-b3-' + t + '-' + (++nEsiti), ok); }, opts.dati); return; }
-  el.appendChild(a); el.appendChild(b); toolVettori(a, opts); toolRette(b, opts);
+  function esito(t, ok) { if (typeof opts.onResult === 'function') opts.onResult('atlas-b3-' + t + '-' + (++nEsiti), ok); }
+  (opts.tool ? [opts.tool] : ['vettori', 'rette']).forEach(function (t) { var a = document.createElement('div'); el.appendChild(a); g.ALGLAB[t].mount(a, esito, opts.dati); });
  },
  _core: { genVettori: genVettori, genRette: genRette, verificaNumero: verificaNumero, verificaVettore: verificaVettore, verificaRadicale: verificaRadicale, verificaPiano: verificaPiano, verificaRettaCart: verificaRettaCart, costruisci: costruisci, relazione: relazione, descrRetta: descrRetta, MODI: MODI }
 };

@@ -41,7 +41,7 @@ function vettoriale(r, t) { return (C.isNull(r.P) ? '' : fv(r.P) + ' + ') + t + 
 var CONF = [['rr', 'Due rette'], ['rp', 'Retta e piano'], ['pp', 'Due piani'], ['Pr', 'Punto e retta'], ['Pp', 'Punto e piano']];
 /* d = {cfg, r, s: rette, p, q: piani, P} → {tipo, X, retta, ang: {gradi, c2}, dist2, piedi: [da, a], vera: direzioni da cui si vede in vera grandezza} */
 function rapporto(d) {
- var k = {}, x, n;
+ var k = {}, x, n; if (/^P/.test(d.cfg) && !d.P) return { tipo: '' };
  if (d.cfg === 'rr') {
   x = C.posizioneRette(d.r, d.s); k.tipo = x.tipo; k.dist2 = C.dist2Rette(d.r, d.s);
   if (x.tipo === 'incidenti' || x.tipo === 'sghembe') { var a = C.angoloRette(d.r.v, d.s.v); k.ang = { gradi: a.gradi, c2: a.cos2 }; }
@@ -71,16 +71,31 @@ function grandezza(d, k) {
  return S3.semilato(Math.max.apply(null, [m].concat(A)) * 0.98);
 }
 
+/* punto attorno a cui si disegnano le lastre: quello in comune o la proiezione, se sta nella figura */
+function centroLastre(d, k, E) { var c = k.X ? num(k.X) : k.H ? num(k.H) : [0, 0, 0]; return Math.max.apply(null, c.map(Math.abs)) > E * 1.05 ? [0, 0, 0] : c; }
+/* mezzo lato delle lastre: tutta la lastra resta nella figura */
+function lato(E) { return E * 0.8; }
+
+/* dove si disegna la normale di una lastra (e la maniglia che la sposta): l'angolo più lontano da punti, retta comune e altra normale */
+function postoNormale(p, d, k, E, altre) {
+ var T = S3._core.telaio(num(p.n), C.toNum(p.d), centroLastre(d, k, E)), l = lato(E) * 0.62, b = null, via = (altre || []).concat([k.X, k.H, d.P, d.r && d.r.P, d.r && C.vadd(d.r.P, d.r.v)].filter(Boolean).map(function (x) { return typeof x[0] === 'number' ? x : num(x); }));
+ [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(function (z, i) { var x = S3.som(T.c, S3.som(S3.per(T.h, z[0] * l), S3.per(T.g, z[1] * l))), m = 1e9; via.forEach(function (y) { m = Math.min(m, S3.lun(S3.dif(x, y))); }); if (k.retta) { var u = S3.ver(num(k.retta.v)), w = S3.dif(x, num(k.retta.P)); m = Math.min(m, 1.3 * S3.lun(S3.vet(w, u))); } m -= i * 0.02 * E; if (!b || m > b.m) b = { m: m, x: x }; }); return b.x;
+}
+
 /* ---------------------------------------------------------------- figura: w = che cosa si vede oltre agli oggetti (numeri 0..1 per farlo crescere) */
 function figura(d, k, w, E) {
- var O = [], z = d.cfg, ce = k.X ? num(k.X) : k.H ? num(k.H) : [0, 0, 0], m = Math.max(0.7, E * 0.32), due = z === 'pp'; if (Math.max.apply(null, ce.map(Math.abs)) > E * 1.05) ce = [0, 0, 0];
+ var O = [], z = d.cfg, ce = centroLastre(d, k, E), m = Math.max(0.7, E * 0.32), due = z === 'pp';
  function versore(v, l) { var x = num(v), n = S3.lun(x); return S3.per(x, Math.min(1, l / n)); }
- function piano(p, c, s, i) { O.push({ t: 'piano', n: num(p.n), d: C.toNum(p.d), c: c, s: s, centro: ce, r: E * (due ? 0.94 : 0.98) }); if (w.nor) { var a = S3.dif(ce, S3.per(num(p.n), (S3.sca(num(p.n), ce) - C.toNum(p.d)) / S3.sca(num(p.n), num(p.n)))), h = S3.ver(S3.vet([0, 0, 1], num(p.n))); a = S3.som(a, S3.per(S3.lun(h) ? h : [1, 0, 0], E * (i ? 0.45 : -0.45))); O.push({ t: 'vettore', a: a, v: S3.per(versore(p.n, m), w.nor), c: c, s: 'n' + (due ? '_' + (i + 1) : ''), id: 'n' + i }, { t: 'retto', o: a, u: S3.lun(h) ? h : [1, 0, 0], w: num(p.n), c: c, l: E * 0.07 }); } }
+ function piano(p, c, s, i) {
+  O.push({ t: 'piano', n: num(p.n), d: C.toNum(p.d), c: c, s: s, centro: ce, r: lato(E) }); if (!w.nor) return;
+  var fi = (d.norma || {})[i ? 'q' : 'p'], a = fi ? fi.a : (d.base || {})[i ? 'q' : 'p'] || postoNormale(p, d, k, E), h = S3.ver(S3.vet([0, 0, 1], num(p.n))); if (!S3.lun(h)) h = [1, 0, 0];
+  O.push({ t: 'vettore', a: a, v: S3.per(fi ? fi.v : versore(p.n, m), w.nor), c: c, s: 'n' + (due ? '_' + (i + 1) : ''), id: 'n' + i }, { t: 'retto', o: a, u: S3.sca(S3.dif(ce, a), h) < 0 ? S3.per(h, -1) : h, w: num(p.n), c: c, l: E * 0.06 });
+ }
  function retta(r, c, s) { O.push({ t: 'retta', p: num(r.P), v: num(r.v), c: c, s: s, ombra: w.ombra !== 0 }); if (w.dir) O.push({ t: 'punto', p: num(r.P), c: c, r: 5.5, id: 'P0' + s, s: w.nomi ? w.nomi + '_0' : null, piede: true }, { t: 'vettore', a: num(r.P), v: S3.per(num(r.v), w.dir), c: c, sp: 5.6, s: 'v' + (z === 'rr' ? '_' + s : ''), id: 'v' + s }); }
  if (d.p && (z === 'rp' || z === 'pp' || z === 'Pp') && w.p !== 0) piano(d.p, COL.p, due ? 'π_1' : 'π', 0); if (d.q && due && w.q !== 0) piano(d.q, COL.q, 'π_2', 1);
  if (d.r && (z === 'rr' || z === 'rp' || z === 'Pr') && w.r !== 0) retta(d.r, COL.r, 'r'); if (d.s && z === 'rr' && w.s !== 0) retta(d.s, COL.s, 's');
  if (d.P && (z === 'Pr' || z === 'Pp') && w.P !== 0) O.push({ t: 'punto', p: num(d.P), c: COL.P, s: 'P', piede: true, forte: true });
- (d.punti || []).forEach(function (q, i) { O.push({ t: 'punto', p: num(q), c: '#ffffff', s: 'ABC'.charAt(i), piede: true }); });
+ (d.punti || []).forEach(function (q, i) { O.push({ t: 'punto', p: num(q), c: '#ffffff', s: 'ABC'.charAt(i), piede: true }); }); (d.segni || []).forEach(function (q) { O.push({ t: 'punto', p: q.p, c: q.c, s: q.s, r: 5.5, id: 'segno' + q.s, piede: true }); });
  (w.lati && d.punti || []).slice(1).forEach(function (q, i) { O.push({ t: 'vettore', a: num(d.punti[0]), v: S3.per(S3.dif(num(q), num(d.punti[0])), w.lati), c: i ? COL.s : COL.r, s: i ? 'v' : 'u', id: 'lato' + i }); });
  if (w.X && k.X && !due) O.push({ t: 'punto', p: num(k.X), c: COL.X, s: 'X', forte: true, anello: z === 'rp' ? num(d.p.n) : null });
  if (w.X && k.retta) O.push({ t: 'retta', p: num(k.retta.P), v: num(k.retta.v), c: COL.P, s: 'r', sp: 5 });
@@ -103,6 +118,8 @@ var CALC = [
 ];
 function confDi(calc) { var c = ''; CALC.forEach(function (g) { g[2].forEach(function (x) { if (x[0] === calc) c = g[0]; }); }); return c; }
 var NOMI = ['x', 'y', 'z'], pr = B.par;
+/* radice nel denominatore: 7 se il quadrato è perfetto, altrimenti √74 */
+function rq(q) { return /√/.test(rad(q)) ? B.radice(q) : rad(q); }
 function quadrati(v) { return v.map(function (x) { return pr(x) + '²'; }).join(' + '); }
 function normaRiga(n, v) { return '‖' + n + '‖ = √(' + quadrati(v) + ') = ' + rad(C.norm2(v)); }
 /* n·(P + tv) = d scritto per esteso: 8(2 + λ) − (3 − 2λ) + 3(5 − 7λ) = 4 */
@@ -112,9 +129,9 @@ function sostituita(p, r, t) {
 function passoCoseno(R, che, nomi, a, b, seno) {
  var d = C.dot(a, b), c2 = C.cos2(a, b), f = seno ? 'sin θ' : 'cos θ', A = seno ? C.angoloRettaPiano(a, b) : C.angoloRette(a, b), no = seno ? C.angoloNotevole(C.sub(1, c2), 1) : C.angoloNotevole(c2, 1);
  R.push({ t: che, r: '⟨' + nomi[0] + ', ' + nomi[1] + '⟩ = ' + B.esteso(a, b) + ' = <b>' + fraz(d) + '</b>' + (C.isZ(d) ? '' : C.sgn(d) < 0 ? ': si prende il valore assoluto' : ''), chiedi: { forma: 'numero', att: d, etichetta: '⟨' + nomi[0] + ', ' + nomi[1] + '⟩' }, vedi: { nor: 1, dir: 1 } });
- R.push({ t: 'Norme', r: normaRiga(nomi[0], a) + '<br>' + normaRiga(nomi[1], b), chiedi: { forma: 'numero', att: C.mul(C.norm2(a), C.norm2(b)), etichetta: '‖' + nomi[0] + '‖²·‖' + nomi[1] + '‖²' } });
- R.push({ t: (seno ? 'Seno' : 'Coseno') + ', con il valore assoluto', r: f + ' = ' + B.sopra('|⟨' + nomi[0] + ', ' + nomi[1] + '⟩|', '‖' + nomi[0] + '‖‖' + nomi[1] + '‖') + ' = ' + B.sopra(fq(C.abs(d)), B.radice(C.norm2(a)) + ' · ' + B.radice(C.norm2(b))) + ' = <b>' + rad(c2) + '</b>', chiedi: { forma: 'radicale', att: { sq: c2 }, etichetta: f } });
- R.push({ t: 'Angolo (tra 0° e 90°)', r: 'θ = ' + (seno ? 'arcsin' : 'arccos') + '(' + rad(c2) + ') = <b>' + (no !== null ? no + '°' : '≈ ' + gradi(A.gradi)) + '</b>', chiedi: no !== null ? { forma: 'numero', att: C.Q(no), etichetta: 'θ in gradi' } : null, vedi: { X: 1, ang: 1 }, vera: true });
+ R.push({ t: 'Norme', r: normaRiga(nomi[0], a) + '<br>' + normaRiga(nomi[1], b), chiedi: { forma: 'radicale', att: { sq: C.mul(C.norm2(a), C.norm2(b)) }, etichetta: '‖' + nomi[0] + '‖·‖' + nomi[1] + '‖' } });
+ R.push({ t: (seno ? 'Seno' : 'Coseno') + ', con il valore assoluto', r: f + ' = ' + B.sopra('|⟨' + nomi[0] + ', ' + nomi[1] + '⟩|', '‖' + nomi[0] + '‖‖' + nomi[1] + '‖') + ' = ' + B.sopra(fq(C.abs(d)), rq(C.norm2(a)) + ' · ' + rq(C.norm2(b))) + ' = <b>' + rad(c2) + '</b>', chiedi: { forma: 'radicale', att: { sq: c2 }, etichetta: f } });
+ R.push({ t: 'Angolo (tra 0° e 90°)', r: 'θ = ' + (seno ? 'arcsin' : 'arccos') + '(' + rad(c2) + ') <b>' + (no !== null ? '= ' + no + '°' : '≈ ' + gradi(A.gradi)) + '</b>', chiedi: no !== null ? { forma: 'numero', att: C.Q(no), etichetta: 'θ in gradi' } : null, vedi: { X: 1, ang: 1 }, vera: true });
 }
 function ricetta(calc, d) {
  var R = [], k = rapporto(d), r = d.r, s = d.s, p = d.p, q = d.q, P = d.P, w, x, i, j, h, n, lam;
@@ -128,7 +145,7 @@ function ricetta(calc, d) {
   R.push({ t: 'Risolvi le equazioni di ' + NOMI[n[0]] + ' e di ' + NOMI[n[1]], r: 'λ = <b>' + fraz(x[0]) + '</b>, μ = <b>' + fraz(x[1]) + '</b>', chiedi: { forma: 'numero', att: x[0], etichetta: 'λ' } });
   var a1 = C.add(r.P[h], C.mul(x[0], r.v[h])), a2 = C.add(s.P[h], C.mul(x[1], s.v[h])), si = C.eq(a1, a2);
   R.push({ t: 'Controlla l’equazione rimasta, quella di ' + NOMI[h], r: 'a sinistra ' + fraz(a1) + ', a destra ' + fraz(a2) + ': ' + (si ? 'torna. Le rette sono <b>incidenti</b> in ' + fvh(k.X) : 'non torna. Nessun punto in comune e direttori non proporzionali: rette <b>sghembe</b>'), chiedi: si ? { forma: 'vettore', att: k.X, etichetta: 'X' } : null, vedi: { X: 1 } });
-  if (!si) { n = C.cross(r.v, s.v); w = C.vsub(s.P, r.P); R.push({ t: 'In più: distanza tra le due rette', r: 'n = v<sub>r</sub> × v<sub>s</sub> = ' + fvh(n) + ', d = ' + B.sopra('|⟨Q − P, n⟩|', '‖n‖') + ' = ' + B.sopra(fq(C.abs(C.dot(w, n))), B.radice(C.norm2(n))) + ' = <b>' + rad(k.dist2) + '</b>', chiedi: { forma: 'radicale', att: { sq: k.dist2 }, etichetta: 'd' }, vedi: { seg: 1, dist: 1 }, vera: true }); }
+  if (!si) { n = C.cross(r.v, s.v); w = C.vsub(s.P, r.P); R.push({ t: 'In più: distanza tra le due rette', r: 'n = v<sub>r</sub> × v<sub>s</sub> = ' + fvh(n) + ', d = ' + B.sopra('|⟨Q − P, n⟩|', '‖n‖') + ' = ' + B.sopra(fq(C.abs(C.dot(w, n))), rq(C.norm2(n))) + ' = <b>' + rad(k.dist2) + '</b>', chiedi: { forma: 'radicale', att: { sq: k.dist2 }, etichetta: 'd' }, vedi: { seg: 1, dist: 1 }, vera: true }); }
  }
  if (calc === 'angrr') passoCoseno(R, 'Prodotto scalare dei direttori', ['v_r', 'v_s'], r.v, s.v);
  if (calc === 'angpp') passoCoseno(R, 'Prodotto scalare delle normali', ['n_1', 'n_2'], p.n, q.n);
@@ -138,7 +155,7 @@ function ricetta(calc, d) {
   R.push({ t: 'Scrivi la retta in forma parametrica', r: param(r, 'λ').join(', '), vedi: { dir: 1 } });
   R.push({ t: 'Sostituisci x, y, z nell’equazione del piano', r: sostituita(p, r, 'λ') });
   R.push({ t: 'Raccogli: il coefficiente di λ è ⟨n, v⟩', r: B.lin(nP, nv, 'λ') + ' = ' + fq(p.d) + (C.isZ(nv) ? ': <b>λ sparisce</b>, la retta è parallela al piano o contenuta' : ''), chiedi: { forma: 'numero', att: nv, etichetta: 'coefficiente di λ' }, vedi: { nor: 1 } });
-  if (C.isZ(nv)) { R.push({ t: 'Che cosa resta?', r: fq(nP) + ' = ' + fq(p.d) + (C.eq(nP, p.d) ? ' è sempre vera: la retta è <b>contenuta</b> nel piano' : ' è falsa: la retta è <b>parallela</b> al piano e non lo tocca').replace('= ', '= ') }); if (k.tipo === 'parallela') R.push({ t: 'In più: distanza', r: 'd = ' + B.sopra('|' + fq(nP) + ' − ' + pr(p.d) + '|', B.radice(C.norm2(p.n))) + ' = <b>' + rad(k.dist2) + '</b>', chiedi: { forma: 'radicale', att: { sq: k.dist2 }, etichetta: 'd' }, vedi: { seg: 1, dist: 1 }, vera: true }); return R; }
+  if (C.isZ(nv)) { R.push({ t: 'Che cosa resta?', r: fq(nP) + ' = ' + fq(p.d) + (C.eq(nP, p.d) ? ' è sempre vera: la retta è <b>contenuta</b> nel piano' : ' è falsa: la retta è <b>parallela</b> al piano e non lo tocca').replace('= ', '= ') }); if (k.tipo === 'parallela') R.push({ t: 'In più: distanza', r: 'd = ' + B.sopra('|' + fq(nP) + ' − ' + pr(p.d) + '|', rq(C.norm2(p.n))) + ' = <b>' + rad(k.dist2) + '</b>', chiedi: { forma: 'radicale', att: { sq: k.dist2 }, etichetta: 'd' }, vedi: { seg: 1, dist: 1 }, vera: true }); return R; }
   R.push({ t: 'Ricava λ', r: 'λ = ' + B.sopra(fq(p.d) + ' − ' + pr(nP), fq(nv)) + ' = <b>' + fraz(k.lam) + '</b>', chiedi: { forma: 'numero', att: k.lam, etichetta: 'λ' } });
   R.push({ t: 'Rimetti λ nelle parametriche', r: 'X = ' + fvh(r.P) + ' + ' + (C.sgn(k.lam) < 0 ? '(' + fraz(k.lam) + ')' : fraz(k.lam)) + fvh(r.v) + ' = <b>' + fvh(k.X) + '</b>', chiedi: { forma: 'vettore', att: k.X, etichetta: 'X' }, vedi: { X: 1 } });
   R.push({ t: 'Controllo: X soddisfa l’equazione del piano', r: B.esteso(p.n, k.X) + ' = ' + fraz(C.dot(p.n, k.X)) + ' ✓' });
@@ -167,7 +184,7 @@ function ricetta(calc, d) {
   R.push({ t: 'Quanto manca per stare sul piano', r: '⟨n, P⟩ − d = ' + fq(val) + ' − ' + pr(p.d) + ' = <b>' + fraz(sc) + '</b>' + (C.isZ(sc) ? ': P è già sul piano' : ''), chiedi: { forma: 'numero', att: sc, etichetta: '⟨n, P⟩ − d' } });
   R.push({ t: 'Ci si sposta lungo la normale', r: 'λ = ' + B.sopra(fq(sc), '‖n‖²') + ' = ' + B.sopra(fq(sc), fq(nn)) + (C.Q(C.div(sc, nn)).d.toString() === nn.n.toString() ? '' : ' = <b>' + fraz(C.div(sc, nn)) + '</b>') + ', H = P − λn', chiedi: { forma: 'numero', att: C.div(sc, nn), etichetta: 'λ' } });
   lam = C.div(sc, nn); R.push({ t: 'Proiezione', r: 'H = ' + fvh(P) + ' − ' + pr2(lam) + fvh(p.n) + ' = <b>' + fvh(k.H) + '</b>', chiedi: { forma: 'vettore', att: k.H, etichetta: 'H' }, vedi: { seg: 1 } });
-  R.push({ t: 'Distanza', r: 'd = ' + B.sopra('|⟨n, P⟩ − d|', '‖n‖') + ' = ' + B.sopra(fq(C.abs(sc)), B.radice(nn)) + ' = <b>' + rad(k.dist2) + '</b> ≈ ' + L.num(Math.sqrt(C.toNum(k.dist2)), 3), chiedi: { forma: 'radicale', att: { sq: k.dist2 }, etichetta: 'distanza' }, vedi: { dist: 1 }, vera: true });
+  R.push({ t: 'Distanza', r: 'd = ' + B.sopra('|⟨n, P⟩ − d|', '‖n‖') + ' = ' + B.sopra(fq(C.abs(sc)), rq(nn)) + ' = <b>' + rad(k.dist2) + '</b> ≈ ' + L.num(Math.sqrt(C.toNum(k.dist2)), 3), chiedi: { forma: 'radicale', att: { sq: k.dist2 }, etichetta: 'distanza' }, vedi: { dist: 1 }, vera: true });
  }
  if (calc === 'piano3') {
   var Q3 = d.punti, u = C.vsub(Q3[1], Q3[0]), v = C.vsub(Q3[2], Q3[0]); n = C.cross(u, v); x = C.normalizzaPiano(C.pianoPerPuntoNormale(Q3[0], n));
@@ -259,14 +276,21 @@ var USA = { rr: ['r', 's'], rp: ['r', 'p'], pp: ['p', 'q'], Pr: ['P', 'r'], Pp: 
 var TIPO_TESTO = { incidenti: 'incidenti', parallele: 'parallele', sghembe: 'sghembe', coincidenti: 'coincidenti', incidente: 'la retta taglia il piano', parallela: 'la retta è parallela al piano', contenuta: 'la retta è contenuta nel piano', paralleli: 'paralleli', 'sulla retta': 'P sta sulla retta', 'sul piano': 'P sta sul piano', fuori: '' };
 function mount(el, esito, dati) {
  B.stile();
- var st = { cfg: 'rp', r: R0('pd', ['0', '0', '0'], ['2', '2', '1']), s: R0('pd', ['0', '0', '2'], ['1', '-1', '0']), p: P0('eq', 'x + y + z = 3'), q: P0('eq', 'x - y + 2z = 1'), P: V([2, 0, 3]), T: null, modo: 'esplora', es: 'mio', calc: 'rp', k: 0, f: 1, d: null, sf: null, punti: null, cart: null }, ric = [], corr = {}, rap = {}, quiz, sfide;
+ var st = { cfg: 'rp', r: R0('pd', ['1', '-1', '-1'], ['0', '1', '1']), s: R0('pd', ['0', '0', '2'], ['1', '1', '0']), p: P0('eq', 'x + y + z = 3'), q: P0('eq', 'x - y + 2z = 1'), P: V([2, 0, 3]), T: null, modo: 'esplora', es: 'mio', calc: 'rp', k: 0, f: 1, d: null, sf: null, punti: null, cart: null }, ric = [], corr = {}, rap = {}, binario = {}, quiz, sfide;
  var b = L.banco(el, { intro: 'Metti nello spazio rette, piani e punti: scrivi le equazioni o trascina. La figura mostra i punti comuni, e le viste <b>in vera grandezza</b> fanno vedere angoli e distanze senza prospettiva.', modi: ['esplora', 'Guidato', 'prevedi', 'sfida'], modo: 'esplora', onModo: modo });
  /* oggetti esatti della configurazione */
  function calcola() {
   if (st.modo === 'prevedi' && st.d) corr = st.d.dati; else { corr = { cfg: st.cfg, P: st.P, T: st.T, punti: st.punti, cart: st.cart }; ['r', 's'].forEach(function (n) { corr[n] = valuta(st[n]).r; }); ['p', 'q'].forEach(function (n) { corr[n] = valuta(st[n]).p; }); }
   if (st.modo === 'Guidato' && st.calc === 'piano3') corr.p = C.pianoPerTrePunti(st.punti[0], st.punti[1], st.punti[2]); if (st.modo === 'Guidato' && st.calc === 'cart') corr.r = C.rettaPerPunti(st.punti[0], st.punti[1]);
   if (corr.punti && (corr.cfg === 'Pp' || corr.cfg === 'Pr') && !(st.modo === 'esplora')) { corr.P0 = corr.P; if (!st.d || st.modo !== 'prevedi') corr.P = null; }
-  rap = corr.P || corr.cfg === 'rr' || corr.cfg === 'rp' || corr.cfg === 'pp' ? rapporto(corr) : { tipo: '' };
+  rap = rapporto(corr); corr.norma = {}; corr.base = {}; corr.segni = []; if (st.modo === 'prevedi') return;
+  USA[corr.cfg].forEach(function (n) {
+   if (n !== 'p' && n !== 'q' || !corr[n]) return; var o = st[n], due = corr.cfg === 'pp' && n === 'q'; if (st.modo === 'Guidato' && st.calc === 'piano3') return;
+   if (o.forma === 'pn') { corr.norma[n] = { a: num(o.a), v: num(o.b) }; corr.segni.push({ p: num(o.a), c: COL[n], s: 'Q' }); return; } if (o.forma === '3p') ['a', 'b', 'c'].forEach(function (z, i) { corr.segni.push({ p: num(o[z]), c: COL[n], s: 'ABC'.charAt(i) }); });
+   /* la maniglia sta alla base della normale: mentre si trascina il suo binario resta fermo */
+   var t = C.toNum(corr[n].d) / S3.sca(num(corr[n].n), num(corr[n].n)); if (!(binario[n] && S.S.scelta === n + '.d')) binario[n] = S3.dif(postoNormale(corr[n], corr, rap, S.E, due && corr.base.p ? [corr.base.p] : []), S3.per(num(corr[n].n), t));
+   corr.base[n] = S3.som(binario[n], S3.per(num(corr[n].n), t));
+  });
  }
  function vedi() {
   if (st.modo === 'Guidato') { var w = { p: st.calc === 'piano3' ? 0 : 1, r: st.calc === 'cart' ? 0 : 1 }; ric.slice(0, st.k).forEach(function (p, i) { for (var c in p.vedi || {}) w[c] = i === st.k - 1 ? st.f : 1; }); return w; }
@@ -296,7 +320,7 @@ function mount(el, esito, dati) {
    if (o.k === 'piano') {
     if (o.forma === 'pn') { if (libero(n + '.a')) man(n + '.a', 'punto di ' + ha, o.a, function (x) { cambia(n, { a: x }); }); if (libero(n + '.b')) man(n + '.b', 'punta della normale di ' + ha, C.vadd(o.a, o.b), function (x) { cambia(n, { b: C.vsub(x, st[n].a) }); }, function () { return 'normale ' + fv(st[n].b); }); }
     if (o.forma === '3p') ['a', 'b', 'c'].forEach(function (z, i) { if (libero(n + '.' + z)) man(n + '.' + z, 'punto ' + 'ABC'.charAt(i) + ' di ' + ha, o[z], function (x) { var m = {}; m[z] = x; cambia(n, m); }); });
-    if (o.forma === 'eq' && (libero(n + '.d') || st.modo !== 'sfida' && libero(n))) { var nn = C.norm2(o.e.n); M.push({ id: n + '.d', nome: 'sposta ' + ha + ' lungo la normale', su: { p: [0, 0, 0], v: num(o.e.n) }, t: C.toNum(C.div(o.e.d, nn)), passo: 1 / C.toNum(nn), da: -40, a: 40, valore: function () { return 'termine noto ' + fq(st[n].e.d); }, metti: function (t) { cambia(n, { e: { n: o.e.n, d: C.q(Math.round(t * C.toNum(nn))) } }); } }); }
+    if (o.forma === 'eq' && (libero(n + '.d') || st.modo !== 'sfida' && libero(n))) { var nn = C.norm2(o.e.n); M.push({ id: n + '.d', nome: 'sposta ' + ha + ' lungo la normale', su: { p: binario[n] || [0, 0, 0], v: num(o.e.n) }, t: C.toNum(C.div(o.e.d, nn)), passo: 1 / C.toNum(nn), da: -40, a: 40, valore: function () { return 'termine noto ' + fq(st[n].e.d); }, metti: function (t) { cambia(n, { e: { n: o.e.n, d: C.q(Math.round(t * C.toNum(nn))) } }); } }); }
    }
   });
   if (st.T !== null && corr.cfg === 'Pr' && libero('T')) M.push({ id: 'T', nome: 'punto T sulla retta', su: { p: num(corr.r.P), v: num(corr.r.v) }, t: C.toNum(st.T), passo: 0.25, da: -4, a: 4, valore: function () { return 'λ = ' + fq(st.T); }, metti: function (t) { st.T = C.q(Math.round(t * 4), 4); tutto(); } });
@@ -352,8 +376,12 @@ function mount(el, esito, dati) {
  function tutto(soloFigura) {
   if (st.modo === 'Guidato' && !soloFigura && st.es === 'mio') rifaiPassi(); calcola(); var k = rap, cop = chiuso(), senza = st.sf && st.sf.muovi[0] === 'T';
   for (var n in ED) { ED[n].mostra(); ED[n].attivo(st.modo !== 'sfida'); } if (st.P) cP.metti(st.P); conf.metti(st.cfg);
-  var t = TIPO_TESTO[k.tipo] || '–', X = k.X && corr.cfg !== 'pp' ? fv(k.X) : k.H ? fv(k.H) : '–'; if (corr.cfg === 'pp' && k.retta) X = vettoriale(k.retta, 'λ');
-  lett.nome('X', corr.cfg === 'pp' ? 'Retta comune' : k.H ? 'Proiezione di P' : 'Punto comune'); lett.metti('tipo', cop ? null : t); lett.metti('X', cop || senza ? null : X); lett.metti('ang', cop ? null : k.ang ? angTesto(k.ang.c2 || C.sub(1, k.ang.s2), k.ang.gradi) : '–'); lett.metti('dist', cop ? null : senza ? rad(C.dist2(corr.P, C.vadd(corr.r.P, C.vscale(st.T, corr.r.v)))) : k.dist2 ? rad(k.dist2) : '–'); lett.nome('dist', senza ? 'Distanza TP' : 'Distanza');
+  var t = TIPO_TESTO[k.tipo] || '–', X = k.X && corr.cfg !== 'pp' ? fv(k.X) : k.H ? fv(k.H) : '–', punto = /^P/.test(corr.cfg), T = senza && C.vadd(corr.r.P, C.vscale(st.T, corr.r.v)); if (corr.cfg === 'pp' && k.retta) X = vettoriale(k.retta, 'λ');
+  function leggi(id, nome, x) { lett.nome(id, nome); lett.metti(id, cop ? null : x); }
+  if (punto && corr.P) {
+   var v = corr.cfg === 'Pr' ? corr.r.v : corr.p.n; if (senza) { leggi('tipo', 'λ di T', fq(st.T)); leggi('X', 'T', fv(T)); leggi('ang', '⟨P − T, v⟩', fq(C.dot(C.vsub(corr.P, T), v))); leggi('dist', 'Distanza TP', rad(C.dist2(corr.P, T))); }
+   else { leggi('tipo', corr.cfg === 'Pr' ? 'λ di H' : 'λ (P + λn = H)', fq(k.lam)); leggi('X', 'Proiezione H', X); leggi('ang', corr.cfg === 'Pr' ? '⟨P − H, v⟩' : '⟨n, P⟩ − d', corr.cfg === 'Pr' ? '0' : fq(C.sub(C.dot(v, corr.P), corr.p.d))); leggi('dist', 'Distanza', rad(k.dist2)); }
+  } else { leggi('tipo', 'Posizione', t); leggi('X', corr.cfg === 'pp' ? 'Retta comune' : 'Punto comune', X); leggi('ang', 'Angolo', k.ang ? angTesto(k.ang.c2 || C.sub(1, k.ang.s2), k.ang.gradi) : '–'); leggi('dist', 'Distanza', k.dist2 ? rad(k.dist2) : '–'); }
   if (st.modo === 'esplora' || st.modo === 'sfida') {
    var R = []; if (t !== '–' && k.tipo !== 'fuori') R.push(['posizione', t]); if (k.X && corr.cfg !== 'pp') R.push(['punto comune', fvh(k.X)]); if (k.retta) R.push(['retta comune', vettoriale(k.retta, 'λ')]); if (k.H && !senza) R.push(['proiezione di P', fvh(k.H)]);
    if (k.ang) R.push(['angolo', angTesto(k.ang.c2 || C.sub(1, k.ang.s2), k.ang.gradi) + (k.ang.c2 ? ' (cos θ = ' + rad(k.ang.c2) + ')' : ' (sin θ = ' + rad(k.ang.s2) + ')')]); if (k.dist2 && !C.isZ(k.dist2) && !senza) R.push(['distanza', rad(k.dist2) + (/√/.test(rad(k.dist2)) ? ' ≈ ' + L.num(Math.sqrt(C.toNum(k.dist2)), 3) : '')]);
@@ -371,9 +399,13 @@ function mount(el, esito, dati) {
  function descrivi() { if (coperta()) return 'figura coperta fino alla risposta.'; var k = rap, t = legenda().map(function (r) { return r[2]; }).join('; '); if (chiuso()) return t + '.'; if (TIPO_TESTO[k.tipo]) t += '; ' + TIPO_TESTO[k.tipo]; if (k.X && corr.cfg !== 'pp') t += ', punto comune ' + fv(k.X); if (k.H) t += '; proiezione ' + fv(k.H); if (k.ang) t += '; angolo ' + angTesto(k.ang.c2 || C.sub(1, k.ang.s2), k.ang.gradi); if (k.dist2 && !C.isZ(k.dist2)) t += '; distanza ' + rad(k.dist2); return t + '.'; }
  function spazio(subito) { S.spazio(grandezza(corr, rap), null, subito); }
  function inquadra(subito) {
-  var D = [], N = [], P = []; USA[corr.cfg].forEach(function (n) { if (n === 'P') { if (corr.P) P.push(num(corr.P)); } else if (n === 'r' || n === 's') { if (corr[n]) { D.push(num(corr[n].v)); P.push(num(corr[n].P)); } } else if (corr[n]) N.push(num(corr[n].n)); });
-  (corr.punti || []).forEach(function (q) { P.push(num(q)); }); if (rap.X && !rap.lontano) P.push(num(rap.X)); if (rap.piedi && !rap.lontano) { D.push(S3.dif(num(rap.piedi[0]), num(rap.piedi[1]))); P.push(num(rap.piedi[1])); } if (corr.cfg === 'rr' && !C.proporzionali(corr.r.v, corr.s.v)) N.push(num(C.cross(corr.r.v, corr.s.v))); if (rap.retta) D.push(num(rap.retta.v));
-  var E = S.E; S.inquadra(D, N, P.filter(function (p) { return Math.max.apply(null, p.map(Math.abs)) <= E * 1.2; }).concat([[-0.6 * E, -0.6 * E, -0.5 * E], [0.6 * E, 0.6 * E, 0.6 * E]]), subito);
+  var D = [], N = [], P = [], A = []; USA[corr.cfg].forEach(function (n) { if (n === 'P') { if (corr.P) P.push(num(corr.P)); } else if (n === 'r' || n === 's') { if (corr[n]) { D.push(num(corr[n].v)); P.push(num(corr[n].P)); } } else if (corr[n]) N.push(num(corr[n].n)); });
+  (corr.punti || []).forEach(function (q) { P.push(num(q)); }); if (rap.X && !rap.lontano) P.push(num(rap.X)); if (rap.piedi && !rap.lontano) { D.push(S3.dif(num(rap.piedi[0]), num(rap.piedi[1]))); P.push(num(rap.piedi[1])); } if (corr.cfg === 'rr' && !C.proporzionali(corr.r.v, corr.s.v)) N.push(num(C.cross(corr.r.v, corr.s.v))); if (rap.retta) { D.push(num(rap.retta.v)); N.push(num(rap.retta.v)); }
+  /* il piano in cui si legge l'angolo o la distanza non deve stare di taglio */
+  if (corr.cfg === 'rp') N.push(num(C.cross(corr.r.v, corr.p.n))); if (corr.cfg === 'Pr' && corr.P) N.push(num(C.cross(C.vsub(corr.P, corr.r.P), corr.r.v)));
+  /* gli angoli delle lastre, così si vedono per intero */
+  var E = S.E; USA[corr.cfg].forEach(function (n) { if ((n === 'p' || n === 'q') && corr[n]) { var T = S3._core.telaio(num(corr[n].n), C.toNum(corr[n].d), centroLastre(corr, rap, E)), l = lato(E) * 0.94; [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (z) { A.push(S3.som(T.c, S3.som(S3.per(T.h, z[0] * l), S3.per(T.g, z[1] * l)))); }); } });
+  S.inquadra(D, N, A.concat(P.filter(function (p) { return Math.max.apply(null, p.map(Math.abs)) <= E * 1.2; })), subito);
  }
 
  quiz = B.quiz({ tipi: TIPI, genera: domanda, mostra: function (d) { st.d = d; tutto(); spazio(); inquadra(); }, svela: function () { tutto(); }, onEsito: function (d, ok) { esito(d.tool, ok); } });

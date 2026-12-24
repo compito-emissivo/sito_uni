@@ -295,12 +295,17 @@ function assiFrecce(K) { var d = [[K.u[0], K.v[0]], [K.u[1], K.v[1]]], i = Math.
 /* camera che guarda lungo d (il verso è quello più vicino a dove si è già) */
 function versoDi(d, st) { d = ver(d); var w = [Math.cos(st.pitch) * Math.cos(st.yaw), Math.cos(st.pitch) * Math.sin(st.yaw), Math.sin(st.pitch)]; if (sca(d, w) < 0) d = per(d, -1); return { yaw: Math.hypot(d[0], d[1]) < 1e-6 ? st.yaw : Math.atan2(d[1], d[0]), pitch: Math.asin(limita(d[2], -1, 1)) }; }
 
-/* vista da cui si legge meglio la figura: nessuna delle direzioni d di scorcio, nessuno dei piani di normale n di taglio, il più vicino possibile alla vista solita */
+/* vista da cui si legge meglio la figura: nessuna delle direzioni d di scorcio o sovrapposta a un asse o a un'altra direzione, nessuno dei piani di
+ * normale n di taglio, il più vicino possibile alla vista solita */
 function migliore(dir, nor, casa) {
- var D = dir.map(ver).filter(function (d) { return lun(d) > 0; }), N = nor.map(ver).filter(function (d) { return lun(d) > 0; }), b = null, i, j;
+ var D = dir.map(ver).filter(function (d) { return lun(d) > 0; }), N = nor.map(ver).filter(function (d) { return lun(d) > 0; }), b = null, i, j, AX = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], CO = [];
+ D.forEach(function (d, k) { AX.forEach(function (a) { if (lun(vet(d, a)) > 0.02) CO.push([d, a, 0.42, 2.2]); }); D.slice(k + 1).forEach(function (a) { if (lun(vet(d, a)) > 0.02) CO.push([d, a, 0.3, 2.2]); }); });
+ CO.push([AX[0], AX[2], 0.1, 1.3], [AX[1], AX[2], 0.1, 1.3]);
  for (i = 0; i < 36; i++) for (j = 0; j < 3; j++) {
   var y = casa.yaw + i * PI / 18, pi = [casa.pitch, 0.26, 0.66][j], w = [Math.cos(pi) * Math.cos(y), Math.cos(pi) * Math.sin(y), Math.sin(pi)], m = 1;
   D.forEach(function (d) { m = Math.min(m, 1.15 * Math.sqrt(Math.max(0, 1 - Math.pow(sca(d, w), 2)))); }); N.forEach(function (n) { m = Math.min(m, 1.6 * Math.abs(sca(n, w))); });
+  // angolo che si vede sullo schermo tra le proiezioni: |w·(d × a)| diviso le lunghezze proiettate
+  CO.forEach(function (p) { var a = Math.sqrt(Math.max(1e-9, 1 - Math.pow(sca(p[0], w), 2))), c = Math.sqrt(Math.max(1e-9, 1 - Math.pow(sca(p[1], w), 2))); m = Math.min(m, p[2] + p[3] * Math.abs(sca(w, vet(p[0], p[1]))) / a / c); });
   var c = Math.min(m, 0.86) - 0.16 * Math.abs(Math.atan2(Math.sin(y - casa.yaw), Math.cos(y - casa.yaw))) / PI - (j ? 0.05 : 0); if (!b || c > b.c + 1e-9) b = { c: c, yaw: Math.atan2(Math.sin(y), Math.cos(y)), pitch: pi, m: m };
  }
  return b;
@@ -331,7 +336,8 @@ function vista(o) {
   var P = componi(o.oggetti(V) || [], A); x.save();
   ordina(P.pol, P.seg, P.pun, cam.lato, ED * 1e-7).forEach(function (e) { PENNELLO[e.tipo](x, A, e); });
   x.restore(); if (A.assi && o.numeri !== false) numeri();
-  P.assi.forEach(function (a) { var p = cam.px(a.a), q = cam.px(a.da), l = Math.hypot(p[0] - q[0], p[1] - q[1]); if (l < 2) return; S.scrivi(a.s, p[0] + (p[0] - q[0]) / l * 13, p[1] + (p[1] - q[1]) / l * 13, { d: 16, p: 700, a: 'center', b: 'middle', c: css(mista(a.c, [255, 255, 255], 0.25)) }); });
+  var AS = []; P.assi.forEach(function (a) { var p = cam.px(a.a), q = cam.px(a.da), l = Math.hypot(p[0] - q[0], p[1] - q[1]); if (l < 2) return; var X = p[0] + (p[0] - q[0]) / l * 13, Y = p[1] + (p[1] - q[1]) / l * 13, u = AS.filter(function (b) { return Math.hypot(b.X - X, b.Y - Y) < 15; })[0]; if (u) { u.s += ', ' + a.s; u.X += 8; } else AS.push({ s: a.s, X: X, Y: Y, c: a.c }); });
+  AS.forEach(function (a) { S.scrivi(a.s, a.X, a.Y, { d: 16, p: 700, a: 'center', b: 'middle', c: css(mista(a.c, [255, 255, 255], 0.25)) }); });
   M3 = o.maniglie ? (o.maniglie(V) || []).filter(Boolean) : []; var occ = [], ost = P.ost.map(cam.px);
   P.pun.forEach(function (p) { if (p.tipo === 'sfera') { var q = cam.px(p.p); occ.push([q[0] - 8, q[1] - 8, 16, 16]); if (p.forte) { x.save(); x.strokeStyle = css(mista(p.c, [255, 255, 255], 0.3), 0.85); x.lineWidth = 1.8; x.beginPath(); x.arc(q[0], q[1], p.r * q[3] + 5, 0, 7); x.stroke(); x.restore(); } } });
   M3.forEach(function (m) { var q = cam.px(posMan(m)); if (V.attiva === m.id && haAltezza(m)) { var y = q[1] - 40; occ.push([q[0] - 12, y - 12, 24, 34]); } });
@@ -340,6 +346,7 @@ function vista(o) {
   P.eti.sort(function (a, b) { return b.pri - a.pri; }).forEach(function (e) { if (e.pri > 2 && e.costo > 150) return; S.scrivi(e.s, e.r[0] + 6, e.r[1] + e.h / 2, { d: e.d || 14.5, p: 700, c: css(mista(e.c, [255, 255, 255], 0.25)), b: 'middle', f: 'rgba(9,14,32,.78)' }); });
   M3.forEach(function (m) {
    var q = cam.px(posMan(m)), su = S.scelta === m.id || S.sopra === m.id || V.attiva === m.id && g.document.activeElement === S.canvas; x.save(); if (su) { x.fillStyle = 'rgba(255,210,74,.2)'; x.beginPath(); x.arc(q[0], q[1], 16, 0, 7); x.fill(); } x.strokeStyle = su ? ORO : 'rgba(255,255,255,.72)'; x.lineWidth = su ? 2.4 : 1.6; x.beginPath(); x.arc(q[0], q[1], 11.5, 0, 7); x.stroke();
+   if (m.su) { var k1 = cam.px(som(posMan(m), per(ver(m.su.v), ED * 0.1))), dx = k1[0] - q[0], dy = k1[1] - q[1], l = Math.hypot(dx, dy); if (l > 3) [1, -1].forEach(function (s) { var a = dx / l * s, b = dy / l * s; x.fillStyle = su ? ORO : 'rgba(255,255,255,.85)'; x.beginPath(); x.moveTo(q[0] + a * 23, q[1] + b * 23); x.lineTo(q[0] + a * 15 - b * 5.5, q[1] + b * 15 + a * 5.5); x.lineTo(q[0] + a * 15 + b * 5.5, q[1] + b * 15 - a * 5.5); x.closePath(); x.fill(); }); }
    if (V.attiva === m.id && haAltezza(m)) { x.strokeStyle = 'rgba(255,210,74,.55)'; x.lineWidth = 1.4; x.setLineDash([3, 4]); x.beginPath(); x.moveTo(q[0], q[1] - 13); x.lineTo(q[0], q[1] - 30); x.stroke(); }
    x.restore();
   });

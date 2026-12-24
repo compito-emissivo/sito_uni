@@ -201,7 +201,7 @@ function quiz(o) {
 
 /* elenco di numeri esatti con il loro nome: [[nome HTML, valore HTML]] */
 function dati(R) { return '<dl class="alg-dl">' + R.filter(Boolean).map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>'; }
-CSS += '.alg-lett .lb-lett dd,.alg-lett .lb-lett dt{white-space:normal;overflow:visible}.alg-lett .lb-lett{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}.alg-dl{margin:0}.alg-dl>div{display:flex;gap:4px 12px;flex-wrap:wrap;justify-content:space-between;padding:5px 0;border-top:1px solid var(--bd)}.alg-dl>div:first-child{border-top:0}.alg-dl dt{color:var(--mu);font-size:.93rem}.alg-dl dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}';
+CSS += '.alg-lett .lb-lett dd,.alg-lett .lb-lett dt{white-space:normal;overflow:visible}.alg-lett .lb-lett{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.alg-dl{margin:0}.alg-dl>div{display:flex;gap:4px 12px;flex-wrap:wrap;justify-content:space-between;padding:5px 0;border-top:1px solid var(--bd)}.alg-dl>div:first-child{border-top:0}.alg-dl dt{color:var(--mu);font-size:.93rem}.alg-dl dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}';
 
 g.AlgBanco = { COL: COL, fq: fq, fv: fv, fraz: fraz, sopra: sopra, radice: radice, fvh: fvh, nome: nome, comb: comb, lin: lin, esteso: esteso, par: par, equazione: equazione, mat: mat, colonna: colonna, meno: meno, verifica: verifica, vettore: vettore, numero: numero, riga: riga, piano: piano, matrice: matrice, rispondi: rispondi, passi: passi, quiz: quiz, dati: dati, stile: stile };
 if (typeof module !== 'undefined') module.exports = g.AlgBanco;
