@@ -48,7 +48,8 @@ function fattore(x) { x = scrivi(x); return /[−+]/.test(x) ? '(' + x + ')' : x
 function lin(K, nomi, c, H) {
  var W = H ? scriviH : scrivi, V = K.map(function (k, i) { return [k, nomi[i]]; }).filter(function (t) { return !zero(t[0]); }), s = '', u = V.length && ass(V[0][0]);
  if (V.length > 1 && !raz(u) && (!c || zero(c)) && V.every(function (t) { return ug(ass(t[0]), u); })) { V.forEach(function (t, i) { var n = segno(t[0]) < 0; s += (n ? (i ? ' − ' : '−') : i ? ' + ' : '') + t[1]; }); return (C.isZ(u.a) ? W(u) : '(' + W(u) + ')') + '·(' + s + ')'; }
- V.concat(c && !zero(c) ? [[c, '']] : []).forEach(function (t) {
+ var K0 = !c || zero(c) ? [] : raz(c) || C.isZ(c.a) ? [[c, '']] : [[N(c.a), ''], [N(0, c.b, c.r), '']]; // 1 − √3 da solo in fondo: due termini, ognuno con il suo segno
+ V.concat(K0).forEach(function (t) {
   var n = segno(t[0]) < 0, a = ass(t[0]), due = !C.isZ(a.a) && !raz(a), q; if (due && n) { n = false; a = t[0]; } q = !t[1] ? W(a) : ug(a, N1) ? t[1] : raz(a) && (a.a.d === BigInt(1)) ? W(a) + t[1] : raz(a) ? (H ? W(a) + t[1] : '(' + W(a) + ')' + t[1]) : (due ? '(' + W(a) + ')' : W(a)) + '·' + t[1];
   s += (n ? (s ? ' − ' : '−') : s ? ' + ' : '') + q;
  }); return s || '0';
@@ -245,8 +246,8 @@ function immagineTonda(A) {
  if (rg === n) { var es = diagonale(A) ? A.map(function (r, i) { return ass(r[i]); }) : null, te = es ? es.map(scrivi) : s.map(bello); return { tipo: n === 2 ? 'ellisse' : 'ellissoide', s: (n === 2 ? 'ellisse' : 'ellissoide') + ' con semiassi ' + te.slice(0, -1).join(', ') + ' e ' + te[te.length - 1] + (es ? (n === 2 ? ' lungo x e y' : ' lungo x, y e z') : ''), semiassi: s }; }
  var np = nomePiano(vet(im[0], im[1])), tondo = Math.abs(s[0] - s[1]) < 1e-9; return { tipo: tondo ? 'disco' : 'ellisse piena', s: (tondo ? 'disco di raggio ' + bello(s[0]) : 'ellisse piena con semiassi ' + bello(s[0]) + ' e ' + bello(s[1])) + ' nel ' + np, semiassi: s };
 }
-/* un numero che è quasi certamente p, p√2 o p√3 scritto bene, se no con due decimali */
-function bello(x) { var r = [1, 2, 3, 5, 6], i, d, y; for (i = 0; i < r.length; i++) for (d = 1; d <= 4; d++) { y = x * d / Math.sqrt(r[i]); if (Math.abs(y - Math.round(y)) < 1e-9 && Math.round(y) > 0) return scrivi(N(0, C.q(Math.round(y), d), r[i])); } return '≈ ' + dec(x, 2); }
+/* un numero che è quasi certamente p, p√2 o p√3 scritto bene, se no con due decimali (di più se è così piccolo che sembrerebbe 0) */
+function bello(x) { var r = [1, 2, 3, 5, 6], i, d, y; for (i = 0; i < r.length; i++) for (d = 1; d <= 4; d++) { y = x * d / Math.sqrt(r[i]); if (Math.abs(y - Math.round(y)) < 1e-9 && Math.round(y) > 0) return scrivi(N(0, C.q(Math.round(y), d), r[i])); } for (i = 2; i < 6 && !+x.toFixed(i); i++); return '≈ ' + dec(x, i); }
 
 /* ---------------------------------------------------------------- il percorso dall'identità ad a (numeri in virgola: serve solo al disegno) */
 function idF(n) { return n === 2 ? [[1, 0], [0, 1]] : [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; }
