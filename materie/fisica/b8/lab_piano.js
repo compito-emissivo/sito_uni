@@ -57,16 +57,24 @@ function disegna(S, st) {
  if (!cop && s2) F.stato(S, R.rotola ? 'rotola' : 'striscia', R.rotola ? '#8df0c0' : '#ffb56b', { x: S.x0 + 10, y: 24 });
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(8, 'piano', [
+ { id: 'b8-Q1', nome: 'sfera su un piano di 30°', par: { corpo: 'sfera', th: 30, mu: 0.5, m: 2, R: 0.15, L: 2 }, nota: 'a = g sin θ/(1 + k) con k = 2/5: (5/7)·9,81·0,5 = 3,50 m/s².' },
+ { id: 'b8-Q2', nome: 'quanta energia va nella rotazione', par: { corpo: 'cilindro', th: 30, mu: 0.5, m: 2, R: 0.15, L: 2 }, nota: 'Con I = ½mR² la parte che gira è un terzo del totale, in ogni istante e su ogni piano: leggi «energia che gira».' },
+ { id: 'b8-Q4', nome: 'sfera su 30°: attrito minimo', par: { corpo: 'sfera', th: 30, mu: 0.17, m: 2, R: 0.15, L: 2 }, nota: 'μ minimo = (2/7) tan 30° = 0,165: abbassa μ e guarda quando la prima barra supera la seconda.' },
+ { id: 'b8-Q5', nome: 'chi arriva prima', par: { corpo: 'anello', th: 30, mu: 0.5, m: 2, R: 0.15, L: 2 }, nota: 'Sfera in 1,07 s, cilindro in 1,11, anello in 1,28: arriva prima chi mette meno energia nella rotazione. Massa e raggio non contano.' },
+ { id: 'b8-Q11', nome: 'cilindro che scende di 1 m', par: { corpo: 'cilindro', th: 30, mu: 0.5, m: 2, R: 0.15, L: 2 }, nota: 'Due metri su un piano di 30° sono 1 m di discesa: v = √(4gh/3) = 3,62 m/s. Cambia θ e L tenendo L·sin θ = 1 m: v non cambia.' },
+ { id: 'b8-S9.26a', nome: 'il cilindro non slitta', par: { corpo: 'cilindro', th: 45, mu: 0.34, m: 2, R: 0.15, L: 2 }, nota: 'μ minimo = tan α/3: a 45° fa 0,333.' },
+ { id: 'b8-S9.26b', nome: 'energia dopo un tempo t', par: { corpo: 'cilindro', th: 30, mu: 0.5, m: 2, R: 0.15, L: 2 }, nota: 'Con m = 2 kg e α = 30° K = mg² sin²α·t²/3 = 16,0·t²: in fondo, dopo 1,11 s, sono 19,6 J, cioè mgh.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'piano', nome: 'Corpi che rotolano giù per un piano inclinato', file: 'rotolamento-sul-piano',
   intro: 'Alza il piano prendendolo dalla cima, sposta il traguardo verde e fai partire la gara. Arriva prima chi spende meno energia per girare.',
   par: { corpo: 'cilindro', th: 30, mu: 0.5, m: 2, R: 0.15, L: 2 }, larga: [860, 464], stretta: [390, 464], quota: 0.58,
   modello: modello, durata: function (p, M) { return M.T; }, disegna: disegna,
-  compiti: [{ id: 'b8-Q1', nome: 'Sfera su un piano di 30°', par: { corpo: 'sfera', th: 30, mu: 0.5, m: 2, R: 0.15, L: 2 }, nota: 'a = g sin θ/(1 + k) con k = 2/5: (5/7)·9,81·0,5 = 3,50 m/s².' },
-   { id: 'b8-Q4', nome: 'Sfera su 30°: attrito minimo', par: { corpo: 'sfera', th: 30, mu: 0.17, m: 2, R: 0.15, L: 2 }, nota: 'μ minimo = (2/7) tan 30° = 0,165: abbassa μ e guarda quando la prima barra supera la seconda.' },
-   { id: 'b8-Q11', nome: 'Cilindro che scende di 1 m', par: { corpo: 'cilindro', th: 30, mu: 0.5, m: 2, R: 0.15, L: 2 }, nota: 'Due metri su un piano di 30° sono 1 m di discesa: v = √(4gh/3) = 3,62 m/s. Cambia θ e L tenendo L·sin θ = 1 m: v non cambia.' },
-   { id: 'b8-S9.26a', nome: 'Scheda 9, es. 26: il cilindro non slitta', par: { corpo: 'cilindro', th: 45, mu: 0.34, m: 2, R: 0.15, L: 2 }, nota: 'μ minimo = tan α/3: a 45° fa 0,333.' }],
+  compiti: COMPITI,
   vedi: [['gara', 'Gara a quattro'], ['forze', 'Forze'], ['v', 'Velocità dei punti']],
   comandi: function (C) { return [C.gruppo('Piano e corpo', [C.menu('corpo', { nome: 'corpo davanti', opzioni: ORD.map(function (k) { return [k, NOMI[k] + ' · I = ' + (k === 'anello' ? '' : FR[k] + '·') + 'mR²']; }) }), C.cur('th', { nome: 'inclinazione θ', min: 5, max: 75, passo: 1, unita: '°', dec: 0 }), C.cur('mu', { nome: 'attrito μ', min: 0, max: 1, passo: 0.01, dec: 2 }), C.cur('L', { nome: 'discesa L', min: 0.5, max: 4, passo: 0.1, unita: 'm', dec: 1 }), C.cur('R', { nome: 'raggio R', min: 0.05, max: 0.4, passo: 0.01, unita: 'm', dec: 2 }), C.cur('m', { nome: 'massa m', min: 0.5, max: 10, passo: 0.5, unita: 'kg', dec: 1 }), C.nota('Attrito statico e dinamico uguali. Massa e raggio sono gli stessi per tutti e quattro: cambiali e guarda i tempi.')])]; },
   maniglie: function (S, st, A) {
@@ -109,6 +117,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab8 = g.FisLab8 || {}; g.FisLab8.piano = { mount: mount, _core: { modello: modello, stato: stato, posto: posto, ORD: ORD } };
+g.FisLab8 = g.FisLab8 || {}; g.FisLab8.piano = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato, posto: posto, ORD: ORD } };
 if (typeof module !== 'undefined') module.exports = g.FisLab8.piano;
 })(typeof window !== 'undefined' ? window : globalThis);

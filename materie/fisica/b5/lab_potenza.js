@@ -26,7 +26,7 @@ function disegna(S, st) {
  var p = st.p, M = st.M, q = stato(p, M, st.t), s2 = S.stretta, x = S.x, y = s2 ? 118 : 176, vx = s2 ? 190 : 400, px = q.x * 9, i, vmax = p.v0 + GUADAGNO, fine = st.T;
  // paesaggio che scorre (monti lontani più piano)
  [[0.12, 58, '#1c2752', 240], [0.35, 30, '#26346b', 150]].forEach(function (w) { x.fillStyle = w[2]; var s = (px * w[0]) % w[3], h = w[1] * (s2 ? 0.7 : 1); x.beginPath(); x.moveTo(S.x0, y); for (i = -1; S.x0 - s + i * w[3] < S.x1 + w[3]; i++) { var a = S.x0 - s + i * w[3]; x.lineTo(a, y); x.quadraticCurveTo(a + w[3] / 2, y - 2 * h, a + w[3], y); } x.closePath(); x.fill(); });
- F.suolo(S, y, { h: s2 ? 18 : 26, scorre: px }); var pd = 50, s1 = px % (pd * 9); for (i = -1; i < 4; i++) { var pal = S.x0 + i * pd * 9 - s1 + (S.x1 - S.x0) / 2; if (pal > S.x0 && pal < S.x1) { S.riga(pal, y, pal, y - 26, '#dfe7ff', 2.4); S.scrivi(n3(Math.round((q.x + (pal - vx) / 9) / pd) * pd) + ' m', pal, y + S.dim(12) + (s2 ? 2 : 6), { a: 'center', d: 12, c: '#dfe7ff', f: 'rgba(20,28,58,.8)' }); } }
+ F.suolo(S, y, { h: s2 ? 18 : 26, scorre: px }); var pd = 50, s1 = px % (pd * 9); for (i = -1; i < 4; i++) { var pal = S.x0 + i * pd * 9 - s1 + (S.x1 - S.x0) / 2; if (pal > S.x0 && pal < S.x1) { S.riga(pal, y, pal, y - 26, '#dfe7ff', 2.4); S.scrivi(g.Lab.dec(Math.round((q.x + (pal - vx) / 9) / pd) * pd, 0) + ' m', pal, y + S.dim(12) + (s2 ? 2 : 6), { a: 'center', d: 12, c: '#dfe7ff', f: 'rgba(20,28,58,.8)' }); } }
  veicolo(S, vx, y, p, px, s2 ? 0.72 : 1); if (st.cop) S.scrivi('v_0 = ' + n3(p.v0) + ' m/s', vx, y - (s2 ? 62 : 88), { a: 'center', d: 14, p: 700, c: F.C.v });
  var naso = vx + (s2 ? 48 : 66), Fr = p.P / Math.max(vmax * 0.35, 1); if (!st.cop) { F.vettore(S, naso, y - (s2 ? 20 : 28), Math.min(s2 ? 105 : 250, (s2 ? 60 : 130) * Math.min(q.F, 1e12) / Fr), 0, 'F = P/v', F.C.forza); F.vettore(S, vx, y - (s2 ? 58 : 84), q.v / vmax * (s2 ? 90 : 170), 0, 'v', F.C.v); }
  // piano (v, F) con l'iperbole F·v = P e il rettangolo di area P
@@ -41,14 +41,24 @@ function disegna(S, st) {
  if (isFinite(q.F) && q.F <= Fmax) { x.save(); x.fillStyle = '#fff'; x.beginPath(); x.arc(m.X(q.v), m.Y(q.F), 6, 0, 7); x.fill(); x.restore(); S.scrivi(newton(q.F), m.X(q.v) + 11, m.Y(q.F) - 8, { d: 14, p: 700, f: 'rgba(9,13,30,.6)' }); }
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(5, 'potenza', [
+ { id: 'b5-Q7', nome: 'da ferma a 6 m/s con 6 kW', par: { P: 6000, m: 1000, v0: 0 }, nota: 'Pt = ½mv²: servono 18 kJ, a 6 kW fanno 3 s. Ferma il tempo a 3 s e leggi v.' },
+ { id: 'b5-S6.7b', nome: 'trattore da fermo: quanto tempo', par: { P: 6e4, m: 5000, v0: 0 }, nota: 'Il testo è a lettere: qui P = 60 kW e massa equivalente M + 4m = 5000 kg (i cingoli contano di più: K = (M/2 + 2m)v²). v cresce come √t, x come t^(3/2).' },
+ { id: 'b5-S6.7c', nome: 'trattore da fermo: legge oraria', par: { P: 6e4, m: 5000, v0: 0 }, nota: 'Numeri scelti qui: P = 60 kW, M/2 + 2m = 2500 kg. x = (2/3)√24·t^(3/2) = 3,27·t^(3/2): dopo 10 s 103 m.' },
+ { id: 'ex-A1-2223-1a', nome: 'locomotiva: massa del treno', par: { P: 1.5e6, m: 2.0571e6, v0: 10 }, nota: 'P = 1,5 MW, treno da 2,06·10⁶ kg: da 10 a 25 m/s ci mette 6 minuti e fa 6,69 km. Fermati a 360 s con il cursore del tempo.' },
+ { id: 'ex-A1-2223-1b', nome: 'locomotiva: v(t)', par: { P: 1.5e6, m: 2.0571e6, v0: 10 }, nota: 'È v² a crescere in modo uniforme: a metà tempo, 180 s, v = √((10² + 25²)/2) = 19,0 m/s, più dei 17,5 della media.' },
+ { id: 'ex-A1-2223-1c', nome: 'locomotiva: forza', par: { P: 1.5e6, m: 2.0571e6, v0: 10 }, nota: 'F = P/v: 150 kN alla partenza, 60 kN quando va a 25 m/s. Il rettangolo F × v cambia forma ma non area.' },
+ { id: 'ex-A1-2223-1d', nome: 'locomotiva: strada', par: { P: 1.5e6, m: 2.0571e6, v0: 10 }, nota: 'x = m(V₂³ − V₁³)/(3P) = 6,69 km. Fermati a 360 s, quando arriva a 25 m/s, e leggi la strada.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'potenza', nome: 'Veicolo spinto da un motore a potenza costante, con il grafico forza e velocità', file: 'potenza-costante',
   intro: 'Il motore dà sempre la stessa potenza: più il veicolo va forte, meno forza gli resta. Avvia e guarda il rettangolo F × v: cambia forma, non area. Trascina i pomelli per cambiare potenza e velocità di partenza.',
   par: { P: 1.5e6, m: 2.06e6, v0: 10 }, larga: [860, 480], stretta: [390, 318],
   modello: modello, durata: function (p, M) { return M.T; }, disegna: disegna,
-  compiti: [{ id: 'ex-A1-2223-1a', nome: 'Appello 08/06/2023, es. 1: locomotiva', par: { P: 1.5e6, m: 2.0571e6, v0: 10 }, nota: 'P = 1,5 MW, treno da 2,06·10⁶ kg: da 10 a 25 m/s ci mette 6 minuti e fa 6,69 km. Fermati a 360 s con il cursore del tempo.' },
-   { id: 'b5-S6.7b', nome: 'Scheda 6, es. 7: trattore da fermo', par: { P: 6e4, m: 5000, v0: 0 }, nota: 'Il testo è a lettere: qui P = 60 kW e massa equivalente M + 4m = 5000 kg (i cingoli contano di più: K = (M/2 + 2m)v²). v cresce come √t, x come t^(3/2).' }],
+  compiti: COMPITI,
   vedi: [['rett', 'Area = potenza'], ['cost', 'Confronto a forza costante']],
   comandi: function (C) {
    return [C.gruppo('Motore e veicolo', [C.cur('P', { nome: 'potenza P', min: 1e3, max: 3e6, log: true, testo: function (v) { return kW(v); } }), C.cur('m', { nome: 'massa m', min: 100, max: 3e6, log: true, testo: massa }), C.cur('v0', { nome: 'parte da v₀', min: 0, max: 30, passo: 0.5, unita: 'm/s', dec: 1 })])];
@@ -84,6 +94,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab5 = g.FisLab5 || {}; g.FisLab5.potenza = { mount: mount, _core: { modello: modello, stato: stato } };
+g.FisLab5 = g.FisLab5 || {}; g.FisLab5.potenza = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato } };
 if (typeof module !== 'undefined') module.exports = g.FisLab5.potenza;
 })(typeof window !== 'undefined' ? window : globalThis);

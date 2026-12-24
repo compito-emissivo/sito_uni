@@ -99,17 +99,29 @@ function disegna(S, st) {
 }
 
 var LEGGI = [['mio', 'disegni tu v(t)'], ['tratti', 'accelera, va uniforme, frena'], ['verticale', 'lancio verticale'], ['viscoso', 'resistenza: a = −kv'], ['lineare', 'v = V₀(1 − t/τ)'], ['at', 'a = kt, con k negativa']];
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(1, 'moto', [
+ { id: 'b1-Q11', nome: 'avanti 10 m, indietro fino a 4 m', par: { id: 'mio', n0: 10, n1: 0, n2: -6, n3: 0, n4: 0, n5: 0, f2: 0.4 }, nota: 'Moto scelto qui: 10 m in 2 s, poi 6 m indietro in altri 2 s. Spostamento 4 m, velocità media 1 m/s; strada 16 m, rapidità media 4 m/s.' },
+ { id: 'b1-Q12', nome: 'che cosa succede in cima', par: { id: 'verticale', v0: 20 }, nota: 'Velocità scelta qui. Porta il tempo a 2,04 s: in cima v = 0, ma il grafico di a resta fermo a −9,81 m/s².' },
+ { id: 'b1-Q13', nome: 'lancio verticale a 19,62 m/s', par: { id: 'verticale', v0: 19.62 }, nota: 'In cima dopo 2,00 s: v = 0, ma a = −g come sempre. In tutto spostamento zero e 39,2 m di strada.' },
+ { id: 'b1-Q14', nome: 'auto a 30 m/s che frena', par: { id: 'lineare', V0: 30, tau: 6, f2: 0.25 }, nota: 'Frena con 5 m/s²: si ferma dopo 6 s e 90 m, l’area del triangolo. Dopo 6 s la formula la farebbe tornare indietro: l’auto vera resta ferma.' },
+ { id: 'b1-Q15', nome: 'che cos’è l’area sotto v(t)', par: {}, nota: 'Moto scelto qui. Sposta t₁ e t₂: l’area colorata, negativa sotto l’asse, è lo spostamento x(t₂) − x(t₁).' },
+ { id: 'b1-Q16', nome: 'v = −3 m/s con a = +2 m/s²', par: { id: 'mio', n0: -5, n1: -1, n2: 3, n3: 7, n4: 7, n5: 7 }, nota: 'Qui a t = 1 s è v = −3 m/s con a = +2 m/s²: il modulo di v cala fino a zero, a 2,5 s, poi ricresce nell’altro verso.' },
+ { id: 'b1-Q17', nome: 'spazio di arresto con a = −kv', par: { id: 'viscoso', vv: 12, kv: 0.5 }, nota: 'Numeri scelti qui. Tende a v₀/k = 24 m senza fermarsi mai del tutto: dopo 10 s ne ha fatti 23,8.' },
+ { id: 'b1-S2.4', nome: 'accelera, uniforme, frena', par: { id: 'tratti', acc: 10, ta: 5, tu: 15 }, nota: 'L’area del trapezio è 50·(25 + 15)/2 = 1000 m in 25 s: velocità media 40 m/s, cioè 144 km/h.' },
+ { id: 'b1-S2.9a', nome: 'dov’è a 6, 10 e 20 s', par: { id: 'lineare', V0: 0.1, tau: 5 }, nota: 'x = V₀t(1 − t/(2τ)): 0,24 m a 6 s, di nuovo 0 a 10 s, −2 m a 20 s. Porta il tempo su quei tre istanti.' },
+ { id: 'b1-S2.9b', nome: 'quando è a 10 cm dall’origine', par: { id: 'lineare', V0: 0.1, tau: 5 }, nota: 'Tre volte: a 1,13 s e 8,87 s da una parte, a 10,9 s dall’altra. Cerca x = 0,1 m e x = −0,1 m nel grafico di x.' },
+ { id: 'b1-S2.9c', nome: 'v = V₀(1 − t/τ) fino a 8 s', par: { id: 'lineare', V0: 0.1, tau: 5, f2: 0.4 }, nota: 'Fino a 8 s: 25 cm in avanti e 9 cm indietro. È a 16 cm dall’origine, ma ha fatto 34 cm di strada.' },
+ { id: 'b1-L2', nome: 'frenata dietro un trattore', par: { id: 'lineare', V0: 15, tau: 3, f2: 0.25 }, nota: 'Visto dal trattore, che fa 10 m/s: l’auto arriva a 15 m/s, frena con 5 m/s² e in 3 s si ferma rispetto a lui dopo 22,5 m, l’area del triangolo.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'moto', nome: 'Moto rettilineo e i suoi tre grafici', file: 'grafici-del-moto',
   intro: 'Trascina i pallini di v(t) e guarda come cambiano il moto, x(t) e a(t). L’area sotto v è lo spostamento: verde in avanti, arancione indietro.',
   par: { id: 'mio', n0: 0, n1: 6, n2: 6, n3: 0, n4: -4, n5: 0, acc: 10, ta: 5, tu: 15, v0: 20, vv: 12, kv: 0.5, V0: 0.1, tau: 5, va: 8, ka: -2, f1: 0, f2: 1 }, larga: [860, 552], stretta: [390, 458], quota: 0.56, rifai: ['id'], tengono: NODI.concat(['f1', 'f2']),
   modello: modello, durata: function (p, M) { return M.T; }, disegna: disegna, vincola: function (p, k) { if (k === 'id') { p.f1 = 0; p.f2 = 1; } },
-  compiti: [{ id: 'b1-S2.4', nome: 'Scheda 2, es. 4: accelera, uniforme, frena', par: { id: 'tratti', acc: 10, ta: 5, tu: 15 }, nota: 'L’area del trapezio è 50·(25 + 15)/2 = 1000 m in 25 s: velocità media 40 m/s, cioè 144 km/h.' },
-   { id: 'b1-S2.9c', nome: 'Scheda 2, es. 9: v = V₀(1 − t/τ) fino a 8 s', par: { id: 'lineare', V0: 0.1, tau: 5, f2: 0.4 }, nota: 'Fino a 8 s: 25 cm in avanti e 9 cm indietro. È a 16 cm dall’origine, ma ha fatto 34 cm di strada.' },
-   { id: 'b1-Q13', nome: 'Lancio verticale a 19,62 m/s', par: { id: 'verticale', v0: 19.62 }, nota: 'In cima dopo 2,00 s: v = 0, ma a = −g come sempre. In tutto spostamento zero e 39,2 m di strada.' },
-   { id: 'b1-Q14', nome: 'Auto a 30 m/s che frena', par: { id: 'lineare', V0: 30, tau: 6, f2: 0.25 }, nota: 'Frena con 5 m/s²: si ferma dopo 6 s e 90 m, l’area del triangolo. Dopo 6 s la formula la farebbe tornare indietro: l’auto vera resta ferma.' },
-   { id: 'b1-Q17', nome: 'Spazio di arresto con a = −kv', par: { id: 'viscoso', vv: 12, kv: 0.5 }, nota: 'Numeri scelti qui. Tende a v₀/k = 24 m senza fermarsi mai del tutto: dopo 10 s ne ha fatti 23,8.' }],
+  compiti: COMPITI,
   vedi: [['area', 'Area sotto v'], ['tang', 'Tangenti'], ['tracce', 'Posizioni a tempi uguali']],
   comandi: function (C, st) {
    var id = st.p.id, K = [C.menu('id', { nome: 'Moto', opzioni: LEGGI })];
@@ -177,6 +189,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab1 = g.FisLab1 || {}; g.FisLab1.moto = { mount: mount, _core: { modello: modello, stato: stato, disegnata: disegnata, leggeDi: leggeDi, daLegge: daLegge, asse: asse, estremi: estremi } };
+g.FisLab1 = g.FisLab1 || {}; g.FisLab1.moto = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato, disegnata: disegnata, leggeDi: leggeDi, daLegge: daLegge, asse: asse, estremi: estremi } };
 if (typeof module !== 'undefined') module.exports = g.FisLab1.moto;
 })(typeof window !== 'undefined' ? window : globalThis);

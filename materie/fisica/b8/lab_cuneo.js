@@ -47,13 +47,18 @@ function disegna(S, st) {
  } else if (!cop) S.scrivi('da terra il corpo scende a ' + g.Lab.dec(M.beta, 1) + '°, non a ' + g.Lab.dec(p.al, 0) + '°', a, y + 12, { d: 13, p: 600, c: F.C.v });
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(8, 'cuneo', [
+ { id: 'ex-C1-2223-3', nome: 'sfera sul cuneo libero', par: { corpo: 'sfera', M: 3, m: 1, al: 35, h: 0.5 }, nota: 'Con questi numeri A = 5mg sin α cos α/(7M + 2m + 5m sin²α) = 0,935 m/s²: è l’accelerazione del cuneo qui sotto.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'cuneo', nome: 'Corpo che rotola su un cuneo libero di scivolare', file: 'cuneo-libero',
   intro: 'Cambia la forma del cuneo tirando la punta e la cima, ingrandisci il corpo e lascialo: scende lui, arretra il cuneo.',
   par: { corpo: 'cilindro', M: 3, m: 1, al: 35, h: 0.5 }, larga: [860, 410], stretta: [390, 386], quota: 0.5,
   modello: modello, durata: function (p, M) { return M.T; }, disegna: disegna,
-  compiti: [{ id: 'ex-C1-2223-3', nome: 'Compitino 2022/23, es. 3: sfera sul cuneo', par: { corpo: 'sfera', M: 3, m: 1, al: 35, h: 0.5 }, nota: 'Con questi numeri A = 5mg sin α cos α/(7M + 2m + 5m sin²α) = 0,935 m/s²: è l’accelerazione del cuneo qui sotto.' }],
+  compiti: COMPITI,
   vedi: [['forze', 'Forze sul corpo'], ['v', 'Velocità'], ['cm', 'Centro di massa'], ['traccia', 'Traccia'], ['fisso', 'Confronto: cuneo fermo', false]],
   comandi: function (C) { return [C.gruppo('Cuneo e corpo', [C.menu('corpo', { nome: 'corpo', opzioni: ORD.map(function (k) { return [k, NOMI[k] + ' · I = ' + (k === 'anello' ? '' : FR[k] + '·') + 'mR²']; }) }), C.cur('al', { nome: 'inclinazione α', min: 10, max: 75, passo: 1, unita: '°', dec: 0 }), C.cur('M', { nome: 'massa del cuneo M', min: 0.5, max: 20, passo: 0.1, unita: 'kg', dec: 1 }), C.cur('m', { nome: 'massa del corpo m', min: 0.5, max: 10, passo: 0.1, unita: 'kg', dec: 1 }), C.cur('h', { nome: 'altezza h', min: 0.1, max: 1.5, passo: 0.05, unita: 'm', dec: 2 }), C.nota('Pavimento liscio; tra corpo e cuneo l’attrito basta a rotolare. Il raggio del corpo non conta.')])]; },
   maniglie: function (S, st, A) {
@@ -94,6 +99,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab8 = g.FisLab8 || {}; g.FisLab8.cuneo = { mount: mount, _core: { modello: modello, stato: stato } };
+g.FisLab8 = g.FisLab8 || {}; g.FisLab8.cuneo = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato } };
 if (typeof module !== 'undefined') module.exports = g.FisLab8.cuneo;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -62,20 +62,33 @@ function disegna(S, st) {
  if (st.t >= st.T - 1e-9 && st.T > 0) { var ms = bers ? M.colpito ? ['colpito!', '#8df0c0'] : M.scarto === undefined ? ['cade prima del bersaglio', '#ffb27a'] : ['passa ' + n3(Math.abs(M.scarto)) + ' m ' + (M.scarto > 0 ? 'sopra' : 'sotto'), '#ffb27a'] : ['gittata ' + n3(L.R) + ' m', '#8df0c0']; F.stato(S, ms[0], ms[1], { x: s2 ? 300 : 740, y: s2 ? 22 : 30 }); }
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(2, 'proiettile', [
+ { id: 'b2-Q4', nome: 'quota massima di un lancio a 30°', par: { v0: 20, th: 30, h0: 0, bers: 'no' }, nota: 'Conta solo v_{y} = 20 sin 30° = 10 m/s: v_{y}²/(2g) = 5,10 m, a metà del volo.' },
+ { id: 'b2-Q5', nome: '20 m/s a 30°, da terra', par: { v0: 20, th: 30, h0: 0, bers: 'no' }, nota: 'Quota massima (v₀ sin θ)²/2g = 5,10 m; gittata v₀² sin 2θ/g = 35,3 m.' },
+ { id: 'b2-Q6', nome: 'l’altro angolo con la gittata di 25°', par: { v0: 20, th: 25, h0: 0, bers: 'fermo', X: 31.2, Y: 0 }, nota: 'Velocità scelta qui. A 25° arriva a 31,2 m; metti 65°: sin 130° = sin 50°, stesso punto, ma più in alto e in più tempo.' },
+ { id: 'b2-Q7', nome: 'sasso da 20 m di quota', par: { v0: parseFloat(Math.sqrt(125).toFixed(6)), th: parseFloat((Math.atan(2) / RAD).toFixed(6)), h0: 20, bers: 'no' }, nota: 'vₓ = 5 m/s e v_{y} = 10 m/s danno v₀ = 11,2 m/s a 63,4°: tocca terra dopo 3,28 s.' },
+ { id: 'b2-Q8', nome: 'l’angolo migliore partendo dall’alto', par: { v0: 20, th: 45, h0: 20, bers: 'no' }, nota: 'Velocità e quota scelte qui. A 45° arriva a 55,5 m, a 35,4° a 57,4 m: premi il pulsante e guarda come l’angolo migliore scende se alzi la torre.' },
+ { id: 'b2-Q9', nome: 'che cosa succede in cima a 40°', par: { v0: 20, th: 40, h0: 0, bers: 'no' }, nota: 'Velocità scelta qui. In cima, a 1,31 s, resta solo vₓ = v₀ cos 40° = 15,3 m/s; l’accelerazione è sempre g, verso il basso.' },
+ { id: 'b2-S3.7', nome: 'cannone e bersaglio a 5,1 km', par: { v0: 240, th: 30.1, h0: 0, bers: 'fermo', X: 5100, Y: 0 }, nota: 'Due traiettorie: 30,1° in 24,6 s e 59,9° in 42,3 s. Prova anche la seconda.' },
+ { id: 'b2-S3.20', nome: 'tiro a canestro', par: { v0: 7.53, th: 51.4, h0: 2, bers: 'fermo', X: 4.6, Y: 3.05 }, nota: 'Misure scelte qui: mano a 2 m, canestro a 4,6 m e alto 3,05 m, cioè β = 12,9°. Con α = 45° + β/2 = 51,4° basta la velocità minima.' },
+ { id: 'b2-S3.23', nome: 'la freccia che si allontana sempre', par: { v0: 20, th: 70.5, h0: 0, bers: 'no' }, nota: 'Limite sin θ = √(8/9), cioè 70,5°: nel grafico in basso la distanza dall’arciere ha un tratto quasi piatto. Oltre, torna indietro.' },
+ { id: 'ex-A3-2122-1', nome: 'la mela di Guglielmo Tell', par: { v0: 20, th: 58.5, h0: 0, bers: 'fermo', X: 25, Y: 12.7 }, nota: 'Numeri scelti qui: V₀ = 20 m/s e X₀ = 25 m. La mela più alta che può colpire sta sulla parabola di sicurezza: Y₀ = V₀²/(2g) − gX₀²/(2V₀²) = 12,7 m.' },
+ { id: 'b2-L1', nome: 'il cannone sulla scogliera', par: { v0: 100, th: 42.9, h0: 80, bers: 'no' }, nota: 'Con l’alzo migliore, 42,9°, dal forte arriva a 1096 m. Dal mare, per colpire a 80 m di quota, la nave deve stare entro 936 m: restano 160 m.' },
+ { id: 'b2-L2', nome: 'punizione tesa sopra la barriera', par: { v0: 25.1453, th: 15.9958, h0: 0, bers: 'fermo', X: 18, Y: 2.44 }, nota: 'I due limiti insieme: 1,90 m a metà strada e 2,44 m in porta. Ne viene vₓ = √(81g/1,36) = 24,2 m/s: con vₓ più grande una delle due misure salta.' },
+ { id: 'b2-L3', nome: 'il dardo e la noce di cocco', par: { v0: 20.93, th: 16.26, h0: 0, bers: 'cade', X: 24, Y: 7 }, nota: 'Mirando dritto, tan θ = 7/24, dardo e noce cadono sempre della stessa quota. A 20,9 m/s si incontrano proprio a terra: con di più, in aria.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'proiettile', nome: 'Lancio di un proiettile', file: 'proiettile',
   intro: 'Tira la punta della freccia per scegliere velocità e angolo, poi spara. Si spostano anche la torre e il bersaglio; i tiri di prima restano segnati.',
   par: { v0: 20, th: 45, h0: 0, bers: 'no', X: 30, Y: 6 }, larga: [860, 540], stretta: [390, 382], quota: 0.52, rifai: ['bers'], modello: modello, durata: function (p, M) { return M.T; },
   disegna: function (S, st, A) { disegna(S, st, A); if (!st.cop && st.T > 0 && st.t >= st.T - 1e-9) { var p = st.p, q = st.tiri = st.tiri || [], u = q[q.length - 1]; if (!u || u.v0 !== p.v0 || u.th !== p.th || u.h0 !== p.h0) { q.push({ v0: p.v0, th: p.th, h0: p.h0 }); if (q.length > 5) q.shift(); } } },
-  compiti: [{ id: 'b2-Q5', nome: '20 m/s a 30°, da terra', par: { v0: 20, th: 30, h0: 0, bers: 'no' }, nota: 'Quota massima (v₀ sin θ)²/2g = 5,10 m; gittata v₀² sin 2θ/g = 35,3 m.' },
-   { id: 'b2-Q7', nome: 'Sasso da 20 m di quota', par: { v0: parseFloat(Math.sqrt(125).toFixed(6)), th: parseFloat((Math.atan(2) / RAD).toFixed(6)), h0: 20, bers: 'no' }, nota: 'vₓ = 5 m/s e v_{y} = 10 m/s danno v₀ = 11,2 m/s a 63,4°: tocca terra dopo 3,28 s.' },
-   { id: 'b2-S3.7', nome: 'Scheda 3, es. 7: cannone e bersaglio a 5,1 km', par: { v0: 240, th: 30.1, h0: 0, bers: 'fermo', X: 5100, Y: 0 }, nota: 'Due traiettorie: 30,1° in 24,6 s e 59,9° in 42,3 s. Prova anche la seconda.' },
-   { id: 'b2-S3.20', nome: 'Scheda 3, es. 20: tiro a canestro', par: { v0: 7.53, th: 51.4, h0: 2, bers: 'fermo', X: 4.6, Y: 3.05 }, nota: 'Misure scelte qui: mano a 2 m, canestro a 4,6 m e alto 3,05 m, cioè β = 12,9°. Con α = 45° + β/2 = 51,4° basta la velocità minima.' },
-   { id: 'b2-S3.23', nome: 'Scheda 3, es. 23: la freccia che si allontana sempre', par: { v0: 20, th: 70.5, h0: 0, bers: 'no' }, nota: 'Limite sin θ = √(8/9), cioè 70,5°: nel grafico in basso la distanza dall’arciere ha un tratto quasi piatto. Oltre, torna indietro.' }],
+  compiti: COMPITI,
   vedi: [['inv', 'Parabola di sicurezza'], ['omb', 'Ombre su terra e muro'], ['comp', 'Componenti di v'], ['trai', 'Traiettoria prevista']],
   comandi: function (C, st) {
-   var K = [C.gruppo('Lancio', [C.cur('v0', { nome: 'velocità v₀', min: 5, max: 35, passo: 0.1, unita: 'm/s', dec: 1, maxVero: 300 }), C.cur('th', { nome: 'angolo θ', min: 0, max: 90, passo: 0.5, unita: '°', dec: 1 }), C.cur('h0', { nome: 'altezza della torre', min: 0, max: 40, passo: 0.5, unita: 'm', dec: 1 }),
+   var K = [C.gruppo('Lancio', [C.cur('v0', { nome: 'velocità v₀', min: 5, max: 35, passo: 0.1, unita: 'm/s', dec: 1, maxVero: 300 }), C.cur('th', { nome: 'angolo θ', min: 0, max: 90, passo: 0.5, unita: '°', dec: 1 }), C.cur('h0', { nome: 'altezza della torre', min: 0, max: 40, passo: 0.5, unita: 'm', dec: 1, maxVero: 100 }),
     C.pulsante('Angolo della gittata massima', function () { st.A.imposta('th', Math.round(K2().angoloOttimo(st.p.v0, st.p.h0) * 2) / 2); }, {})])], b = [C.scelta('bers', { nome: 'bersaglio', opzioni: [['no', 'nessuno'], ['fermo', 'fermo'], ['cade', 'cade allo sparo']], riga: true })];
    if (st.p.bers !== 'no') b.push(C.cur('X', { nome: 'distanza', min: 1, max: 100, passo: 0.1, unita: 'm', dec: 1, maxVero: 9000 }), C.cur('Y', { nome: 'quota', min: 0, max: 40, passo: 0.05, unita: 'm', dec: 2 })); K.push(C.gruppo('Bersaglio', b)); return K;
   },
@@ -125,6 +138,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab2 = g.FisLab2 || {}; g.FisLab2.proiettile = { mount: mount, _core: { modello: modello, stato: stato, campo: campo, siAllontana: siAllontana } };
+g.FisLab2 = g.FisLab2 || {}; g.FisLab2.proiettile = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato, campo: campo, siAllontana: siAllontana } };
 if (typeof module !== 'undefined') module.exports = g.FisLab2.proiettile;
 })(typeof window !== 'undefined' ? window : globalThis);

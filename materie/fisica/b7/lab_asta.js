@@ -38,14 +38,21 @@ function disegna(S, st) {
  }
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(7, 'asta', [
+ { id: 'b7-Q13', nome: 'asta di 1 m lasciata orizzontale', par: { L: 1, m: 2, th0: 0 }, nota: 'Massa scelta qui: non conta. α = 3g/(2L) = 14,7 rad/s² appena lasciata; la punta parte a 3g/2, più di un sasso.' },
+ { id: 'b7-Q14', nome: 'la punta quando passa in verticale', par: { L: 1, m: 2, th0: 0 }, nota: 'Porta l’asta a θ = 90°: ω = √(3g/L) = 5,42 rad/s, e con L = 1 m la punta va a 5,42 m/s.' },
+ { id: 'b7-S9.19', nome: 'asta verticale che cade', par: { L: 2, m: 2, th0: -89 }, nota: 'Parte quasi dritta in piedi (a un grado): la forza verticale del perno si annulla a cos = 1/3 dalla verticale, cioè a θ = −19,5°.' },
+ { id: 'ex-A2-2122-2a', nome: 'il tuffatore', par: { L: 2, m: 70, th0: -89 }, nota: 'Il tuffatore è un’asta di 2 m che cade rigida: i piedi si staccano quando si annulla la forza lungo il corpo, a cos = 3/5 dalla verticale (53,1°), cioè θ = −36,9°.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'asta', nome: 'Asta incernierata a un estremo che cade', file: 'asta-che-cade',
   intro: 'Prendi la punta dell’asta, scegli da dove parte e lasciala. Guarda la forza del perno e la gara con il sasso lasciato dalla punta nello stesso istante.',
   par: { L: 1.2, m: 2, th0: 0 }, larga: [860, 466], stretta: [390, 372], quota: 0.5,
   modello: modello, durata: function (p, M) { return M.T; }, ciclo: true, ritmo: function (p, T) { return T < 3 ? 0.5 : 1; }, disegna: disegna,
-  compiti: [{ id: 'b7-S9.19', nome: 'Scheda 9, es. 19: asta verticale che cade', par: { L: 2, m: 2, th0: -89 }, nota: 'Parte quasi dritta in piedi (a un grado): la forza verticale del perno si annulla a cos = 1/3 dalla verticale, cioè a θ = −19,5°.' },
-   { id: 'ex-A2-2122-2a', nome: 'Appello 2, 2021/22: il tuffatore', par: { L: 2, m: 70, th0: -89 }, nota: 'Il tuffatore è un’asta di 2 m che cade rigida: i piedi si staccano quando si annulla la forza lungo il corpo, a cos = 3/5 dalla verticale (53,1°), cioè θ = −36,9°.' }],
+  compiti: COMPITI,
   vedi: [['forze', 'Forze'], ['v', 'Velocità della punta'], ['sasso', 'Sasso di confronto'], ['traccia', 'Traccia della punta']],
   comandi: function (C) { return [C.gruppo('Asta', [C.cur('th0', { nome: 'parte da θ₀', min: -85, max: 85, passo: 1, unita: '°', dec: 0, minVero: -89.5 }), C.cur('L', { nome: 'lunghezza L', min: 0.2, max: 3, passo: 0.1, unita: 'm', dec: 1 }), C.cur('m', { nome: 'massa m', min: 0.5, max: 100, log: true, cifre: 2, unita: 'kg' }), C.nota('θ = 0 è orizzontale, 90° appesa in basso, negativo sopra l’orizzontale.')])]; },
   maniglie: function (S, st, A) { var z = S.car0; if (!z || st.t > 0) return []; return [A.man({ id: 'th0', par: 'th0', nome: 'punta dell’asta: angolo di partenza', x: z.P[0], y: z.P[1], verso: 'gira', val: function (x, y) { return F.lim(Math.atan2(y - z.cy, Math.max(x - z.cx, 1)) / RAD, -85, 85); }, passo: 1, min: -85, max: 85, unita: '°', dec: 0, segnoY: -1 })]; },
@@ -82,6 +89,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab7 = g.FisLab7 || {}; g.FisLab7.asta = { mount: mount, _core: { modello: modello, stato: stato } };
+g.FisLab7 = g.FisLab7 || {}; g.FisLab7.asta = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato } };
 if (typeof module !== 'undefined') module.exports = g.FisLab7.asta;
 })(typeof window !== 'undefined' ? window : globalThis);

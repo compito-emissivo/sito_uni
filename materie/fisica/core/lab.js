@@ -14,7 +14,8 @@
  *   conti(st) → [[nome, formula con i numeri]] (contiVivi: true se dipendono anche dall'istante), grafici: [{titolo, nome, x, y, alto, dati(st) → {serie, segni, x, y}, istante(st) → {punti, segni}}],
  *   domande: [[tipo, nome]], genera(tipo) → domanda, daDomanda(e, p) → p, svela(e, p) → p mostrati solo dopo la risposta (se quelli della
  *   domanda la rivelerebbero), momento(e, st) → istante in cui fermarsi dopo la risposta,
- *   sfide(A, st) → elenco di Lab.sfide, compiti: [{id, nome, par, nota}] (dati di esercizi veri, apribili dall'indirizzo) }
+ *   sfide(A, st) → elenco di Lab.sfide, compiti: COMPITI = F.esercizi(n, 'strumento', [{id della voce, nome, par, nota}]), scritto prima di mount:
+ *   dati di esercizi veri, apribili dall'indirizzo; gli id vanno anche in tools[...].compiti dell'atlante, per chi mostra la domanda }
  * st = { p, M, T, t, cop (domanda senza risposta: niente risultati nella figura), vedi, modo, ex, fissi } */
 (function (g) {
 'use strict';
@@ -181,6 +182,16 @@ var CSS = '.fl-tempo{display:flex;align-items:center;gap:8px;flex:1 1 230px;min-
  '.fl-conti{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:5px 12px;margin:0;font-size:.95rem;line-height:1.4}.fl-conti dt{color:var(--hd);font-weight:600}.fl-conti dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.fl-nota{color:var(--mu);font-size:.92rem;line-height:1.45;margin:4px 0 0}' +
  '@media(max-width:700px){.fl-tempo{flex-basis:100%;order:9}.fl-conti{grid-template-columns:1fr;gap:1px}.fl-conti dd{margin-bottom:6px}}';
 function stile() { var D = g.document; if (!D.getElementById('fislabcss')) { var s = D.createElement('style'); s.id = 'fislabcss'; s.textContent = CSS; D.head.appendChild(s); } }
+/* esercizi che il laboratorio `tool` del blocco n apre già impostati */
+F.esercizi = function (n, tool, elenco) {
+ ((g['AtlasFisB' + n] || {}).tools || []).forEach(function (t) { if (t.id === tool) t.compiti = elenco.map(function (q) { return q.id; }); });
+ elenco.forEach(function (q) { q.n = n; }); return elenco;
+};
+/* la voce del sito con quell'id e il suo blocco (null nei test, dove le pagine non ci sono) */
+function voce(id) { var m = ((g.SITO || {}).byMateria || {}).fisica, r = null; ((m && m.blocchi) || []).forEach(function (b) { b.voci.forEach(function (v) { if (v.id === id) r = { v: v, b: b }; }); }); return r; }
+/* dove si trova: "Domanda breve 11", "Scheda cap. 3 · es. 17 (a)", "Appello del 08/06/2023 · es. 1 (a)", cioè l'inizio dell'etichetta */
+function sigla(e) { var p = String(e).split(' · '); return /^es\. /.test(p[1] || '') ? p[0] + ' · ' + p[1] : p[0]; }
+function titolo(q) { var x = voce(q.id); return x ? (x.b.n === q.n ? '' : 'Blocco ' + x.b.n + ', ') + sigla(x.v.label) + ': ' + q.nome : q.nome; }
 function fermo() { return !!(g.ASPETTO && g.ASPETTO.fermo && g.ASPETTO.fermo()) || L().quieto(); }
 
 F.monta = function (el, rep, dati, c) {
@@ -201,10 +212,10 @@ F.monta = function (el, rep, dati, c) {
  function cambiato(k) { st.compito = ''; if (c.vincola) c.vincola(st.p, k); if ((c.rifai || []).indexOf(k) >= 0) comandi(); rifai((c.tengono || []).indexOf(k) >= 0); }
  function sincronizza() { for (var k in cur) cur[k].forEach(function (x) { x.metti(typeof st.p[k] === 'number' ? st.p[k] * x.scala : st.p[k]); x.attivo(!fisso(k)); }); if (mCompiti) { mCompiti.metti(st.compito); scriviNota(); } }
  var boxM, boxC = h('div', { style: 'display:contents' }), boxG = h('div', { style: 'display:contents' }), boxV = h('div', { style: 'display:contents' }), boxK, mCompiti = null, nCompiti = null;
- function scriviNota() { if (nCompiti) { var q = (c.compiti || []).filter(function (x) { return x.id === st.compito; })[0]; nCompiti.textContent = q && q.nota || ''; nCompiti.style.display = q && q.nota ? '' : 'none'; } }
+ function scriviNota() { if (!nCompiti) return; var q = (c.compiti || []).filter(function (x) { return x.id === st.compito; })[0], x = q && voce(q.id); nCompiti.innerHTML = ''; nCompiti.style.display = q ? '' : 'none'; if (!q) return; nCompiti.appendChild(h('span', { text: q.nota + ' ' })); if (x && x.v.u) nCompiti.appendChild(h('a', { href: '#m/fisica/' + x.b.id + '/disp/' + x.v.u + '/' + q.id, text: 'Vai all’esercizio' })); }
  function comandi() {
   cur = {}; boxC.innerHTML = ''; mCompiti = null; var K = [];
-  if (c.compiti && c.compiti.length && st.modo === 'esplora') { mCompiti = l.menu({ nome: 'Dati di', opzioni: [['', 'valori miei']].concat(c.compiti.map(function (q) { return [q.id, q.nome]; })), val: st.compito, onch: function (v) { if (v) apriCompito(v); else { st.compito = ''; nCompiti.textContent = ''; } } }); nCompiti = h('p', { class: 'fl-nota' }); K.push(h('div', {}, [mCompiti.el, nCompiti])); scriviNota(); }
+  if (c.compiti && c.compiti.length && st.modo === 'esplora') { mCompiti = l.menu({ nome: 'Dati di', opzioni: [['', 'valori miei']].concat(c.compiti.map(function (q) { return [q.id, titolo(q)]; })), val: st.compito, onch: function (v) { if (v) apriCompito(v); else { st.compito = ''; scriviNota(); } } }); nCompiti = h('p', { class: 'fl-nota' }); K.push(h('div', {}, [mCompiti.el, nCompiti])); scriviNota(); }
   (c.comandi ? c.comandi(C, st) : []).forEach(function (e, i) { if (!i && K.length && e && e.tagName === 'SECTION') { e.insertBefore(K[0], e.children[1] || null); K = []; } if (e) K.push(e); });
   boxV.innerHTML = ''; if (c.vedi && c.vedi.length) boxV.appendChild(l.gruppo('Mostra nella figura', [h('div', { class: 'lb-coppia' }, c.vedi.map(function (v) { return l.interruttore({ nome: v[1], val: st.vedi[v[0]], onch: function (si) { st.vedi[v[0]] = si; S.ridisegna(); } }).el; }))]));
   K.forEach(function (e) { boxC.appendChild(e); }); for (var k in cur) cur[k].forEach(function (x) { x.attivo(!fisso(k)); });
@@ -279,7 +290,7 @@ F.monta = function (el, rep, dati, c) {
   if (m === 'sfida') { var Z = l.sfide({ elenco: c.sfide(A, st), onEsito: function (i, ok) { if (rep) rep(ok, c.id); } }); boxM.appendChild(Z.el); Z.apri(0); return; }
   comandi(); rifai();
  }
- function apriCompito(id) { var q = c.compiti.filter(function (x) { return x.id === id; })[0]; if (!q) return false; st.p = unisci(copia(c.par), q.par); st.compito = id; comandi(); rifai(); l.annuncia('Caricati i dati di ' + q.nome); return true; }
+ function apriCompito(id) { var q = c.compiti.filter(function (x) { return x.id === id; })[0]; if (!q) return false; st.p = unisci(copia(c.par), q.par); st.compito = id; comandi(); rifai(); l.annuncia('Caricati i dati di ' + titolo(q)); return true; }
  A.sfida = function (p, o) { return function () { st.p = copia(c.par); A.metti(p || {}, { fissi: (o && o.fissi) || [], vedi: o && o.vedi }); }; };
  (c.grafici || []).forEach(function (d) { var G = l.grafico({ titolo: d.titolo, nome: d.nome || d.titolo, alto: d.alto, x: d.x || { nome: '', min: 0, max: 1 }, y: d.y || { nome: '' }, serie: [], tabella: d.tabella, onx: d.onx ? function (x) { d.onx(x, st, A); } : null, cifre: d.cifre, etichette: d.etichette, legenda: d.legenda }); Gr.push({ g: G, d: d, segni: [] }); (d.sotto ? B.sx : boxG).appendChild(G.el); });
  modello(); if (!(dati && c.compiti && apriCompito(dati))) { comandi(); rifai(); }
@@ -294,7 +305,7 @@ F.apri = function (el, opts, n, TOOLS) {
  V.forEach(function (t, i) { var d = g.document.createElement('div'); if (i) d.style.marginTop = '24px'; el.appendChild(d); LAB[t.id].mount(d, rep, opts.tool ? opts.dati : undefined); });
 };
 
-F._core = { ritmo: ritmo, testoRitmo: testoRitmo, mappa: mappa, alPasso: alPasso, pezziNastro: pezziNastro, passoTraccia: passoTraccia };
+F._core = { ritmo: ritmo, testoRitmo: testoRitmo, mappa: mappa, alPasso: alPasso, pezziNastro: pezziNastro, passoTraccia: passoTraccia, sigla: sigla };
 F.passoTraccia = passoTraccia; F.lim = lim; F.copia = copia;
 /* numeri: come Lab.num, ma i resti di arrotondamento (sotto 1e-9) diventano 0; dp = decimali da scrivere sulle tacche di passo p */
 F.n = function (x, c) { return L().num(Math.abs(x) < 1e-9 ? 0 : x, c); };

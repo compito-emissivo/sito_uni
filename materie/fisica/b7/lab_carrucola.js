@@ -45,14 +45,21 @@ function disegna(S, st) {
  if (!s2 && !cop && M.T) { S.scrivi('ω = v/R', tav ? cx - rp * 0.2 : cx - rp * 0.82 - 10, tav ? cy - rp - 10 : cy - rp * 0.6, { a: tav ? 'center' : 'right', d: 13, p: 600, c: F.C.v }); }
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(7, 'carrucola', [
+ { id: 'b7-Q8', nome: 'le due tensioni', par: { modo: 'atwood', m1: 2, m2: 3, M: 2, h: 1 }, nota: 'Numeri scelti qui. Per far girare la carrucola serve T₂ > T₁: la differenza è ½Ma = 1,64 N. Con M = 0 tornano uguali.' },
+ { id: 'b7-S9.10a', nome: 'accelerazione angolare', par: { modo: 'atwood', m1: 2, m2: 3, M: 2, h: 1 }, nota: 'Con m₁ = 2, m₂ = 3 e m = 2 kg: αR = g(m₂ − m₁)/(m/2 + m₁ + m₂) = g/6 = 1,64 m/s², l’accelerazione dei due corpi.' },
+ { id: 'b7-S9.10b', nome: 'rapporto tra le tensioni', par: { modo: 'atwood', m1: 2, m2: 3, M: 2, h: 1 }, nota: 'Con m₁ = 2, m₂ = 3 e m = 2 kg: T₁/T₂ = m₁(m/2 + 2m₂)/(m₂(m/2 + 2m₁)) = 14/15. Con la carrucola senza massa sarebbe 1.' },
+ { id: 'b7-S9.11', nome: 'lavoro dell’attrito', par: { modo: 'tavolo', m1: 2, m2: 2, M: 1, mu: 0.3, h: 1.526 }, nota: 'Con m₁ = m₂ = 2 kg, m = 1 kg, μ = 0,3 e τ = 1 s: W = −μm₁g²τ²(m₂ − μm₁)/(m + 2(m₁ + m₂)) = −8,98 J, cioè il calore a fine corsa.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'carrucola', nome: 'Due corpi legati da un filo su una carrucola con massa', file: 'carrucola-con-massa',
   intro: 'Ingrandisci la carrucola tirandone il bordo: diventa più pesante, tutto rallenta e le due tensioni si separano. Anche i blocchi si ingrandiscono dall’angolo.',
   par: { modo: 'atwood', m1: 2, m2: 3, M: 2, mu: 0.2, h: 1 }, larga: [860, 470], stretta: [390, 412], quota: 0.5, rifai: ['modo'],
   modello: modello, durata: function (p, M) { return M.T; }, disegna: disegna,
-  compiti: [{ id: 'b7-S9.10b', nome: 'Scheda 9, es. 10: macchina di Atwood', par: { modo: 'atwood', m1: 2, m2: 3, M: 2, h: 1 }, nota: 'Con m₁ = 2, m₂ = 3 e m = 2 kg: T₁/T₂ = m₁(m/2 + 2m₂)/(m₂(m/2 + 2m₁)) = 14/15. Con la carrucola senza massa sarebbe 1.' },
-   { id: 'b7-S9.11', nome: 'Scheda 9, es. 11: lavoro dell’attrito', par: { modo: 'tavolo', m1: 2, m2: 2, M: 1, mu: 0.3, h: 1.526 }, nota: 'Con m₁ = m₂ = 2 kg, m = 1 kg, μ = 0,3 e τ = 1 s: W = −μm₁g²τ²(m₂ − μm₁)/(m + 2(m₁ + m₂)) = −8,98 J, cioè il calore a fine corsa.' }],
+  compiti: COMPITI,
   vedi: [['forze', 'Forze'], ['v', 'Velocità']],
   comandi: function (C, st) {
    return [C.gruppo('Corpi e carrucola', [C.scelta('modo', { nome: 'Come sono messi', riga: true, opzioni: [['atwood', 'tutti e due appesi'], ['tavolo', 'uno sul tavolo']] }), C.cur('m1', { nome: st.p.modo === 'tavolo' ? 'm₁ sul tavolo' : 'massa m₁', min: 0.5, max: 10, passo: 0.1, unita: 'kg', dec: 1 }), C.cur('m2', { nome: 'massa m₂', min: 0.5, max: 10, passo: 0.1, unita: 'kg', dec: 1 }), C.cur('M', { nome: 'carrucola M', min: 0, max: 20, passo: 0.1, unita: 'kg', dec: 1 }), st.p.modo === 'tavolo' ? C.cur('mu', { nome: 'attrito μ', min: 0, max: 1, passo: 0.01, dec: 2 }) : null, C.cur('h', { nome: 'corsa h', min: 0.2, max: 3, passo: 0.1, unita: 'm', dec: 1 }), C.nota('Il filo non scivola e non si allunga. Il raggio della carrucola non conta: qui è disegnata più grande quando pesa di più.')].filter(Boolean))];
@@ -97,6 +104,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab7 = g.FisLab7 || {}; g.FisLab7.carrucola = { mount: mount, _core: { modello: modello, stato: stato } };
+g.FisLab7 = g.FisLab7 || {}; g.FisLab7.carrucola = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato } };
 if (typeof module !== 'undefined') module.exports = g.FisLab7.carrucola;
 })(typeof window !== 'undefined' ? window : globalThis);

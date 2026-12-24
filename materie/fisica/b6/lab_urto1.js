@@ -58,15 +58,26 @@ function disegna(S, st) {
  if (!cop) { var t = !M.urto ? (M.T ? 'non si raggiungono sulla rotaia' : 'fermi: dai una velocità') : !q.dopo ? '' : p.e === 0 ? 'attaccati: vanno a v_cm' : p.e >= 0.999 ? 'elastico: si allontanano come si avvicinavano' : 'si allontanano a ' + n3(p.e) + ' volte la velocità con cui si avvicinavano'; if (t) S.scrivi(t, s2 ? 195 : 430, s2 ? 138 : 182, { a: 'center', d: s2 ? 13 : 15, p: 600, c: M.urto ? '#8df0c0' : '#ffb56b', f: 'rgba(12,18,40,.82)' }); }
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(6, 'urto1', [
+ { id: 'b5-Q9', nome: 'energia nel riferimento del centro di massa', par: { m1: 2, m2: 1, v1: 2, v2: -1, e: 1, vista: 'cm' }, nota: 'Il centro di massa va a 1 m/s: visti da lì i carrelli vanno a 1 e −2 m/s, quindi K = ½·2·1² + ½·1·2² = 3 J.' },
+ { id: 'b6-Q8', nome: 'restano attaccati: energia persa', par: { m1: 2, m2: 1, v1: 6, v2: 0, e: 0 }, nota: 'Vanno insieme a 4 m/s: da 36 J a 24 J, 12 J persi.' },
+ { id: 'b6-Q9', nome: 'elastico contro massa doppia ferma', par: { m1: 1, m2: 2, v1: 6, v2: 0, e: 1 }, nota: 'Il primo torna indietro a −2 m/s, il secondo parte a 4 m/s: quantità di moto 6 kg·m/s e 18 J, prima e dopo.' },
+ { id: 'b6-Q10', nome: 'elastico tra masse uguali', par: { m1: 1, m2: 1, v1: 5, v2: -3, e: 1 }, nota: 'Massa scelta qui. Uguali ed elastico: si scambiano le velocità, −3 e 5 m/s. Cambia una massa e non succede più.' },
+ { id: 'b6-S8.7a', nome: 'i due pendoli: m₁ dopo il primo urto', par: { m1: 3, m2: 1, v1: 2.2147, v2: -2.2147, e: 1 }, nota: 'Con L = 1 m e cos θ₀ = 0,75 arrivano in basso tutte e due a √(gL/2) = 2,21 m/s. m₁ = 3m₂ si ferma, m₂ riparte al doppio.' },
+ { id: 'b6-S8.7b', nome: 'i due pendoli: m₂ dopo il primo urto', par: { m1: 3, m2: 1, v1: 2.2147, v2: -2.2147, e: 1 }, nota: 'Con L = 1 m: m₂ riparte a 4,43 m/s, il doppio di prima, e sale di v²/(2g) = 1 m, cioè fino al filo orizzontale.' },
+ { id: 'b6-S8.7c', nome: 'i due pendoli: secondo urto', par: { m1: 3, m2: 1, v1: 0, v2: -4.4294, e: 1 }, nota: 'm₂ ripassa in basso a 4,43 m/s e trova m₁ ferma: ripartono tutte e due a 2,21 m/s, la velocità di partenza, e risalgono a θ₀.' },
+ { id: 'b6-S8.9', nome: 'biliardo, si perde l’1%', par: { m1: 0.2, m2: 0.2, v1: 10, v2: 0, e: 0.98995 }, nota: 'Con masse uguali si perde (1 − e²)/2 dell’energia: 1% vuol dire e = √0,98 = 0,990. La prima palla resta a (1 − e)·5 = 0,05 m/s.' },
+ { id: 'ex-A6-2324-1', nome: 'velocità opposte: massa migliore', par: { m1: 0.928, m2: 2, v1: 3, v2: -3, e: 1 }, nota: 'M = 2 kg. m = (2√3 − 3)M = 0,928 kg torna indietro con la massima energia: prova a cambiare m₁ e guarda K₁ alla fine.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'urto1', nome: 'Due carrelli che si urtano sulla stessa rotaia', file: 'urto-in-una-dimensione',
   intro: 'Tira le frecce gialle per dare le velocità e il bordo alto dei carrelli per cambiare le masse. Le due quantità di moto si scambiano, la loro somma no.',
   par: { m1: 2, m2: 1, v1: 6, v2: 0, e: 1, vista: 'suolo' }, larga: [860, 482], stretta: [390, 420], quota: 0.52, tengono: ['vista'],
   modello: modello, durata: function (p, M) { return M.T; }, disegna: disegna,
-  compiti: [{ id: 'b6-S8.9', nome: 'Scheda 8, es. 9: biliardo, si perde l’1%', par: { m1: 0.2, m2: 0.2, v1: 10, v2: 0, e: 0.98995 }, nota: 'Con masse uguali si perde (1 − e²)/2 dell’energia: 1% vuol dire e = √0,98 = 0,990. La prima palla resta a (1 − e)·5 = 0,05 m/s.' },
-   { id: 'ex-A6-2324-1', nome: 'Appello 6, 2023/24: M e m a velocità opposte', par: { m1: 0.928, m2: 2, v1: 3, v2: -3, e: 1 }, nota: 'M = 2 kg. m = (2√3 − 3)M = 0,928 kg torna indietro con la massima energia: prova a cambiare m₁ e guarda K₁ alla fine.' },
-   { id: 'b6-S8.7a', nome: 'Scheda 8, es. 7: i due pendoli nel punto basso', par: { m1: 3, m2: 1, v1: 2.2147, v2: -2.2147, e: 1 }, nota: 'Con L = 1 m e cos θ₀ = 0,75 arrivano in basso tutte e due a √(gL/2) = 2,21 m/s. m₁ = 3m₂ si ferma, m₂ riparte al doppio.' }],
+  compiti: COMPITI,
   vedi: [['vel', 'Velocità'], ['cm', 'Centro di massa'], ['traccia', 'Traccia del moto']],
   comandi: function (C) {
    return [C.gruppo('Carrelli', [C.cur('m1', { nome: 'massa m₁', min: 0.1, max: 20, log: true, cifre: 3, unita: 'kg', numero: true }), C.cur('m2', { nome: 'massa m₂', min: 0.1, max: 20, log: true, cifre: 3, unita: 'kg', numero: true }), C.cur('v1', { nome: 'velocità v₁', min: -20, max: 20, passo: 0.5, unita: 'm/s', dec: 1 }), C.cur('v2', { nome: 'velocità v₂', min: -20, max: 20, passo: 0.5, unita: 'm/s', dec: 1 }),
@@ -115,6 +126,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab6 = g.FisLab6 || {}; g.FisLab6.urto1 = { mount: mount, _core: { modello: modello, stato: stato, DA1: DA1, DA2: DA2, BORDO: BORDO } };
+g.FisLab6 = g.FisLab6 || {}; g.FisLab6.urto1 = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato, DA1: DA1, DA2: DA2, BORDO: BORDO } };
 if (typeof module !== 'undefined') module.exports = g.FisLab6.urto1;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -59,6 +59,19 @@ function disegna(S, st) {
  else S.scrivi(s2 ? 'niente si muove: nessun lavoro, nessun calore' : 'fermo: nessun lavoro', s2 ? 14 : 622, s2 ? 324 : 240, { d: 13, c: '#b8c1e3' });
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(4, 'piano', [
+ { id: 'b3-Q7', nome: 'piano liscio di 30°', par: { th: 30, ms: 0, md: 0, m: 2, F: 0, v0: 0 }, nota: 'Massa scelta qui: non conta. Senza attrito a = g sin 30° = 4,91 m/s².' },
+ { id: 'b3-Q8', nome: 'quanto spinge un piano di 30°', par: { th: 30, ms: 0.6, md: 0.5, m: 5, F: 0, v0: 0 }, nota: 'N = mg cos 30° = 42,5 N, meno del peso (49,1 N). Attrito scelto qui, quanto basta a tenerlo fermo: su N non ha effetto.' },
+ { id: 'b4-Q1', nome: 'spinto con 6 N, resta fermo', par: { th: 0, ms: 0.5, md: 0.4, m: 2, F: 6, v0: 0 }, nota: 'L’attrito statico può arrivare a μ_s mg = 9,81 N, ma ne usa solo 6, quanto la spinta. Alza F e guarda quando cede.' },
+ { id: 'b4-Q2', nome: 'fino a che angolo resta fermo', par: { th: 21, ms: 0.4, md: 0.4, m: 2, F: 0, v0: 0 }, nota: 'Massa scelta qui: non conta. Regge finché tan θ ≤ μ_s, cioè fino a 21,8°. Alza l’angolo da 21° e guarda quando parte.' },
+ { id: 'b4-Q3', nome: 'scivola su 30° con μ = 0,2', par: { th: 30, ms: 0.2, md: 0.2, m: 2, F: 0, v0: 0 }, nota: 'a = g(sin 30° − 0,2 cos 30°) = 3,21 m/s² verso il basso. La massa, scelta qui, non conta.' },
+ { id: 'b4-Q4', nome: 'salire a velocità costante', par: { th: 30, ms: 0.3, md: 0.3, m: 10, F: 98.1 * (0.5 + 0.3 * Math.cos(Math.PI / 6)), v0: 1 }, nota: 'Peso e attrito tirano tutti e due in giù: F = mg(sin 30° + 0,3 cos 30°) = 74,5 N. Lanciato a 1 m/s resta a 1 m/s; prova a togliere 5 N.' },
+ { id: 'b4-Q5', nome: 'fermo su 20°: quanto fa l’attrito', par: { th: 20, ms: 0.5, md: 0.5, m: 3, F: 0, v0: 0 }, nota: 'Bilancia il peso lungo il piano, mg sin 20° = 10,1 N: non il suo massimo, μ_s N = 13,8 N.' },
+ { id: 'b4-S5.6', nome: 'lanciato in su, scende nel doppio del tempo', par: { th: 15, ms: 0.16, md: 0.16, m: 1, F: 0, v0: 4 }, nota: 'In salita frenano peso e attrito, in discesa l’attrito aiuta: a↑ = 4a↓, quindi μ = 0,6 tan 15° = 0,16. Guarda le due pendenze nel grafico della velocità.' },
+ { id: 'b4-S5.11', nome: 'scende a velocità costante su 30°', par: { th: 30, ms: 0.577, md: 0.577, m: 2, F: 0, v0: -1.5 }, nota: 'Il filo della pallina resta verticale: niente accelerazione, quindi μ_d = tan 30° = 0,577.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'piano', nome: 'Blocco su un piano inclinato con attrito, con forze ed energia', file: 'piano-inclinato',
@@ -66,8 +79,7 @@ function mount(el, rep, dati) {
   par: { th: 25, ms: 0.6, md: 0.4, m: 2, F: 0, v0: 0 }, larga: [860, 530], stretta: [390, 372], riserva: 92,
   modello: modello, durata: function (p, M) { return M.T; }, disegna: disegna,
   vincola: function (p, k) { if (k === 'ms') p.md = Math.min(p.md, p.ms); if (k === 'md') p.ms = Math.max(p.md, p.ms); },
-  compiti: [{ id: 'b4-S5.6', nome: 'Scheda 5, es. 6: lanciato in su, scende nel doppio del tempo', par: { th: 15, ms: 0.16, md: 0.16, m: 1, F: 0, v0: 4 }, nota: 'In salita frenano peso e attrito, in discesa l’attrito aiuta: a↑ = 4a↓, quindi μ = 0,6 tan 15° = 0,16. Guarda le due pendenze nel grafico della velocità.' },
-   { id: 'b4-S5.11', nome: 'Scheda 5, es. 11: scende a velocità costante su 30°', par: { th: 30, ms: 0.577, md: 0.577, m: 2, F: 0, v0: -1.5 }, nota: 'Il filo della pallina resta verticale: niente accelerazione, quindi μ_d = tan 30° = 0,577.' }],
+  compiti: COMPITI,
   vedi: [['forze', 'Forze'], ['comp', 'Peso scomposto'], ['vel', 'Velocità'], ['traccia', 'Traccia del moto']],
   comandi: function (C) {
    return [C.gruppo('Piano e blocco', [C.cur('th', { nome: 'angolo θ', min: 0, max: 60, passo: 0.5, unita: '°', dec: 1 }), C.cur('ms', { nome: 'attrito μ_s', min: 0, max: 1.4, passo: 0.01, dec: 2 }), C.cur('md', { nome: 'attrito μ_d', min: 0, max: 1.4, passo: 0.01, dec: 2 }),
@@ -118,6 +130,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab4 = g.FisLab4 || {}; g.FisLab4.piano = { mount: mount, _core: { modello: modello, stato: stato, D: D, BORDO: BORDO } };
+g.FisLab4 = g.FisLab4 || {}; g.FisLab4.piano = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato, D: D, BORDO: BORDO } };
 if (typeof module !== 'undefined') module.exports = g.FisLab4.piano;
 })(typeof window !== 'undefined' ? window : globalThis);

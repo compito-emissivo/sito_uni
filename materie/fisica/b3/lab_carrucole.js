@@ -79,14 +79,19 @@ function disegna(S, st) {
  var W1 = stato(p, M, M.T).W, col = { m1: COL.m1, m2: COL.m2, m3: COL.m3 }; F.nastro(S, a0, y, w, K.map(function (i, j) { return { nome: 'K' + '₁₂₃'[+i[1] - 1], v: q.K[i], col: col[i], righe: j === 1 }; }).concat([{ nome: 'U', v: Math.max(W1 - q.W, 0), col: F.E.U }]), { titolo: 'energia: i pesi cedono ' + n3(W1) + ' J in tutta la corsa', tot: W1, h: 18 });
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(3, 'carrucole', [
+ { id: 'b3-Q3', nome: 'Atwood con 3 kg e 1 kg', par: { sis: 'atwood', m1: 3, m2: 1 }, nota: 'a = (3 − 1)g/4 = 4,91 m/s²; T = 3(g − a) = 14,7 N: più di un peso, meno dell’altro.' },
+ { id: 'b3-S4.9', nome: 'tavolo e carrucola mobile', par: { sis: 'mobile', m1: 2, m2: 1, m3: 3 }, nota: 'Con m₁ = 2, m₂ = 1, m₃ = 3 kg: a₁ = g(4m₁m₂ + m₃(m₁ − m₂))/(4m₁m₂ + m₃(m₁ + m₂)) = 11g/17 = 6,35 m/s².' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'carrucole', nome: 'Corpi legati da funi e carrucole senza massa', file: 'funi-e-carrucole',
   intro: 'Prendi un blocco e spostalo: gli altri lo seguono come vogliono le funi. Tira gli angoli per cambiare le masse.',
   par: { sis: 'atwood', m1: 3, m2: 1, m3: 3, th: 30 }, larga: [860, 462], stretta: [390, 446], quota: 0.56, rifai: ['sis'],
   modello: modello, durata: function (p, M) { return M.T; }, disegna: disegna,
-  compiti: [{ id: 'b3-Q3', nome: 'Atwood con 3 kg e 1 kg', par: { sis: 'atwood', m1: 3, m2: 1 }, nota: 'a = (3 − 1)g/4 = 4,91 m/s²; T = 3(g − a) = 14,7 N: più di un peso, meno dell’altro.' },
-   { id: 'b3-S4.9', nome: 'Scheda 4, es. 9: tavolo e carrucola mobile', par: { sis: 'mobile', m1: 2, m2: 1, m3: 3 }, nota: 'Con m₁ = 2, m₂ = 1, m₃ = 3 kg: a₁ = g(4m₁m₂ + m₃(m₁ − m₂))/(4m₁m₂ + m₃(m₁ + m₂)) = 11g/17 = 6,35 m/s².' }],
+  compiti: COMPITI,
   vedi: [['forze', 'Forze'], ['a', 'Accelerazioni']],
   comandi: function (C, st) {
    var s = st.p.sis; return [C.gruppo('Sistema', [C.menu('sis', { nome: 'sistema', opzioni: SIS.map(function (k) { return [k, TIT[k]]; }) }), C.cur('m1', { nome: s === 'tavolo' ? 'm₁ sul tavolo' : s === 'inclinato' ? 'm₁ sul piano' : 'massa m₁', min: 0.1, max: 10, passo: 0.05, unita: 'kg', dec: 2 }), C.cur('m2', { nome: 'm₂ appesa', min: 0.1, max: 10, passo: 0.05, unita: 'kg', dec: 2 }), s === 'mobile' ? C.cur('m3', { nome: 'm₃ sul tavolo', min: 0.1, max: 10, passo: 0.05, unita: 'kg', dec: 2 }) : null, s === 'inclinato' ? C.cur('th', { nome: 'inclinazione θ', min: 5, max: 80, passo: 1, unita: '°', dec: 0 }) : null, C.nota('Funi e carrucole senza massa, nessun attrito.')].filter(Boolean))];
@@ -135,6 +140,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab3 = g.FisLab3 || {}; g.FisLab3.carrucole = { mount: mount, _core: { modello: modello, stato: stato, corpi: corpi } };
+g.FisLab3 = g.FisLab3 || {}; g.FisLab3.carrucole = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato, corpi: corpi } };
 if (typeof module !== 'undefined') module.exports = g.FisLab3.carrucole;
 })(typeof window !== 'undefined' ? window : globalThis);

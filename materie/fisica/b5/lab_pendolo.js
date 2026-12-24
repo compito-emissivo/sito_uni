@@ -56,20 +56,30 @@ function disegna(S, st) {
  if (!st.cop && st.t >= st.T - 1e-9 && R.esito === 'allenta' && st.T) F.stato(S, 'qui il filo torna teso di colpo', '#ffb56b');
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(5, 'pendolo', [
+ { id: 'b5-Q12', nome: 'lasciato 80 cm più in alto', par: { th0: 60, L: 1.6 }, nota: 'Filo scelto qui: a 60° con L = 1,6 m parte 80 cm più in alto. In basso v = √(2g·0,8) = 3,96 m/s con qualunque filo.' },
+ { id: 'b5-Q18', nome: 'altezza di partenza per il giro della morte', par: { modo: 'lanciato', L: 1, v0: 7.004 }, nota: 'Il filo fa la parte della guida, con R = 1 m: da 5R/2 arriva in fondo a √(5gR) = 7,00 m/s e in cima la tensione è zero. Con meno si stacca.' },
+ { id: 'b5-S7.1', nome: 'stessa accelerazione in basso e agli estremi', par: { th0: 53.13 }, nota: 'Agli estremi a = g sin θ₀, in basso a = v²/L = 2g(1 − cos θ₀): uguali con θ₀ = arccos(3/5) = 53,1°.' },
+ { id: 'b5-S7.2a', nome: 'accelerazioni e tensione dal filo orizzontale', par: { th0: 90 }, nota: 'Lasciato con il filo orizzontale: T = 3mg cos θ. Ferma il moto a 54,7°: lì T = √3 mg e la velocità verticale è massima.' },
+ { id: 'b5-S7.2b', nome: 'tensione quando la velocità verticale è massima', par: { th0: 90 }, nota: 'La velocità verticale smette di crescere quando T cos θ = mg. Con T = 3mg cos θ è cos θ = 1/√3, 54,7°: lì T = √3 mg = 17,0 N (m = 1 kg).' },
+ { id: 'b5-S7.2c', nome: 'quando l’accelerazione è orizzontale', par: { th0: 90 }, nota: 'Serve T cos θ = mg, cioè a verticale nulla: cos θ = √3/3, 54,7°. Porta la massa lì: le due forze in verticale si annullano.' },
+ { id: 'b5-S7.3', nome: 'corda che regge 2mg', par: { th0: 90 }, nota: 'La corda si spezza quando T = 2mg, cioè cos θ = 2/3 (θ = 48,2°): cerca quell’istante con il cursore del tempo.' },
+ { id: 'b5-S7.5', nome: 'giro completo', par: { modo: 'lanciato', v0: 7.01 }, nota: 'Nel riferimento del punto di sospensione la massa parte in basso a velocità V: serve V = √(5gL). Con il filo orizzontale T = 3mg.' },
+ { id: 'b5-L3', nome: 'la liana che regge 2,5 volte il peso', par: { th0: 75.5225, L: 3 }, nota: 'Lunghezza scelta qui: non conta. In basso T = mg(3 − 2 cos θ₀) arriva a 2,5mg con cos θ₀ = 1/4, cioè 75,5°.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'pendolo', nome: 'Pendolo appeso a un filo, con tensione ed energia', file: 'pendolo',
   intro: 'Trascina la pallina e lasciala con ▶, oppure lanciala dal basso tirando la freccia gialla. Il filo può solo tirare: quando dovrebbe spingere, si allenta.',
   par: { modo: 'lasciato', L: 1, m: 1, th0: 60, v0: 6 }, rifai: ['modo'], larga: [860, 520], stretta: [390, 372],
   modello: modello, durata: durata, disegna: disegna,
-  compiti: [{ id: 'b5-S7.1', nome: 'Scheda 7, es. 1: stessa accelerazione in basso e agli estremi', par: { th0: 53.13 }, nota: 'Agli estremi a = g sin θ₀, in basso a = v²/L = 2g(1 − cos θ₀): uguali con θ₀ = arccos(3/5) = 53,1°.' },
-   { id: 'b5-S7.2a', nome: 'Scheda 7, es. 2: filo orizzontale', par: { th0: 90 }, nota: 'Lasciato con il filo orizzontale: T = 3mg cos θ. Ferma il moto a 54,7°: lì T = √3 mg e la velocità verticale è massima.' },
-   { id: 'b5-S7.3', nome: 'Scheda 7, es. 3: corda che regge 2mg', par: { th0: 90 }, nota: 'La corda si spezza quando T = 2mg, cioè cos θ = 2/3 (θ = 48,2°): cerca quell’istante con il cursore del tempo.' },
-   { id: 'b5-S7.5', nome: 'Scheda 7, es. 5: giro completo', par: { modo: 'lanciato', v0: 7.01 }, nota: 'Nel riferimento del punto di sospensione la massa parte in basso a velocità V: serve V = √(5gL). Con il filo orizzontale T = 3mg.' }],
+  compiti: COMPITI,
   vedi: [['forze', 'Forze'], ['vel', 'Velocità'], ['traccia', 'Traccia del moto'], ['arco', 'Arco raggiungibile']],
   comandi: function (C, st) {
    return [C.gruppo('Come parte', [C.scelta('modo', { nome: 'Partenza', riga: true, opzioni: [['lasciato', 'lasciato da fermo'], ['lanciato', 'lanciato dal basso']] }),
-    st.p.modo === 'lasciato' ? C.cur('th0', { nome: 'angolo θ₀', min: 0, max: 90, passo: 1, unita: '°', dec: 0 }) : C.cur('v0', { nome: 'velocità v₀', min: 0, max: 15, passo: 0.05, unita: 'm/s', dec: 2 }),
+    st.p.modo === 'lasciato' ? C.cur('th0', { nome: 'angolo θ₀', min: 0, max: 90, passo: 1, unita: '°', dec: 1 }) : C.cur('v0', { nome: 'velocità v₀', min: 0, max: 15, passo: 0.05, unita: 'm/s', dec: 2 }),
     C.cur('L', { nome: 'filo L', min: 0.2, max: 3, passo: 0.05, unita: 'm', dec: 2 }), C.cur('m', { nome: 'massa m', min: 0.1, max: 2, passo: 0.1, unita: 'kg', dec: 1 })])];
   },
   maniglie: function (S, st, A) {
@@ -111,6 +121,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab5 = g.FisLab5 || {}; g.FisLab5.pendolo = { mount: mount, _core: { modello: modello, stato: stato, primo: primo } };
+g.FisLab5 = g.FisLab5 || {}; g.FisLab5.pendolo = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato, primo: primo } };
 if (typeof module !== 'undefined') module.exports = g.FisLab5.pendolo;
 })(typeof window !== 'undefined' ? window : globalThis);

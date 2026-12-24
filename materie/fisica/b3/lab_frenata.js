@@ -77,6 +77,20 @@ function disegna(S, st) {
 }
 function mareNome(p) { return p.sc === 'acqua' ? 'data all’acqua' : 'data all’aria'; }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(3, 'frenata', [
+ { id: 'b3-Q14', nome: 'caduta nell’aria: 0,1 kg, k = 0,01 kg/m', par: { sc: 'caduta', legge: 'quadratica', m: 0.1, c: 0.01, v0: 0 }, nota: 'mg = kv² ⇒ v = √(0,1·9,81/0,01) = 9,90 m/s.' },
+ { id: 'b3-Q15', nome: 'motoscafo a motore spento', par: { sc: 'acqua', legge: 'lineare', m: 500, c: 100, F: 0, v0: 10 }, nota: 'Si ferma dopo mv₀/r = 500·10/100 = 50 m, ma ci mette un tempo infinito: in 25 s ne ha fatti 49,7.' },
+ { id: 'b3-S4.4a', nome: 'per quanto tempo si muove', par: { sc: 'acqua', legge: 'lineare', m: 800, c: 80, F: 0, v0: 12 }, nota: 'Con m/r = 10 s la velocità si divide per 2,72 ogni 10 s: 4,41 m/s, poi 1,62, poi 0,597. Si avvicina a zero senza arrivarci mai.' },
+ { id: 'b3-S4.4b', nome: 'la velocità cala in linea retta con lo spazio', par: { sc: 'acqua', legge: 'lineare', m: 800, c: 80, F: 0, v0: 12 }, nota: 'v = v₀ − rs/m: con r/m = 0,1 1/s perde 1 m/s ogni 10 m e si ferma a 120 m.' },
+ { id: 'b3-S4.4c', nome: 'quanta strada in tutto', par: { sc: 'acqua', legge: 'lineare', m: 800, c: 80, F: 0, v0: 12 }, nota: 'Il tempo è infinito ma la strada no: tende a mv₀/r = 800·12/80 = 120 m.' },
+ { id: 'b3-S4.4d', nome: 'velocità media mentre v si dimezza', par: { sc: 'acqua', legge: 'lineare', m: 800, c: 80, F: 0, v0: 12 }, nota: 'Caso n = 2: da 12 a 6 m/s passano 10 ln 2 = 6,93 s e 60 m, quindi ⟨v⟩ = v₀/(2 ln 2) = 8,66 m/s, meno della media tra 12 e 6.' },
+ { id: 'b3-S4.5a', nome: 'da fermo a metà della velocità limite', par: { sc: 'strada', legge: 'quadratica', m: 1000, c: 0.8, F: 3000, v0: 0 }, nota: 'Con M = 1000 kg, F = 3000 N, k = 0,8 kg/m: U = √(F/k) = 61,2 m/s; arriva a U/2 in (ln 3/2)·MU/F = 11,2 s e in (ln(4/3)/2)·MU²/F = 180 m.' },
+ { id: 'b3-S4.5b', nome: 'spazio fino a metà della velocità limite', par: { sc: 'strada', legge: 'quadratica', m: 1000, c: 0.8, F: 3000, v0: 0 }, nota: 'Con M = 1000 kg, F = 3000 N, k = 0,8 kg/m arriva a U/2 = 30,6 m/s in (ln(4/3)/2)·MU²/F = 180 m.' },
+ { id: 'b3-S4.6', nome: 'quando la velocità si dimezza', par: { sc: 'acqua', legge: 'quadratica', m: 500, c: 5, F: 0, v0: 20 }, nota: 'Al posto del proiettile una barca a motore spento: con m = 500 kg, k = 5 kg/m, V₀ = 20 m/s si dimezza in m/(kV₀) = 5 s.' },
+ { id: 'b3-S4.7', nome: 'tempo per attraversare la lastra', par: { sc: 'acqua', legge: 'quadratica', m: 500, c: 5, F: 0, v0: 20 }, nota: 'Una barca al posto del proiettile. Da 20 a 10 m/s fa H = 69,3 m: t = H(V₀ − V₁)/(V₀V₁ ln(V₀/V₁)) = 5 s.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'frenata', nome: 'Spinta costante contro la resistenza del mezzo', file: 'velocita-limite',
@@ -87,10 +101,7 @@ function mount(el, rep, dati) {
    if (k === 'sc') { for (var j in BASE[p.sc]) p[j] = BASE[p.sc][j]; }
    if (k === 'legge') { var old = p.legge === 'lineare' ? 'quadratica' : 'lineare', Fm = forza(p), v = Fm > 0 ? (old === 'lineare' ? Fm / p.c : Math.sqrt(Fm / p.c)) : p.v0 || 10, l = LIM[p.sc][p.legge]; p.c = parseFloat(F.lim(resist(old, p.c, v) / (p.legge === 'lineare' ? v : v * v), l[0], l[1]).toPrecision(3)); } // si cambia legge tenendo la stessa velocità limite
   },
-  compiti: [{ id: 'b3-Q14', nome: 'Caduta nell’aria: 0,1 kg, k = 0,01 kg/m', par: { sc: 'caduta', legge: 'quadratica', m: 0.1, c: 0.01, v0: 0 }, nota: 'mg = kv² ⇒ v = √(0,1·9,81/0,01) = 9,90 m/s.' },
-   { id: 'b3-Q15', nome: 'Motoscafo a motore spento', par: { sc: 'acqua', legge: 'lineare', m: 500, c: 100, F: 0, v0: 10 }, nota: 'Si ferma dopo mv₀/r = 500·10/100 = 50 m, ma ci mette un tempo infinito: in 25 s ne ha fatti 49,7.' },
-   { id: 'b3-S4.5a', nome: 'Scheda 4, es. 5: da fermo a metà della velocità limite', par: { sc: 'strada', legge: 'quadratica', m: 1000, c: 0.8, F: 3000, v0: 0 }, nota: 'Con M = 1000 kg, F = 3000 N, k = 0,8 kg/m: U = √(F/k) = 61,2 m/s; arriva a U/2 in (ln 3/2)·MU/F = 11,2 s e in (ln(4/3)/2)·MU²/F = 180 m.' },
-   { id: 'b3-S4.4b', nome: 'Scheda 4, es. 4: la velocità cala in linea retta con lo spazio', par: { sc: 'acqua', legge: 'lineare', m: 800, c: 80, F: 0, v0: 12 }, nota: 'v = v₀ − rs/m: con r/m = 0,1 1/s perde 1 m/s ogni 10 m e si ferma a 120 m.' }],
+  compiti: COMPITI,
   vedi: [['forze', 'Forze'], ['v', 'Velocità'], ['tracce', 'Punti a tempi uguali']],
   comandi: function (C, st) {
    var p = st.p, l = LIM[p.sc], li = p.legge === 'lineare', cad = p.sc === 'caduta';
@@ -147,6 +158,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab3 = g.FisLab3 || {}; g.FisLab3.frenata = { mount: mount, _core: { modello: modello, stato: stato, quando: quando, tappe: tappe, altra: altra, resist: resist } };
+g.FisLab3 = g.FisLab3 || {}; g.FisLab3.frenata = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato, quando: quando, tappe: tappe, altra: altra, resist: resist } };
 if (typeof module !== 'undefined') module.exports = g.FisLab3.frenata;
 })(typeof window !== 'undefined' ? window : globalThis);

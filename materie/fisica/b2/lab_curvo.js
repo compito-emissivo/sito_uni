@@ -84,20 +84,34 @@ function campo(w) { var e = Math.pow(10, Math.floor(Math.log10(w))), f = w / e; 
 /* istante in cui f è minima (o massima con segno −1) nel moto */
 function minimo(M, f) { var n = 600, b = 0, i; for (i = 1; i <= n; i++) if (f(M.T * i / n) < f(M.T * b / n)) b = i; var a = M.T * Math.max(0, b - 1) / n, c = M.T * Math.min(n, b + 1) / n; for (i = 0; i < 60; i++) { var u = a + (c - a) / 3, w = c - (c - a) / 3; if (f(u) < f(w)) c = w; else a = u; } return (a + c) / 2; }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(2, 'curvo', [
+ { id: 'b2-Q1', nome: 'rapidità costante su una circonferenza', par: { id: 'circ', R: 2, w0: 1, al: 0, dur: 6.28 }, nota: 'Raggio e ω scelti qui. La rapidità non cambia ma la direzione sì: aₜ = 0 e aₙ = ω²R = 2 m/s², sempre verso il centro.' },
+ { id: 'b2-Q2', nome: '|dr/dt| e d|r|/dt', par: { id: 'circ', R: 2, w0: 1, al: 0, dur: 6.28 }, nota: 'Raggio e ω scelti qui. La distanza dal centro resta 2 m, quindi d|r|/dt = 0, ma il punto si muove a |dr/dt| = ωR = 2 m/s.' },
+ { id: 'b2-Q3', nome: 'dv/dt con v = (3, 4) e a = (0, −10)', par: { id: 'strada', u: 5, at: -8, an: -6, dur: 6 }, nota: 'La strada parte a 5 m/s verso destra invece che a 53°, ma la scomposizione è la stessa: aₜ = −8 m/s² lungo v, aₙ = 6 m/s² di lato.' },
+ { id: 'b2-Q10', nome: 'accelerazione dal periodo', par: { id: 'circ', R: 2, w0: 1.570796, al: 0, dur: 4 }, nota: 'Un giro in 4 s: ω = 2π/4 = 1,57 rad/s, a = ω²R = 4,93 m/s², tutta verso il centro.' },
+ { id: 'b2-Q11', nome: 'ruota con ω = 4 rad/s e α = 2 rad/s²', par: { id: 'circ', R: 0.5, w0: 4, al: 2, dur: 3 }, nota: 'All’inizio aₙ = Rω² = 8 m/s² e aₜ = Rα = 1 m/s²: a = 8,06 m/s².' },
+ { id: 'b2-Q12', nome: 'moto rettilineo che accelera', par: { id: 'strada', u: 5, at: 2, an: 0, dur: 6 }, nota: 'Numeri scelti qui. In linea retta aₙ = 0: tutta l’accelerazione cambia la rapidità. Tira la punta di a di lato e la strada si piega.' },
+ { id: 'b2-Q13', nome: 'proiettile a 20 m/s e 60°: curvatura in cima', par: { id: 'proiettile', v0: 20, th: 60 }, nota: 'In cima g è tutta normale: ρ = v²/g = 10,2 m. Porta il corpo fin lassù.' },
+ { id: 'b2-S3.11c', nome: 'quando v e a fanno 45°', par: { id: 'proiettile', v0: 20, th: 45 }, nota: 'x = at, y = at(1 − bt) è un lancio a 45° con g = 2ab, qui a = 14,1 m/s. In t₀ = 1/b = 2,88 s ripassa da y = 0: v punta 45° in giù, a è verticale.' },
+ { id: 'b2-S3.13', nome: 'x = A sin ωt, y = A(1 − cos ωt)', par: { id: 'circ', R: 2, w0: 1, al: 0, dur: 6.28 }, nota: 'Numeri scelti qui: A = 2 m, ω = 1 rad/s. È un cerchio percorso a rapidità costante Aω: in un tempo τ fa Aωτ metri, con a sempre a 90° da v.' },
+ { id: 'b2-S3.17a', nome: 's = A sin ωt su un arco', par: { id: 'arco', Ra: 1, As: 0.8, wa: 2 }, nota: 'In s = 0 è tutta normale, 2,56 m/s²; in s = A è tutta tangenziale, 3,20 m/s². Il minimo, 2,50 m/s², sta in s = ±0,374 m.' },
+ { id: 'b2-S3.17b', nome: 'dove a è più piccola', par: { id: 'arco', Ra: 1, As: 0.8, wa: 2 }, nota: 'Il minimo, 2,50 m/s², non è né in basso né agli estremi ma a s = ±0,374 m: lì aₙ è calata e aₜ non è ancora cresciuta.' },
+ { id: 'b2-S3.18', nome: 'v = K√s su una circonferenza', par: { id: 'circ', R: 2, w0: 0, al: 0.5, dur: 6 }, nota: 'Numeri scelti qui: R = 2 m, K² = 2 m/s². v = K√s vuol dire aₜ = K²/2 = 1 m/s² costante da fermo, e tan φ = aₙ/aₜ = 2s/R.' },
+ { id: 'b2-S3.24', nome: 'punto del battistrada', par: { id: 'cicloide', r: 0.35, V: 5 }, nota: 'Raggio e velocità scelti qui. L’accelerazione ha sempre modulo V²/R e punta al mozzo; la rapidità media è 4V/π = 6,37 m/s.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'curvo', nome: 'Accelerazione tangenziale e normale', file: 'accelerazione-tangenziale-normale',
   intro: 'Tira la punta dell’accelerazione: la parte lungo v cambia la rapidità, la parte di lato piega la strada. Poi prendi il corpo e portalo lungo la traiettoria.',
   par: { id: 'strada', u: 10, at: 0, an: 4, dur: 6, R: 2, w0: 1, al: 0.5, v0: 20, th: 60, A: 3, B: 1.5, w: 1, r: 0.35, V: 2, Ra: 1, As: 0.8, wa: 2 }, larga: [860, 466], stretta: [390, 386], quota: 0.52, rifai: ['id'],
   modello: modello, durata: function (p, M) { return M.T; }, ciclo: function (st) { return st.p.id === 'ellisse' || st.p.id === 'arco'; }, disegna: disegna,
-  compiti: [{ id: 'b2-Q11', nome: 'Ruota: ω = 4 rad/s, α = 2 rad/s²', par: { id: 'circ', R: 0.5, w0: 4, al: 2, dur: 3 }, nota: 'All’inizio aₙ = Rω² = 8 m/s² e aₜ = Rα = 1 m/s²: a = 8,06 m/s².' },
-   { id: 'b2-Q13', nome: 'Proiettile a 20 m/s e 60°: curvatura in cima', par: { id: 'proiettile', v0: 20, th: 60 }, nota: 'In cima g è tutta normale: ρ = v²/g = 10,2 m. Porta il corpo fin lassù.' },
-   { id: 'b2-S3.17a', nome: 'Scheda 3, es. 17: s = A sin ωt su un arco', par: { id: 'arco', Ra: 1, As: 0.8, wa: 2 }, nota: 'In s = 0 è tutta normale, 2,56 m/s²; in s = A è tutta tangenziale, 3,20 m/s². Il minimo, 2,50 m/s², sta in s = ±0,374 m.' },
-   { id: 'b2-S3.24', nome: 'Scheda 3, es. 24: punto del battistrada', par: { id: 'cicloide', r: 0.35, V: 5 }, nota: 'Raggio e velocità scelti qui. L’accelerazione ha sempre modulo V²/R e punta al mozzo; la rapidità media è 4V/π = 6,37 m/s.' }],
+  compiti: COMPITI,
   vedi: [['comp', 'aₜ e aₙ', true], ['vel', 'Velocità', true], ['cerchio', 'Cerchio osculatore', true], ['tracce', 'Posizioni a tempi uguali', true]],
   comandi: function (C, st) {
    var K = [C.menu('id', { nome: 'Moto', opzioni: NOMI })], id = st.p.id;
-   if (id === 'strada') K.push(C.cur('u', { nome: 'rapidità iniziale', min: 1, max: 20, passo: 0.1, unita: 'm/s', dec: 1 }), C.cur('at', { nome: 'aₜ (tangenziale)', min: -6, max: 6, passo: 0.05, unita: 'm/s²', dec: 2 }), C.cur('an', { nome: 'aₙ (positiva: a sinistra)', min: -8, max: 8, passo: 0.05, unita: 'm/s²', dec: 2 }));
+   if (id === 'strada') K.push(C.cur('u', { nome: 'rapidità iniziale', min: 1, max: 20, passo: 0.1, unita: 'm/s', dec: 1 }), C.cur('at', { nome: 'aₜ (tangenziale)', min: -6, max: 6, passo: 0.05, unita: 'm/s²', dec: 2, minVero: -8 }), C.cur('an', { nome: 'aₙ (positiva: a sinistra)', min: -8, max: 8, passo: 0.05, unita: 'm/s²', dec: 2 }));
    else if (id === 'circ') K.push(C.cur('R', { nome: 'raggio R', min: 0.5, max: 5, passo: 0.1, unita: 'm', dec: 1 }), C.cur('w0', { nome: 'ω₀', min: -4, max: 4, passo: 0.1, unita: 'rad/s', dec: 1 }), C.cur('al', { nome: 'α', min: -2, max: 2, passo: 0.05, unita: 'rad/s²', dec: 2 }));
    else if (id === 'proiettile') K.push(C.cur('v0', { nome: 'velocità v₀', min: 5, max: 30, passo: 0.5, unita: 'm/s', dec: 1 }), C.cur('th', { nome: 'angolo θ', min: 10, max: 85, passo: 1, unita: '°' }));
    else if (id === 'ellisse') K.push(C.cur('A', { nome: 'semiasse A', min: 0.5, max: 4, passo: 0.1, unita: 'm', dec: 1 }), C.cur('B', { nome: 'semiasse B', min: 0.5, max: 4, passo: 0.1, unita: 'm', dec: 1 }), C.cur('w', { nome: 'ω', min: 0.2, max: 3, passo: 0.1, unita: 'rad/s', dec: 1 }));
@@ -156,6 +170,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab2 = g.FisLab2 || {}; g.FisLab2.curvo = { mount: mount, _core: { modello: modello, stato: stato, strada: strada, arco: arco, minimo: minimo } };
+g.FisLab2 = g.FisLab2 || {}; g.FisLab2.curvo = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato, strada: strada, arco: arco, minimo: minimo } };
 if (typeof module !== 'undefined') module.exports = g.FisLab2.curvo;
 })(typeof window !== 'undefined' ? window : globalThis);

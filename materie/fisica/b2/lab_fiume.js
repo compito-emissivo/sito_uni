@@ -63,16 +63,21 @@ function disegna(S, st) {
  });
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(2, 'fiume', [
+ { id: 'b2-S3.3a', nome: 'nel minor tempo', par: { L: 100, vc: 2, vb: 3, phi: 90 }, nota: 'Numeri scelti qui, k = 1,5. Prua perpendicolare: tempo L/(kv) = 33,3 s, strada L√(k² + 1)/k = 120 m.' },
+ { id: 'b2-S3.3b', nome: 'tragitto più corto', par: { L: 100, vc: 2, vb: 3, phi: 131.81 }, nota: 'Prua a 90° + arcsin(1/k) = 131,8°: va dritta, 100 m in L/(v√(k² − 1)) = 44,7 s.' },
+ { id: 'b2-S3.4', nome: 'i due nuotatori', par: { L: 100, vc: 1, vb: 1.5, phi: 90 }, nota: 'Numeri scelti qui. Chi nuota di traverso tocca riva dopo 66,7 s, 66,7 m più a valle; chi va dritto ci mette 89,4 s: restano 22,8 s per tornare a piedi in B, a 2,93 m/s.' },
+ { id: 'ex-A6-2223-1', nome: 'barca più lenta della corrente', par: { L: 300, vc: 5, vb: 3, phi: 126.87 }, nota: 'cos φ = −3/5: φ = 126,9°, 500 m in 125 s. A 90° ci metterebbe 100 s ma farebbe più strada.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'fiume', nome: 'Attraversare un fiume', file: 'attraversare-un-fiume',
   intro: 'Tira la punta della freccia gialla per girare la prua e scegliere la velocità; poi parti. Guarda la stessa traversata anche dalla zattera, che va con la corrente.',
   par: { L: 100, vc: 2, vb: 3, phi: 90, X: 0, rif: 'riva' }, larga: [860, 466], stretta: [390, 354], quota: 0.52, tengono: ['rif'],
   modello: modello, durata: function (p, M) { return M.T; }, disegna: disegna,
-  compiti: [{ id: 'b2-S3.3a', nome: 'Scheda 3, es. 3: nel minor tempo', par: { L: 100, vc: 2, vb: 3, phi: 90 }, nota: 'Numeri scelti qui, k = 1,5. Prua perpendicolare: tempo L/(kv) = 33,3 s, strada L√(k² + 1)/k = 120 m.' },
-   { id: 'b2-S3.3b', nome: 'Scheda 3, es. 3: tragitto più corto', par: { L: 100, vc: 2, vb: 3, phi: 131.81 }, nota: 'Prua a 90° + arcsin(1/k) = 131,8°: va dritta, 100 m in L/(v√(k² − 1)) = 44,7 s.' },
-   { id: 'b2-S3.4', nome: 'Scheda 3, es. 4: i due nuotatori', par: { L: 100, vc: 1, vb: 1.5, phi: 90 }, nota: 'Numeri scelti qui. Chi nuota di traverso tocca riva dopo 66,7 s, 66,7 m più a valle; chi va dritto ci mette 89,4 s: restano 22,8 s per tornare a piedi in B, a 2,93 m/s.' },
-   { id: 'ex-A6-2223-1', nome: 'Appello 2022/23: barca più lenta della corrente', par: { L: 300, vc: 5, vb: 3, phi: 126.87 }, nota: 'cos φ = −3/5: φ = 126,9°, 500 m in 125 s. A 90° ci metterebbe 100 s ma farebbe più strada.' }],
+  compiti: COMPITI,
   vedi: [['tri', 'Triangolo delle velocità', true], ['zat', 'Zattera', true], ['gara', 'Barca più rapida e strada più corta', false]],
   comandi: function (C, st) {
    return [C.gruppo('Barca', [C.cur('phi', { nome: 'prua, dalla corrente', min: 10, max: 170, passo: 0.5, unita: '°', dec: 1 }), C.cur('vb', { nome: 'velocità nell’acqua', min: 0.3, max: 10, passo: 0.05, unita: 'm/s', dec: 2 })]),
@@ -120,6 +125,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab2 = g.FisLab2 || {}; g.FisLab2.fiume = { mount: mount, _core: { modello: modello, stato: stato, pruePer: pruePer, va: va } };
+g.FisLab2 = g.FisLab2 || {}; g.FisLab2.fiume = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato, pruePer: pruePer, va: va } };
 if (typeof module !== 'undefined') module.exports = g.FisLab2.fiume;
 })(typeof window !== 'undefined' ? window : globalThis);
