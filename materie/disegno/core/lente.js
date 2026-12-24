@@ -17,12 +17,12 @@
 'use strict';
 var D = g.document;
 function lim(x, a, b) { return Math.max(a, Math.min(b, x)); }
-/* scritte troppo piccole ingrandite attorno al loro punto (al massimo 2,5 volte: oltre si coprirebbero, e c'è la lente) */
+/* scritte troppo piccole ingrandite attorno al loro punto (al massimo 2,8 volte: oltre si coprirebbero, e c'è la lente) */
 function leggibili(s) {
  var L = [].filter.call(s.getElementsByTagName('text'), function (t) { return !t.classList.contains('dis-nm'); });
  L.map(function (t) { // prima si misurano tutte, poi si scrivono: così la pagina si ricalcola una volta sola
   if (t._k === undefined) { t._k = 1; t._tr = t.getAttribute('transform') || ''; }
-  var m = t.getScreenCTM(), f = m ? (parseFloat(t.getAttribute('font-size')) || parseFloat(g.getComputedStyle(t).fontSize)) * Math.hypot(m.a, m.b) / t._k : 0; return f > 0 && f < 11.95 ? Math.round(Math.min(2.5, 12 / f) * 100) / 100 : 1;
+  var m = t.getScreenCTM(), f = m ? (parseFloat(t.getAttribute('font-size')) || parseFloat(g.getComputedStyle(t).fontSize)) * Math.hypot(m.a, m.b) / t._k : 0; return f > 0 && f < 11.95 ? Math.round(Math.min(2.8, 12 / f) * 100) / 100 : 1;
  }).forEach(function (k, i) {
   var t = L[i], x, y; if (k === t._k) return; t._k = k; x = parseFloat(t.getAttribute('x')) || 0; y = parseFloat(t.getAttribute('y')) || 0;
   if (k > 1) t.setAttribute('transform', (t._tr + ' translate(' + x + ' ' + y + ') scale(' + k + ') translate(' + -x + ' ' + -y + ')').trim()); else if (t._tr) t.setAttribute('transform', t._tr); else t.removeAttribute('transform');
