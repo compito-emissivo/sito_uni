@@ -10,6 +10,7 @@
  *   {t:'piano', n, d, c, s, centro, r, alfa}   lastra quadrata con i quadretti da una unità, centrata nel punto del piano più vicino a "centro"
  *   {t:'poligono', v: [vertici], c, alfa, s}   {t:'angolo', o, u, w, r, c, s}   {t:'retto', o, u, w, l, c}   {t:'giro', o, u, w, r, c, s}
  *   {t:'linea', v: [punti], c, sp, chiusa, sottile, alfa, s}   curva per punti      {t:'scritta', p, s, c}
+ *   {t:'ellissoide', m: matrice, c, s, centro}   la sfera di raggio 1 trasformata da m      {t:'telo', o, u, w, lim, c, alfa, tr, s}   i punti o + iu + jw, |i|, |j| ≤ lim
  * AlgSpazio.taglio(A, B): il tratto in cui due oggetti 'piano' si tagliano, [a, b].
  * Maniglie: {id, nome, p, metti(p), passo: 1, lim, alto: false}, oppure con su: {p, v} (sta su una retta: metti(t)). Si trascinano sul piano
  *   orizzontale alla loro altezza; il pomello ↕ e i tasti Pag↑ Pag↓ cambiano l'altezza. fine(id): lo spostamento è finito.
@@ -187,6 +188,29 @@ var FAI = {
   for (i = 1; i < V.length; i++) if (a.th * i / 22 <= f + 1e-9) P.seg.push({ a: V[i - 1], b: V[i], c: c, sp: 2.6, sf: 1, tipo: 'tubo', strato: 4 });
   var b = a.a_th(f), t = a.a_th(a.th), d = ver(dif(t, b)); P.pun.push({ p: tra(b, t, 0.5), tipo: 'cono', b: b, dir: d, h: h, r: h * 0.42, c: c });
   if (o.s) P.eti.push({ id: 'gi' + (o.id || ''), a: [a.a_th(a.th / 2)], s: o.s, c: c, gap: 8, pri: 2 });
+ },
+ /* sfera di raggio 1 trasformata dalla matrice m (sfera, ellissoide, oppure schiacciata su un piano o su una retta): facce piane ombreggiate, più decise davanti */
+ ellissoide: function (o, P, A) {
+  var m = o.m, C = o.centro || [0, 0, 0], c = rgb(o.c || ORO), na = 24, nb = 12, Q = [], i, j, eps = 1e-9; function T(p) { return som(C, [sca(m[0], p), sca(m[1], p), sca(m[2], p)]); }
+  for (j = 0; j <= nb; j++) { Q.push([]); for (i = 0; i <= na; i++) { var b = PI * j / nb, a = 2 * PI * i / na, r = Math.sin(b); Q[j].push(T([r * Math.cos(a), r * Math.sin(a), Math.cos(b)])); } }
+  for (j = 0; j < nb; j++) for (i = 0; i < na; i++) {
+   var v = [Q[j][i], Q[j + 1][i], Q[j + 1][i + 1], Q[j][i + 1]]; if (!j) v.pop(); if (j === nb - 1) v.splice(2, 1);
+   var n = vet(dif(v[1], v[0]), dif(v[v.length - 1], v[0])), l = lun(n); if (l < eps) continue; n = per(n, 1 / l); if (sca(n, dif(v[0], C)) < 0) n = per(n, -1);
+   var F = { n: n, d: sca(n, v[0]) }, su = A.cam.lato(F) >= 0, lu = su ? 0.62 + 0.55 * Math.max(0, sca(n, A.luce)) : 0.5;
+   P.pol.push({ v: v, P: F, tipo: 'lastra', c: c, src: { v: v, riemp: css(c.map(function (k) { return Math.min(255, k * lu); }), (su ? 0.34 : 0.16) * (o.alfa || 1)) }, area: l / 2, strato: 2 });
+  }
+  function linea(L0) { for (var k = 1; k < L0.length; k++) if (lun(dif(L0[k], L0[k - 1])) > eps) P.seg.push({ a: L0[k - 1], b: L0[k], c: mista(c, [255, 255, 255], 0.2), sp: 1.2, sf: 1, tipo: 'sottile', alfa: 0.6, strato: 3 }); }
+  for (j = 2; j < nb; j += 2) linea(Q[j]); for (i = 0; i < na; i += 3) linea(Q.map(function (r) { return r[i]; }));
+  if (o.s) P.eti.push({ id: 'e' + (o.id || o.s), a: [T([0, 0, 1.05]), T([0.8, 0.8, 0]), T([0, -1.05, 0])], s: o.s, c: c, gap: 8, pri: 1 });
+ },
+ /* pezzo di piano con le sue righe: i punti o + iu + jw con |i|, |j| ≤ lim. Se u e w sono sulla stessa retta diventa un segmento, se sono nulli un punto */
+ telo: function (o, P, A) {
+  var c = rgb(o.c || '#7d8cff'), l = o.lim || 3, O = o.o || [0, 0, 0], u = o.u, w = o.w, n = vet(u, w), a = lun(n), i; function T(i, j) { return som(O, som(per(u, i), per(w, j))); }
+  if (a < 1e-9) { var d = lun(u) > lun(w) ? u : w, k = lun(d); if (k < 1e-9) { P.pun.push({ p: O, tipo: 'sfera', c: c, r: 7.5, forte: true }); if (o.s) P.eti.push({ id: 'te' + (o.id || o.s), a: [O], s: o.s, c: c, gap: 12, pri: 1 }); return; } k = l * (lun(u) + lun(w)) / k; filo(P, A, som(O, per(d, -k)), som(O, per(d, k)), { c: c, sp: 4.6 }); if (o.s) P.eti.push({ id: 'te' + (o.id || o.s), a: [som(O, per(d, k * 0.7)), som(O, per(d, -k * 0.7))], s: o.s, c: c, gap: 9, pri: 1 }); return; }
+  var v = [T(-l, -l), T(l, -l), T(l, l), T(-l, l)]; n = per(n, 1 / a); P.pol.push({ v: v, P: { n: n, d: sca(n, O) }, tipo: 'lastra', c: c, alfa: o.alfa || 0.3, src: { v: v }, area: 4 * l * l * a, strato: 1 });
+  if (!o.tr) for (i = -l + 1; i < l; i++) [[T(i, -l), T(i, l)], [T(-l, i), T(l, i)]].forEach(function (s) { filo(P, A, s[0], s[1], { c: c, sp: i ? 1.1 : 1.8, tipo: 'sottile', alfa: i ? 0.5 : 0.85, strato: 2 }); });
+  for (i = 0; i < 4; i++) filo(P, A, v[i], v[(i + 1) % 4], { c: mista(c, [255, 255, 255], 0.25), sp: o.tr ? 1.4 : 2, tr: o.tr ? 8 : false, tipo: 'sottile', alfa: o.tr ? 0.7 : 0.9, strato: 2 });
+  if (o.s) P.eti.push({ id: 'te' + (o.id || o.s), a: v.map(function (p) { return tra(p, O, 0.08); }), s: o.s, c: mista(c, [255, 255, 255], 0.35), gap: 6, pri: 2 });
  },
  scritta: function (o, P) { P.eti.push({ id: 't' + (o.id || o.s), a: [o.p], s: o.s, c: rgb(o.c || '#eef1fb'), gap: o.gap === undefined ? 6 : o.gap, pri: 1, d: o.d }); }
 };
