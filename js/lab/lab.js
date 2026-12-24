@@ -4,6 +4,7 @@
  *  Lab.cursore, scelta, interruttore, pulsante, campo, gruppo      comandi con la loro etichetta
  *  Lab.letture(L)         valori in evidenza sotto la figura (coperti con metti(id, null))
  *  Lab.domanda, domandaNumero, sfide                               "prevedi e verifica" e obiettivi controllati dal codice
+ *  Lab.guida(B, o)        i tre modi pronti (Esplora, Prevedi, Sfida); Lab.passi(el, righe) "Come si fa nel compito"
  *  Lab.num, leggiNumero   numeri all'italiana, anche in notazione scientifica
  * Schermo intero: ogni laboratorio del sito (#atlas0, #atlas1...) riceve da solo il pulsante ⛶, anche se non usa Lab.
  * Le classi CSS cominciano tutte con "lb-" (tranne fbk, che fa leggere gli esiti ai lettori di schermo).
@@ -252,6 +253,24 @@ function sfide(o) {
  return { el: box, apri: apri, ora: function () { return i; } };
 }
 
+/* passi del metodo in un elenco numerato: scrive in el le righe (testo semplice, con x^(1/n) e simili già leggibili) */
+function passi(el, righe) { el.innerHTML = '<ol class="lb-passi">' + righe.map(function (r) { return '<li>' + esc(r).replace(/\^\(([^)]+)\)/g, '<sup>$1</sup>') + '</li>'; }).join('') + '</ol>'; }
+/* I tre modi, uguali in ogni laboratorio: da passare a banco come onModo. o = {
+ *  prepara(modo) riporta tutto allo stato normale, esplora() apre l'esperimento libero, sfide: elenco per Lab.sfide, esito(ok, sotto),
+ *  domanda(rnd) → {testo, spiega (testo semplice), sotto (id dello strumento nascosto a cui va l'esito), opzioni + giusta | numero + toll o tollAss + unita + etichetta},
+ *  copri(q) prepara la figura e copre i valori, scopri(q, ok) li fa vedere dopo la risposta } */
+function guida(B, o) {
+ function nuova() {
+  var q = o.domanda(Math.random), p; B.sotto.innerHTML = ''; o.copri(q);
+  p = { testo: q.testo, spiega: esc(q.spiega || '').replace(/\^\(([^)]+)\)/g, '<sup>$1</sup>'), altra: nuova, onEsito: function (ok) { o.esito(ok, q.sotto); }, dopo: function (ok) { o.scopri(q, ok); } };
+  if (q.numero !== undefined) { p.giusta = q.numero; ['toll', 'tollAss', 'unita', 'etichetta', 'scrivi'].forEach(function (k) { p[k] = q[k]; }); B.sotto.appendChild(domandaNumero(p)); } else { p.opzioni = q.opzioni; p.giusta = q.giusta; B.sotto.appendChild(domanda(p)); }
+ }
+ return function (m) {
+  B.sotto.innerHTML = ''; if (o.prepara) o.prepara(m);
+  if (m === 'prevedi') nuova(); else if (m === 'sfida') { var s = sfide({ elenco: o.sfide, onEsito: function (i, ok) { if (ok) o.esito(true); } }); B.sotto.appendChild(s.el); s.apri(0); } else o.esplora();
+ };
+}
+
 /* ---------------------------------------------------------------- scena */
 /* o = {nome (che cos'è), larga: [W, H], stretta: [W, H] per il telefono, soglia: 560, disegna(S), passo(dt, S), descrivi(S) → testo,
  *      maniglie(S) → [{id, nome, x, y, r | dentro(px, py), cursore, muovi(x, y, dx, dy), passo(dirx, diry, grande), valore() → testo}],
@@ -432,7 +451,7 @@ if (D && g.MutationObserver) {
 }
 
 g.Lab = { COL: COL, SERIE: SERIE, TRATTI: TRATTI, h: h, esc: esc, stile: stile, nuovoId: nuovoId, annuncia: annuncia, quieto: quieto, num: num, dec: dec, leggiNumero: leggiNumero, limita: limita, mescola: mescola, passoComodo: passoComodo, pezzi: pezzi,
- pulsante: pulsante, cursore: cursore, menu: menu, scelta: scelta, interruttore: interruttore, gruppo: gruppo, letture: letture, banco: banco, domanda: domanda, domandaNumero: domandaNumero, sfide: sfide, scena: scena,
+ pulsante: pulsante, cursore: cursore, menu: menu, scelta: scelta, interruttore: interruttore, gruppo: gruppo, letture: letture, banco: banco, domanda: domanda, domandaNumero: domandaNumero, sfide: sfide, guida: guida, passi: passi, scena: scena,
  _core: { num: num, dec: dec, leggiNumero: leggiNumero, passoComodo: passoComodo, pezzi: pezzi, limita: limita, esponente: esponente } };
 if (typeof module !== 'undefined') module.exports = g.Lab;
 })(typeof window !== 'undefined' ? window : globalThis);

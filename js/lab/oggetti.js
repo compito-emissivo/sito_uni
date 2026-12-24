@@ -124,6 +124,25 @@ O.barreLog = function (S, a, b, w, righe, o) {
  });
 };
 
+/* blocco di ghiaccio dal pelo dell'acqua in giù, bordo inferiore irregolare: riquadro (a, b, w, hh) */
+O.ghiaccio = function (S, a, b, w, hh) {
+ if (hh < 1.5) return; var x = S.x, n = Math.max(5, Math.round(w / 24)), i, giu = Math.min(12, hh * 0.35); x.save(); x.beginPath(); x.moveTo(a, b); x.lineTo(a + w, b); x.lineTo(a + w, b + hh - giu * 0.4);
+ for (i = n; i >= 0; i--) x.lineTo(a + w * i / n, b + hh - giu * ((i * 37 % 10) / 10)); x.closePath(); x.fillStyle = lin(x, a, b, a + w * 0.4, b + hh, [[0, 'rgba(236,248,255,.93)'], [0.55, 'rgba(176,218,250,.86)'], [1, 'rgba(208,236,255,.88)']]); x.fill(); x.strokeStyle = 'rgba(245,252,255,.95)'; x.lineWidth = 1.6; x.stroke(); x.clip();
+ x.strokeStyle = 'rgba(110,160,215,.55)'; x.lineWidth = 1.2; for (i = 0; i < n; i++) { var X = a + w * (i + 0.4) / n, d = (i * 53 % 17) - 8; x.beginPath(); x.moveTo(X, b); x.lineTo(X + d, b + hh * 0.4); x.lineTo(X + d * 0.2 + 9, b + hh * 0.75); x.moveTo(X + d, b + hh * 0.4); x.lineTo(X - 13, b + hh * 0.62); x.stroke(); } x.restore();
+};
+/* bollicine che salgono: f = quante (0..1), t = tempo; riquadro (a, b, w, hh) */
+O.bolle = function (S, a, b, w, hh, f, t) {
+ var x = S.x, n = Math.round(34 * f), i; x.save(); x.lineWidth = 1.2; for (i = 0; i < n; i++) { var v = 0.55 + (i * 29 % 10) / 14, q = (t * v + i * 0.618) % 1, X = a + w * ((i * 0.618) % 1) + Math.sin(t * 3 + i) * 4, r = 2 + 5 * q * (0.6 + (i % 4) * 0.18); if (X < a + r || X > a + w - r) continue; x.beginPath(); x.arc(X, b + hh * (1 - q), r, 0, 7); x.fillStyle = 'rgba(225,240,255,.22)'; x.fill(); x.strokeStyle = 'rgba(235,246,255,.75)'; x.stroke(); } x.restore();
+};
+/* nuvolette di vapore sopra il punto (X, Y), larghezza w */
+O.vapore = function (S, X, Y, w, f, t) { var x = S.x, i; x.save(); for (i = 0; i < 9; i++) { var q = (t * 0.45 + i / 9) % 1, r = 7 + 15 * q; x.globalAlpha = 0.34 * f * (1 - q) * Math.min(1, q * 6); x.fillStyle = '#e8f1ff'; x.beginPath(); x.arc(X + w * (((i * 0.618) % 1) - 0.5) + Math.sin(t + i) * 6, Y - 58 * q, r, 0, 7); x.fill(); } x.restore(); };
+/* scala di temperatura verticale "ingrandita": (X, y0 in alto, y1 in basso), da Ta (sotto) a Tb (sopra); segni = [{T, nome, colore, sotto}]; restituisce y(T) */
+O.scalaT = function (S, X, y0, y1, Ta, Tb, T, segni, dec) {
+ var x = S.x, r = 13; function Y(v) { return y1 - (y1 - y0) * L.limita((v - Ta) / (Tb - Ta), 0, 1); } x.save(); x.fillStyle = 'rgba(200,215,255,.13)'; x.strokeStyle = 'rgba(210,225,255,.8)'; x.lineWidth = 1.8; S.tondo(X - 8, y0 - 12, 16, y1 - y0 + 24, 8); x.fill(); x.stroke(); x.beginPath(); x.arc(X, y1 + 18, r, 0, 7); x.fillStyle = '#ff5b5b'; x.fill(); x.stroke(); var yt = Y(T); x.fillStyle = '#ff5b5b'; x.fillRect(X - 4, yt, 8, y1 + 8 - yt); x.restore();
+ var p = L.passoComodo(Tb - Ta, 6), nd = dec === undefined ? Math.max(0, -Math.floor(Math.log10(p) + 1e-9)) : dec; for (var k = Math.ceil(Ta / p - 1e-9); k * p <= Tb + p * 1e-6; k++) { var v = k * p, y = Y(v); S.riga(X - 18, y, X - 9, y, 'rgba(220,230,255,.7)', 1.3); S.scrivi(L.dec(v, nd), X - 22, y, { a: 'right', b: 'middle', d: 12, c: C.mu }); }
+ (segni || []).forEach(function (s) { var y = Y(s.T); S.riga(X - 10, y, X + 22, y, s.colore, 2.5); S.scrivi(s.nome, X + 27, y + (s.sposta || 0), { b: 'middle', d: 12.5, p: 600, c: '#fff' }); }); return Y;
+};
+
 /* rilievo sferico per atomi e ioni: colore esadecimale */
 O.sfera = function (x, a, b, r, col) {
  var q = x.createRadialGradient(a - r * 0.35, b - r * 0.4, r * 0.08, a, b, r); q.addColorStop(0, '#ffffff'); q.addColorStop(0.28, chiaro(col, 0.25)); q.addColorStop(0.75, col); q.addColorStop(1, scuro(col, 0.45)); x.fillStyle = q; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill();
