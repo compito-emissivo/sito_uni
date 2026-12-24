@@ -36,9 +36,10 @@ function radiceIn(x, r) { var y = radice(x); return y && (y.r === 1 || r === 1 |
 /* ---------------------------------------------------------------- scritte */
 function conRad(b, r) { var n = b.n < BigInt(0) ? -b.n : b.n; return (b.n < BigInt(0) ? '−' : '') + (n === BigInt(1) ? '' : n) + '√' + r + (b.d === BigInt(1) ? '' : '/' + b.d); }
 function scrivi(x) { if (raz(x)) return fq(x.a); if (C.isZ(x.a)) return conRad(x.b, x.r); return fq(x.a) + (C.sgn(x.b) < 0 ? ' − ' : ' + ') + conRad(C.abs(x.b), x.r); }
-function fraz(a, b, letto) { return '<span class="alg-fr" role="img" aria-label="' + letto + '"><span>' + a + '</span><span>' + b + '</span></span>'; }
-function qH(x) { return x.d === BigInt(1) ? fq(x) : (C.sgn(x) < 0 ? '−' : '') + fraz(C.abs(x).n, x.d, fq(C.abs(x))); }
-function radH(b, r) { var n = b.n < BigInt(0) ? -b.n : b.n, s = (n === BigInt(1) ? '' : n) + '√' + r; return (b.n < BigInt(0) ? '−' : '') + (b.d === BigInt(1) ? s : fraz(s, b.d, s + '/' + b.d)); }
+/* frazione in colonna; il segno meno sta davanti ma dentro la scritta letta */
+function fraz(a, b, neg) { var f = '><span>' + a + '</span><span>' + b + '</span></span>', l = a + '/' + b; return neg ? '<span class="alg-fn" role="img" aria-label="−' + l + '">−<span class="alg-fr"' + f + '</span>' : '<span class="alg-fr" role="img" aria-label="' + l + '"' + f; }
+function qH(x) { return x.d === BigInt(1) ? fq(x) : fraz(C.abs(x).n, x.d, C.sgn(x) < 0); }
+function radH(b, r) { var neg = b.n < BigInt(0), n = neg ? -b.n : b.n, s = (n === BigInt(1) ? '' : n) + '√' + r; return b.d === BigInt(1) ? (neg ? '−' : '') + s : fraz(s, b.d, neg); }
 function scriviH(x) { if (raz(x)) return qH(x.a); if (C.isZ(x.a)) return radH(x.b, x.r); return qH(x.a) + (C.sgn(x.b) < 0 ? ' − ' : ' + ') + radH(C.abs(x.b), x.r); }
 function vett(v) { return '(' + v.map(scrivi).join(', ') + ')'; }
 function vettH(v) { return '(' + v.map(scriviH).join(', ') + ')'; }
@@ -46,7 +47,7 @@ function fattore(x) { x = scrivi(x); return /[−+]/.test(x) ? '(' + x + ')' : x
 /* somma di termini k·nome: "x + 2y", "(1/2)x − √3·z"; vuota → "0". Se tutti i coefficienti sono ±c con una radice: "√2/2·(x − y)" */
 function lin(K, nomi, c, H) {
  var W = H ? scriviH : scrivi, V = K.map(function (k, i) { return [k, nomi[i]]; }).filter(function (t) { return !zero(t[0]); }), s = '', u = V.length && ass(V[0][0]);
- if (V.length > 1 && !raz(u) && (!c || zero(c)) && V.every(function (t) { return ug(ass(t[0]), u); })) { V.forEach(function (t, i) { var n = segno(t[0]) < 0; s += (n ? (i ? ' − ' : '−') : i ? ' + ' : '') + t[1]; }); return W(u) + '·(' + s + ')'; }
+ if (V.length > 1 && !raz(u) && (!c || zero(c)) && V.every(function (t) { return ug(ass(t[0]), u); })) { V.forEach(function (t, i) { var n = segno(t[0]) < 0; s += (n ? (i ? ' − ' : '−') : i ? ' + ' : '') + t[1]; }); return (C.isZ(u.a) ? W(u) : '(' + W(u) + ')') + '·(' + s + ')'; }
  V.concat(c && !zero(c) ? [[c, '']] : []).forEach(function (t) {
   var n = segno(t[0]) < 0, a = ass(t[0]), due = !C.isZ(a.a) && !raz(a), q; if (due && n) { n = false; a = t[0]; } q = !t[1] ? W(a) : ug(a, N1) ? t[1] : raz(a) && (a.a.d === BigInt(1)) ? W(a) + t[1] : raz(a) ? (H ? W(a) + t[1] : '(' + W(a) + ')' + t[1]) : (due ? '(' + W(a) + ')' : W(a)) + '·' + t[1];
   s += (n ? (s ? ' − ' : '−') : s ? ' + ' : '') + q;
@@ -184,9 +185,9 @@ function riconosci(A) {
   if (ug(a, d) && ug(b, opp(c))) { T = angolo(a, c, q); return R('rotazione', 'rotazione di ' + T.s + verso(T) + (ug(q, N1) ? '' : ' e omotetia di fattore ' + (ro ? scrivi(ro) : '≈ ' + dec(Math.sqrt(num(q)), 2))), 'e₁ ed e₂ girano tutti e due di ' + T.s + verso(T) + (ug(q, N1) ? ' e restano lunghi 1' : ''), { angolo: T, ro: ro }); }
   if (ug(a, opp(d)) && ug(b, c) && ro) { u = nucleo([[men(a, ro), b], [c, men(d, ro)]])[0]; return R('riflessione', 'riflessione rispetto ' + con('a', nomeRetta(u)) + (ug(q, N1) ? '' : ' e omotetia di fattore ' + scrivi(ro)), (ug(q, N1) ? 'i punti ' + con('di', nomeRetta(u)) + ' restano fermi, ' : 'sulla stessa retta i punti si moltiplicano per ' + scrivi(ro) + ', ') + 'nella direzione perpendicolare si cambia segno', { asse: u }); }
   if (rg === 1) {
-   u = zero(a) && zero(c) ? col(A, 1) : col(A, 0); w = zero(a) && zero(b) ? A[1] : A[0]; var ker = nucleo(A)[0], F = piu(q, piu(per(b, b), per(d, d))); T = angolo(dot(w, u), men(per(w[0], u[1]), per(w[1], u[0])), per(dot(u, u), dot(w, w)));
+   u = zero(a) && zero(c) ? col(A, 1) : col(A, 0); w = zero(a) && zero(b) ? A[1] : A[0]; var ker = nucleo(A)[0], F = piu(q, piu(per(b, b), per(d, d))), g = mv(A, w); T = angolo(dot(w, g), men(per(w[0], g[1]), per(w[1], g[0])), per(dot(g, g), dot(w, w))); // la rotazione porta w (sull'asse della proiezione) in aw
    if (simmetrica(A)) return R('proiezione', 'proiezione ortogonale ' + con('su', nomeRetta(u)) + volte(piu(a, d)), 'ogni punto va ' + con('su', nomeRetta(u)) + ' lungo la perpendicolare', { asse: u });
-   if (ug(F, N1) && T.esatto) { if (Math.abs(T.g) > 90) T.g += T.g > 0 ? -180 : 180; if (T.g) return R('proiezione', 'proiezione ortogonale ' + con('su', nomeRetta(w)) + ' seguita dalla rotazione di ' + Math.abs(T.g) + '°' + verso(T), 'prima i punti vanno ' + con('su', nomeRetta(w)) + ', poi questa retta gira ' + con('su', nomeRetta(u)), { asse: u, prima: w, angolo: T }); }
+   if (ug(F, N1) && T.esatto) return R('proiezione', 'proiezione ortogonale ' + con('su', nomeRetta(w)) + ' seguita dalla rotazione di ' + Math.abs(T.g) + '°' + verso(T), 'prima i punti vanno ' + con('su', nomeRetta(w)) + ', poi questa retta gira ' + con('su', nomeRetta(u)), { asse: u, prima: w, angolo: T });
    return R('schiaccia', 'schiaccia il piano ' + con('su', nomeRetta(u)), 'le colonne stanno tutte e due ' + con('su', nomeRetta(u)) + ': i punti di ogni retta parallela ' + con('a', nomeRetta(ker)) + ' finiscono insieme', { asse: u });
   }
   if (diagonale(A)) {

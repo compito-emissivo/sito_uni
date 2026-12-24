@@ -17,7 +17,11 @@ function fq(x) { return meno(C.str(x)); }
 function fv(v) { return '(' + v.map(fq).join(', ') + ')'; }
 /* frazione in colonna (HTML); il lettore di schermo legge "a/b" */
 function fraz(x) { x = C.Q(x); if (x.d === BigInt(1)) return fq(x); var neg = x.n < BigInt(0); return sopra((neg ? -x.n : x.n).toString(), x.d.toString(), neg, fq(C.abs(x))); }
-function sopra(a, b, neg, letto) { return (neg ? '−' : '') + '<span class="alg-fr" role="img" aria-label="' + (letto || a + ' fratto ' + b).replace(/<[^>]*>/g, '') + '"><span>' + a + '</span><span>' + b + '</span></span>'; }
+/* il segno meno sta davanti alla frazione ma dentro la scritta letta: "−7/3" */
+function sopra(a, b, neg, letto) {
+ letto = (letto || a + ' fratto ' + b).replace(/<[^>]*>/g, ''); var f = '><span>' + a + '</span><span>' + b + '</span></span>'; if (!neg) return '<span class="alg-fr" role="img" aria-label="' + letto + '"' + f;
+ return '<span class="alg-fn" role="img" aria-label="' + (/\s/.test(letto) ? 'meno ' : '−') + letto + '">−<span class="alg-fr"' + f + '</span>';
+}
 /* scritta per il disegno: "d = √22/2", o "d ≈ 3,27" se la forma esatta è troppo lunga (sq = quadrato del numero) */
 function misura(n, sq) { var t = C.strSqrt(sq); return t.length > 12 ? n + ' ≈ ' + meno((Math.round(Math.sqrt(C.toNum(sq)) * 100) / 100).toString().replace('.', ',')) : n + ' = ' + t; }
 /* √ di un razionale non semplificata: √85, √(85/4) */
@@ -69,7 +73,7 @@ function leggiFila(r) { var o = r.map(function (s) { return typeof s === 'string
 
 /* ---------------------------------------------------------------- stile */
 var CSS =
- '.alg-n{font-weight:700}.alg-fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.12;font-size:.92em;margin:0 2px}.alg-fr>span{padding:0 3px}.alg-fr>span:first-child{border-bottom:1.5px solid currentColor}' +
+ '.alg-n{font-weight:700}.alg-fn{white-space:nowrap}.alg-fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.12;font-size:.92em;margin:0 2px}.alg-fr>span{padding:0 3px}.alg-fr>span:first-child{border-bottom:1.5px solid currentColor}' +
  '.alg-ca{margin:7px 0}.alg-ca .r{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px}.alg-ca .r>.nm{min-width:34px;font-weight:700}.alg-ca input{padding:5px 4px;text-align:center;font-size:1rem;font-variant-numeric:tabular-nums;width:54px;min-height:36px}.alg-ca input.lungo{width:auto;flex:1;min-width:150px;text-align:left;padding:5px 10px}.alg-ca input[aria-invalid=true]{border-color:var(--rv);box-shadow:0 0 0 1px var(--rv)}.alg-ca .pa{color:var(--mu);font-size:1.15rem}.alg-ca .er{color:var(--rv);font-size:.88rem;margin:3px 0 0}.alg-ca .er:empty{display:none}.alg-ca .av{color:var(--mu);font-size:.88rem}' +
  '.lb table.alg-mat,table.alg-mat{display:inline-table;width:auto;max-width:none;border-collapse:separate;border-spacing:0;vertical-align:middle;margin:3px 2px;border-left:2px solid var(--mu);border-right:2px solid var(--mu);border-radius:9px;font-variant-numeric:tabular-nums;overflow:visible}.alg-mat td{border:0;padding:2px 9px;text-align:center;min-width:30px;background:transparent}.alg-mat td.br{border-left:1.5px solid var(--bd2);padding-left:13px}.alg-mat td.piv{background:rgba(255,210,74,.2);color:#ffe28a;font-weight:700;border-radius:7px}.alg-mat td.zero{color:var(--mu)}.alg-mat td.nuovo{background:rgba(60,207,142,.18);border-radius:7px}.alg-mat td.err{background:rgba(255,154,60,.2);border-radius:7px}' +
  '.alg-ed td{padding:3px}.alg-ed td.br{padding-left:11px}.alg-ed input{width:50px;min-height:36px;padding:4px 2px;text-align:center;font-size:1rem;font-variant-numeric:tabular-nums}.alg-ed input[aria-invalid=true]{border-color:var(--rv);box-shadow:0 0 0 1px var(--rv)}.alg-ed th{border:0;background:transparent;color:var(--mu);font-weight:600;font-size:.88rem;padding:0 4px;text-align:center}' +
