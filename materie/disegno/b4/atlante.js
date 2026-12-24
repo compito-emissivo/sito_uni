@@ -111,7 +111,7 @@ function reticolo(b, k) { // righe da 5 mm: triangolare per l'isometrica, a quad
 function segno(V, e, col, w) { if (e.k === 'l') return F.linea(e.a, e.b, e.t, [0, 0], col, w); var p = []; for (var i = 0; i <= 90; i++) p.push(puntoEl(V, e, i * PI / 45)); return F.curva({ p: p, tipo: 'v' }, [0, 0], col, w); }
 function terna(V, o, L) { var s = ''; [0, 1, 2].forEach(function (i) { var d = versore(V, i), m = Math.hypot(d[0], d[1]), u = [d[0] / m, d[1] / m], b = [o[0] + L * u[0], o[1] + L * u[1]]; s += '<line x1="' + o[0] + '" y1="' + (-o[1]) + '" x2="' + b[0] + '" y2="' + (-b[1]) + '" stroke="' + BLU + '" stroke-width="0.5"/><text x="' + (b[0] + 2.6 * u[0]) + '" y="' + (-b[1] - 2.6 * u[1] + 1.3) + '" text-anchor="middle" font-size="3.8" font-family="system-ui,sans-serif" font-weight="700" fill="' + BLU + '">' + NASSI[i] + '</text>'; }); return s; }
 /* tre viste su quadretti da 5 mm */
-function treViste(p, opz) { var f = T.foglio(p, ['A', 'B', 'C'], null, opz), s = '', d = ''; ['A', 'B', 'C'].forEach(function (v) { var c = F.campo(p.dim, v, f.pos[v]), i; for (i = c[0]; i <= c[2] + 1e-6; i += 5) d += 'M' + i + ' ' + -c[1] + 'V' + -c[3]; for (i = c[1]; i <= c[3] + 1e-6; i += 5) d += 'M' + c[0] + ' ' + -i + 'H' + c[2]; s += '<text x="' + c[0] + '" y="' + (-c[3] - 2.2) + '" font-size="4" font-family="system-ui,sans-serif" fill="#66708a">' + S.VISTE[v].nome.replace('vista ', '') + '</text>'; }); return F.svg('<path d="' + d + '" stroke="#c9d3e6" stroke-width="0.15" fill="none"/>' + s + f.svg, f.box, 8); }
+function treViste(p, opz) { var f = T.foglio(p, ['A', 'B', 'C'], null, opz), s = '', d = ''; ['A', 'B', 'C'].forEach(function (v) { var c = F.campo(p.dim, v, f.pos[v]), i; for (i = c[0]; i <= c[2] + 1e-6; i += 5) d += 'M' + i + ' ' + -c[1] + 'V' + -c[3]; for (i = c[1]; i <= c[3] + 1e-6; i += 5) d += 'M' + c[0] + ' ' + -i + 'H' + c[2]; s += '<text x="' + c[0] + '" y="' + (-c[3] - 2.2) + '" font-size="4" font-family="system-ui,sans-serif" fill="#5a6480">' + S.VISTE[v].nome.replace('vista ', '') + '</text>'; }); return F.svg('<path d="' + d + '" stroke="#c9d3e6" stroke-width="0.15" fill="none"/>' + s + f.svg, f.box, 8); }
 
 /* ================= dalle viste all'assonometria ================= */
 var RAGGI = [2.5, 5, 7.5, 10, 12.5, 15, 20, 25, 30, 35, 40];
@@ -149,6 +149,16 @@ function toolDisegna(el, opts) {
  }
  function dove(e) { var m = svg.getScreenCTM(); if (!m) return null; var q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); return [q.x, -q.y]; }
  function snap(q) { return aggancia(V, fissi.concat(st.dis), sicuri, q, st.f === 'e' ? null : st.ini, st.k === 'iso'); }
+ /* da tastiera ci si muove lungo gli assi: ← → X, ↑ ↓ Z, Pag↑ Pag↓ Y. Se l'aggancio riporta al punto di prima, il passo raddoppia */
+ function libera() { return st.f === 'x' || st.f === 't'; }
+ if (g.DISEGNI) g.DISEGNI.mira(carta, {
+  nome: 'Foglio per l\'assonometria', terza: true, da: function () { return [0, 0]; }, limiti: function () { return box; }, aggancio: function () { return libera() ? null : st.cur; },
+  muovi: function (p, dx, dy, grande, dy2) { var d = versore(V, dx ? 0 : dy ? 2 : 1), v = (dx || dy || dy2) * (libera() ? 2.5 : 5) * (grande ? 4 : 1), n = 1, q, s; do { q = [p[0] + n * v * d[0], p[1] + n * v * d[1]]; s = libera() ? q : snap(q); n++; } while (n < 6 && s && dist(s, p) < 0.3); return q; },
+  punti: function () { var L = []; function piu(p, nome) { if (!L.some(function (q) { return dist(q, p) < 0.1; })) L.push([p[0], p[1], nome]); } piu([0, 0], 'spigolo in basso a sinistra, davanti'); fissi.forEach(function (e) { piu(e.a, 'vertice della cassa'); piu(e.b, 'vertice della cassa'); }); st.dis.forEach(function (e) { if (e.k === 'l') { piu(e.a, 'estremo di una linea'); piu(e.b, 'estremo di una linea'); } else piu(e.c, 'centro di un cerchio'); }); return L; },
+  dillo: function (p) { var z = st.ini && st.cur && lungo(V, st.ini, st.cur), D = g.DISEGNI; return st.ini ? (z ? n1(z.mm) + ' mm lungo ' + NASSI[z.asse] : dist(st.ini, p) < 0.3 ? 'inizio della linea' : 'non parallela agli assi') : D.posto(p[0], p[1]); },
+  esc: function () { if (!st.ini) return false; st.ini = null; disegna(); },
+  tasti: function () { return '← → = lungo X, ↑ ↓ = lungo Z, Pag↑ Pag↓ = lungo Y, di ' + (libera() ? '2,5 mm (Maiusc = 10)' : '5 mm (Maiusc = 20)') + ' · P = vertice successivo · Invio = clic · Esc = stacca la linea'; }
+ });
  function vicino(q, solo) { var m = 3, k = -1; st.dis.forEach(function (e, i) { if (solo && e.k !== 'l') return; var d = e.k === 'l' ? S._geo.distSeg(q, e.a, e.b) : distEl(V, e, q); if (d < m) { m = d; k = i; } }); return k; }
  function collega() {
   var giu = null, fresco = false;
@@ -287,6 +297,8 @@ function toolOvale(el, opts) {
  var bf = h('div', {}), D = U.struttura(el, 'Dal cerchio all\'ovale', [bf, fo, testo], [['grande', 'Raggio grande'], ['piccolo', 'Raggio piccolo'], ['maggiore', 'Asse maggiore'], ['minore', 'Asse minore']], nuova, 'Misure (D = 60 mm)'); D.root.classList.add('dis');
  function nuova(t) { st.ex = genOvale(t); st.ex.tipo = t; st.esito = null; st.scelta = undefined; st.ultimaRisposta = ''; upd(); }
  function riparti() { st.passo = 0; st.fatti = []; st.err = false; st.msg = null; st.vera = false; upd(); }
+ /* con P si arriva ai vertici e al centro del rombo: i punti medi li deve trovare chi disegna */
+ if (g.DISEGNI) g.DISEGNI.mira(fo, { nome: 'Costruzione dell\'ovale', passo: 1, grande: 10, da: function () { return [0, 0]; }, punti: function () { return [[0, 0, 'centro del rombo']].concat(A.ovale(st.D).vertici.map(function (p, i) { p = ruota(p, FACCE[st.f][1]); return [p[0], p[1], 'vertice ' + (i + 1) + ' del rombo']; })); }, dillo: function (p) { return g.DISEGNI.posto(p[0], p[1]) + ' dal centro'; } });
  function clic(q, tol) {
   if (st.passo > 2) return; var ps = passiOvale(st.D)[st.passo], a = FACCE[st.f][1], x = ps.P.map(function (p) { return ruota(p, a); }), i = -1, m = tol; x.forEach(function (p, j) { var d = dist(p, q); if (d < m) { m = d; i = j; } });
   if (i < 0) { st.err = true; st.msg = ['no', ps.no || 'Non è lì: serve il punto medio di un lato del rombo.']; upd(); return; } st.msg = null; if (ps.tutti) { if (st.fatti.indexOf(i) < 0) st.fatti.push(i); if (st.fatti.length < x.length) { upd(); return; } }

@@ -47,7 +47,7 @@ if (g.SITO) g.SITO.annuncia = A.annuncia;
 var GESTO = 0, TASTI = false;
 A.daTastiera = function () { return TASTI; };
 D.addEventListener('keydown', function (e) { if (!/^(Shift|Control|Alt|Meta|CapsLock)$/.test(e.key)) { TASTI = true; GESTO = Date.now(); } }, true);
-D.addEventListener('pointerdown', function () { TASTI = false; GESTO = Date.now(); ULT = null; nascondiTasti(); }, true);
+D.addEventListener('pointerdown', function (e) { if (!e.isTrusted) return; TASTI = false; GESTO = Date.now(); ULT = null; nascondiTasti(); }, true);   // quelli finti sono clic fatti da tastiera (disegni.js)
 ['click', 'change', 'input'].forEach(function (n) { D.addEventListener(n, function () { GESTO = Date.now(); }, true); });
 
 /* ---------- nomi ---------- */
@@ -101,6 +101,7 @@ function nominaCampo(e) {
  for (var x = e, k = 0; !p && k < 2 && x.parentElement && !x.parentElement.matches('td,#main,' + RIQUADRI); k++) { x = x.parentElement; p = prima(x); }
  t = p && !lungo(e, p.t) ? p.t : cella(e);
  if (!t && e.title) t = A.nome(e.title);
+ if (!t && e.type === 'text' && e.closest('.qbox')) t = 'La tua risposta';
  if (!t) {
   // nessun testo accanto: titolo del riquadro, con un numero se i campi così sono più d'uno
   var h = titolo(e), box = e.closest(RIQUADRI) || D.getElementById('main'), L = Array.prototype.filter.call(box.querySelectorAll(e.nodeName), function (y) { return y === e || y.siSolo; });
@@ -152,18 +153,23 @@ function scorrevole(e) {
 /* svelta = solo i nomi, senza misurare niente: si può fare a ogni fotogramma di un'animazione che riscrive i comandi */
 A.sistema = function (r, svelta) {
  var q = function (s, f) { if (r.matches(s)) f(r); Array.prototype.forEach.call(r.querySelectorAll(s), f); };
+ if (g.DISEGNI) g.DISEGNI.sistema(r);
  q(CAMPI, nominaCampo); q('button', nominaPulsante); q('canvas,svg', nominaDisegno); q('input[type=range]', valore);
  if (svelta) return;
  q('[id^=atlas] div,table,pre', scorrevole);
- q('[data-tasti]', function (e) { if (!e.siTasti) { e.siTasti = 1; descrivi(e, 'Tasti: ' + e.getAttribute('data-tasti')); } });
+ q('[data-tasti]', function (e) { descrivi(e, 'Tasti: ' + e.getAttribute('data-tasti')); if (e === SOTTO) scriviTasti(); });
+ q('[data-altrove]', function (e) { descrivi(e, 'Senza mouse: ' + e.getAttribute('data-altrove')); });
 };
 D.addEventListener('input', function (e) { if (e.target.type === 'range') g.requestAnimationFrame(function () { valore(e.target); }); });
 
 /* ---------- elenco dei tasti di un disegno ---------- */
+/* un testo solo per tutti gli elementi con gli stessi tasti: i disegni vengono riscritti di continuo e non devono lasciare descrizioni orfane */
+var TESTI = {};
 function descrivi(e, t) {
- var L = D.getElementById('si-descrizioni'); if (!L) { L = D.createElement('div'); L.id = 'si-descrizioni'; L.hidden = true; D.body.appendChild(L); }
- var d = D.createElement('div'); d.id = 'si-d' + (++N); d.textContent = t; L.appendChild(d);
- e.setAttribute('aria-describedby', [e.getAttribute('aria-describedby'), d.id].filter(Boolean).join(' '));
+ if (e.siDescr === t) return;
+ var L = D.getElementById('si-descrizioni'), vecchio = TESTI[e.siDescr]; if (!L) { L = D.createElement('div'); L.id = 'si-descrizioni'; L.hidden = true; D.body.appendChild(L); }
+ if (!TESTI[t]) { var d = D.createElement('div'); d.id = TESTI[t] = 'si-d' + (++N); d.textContent = t; L.appendChild(d); }
+ e.siDescr = t; e.setAttribute('aria-describedby', (e.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (x) { return x && x !== vecchio; }).concat(TESTI[t]).join(' '));
 }
 var TIP = null, SOTTO = null;
 function posaTasti() {
@@ -172,12 +178,13 @@ function posaTasti() {
  TIP.style.left = Math.max(8, Math.min(r.left, g.innerWidth - TIP.offsetWidth - 8)) + 'px';
  TIP.style.top = Math.max(8, Math.min(r.bottom + 6, g.innerHeight - h - 8)) + 'px';
 }
+function scriviTasti() { TIP.textContent = '⌨ ' + SOTTO.getAttribute('data-tasti'); TIP.hidden = false; posaTasti(); }
 function nascondiTasti() { if (TIP) TIP.hidden = true; SOTTO = null; }
 D.addEventListener('focusin', function (e) {
  var t = e.target.closest && e.target.closest('[data-tasti]');
  if (!t || !TASTI) return nascondiTasti();
  if (!TIP) { TIP = D.createElement('div'); TIP.className = 'si-tasti'; TIP.setAttribute('aria-hidden', 'true'); D.body.appendChild(TIP); }
- TIP.textContent = '⌨ ' + t.getAttribute('data-tasti'); TIP.hidden = false; SOTTO = t; posaTasti();
+ SOTTO = t; scriviTasti();
 });
 D.addEventListener('focusout', nascondiTasti);
 g.addEventListener('scroll', function () { if (SOTTO) posaTasti(); }, true);
@@ -189,7 +196,7 @@ function impronta(e) {
  var box = contenitore(e), L = box.querySelectorAll(e.nodeName), tx = testoDi(e).trim(), n = 0, i = 0, d = e.closest('details[data-k]');
  var j = d ? Array.prototype.indexOf.call(box.querySelectorAll('details[data-k]'), d) : -1;
  for (; i < L.length && L[i] !== e; i++) if (testoDi(L[i]).trim() === tx) n++;
- return { e: e, id: e.id, on: e.getAttribute('onclick'), href: e.getAttribute('href'), k: d ? d.getAttribute('data-k') : null, tag: e.nodeName, tx: tx, n: n, i: i, j: j, box: box.id };
+ return { e: e, id: e.id, pr: e.getAttribute('data-premi'), np: Array.prototype.indexOf.call(box.querySelectorAll('[data-premi]'), e), on: e.getAttribute('onclick'), href: e.getAttribute('href'), k: d ? d.getAttribute('data-k') : null, tag: e.nodeName, tx: tx, n: n, i: i, j: j, box: box.id };
 }
 function usabile(e) { return e && !e.disabled && e.getClientRects().length > 0; }
 /* stesso elemento dopo che la pagina è stata riscritta (null se non c'è più) */
@@ -198,6 +205,7 @@ function ritrova(u) {
  var L = Array.prototype.slice.call(box.querySelectorAll(u.tag)), dentro = function (y) { var d = y.closest('details[data-k]'); return (d ? d.getAttribute('data-k') : null) === u.k; };
  var stesso = function (att, v) { if (!v) return null; var P = L.filter(function (y) { return y.getAttribute(att) === v && usabile(y); }); return P.filter(dentro)[0] || P[0]; };
  x = stesso('onclick', u.on) || stesso('href', u.href); if (x || u.on || u.href) return x || null;
+ if (u.np >= 0) { x = box.querySelectorAll('[data-premi]')[u.np]; if (u.pr && !(x && x.getAttribute('data-premi') === u.pr)) x = stesso('data-premi', u.pr) || x; if (usabile(x)) return x; }   // pezzo di un disegno riscritto
  if (u.tag === 'SUMMARY' && u.k) { x = L.filter(dentro)[0]; if (usabile(x)) return x; }
  x = L.filter(function (y) { return testoDi(y).trim() === u.tx; })[u.n]; if (usabile(x)) return x;
  return usabile(L[u.i]) ? L[u.i] : null;
@@ -241,7 +249,7 @@ D.addEventListener('DOMContentLoaded', function () {
   if (!TN) TN = setTimeout(function () { TN = 0; A.sistema(main); }, 80);
   var a = D.activeElement;
   if (ULT && (!a || a === D.body || a === ULT.e) && (!ULT.e.isConnected || ULT.e.disabled)) { var u = ULT; ULT = null; A.rimetti(u); }
- }).observe(main, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'class'] });
+ }).observe(main, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'class', 'data-tasti'] });
 });
 g.ACCESSO = A;
 })(typeof window !== 'undefined' ? window : globalThis);

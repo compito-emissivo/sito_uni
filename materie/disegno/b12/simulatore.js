@@ -67,7 +67,7 @@ function toolSim(el, opts) {
   box.appendChild(h('div', { class: 'grid' }, [a, b]));
  }
  function testa(tit, dx) { return h('div', { class: 'pan', style: 'margin-bottom:10px' }, [h('div', { style: 'display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center' }, [h('b', { text: tit })].concat(dx))]); }
- function schede(E) { return h('div', { style: 'margin-bottom:8px' }, E.map(function (e, i) { return h('button', { class: 'eb' + (i === st.q ? ' on' : ''), text: 'Es. ' + (i + 1), 'aria-label': 'esercizio ' + (i + 1), onclick: function () { st.q = i; salva(); upd(true); } }); })); }
+ function schede(E) { return h('div', { style: 'margin-bottom:8px' }, E.map(function (e, i) { return h('button', { class: 'eb' + (i === st.q ? ' on' : ''), text: 'Es. ' + (i + 1), 'aria-label': 'Es. ' + (i + 1) + ', esercizio', onclick: function () { st.q = i; salva(); upd(true); } }); })); }
  function abbandona() { return h('button', { class: 'eb', text: 'Abbandona', onclick: function (ev) { var b = ev.currentTarget; if (b.dataset.si) { st = null; scrivi(KSIM, null); upd(); } else { b.dataset.si = '1'; b.textContent = 'Sicuro? Perdi questa prova'; } } }); }
  function faseTesto(E, tit) {
   var o = h('span', { style: 'font-size:20px;font-variant-numeric:tabular-nums' }), e = E[st.q]; box.appendChild(testa(tit, [o, h('button', { class: 'eb', text: 'Stampa il testo', onclick: function () { stampa(tit, E); } }), h('button', { class: 'eb prim', text: 'Ho finito di disegnare', onclick: function () { st.fine = Date.now(); st.fase = st.vera === undefined ? 'controlli' : 'voto'; st.q = 0; salva(); upd(); } }), abbandona()])); orologio(o);

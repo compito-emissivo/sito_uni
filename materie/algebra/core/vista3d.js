@@ -1,6 +1,8 @@
 /* Algebra lineare · motore di disegno 2D/3D su canvas, comune ai laboratori della materia (nessuna libreria).
  * Coordinate matematiche: z verso l'alto. Visuale: rotazione trascinando lo sfondo, rotellina o pizzico per lo zoom,
  * "maniglie" trascinabili sui punti (si muovono nel piano parallelo allo schermo, con aggancio alla griglia).
+ * Da tastiera (js/core/disegni.js): P sceglie la maniglia, le frecce la spostano lungo l'asse che sullo schermo va da quella parte, Pag↑ Pag↓ lungo il terzo;
+ * senza maniglia scelta girano la vista. Una maniglia può avere nome (letto ai lettori di schermo) e passo (delle frecce).
  * Gli oggetti si disegnano dentro una scatola [−E, E]³: le rette e i piani vengono tagliati sui bordi della scatola.
  * E = L a zoom normale; dezoomando la scatola si allarga (estensione(L, zoom)), così griglia, assi, rette e piani riempiono ancora
  * il disegno e le maniglie si possono portare più lontano (vettori più lunghi).
@@ -143,7 +145,7 @@ function crea(cv, opt) {
   dimensiona(); camera();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, Wpx, Hpx);
   items = []; occupati = []; sfondo(); if (fn) fn(D, vista);
-  maniglie.forEach(function (m) { if (m.attiva && !m.attiva()) return; var p = pr(m.get()); occupati.push([p[0] - 7, p[1] - 7, p[0] + 7, p[1] + 7]); items.push({ z: 102, f: function () { ctx.strokeStyle = m.col || '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], 10, 0, 7); ctx.stroke(); } }); });
+  maniglie.forEach(function (m) { if (m.attiva && !m.attiva()) return; var p = pr(m.get()); occupati.push([p[0] - 7, p[1] - 7, p[0] + 7, p[1] + 7]); items.push({ z: 102, f: function () { ctx.strokeStyle = m.col || '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], 10, 0, 7); ctx.stroke(); if (m !== scelta) return; ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.arc(p[0], p[1], 15, 0, 7); ctx.stroke(); ctx.setLineDash([]); } }); });
   items.sort(function (a, b) { return a.z - b.z; }).forEach(function (it) { it.f(); });
  }
  /* interazione */
@@ -151,9 +153,10 @@ function crea(cv, opt) {
  function pos(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
  function trova(p) { var best = null, bd = 18; maniglie.forEach(function (m) { if (m.attiva && !m.attiva()) return; var q = pr(m.get()), d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < bd) { bd = d; best = m; } }); return best; }
  var punti = {};
- cv.style.touchAction = 'none';
+ function dita() { cv.style.touchAction = W.dim === 3 ? 'none' : 'pan-y'; }                      // un piano fermo lascia scorrere la pagina col dito, tranne che da una maniglia
+ cv.addEventListener('touchstart', function (e) { if (e.cancelable && (W.dim === 3 || e.touches.length > 1 || trova(pos(e.touches[0])))) e.preventDefault(); }, { passive: false });
  cv.addEventListener('pointerdown', function (e) {
-  punti[e.pointerId] = pos(e); cv.setPointerCapture(e.pointerId);
+  lascia(); punti[e.pointerId] = pos(e); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* dito già alzato */ }
   var m = trova(pos(e));
   drag = m ? { m: m, start: pos(e), P0: m.get().slice() } : { ruota: true, last: pos(e) };
   if (Object.keys(punti).length === 2) drag = { pizzico: true, d0: dist2p(), z0: W.zoom };
@@ -174,7 +177,36 @@ function crea(cv, opt) {
  });
  function fine(e) { delete punti[e.pointerId]; if (drag && drag.m && drag.m.fine) drag.m.fine(); drag = null; }
  cv.addEventListener('pointerup', fine); cv.addEventListener('pointercancel', fine);
- cv.addEventListener('wheel', function (e) { e.preventDefault(); W.zoom = Math.max(W.zmin, Math.min(3, W.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1))); ridisegna(); }, { passive: false });
+ function ingrandisci(f) { W.zoom = Math.max(W.zmin, Math.min(3, W.zoom * f)); ridisegna(); }
+ cv.addEventListener('wheel', function (e) { if (g.DISEGNI && !e.ctrlKey && !g.DISEGNI.rotella(cv)) return; e.preventDefault(); ingrandisci(e.deltaY < 0 ? 1.1 : 1 / 1.1); }, { passive: false });
+ /* tastiera */
+ var scelta = null, chiude = 0, INIZIO = { yaw: W.yaw, pitch: W.pitch, zoom: 1 };
+ function libere() { return maniglie.filter(function (m) { return !m.attiva || m.attiva(); }); }
+ function chiudi() { clearTimeout(chiude); if (chiude && scelta && scelta.fine) scelta.fine(); chiude = 0; }
+ function lascia() { if (!scelta) return false; chiudi(); scelta = null; ridisegna(); }
+ /* la maniglia può essere obbligata su certi punti (angoli notevoli, vettore mai nullo): se non si muove, si prova un passo più lungo */
+ function muovi(a, tanto) {
+  var m = scelta, P0 = m.get().slice(), s = (m.passo || Math.max(m.scatto || W.scatto, 0.1)) * (tanto ? 4 : 1), sc = m.scatto || W.scatto, k = 1, Q, P;
+  do { Q = P0.slice(); Q[a[0]] = Math.max(-cam.E, Math.min(cam.E, Math.round((P0[a[0]] + a[1] * k * s) / sc) * sc)); m.set(Q); P = m.get(); k *= 2; } while (k < 65 && len(sub(P, P0)) < 1e-9);
+  clearTimeout(chiude); chiude = setTimeout(chiudi, 250); ridisegna();
+ }
+ function asse(quale, verso, tanto) {
+  if (!scelta || libere().indexOf(scelta) < 0) { scelta = null; if (W.dim === 3 || !libere().length) return false; scelta = libere()[0]; }
+  if (quale === 2 && W.dim === 2) return false; camera(); var a = g.DISEGNI.assi(cam.r, cam.u)[quale]; muovi([a[0], a[1] * verso], tanto);
+ }
+ function racconta() {
+  if (!scelta) return W.dim === 3 ? 'vista girata di ' + Math.round(W.yaw * 180 / Math.PI) + '° attorno a z, da ' + Math.round(W.pitch * 180 / Math.PI) + '° di altezza' : '';
+  return (scelta.nome || 'punto ' + (libere().indexOf(scelta) + 1) + ' di ' + libere().length) + ': (' + scelta.get().slice(0, W.dim).map(g.DISEGNI.num).join('; ') + ')';
+ }
+ if (g.DISEGNI) {
+  g.DISEGNI.tasti(cv, {
+   tasti: function () { var n = libere().length; return (n ? 'P = sceglie un punto · ' : '') + (scelta || W.dim === 2 ? (n ? 'frecce = lo spostano' + (W.dim === 3 ? ', Pag↑ Pag↓ sul terzo asse' : '') + ' (Maiusc = passo grande) · ' : '') : 'frecce = girano la vista · ') + '+ − = zoom · 0 = vista iniziale' + (scelta ? ' · Esc = lascia il punto' : ''); },
+   frecce: function (dx, dy, tanto) { if (asse(dx ? 0 : 1, dx || dy, tanto) !== false) return; if (W.dim !== 3) return false; var p = (tanto ? 20 : 5) * Math.PI / 180; W.yaw -= dx * p; W.pitch = Math.max(-1.5, Math.min(1.5, W.pitch - dy * p)); ridisegna(); },
+   altri: { p: function () { var L = libere(); if (!L.length) return false; chiudi(); scelta = L[(L.indexOf(scelta) + 1) % L.length]; ridisegna(); }, PageUp: function (e) { return asse(2, 1, e.shiftKey); }, PageDown: function (e) { return asse(2, -1, e.shiftKey); } },
+   zoom: ingrandisci, iniziale: function () { for (var k in INIZIO) W[k] = INIZIO[k]; ridisegna(); }, lascia: lascia, dillo: racconta
+  });
+  cv.addEventListener('blur', lascia);
+ }
  if (g.addEventListener) g.addEventListener('resize', ridisegna);
 
  var VISTE = { '3d': [0.55, 0.42], xy: [-Math.PI / 2, Math.PI / 2 - 1e-3], xz: [-Math.PI / 2, 0], yz: [0, 0] };
@@ -183,9 +215,9 @@ function crea(cv, opt) {
   disegna: function (f) { fn = f; ridisegna(); return vista; },
   ridisegna: ridisegna,
   vista: function (nome) { var v = VISTE[nome]; if (v) { W.yaw = v[0]; W.pitch = v[1]; W.zoom = 1; ridisegna(); } },
-  imposta: function (o) { for (var k in o) W[k] = o[k]; ridisegna(); }
+  imposta: function (o) { for (var k in o) W[k] = o[k]; dita(); ridisegna(); }
  };
- ridisegna();
+ dita(); ridisegna();
  return vista;
 }
 

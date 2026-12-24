@@ -117,7 +117,7 @@ function toolGiusta(el, opts) {
  function nuova() { var f = null, p; while (!f) { p = pezzoSez(function (z) { return z.modo !== 'semi' && T.adattoSez(z); }); f = genGiusta(p); } var o = U.mescola([0, 1, 2, 3]); st.ex = { tool: 'giusta', p: p, fig: o.map(function (i) { return f[i]; }), ok: o.indexOf(0) }; st.esito = null; st.scelta = undefined; upd(); }
  function upd() {
   var e = st.ex, p = e.p, tr = T.traccia(p, [0, 0]), cp = F.campo(p.dim, 'C', [p.dim[0] + p.dim[1] + 24, 0]);
-  fo.innerHTML = F.svg(F.vista(S.vista(p.solido, 'B'), [0, 0]) + tr.svg + F.vista(S.vista(p.solido, 'C'), [cp[2], 0]) + '<text x="0" y="8" font-size="4" fill="#66708a">dall\'alto</text><text x="' + cp[0] + '" y="8" font-size="4" fill="#66708a">da sinistra</text>', [-13, -4, cp[2] + 3, Math.max(p.dim[1], p.dim[2]) + 3], 6);
+  fo.innerHTML = F.svg(F.vista(S.vista(p.solido, 'B'), [0, 0]) + tr.svg + F.vista(S.vista(p.solido, 'C'), [cp[2], 0]) + '<text x="0" y="8" font-size="4" fill="#5a6480">dall\'alto</text><text x="' + cp[0] + '" y="8" font-size="4" fill="#5a6480">da sinistra</text>', [-13, -4, cp[2] + 3, Math.max(p.dim[1], p.dim[2]) + 3], 6);
   q.innerHTML = ''; q.appendChild(h('div', { style: 'font-size:16px;margin-bottom:8px', text: 'Quale disegno è la sezione A–A corretta?' })); var gr = h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px' });
   e.fig.forEach(function (d, i) { var col = st.esito ? (i === e.ok ? 'var(--ok)' : i === st.scelta ? 'var(--rv)' : 'transparent') : 'transparent'; gr.appendChild(h('button', { class: 'carta', 'aria-label': 'disegno ' + (i + 1), style: 'padding:0;border:3px solid ' + col + ';cursor:pointer;border-radius:10px;font:inherit;text-align:left;vertical-align:top', html: figura(d, p.dim) + (st.esito ? '<div style="color:#1b2233;font-size:13px;line-height:1.35;padding:2px 8px 8px">' + PERCHE[d.k] + '</div>' : ''), onclick: function () { if (st.esito) return; st.scelta = i; st.esito = { ok: i === e.ok }; esito(i === e.ok); upd(); } })); }); q.appendChild(gr);
   box.style.display = st.esito ? '' : 'none';
@@ -127,7 +127,7 @@ function toolGiusta(el, opts) {
  nuova();
 }
 function toolInsieme(el, opts) {
- T.stile(); var st = { q: INSIEMI[0], sc: {}, esito: null, n: 0, primo: true }, fo = h('div', { class: 'carta' }), q = h('div', {});
+ T.stile(); var st = { q: INSIEMI[0], sc: {}, esito: null, n: 0, primo: true }, fo = h('div', { class: 'carta', 'data-altrove': 'il tratteggio di ogni pezzo si sceglie anche dai menu accanto' }), q = h('div', {});
  var sel = U.selettore(INSIEMI.map(function (x) { return [x.id, x.nome]; }), 'bullone', function (v) { st.q = INSIEMI.filter(function (x) { return x.id === v; })[0]; st.sc = {}; st.esito = null; st.primo = true; upd(); });
  el.appendChild(h('div', { class: 'fis dis' }, [h('div', { class: 'grid' }, [h('div', { class: 'pan' }, [h('h3', { text: 'Tratteggia il complessivo' }), fo, h('div', { class: 'nt', text: 'Il piano passa per l\'asse. Clicca un pezzo per cambiare il tratteggio: bianco, 45°, 135°, 45° più fitto.' })]), h('div', { class: 'pan' }, [h('div', { class: 'riga' }, [h('label', { text: 'Complessivo', style: 'min-width:0' }), sel]), q])])]));
  function upd() {
@@ -169,7 +169,7 @@ function toolProva(el, opts) {
   s += F.linea([0, v.H + 3], [0, v.H + 10], 'v', [0, 0]) + F.linea([0, -10], [0, -3], 'v', [0, 0]);
   [[v.H + 8], [-8]].forEach(function (c) { var y = c[0]; s += F.linea([-11, y], [-3, y], 'v', [0, 0]) + '<path d="M0 ' + (-y) + 'l-4 -1.2v2.4z" fill="#1b2233"/><text x="-15.5" y="' + (-y + 1.6) + '" font-size="4.5" fill="#1b2233">A</text>'; });
   if (esito) s += F.vista(S.vista(p.solido, 'C', { sezione: { tratti: [[null, null, 0]] } }), [dx, 0], { nascoste: false }) + '<text x="' + (dx - 5) + '" y="' + (-v.H - 7) + '" font-size="4.5" fill="#1b2233">A–A</text>';
-  else s += '<rect x="' + (dx - R - 2) + '" y="' + (-v.H - 2) + '" width="' + (v.D + 4) + '" height="' + (v.H + 4) + '" fill="none" stroke="#9aa0ad" stroke-width=".3" stroke-dasharray="2 1.5"/><text x="' + dx + '" y="' + (-v.H / 2) + '" font-size="4" text-anchor="middle" fill="#66708a">sezione A–A: ?</text>';
+  else s += '<rect x="' + (dx - R - 2) + '" y="' + (-v.H - 2) + '" width="' + (v.D + 4) + '" height="' + (v.H + 4) + '" fill="none" stroke="#9aa0ad" stroke-width=".3" stroke-dasharray="2 1.5"/><text x="' + dx + '" y="' + (-v.H / 2) + '" font-size="4" text-anchor="middle" fill="#5a6480">sezione A–A: ?</text>';
   fo.innerHTML = F.svg(s, [-R - 4, -12, dx + R + 4, v.H + 13], 6);
   q.innerHTML = ''; q.appendChild(h('div', { class: 'nt', text: st.vera ? 'Pezzo dell\'esercizio 3 di una prova in itinere vera (file "Esempio prova in itinere").' : 'Variante con altre misure.' }));
   q.appendChild(h('div', { style: 'margin:6px 0 10px', text: 'Testa ⌀' + v.D + ', gambo ⌀' + v.d + ' lungo ' + mm(v.h) + ', altezza totale ' + mm(v.H) + '. Intaglio a V di 90° profondo ' + mm(v.prof) + ' in tutto, con gola larga ' + mm(v.g) + ' e profonda ' + mm(v.hg) + '. Smusso ' + mm(v.sm).replace(' mm', '') + ' × 45°. Disegna prima la sezione su carta, poi rispondi.' }));

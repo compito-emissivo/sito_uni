@@ -206,6 +206,11 @@ main:focus,h1:focus,.fb:focus,.rq:focus,[id^=atlas]:focus{outline:none}
 /* avvisi del timer ed elenco dei tasti di un disegno */
 #si-avviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:210;display:flex;align-items:center;gap:14px;max-width:94vw;background:#3a2a10;border:1px solid var(--rv);color:#fff;font-weight:600;border-radius:12px;padding:10px 14px;box-shadow:0 12px 32px rgba(0,0,0,.5)}#si-avviso:empty{display:none}
 .si-tasti{position:fixed;z-index:211;max-width:min(620px,94vw);background:#fff;color:#0f1424;font-size:.875rem;line-height:1.35;border-radius:8px;padding:6px 10px;box-shadow:0 6px 20px rgba(0,0,0,.5);pointer-events:none}.si-tasti[hidden]{display:none}
+/* mira che si sposta con le frecce sopra un disegno, cornice del pezzo scelto con la tastiera */
+.si-mira,.si-cornice{position:fixed;z-index:210;pointer-events:none}.si-mira[hidden],.si-cornice[hidden]{display:none}
+.si-mira{width:30px;height:30px;margin:-15px 0 0 -15px;border:3px solid #c2255c;border-radius:50%;box-shadow:0 0 0 2px #fff,inset 0 0 0 1.5px #fff;background:linear-gradient(#c2255c,#c2255c) center/1.5px 100% no-repeat,linear-gradient(#c2255c,#c2255c) center/100% 1.5px no-repeat}.si-mira.preso{border-style:dashed;box-shadow:0 0 0 2px #fff,0 0 0 7px rgba(255,210,74,.65)}
+.si-mira::after{content:attr(data-dove);position:absolute;left:28px;bottom:22px;white-space:nowrap;background:#fff;color:#0f1424;font-size:.875rem;line-height:1.3;font-weight:600;border-radius:6px;padding:2px 8px;box-shadow:0 3px 10px rgba(0,0,0,.45)}.si-mira.sx::after{left:auto;right:28px}
+.si-cornice{border:3px solid #c2255c;border-radius:8px;box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff}[data-premi]:focus{outline:none}[data-premi]{cursor:pointer}
 /* pezzi delle pagine */
 .si-tit{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}.si-tit h1,.si-tit h2{margin-right:auto}.si-destra{justify-content:flex-end;margin-bottom:10px}.si-riga1{flex-wrap:nowrap;justify-content:space-between}
 .si-pp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -228,7 +233,7 @@ a.b{display:inline-flex;align-items:center;gap:4px;text-decoration:none}
 .si-segno{white-space:nowrap;font-weight:700}
 /* un laboratorio per pagina; si-ampio = esce dai lati della pagina e usa la larghezza della finestra, fino a 1500 px */
 .si-lab{margin:2px 0 10px}.si-lab h1.tit{font-size:1.375rem;margin:0 auto 0 0}
-@media (min-width:1140px){.si-ampio{margin:0 calc((100% - min(1500px,100vw - 48px))/2)}}#si-scelta{max-width:min(420px,86vw);min-height:38px;padding:4px 8px}
+@media (min-width:1140px){.si-ampio{--fuori:calc((100% - min(1500px,100vw - 48px))/2);margin-left:var(--fuori);margin-right:var(--fuori)}}#si-scelta{max-width:min(420px,86vw);min-height:38px;padding:4px 8px}
 .si-dopo{margin-top:14px}
 main .clock{top:calc(var(--testata,0px) + 6px)}         /* orologi dei simulatori: sotto la testata, non dietro */
 /* righe di testo non troppo lunghe */
