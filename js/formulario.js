@@ -1,6 +1,6 @@
 /* Formulario interattivo: unità di misura, calcolatrici e vista #formule (una cartella per materia, dentro una per blocco).
  * Dati per materia in materie/<materia>/formulario.js (window.FORMULARI[materia]); qui solo il motore, senza contenuti.
- * Rotte: #formule (ultima materia scelta), #formule/<materia>, #formule/<materia>/<id>, e la vecchia #formule/<id>.
+ * Rotte: #formule (ultima materia scelta), #formule/<materia>, #formule/<materia>/b<N> (la cartella di un blocco), #formule/<materia>/<id>, e la vecchia #formule/<id>.
  * Dimensione 'txt' (v[6] = esempio nel campo, v[7] = true se facoltativo): campo di testo libero (frazioni, vettori, matrici, polinomi) passato così com'è a F.fn; le uscite di fn
  * possono avere come valore una stringa già scritta (calcolo esatto fatto dai dati della materia).
  * Campi facoltativi: der = "Da dove viene" (HTML), fig = disegno (SVG in linea), mostrati da corpoHTML.
@@ -191,18 +191,18 @@ function valoriBase(F, s, salta) {
 
 /* ---------- HTML ---------- */
 var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
-var CSS = '.fx-f{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Georgia,serif;font-size:18px;line-height:2.1;color:var(--tx)}' +
+var CSS = '.fx-f{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Georgia,serif;font-size:1.125rem;line-height:2.1;color:var(--tx)}' +
  '.fx-fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;line-height:1.25}.fx-fr>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}.fx-fr>span:last-child{padding:0 3px}' +
  '.fx-rt{border-top:1px solid currentColor;padding:0 2px}.fx-f i{font-style:italic}' +
- '.fx-sum{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.fx-sum b{color:var(--hd)}.fx-t{font-size:12px;padding:1px 7px;border-radius:999px;border:1px solid var(--bd);color:var(--mu)}' +
- '.fx-body{margin:8px 0 4px 6px;border-left:3px solid var(--bd);padding-left:12px}.fx-k{color:var(--mu);font-size:13px;text-transform:uppercase;letter-spacing:.4px;margin:10px 0 2px}' +
+ '.fx-sum{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.fx-sum b{color:var(--hd)}.fx-t{font-size:.8125rem;padding:1px 7px;border-radius:999px;border:1px solid var(--bd);color:var(--mu)}' +
+ '.fx-body{margin:8px 0 4px 6px;border-left:3px solid var(--bd);padding-left:12px}.fx-k{color:var(--mu);font-size:.8125rem;text-transform:uppercase;letter-spacing:.4px;margin:10px 0 2px}' +
  '.fx-calc{background:#0f1730;border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:6px}.fx-calc table{border-collapse:collapse;width:100%}.fx-calc td{padding:3px 4px;vertical-align:middle}' +
  '.fx-calc input[type=text]{width:9.5em}.fx-calc input.fx-inc{border-color:var(--ok);color:var(--ok);font-weight:600}.fx-calc select{max-width:11em}.fx-calc select.fx-opz{max-width:22em}' +
- '.fx-res{margin-top:8px}.fx-res div{padding:2px 0}.fx-res .fx-main{font-size:17px;color:var(--ok);font-weight:600}.fx-err{color:var(--rv);font-size:14px}' +
+ '.fx-res{margin-top:8px}.fx-res div{padding:2px 0}.fx-res .fx-main{font-size:1.0625rem;color:var(--ok);font-weight:600}.fx-err{color:var(--rv);font-size:.875rem}' +
  '.fx-hid{filter:blur(7px);user-select:none;cursor:pointer}.fx-cost td{padding:4px 8px;border-top:1px solid var(--bd);vertical-align:top}' +
- '.fx-cerca{flex:1;min-width:220px}details.fx{scroll-margin-top:150px}.fx-calc input.fx-txt{width:min(22em,100%)}.fx-res .fx-s{white-space:pre-wrap}.fx-res .fx-m{display:inline-block;vertical-align:top;white-space:pre;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.35}' +
+ '.fx-cerca{flex:1;min-width:220px}.fx-calc input.fx-txt{width:min(22em,100%)}.fx-res .fx-s{white-space:pre-wrap}.fx-res .fx-m{display:inline-block;vertical-align:top;white-space:pre;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9375rem;line-height:1.35}' +
  '.fx-fig svg{display:block;width:100%;max-width:340px;height:auto;margin:8px 0;background:var(--bg);border:1px solid var(--bd);border-radius:10px}.fx-in{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Georgia,serif;font-size:1.06em}.fx-der{line-height:1.75}' +
- '.fx-mat{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.fx-mat button{cursor:pointer;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;padding:8px 14px;font-size:16px}.fx-mat button.on{border-color:var(--ac);background:#1a2a55;font-weight:600}' +
+ '.fx-mat{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.fx-mat button{cursor:pointer;min-height:44px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;padding:8px 14px;font-size:1rem}.fx-mat button.on{border-color:var(--ac);background:#1a2a55;font-weight:600}' +
  'details.fx-cart>summary{cursor:pointer;list-style:none}details.fx-cart>summary::-webkit-details-marker{display:none}details.fx-cart>summary h2{display:inline;margin:0}details.fx-cart>summary .fx-fr2{color:var(--mu);margin-right:6px}details.fx-cart[open]>summary{margin-bottom:8px}' +
  '@media (max-width:700px){.fx-calc{padding:8px 6px}.fx-calc td{padding:3px 2px}.fx-calc td .pg{display:none}.fx-calc input[type=text]{width:6em}.fx-calc input.fx-txt{width:12em}.fx-calc select{max-width:5.5em}.fx-calc select.fx-opz{max-width:min(12.4em,46vw)}.fx-body{padding-left:8px}}';
 
@@ -213,12 +213,12 @@ function voceHTML(F, ctx) {
 }
 function campo(F, s, v) {
  var k = v[0], inc = s.inc === k, opz = v[5];
- var inp = opz ? '<select class="fx-opz" onchange="Formulario.inp(\'' + F.id + '\',\'' + k + '\',this.value)">' + opz.map(function (o) { return '<option value="' + o[0] + '"' + (String(o[0]) === String(s.val[k]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'
-  : '<input type="text" inputmode="' + (v[3] === 'txt' ? 'text' : 'decimal') + '" id="fx-' + F.id + '-' + k + '" class="' + (inc ? 'fx-inc' : v[3] === 'txt' ? 'fx-txt' : '') + '" value="' + esc(s.val[k]) + '"' + (v[6] ? ' placeholder="' + esc(v[6]) + '"' : '') + (inc ? ' readonly' : '') + ' oninput="Formulario.inp(\'' + F.id + '\',\'' + k + '\',this.value)">';
+ var inp = opz ? '<select class="fx-opz" aria-label="' + esc(v[2]) + '" onchange="Formulario.inp(\'' + F.id + '\',\'' + k + '\',this.value)">' + opz.map(function (o) { return '<option value="' + o[0] + '"' + (String(o[0]) === String(s.val[k]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'
+  : '<input type="text" inputmode="' + (v[3] === 'txt' ? 'text' : 'decimal') + '" id="fx-' + F.id + '-' + k + '" class="' + (inc ? 'fx-inc' : v[3] === 'txt' ? 'fx-txt' : '') + '" value="' + esc(s.val[k]) + '"' + (v[6] ? ' placeholder="' + esc(v[6]) + '"' : '') + ' aria-label="' + esc(v[2]) + (inc ? ', risultato' : '') + '"' + (inc ? ' readonly' : '') + ' oninput="Formulario.inp(\'' + F.id + '\',\'' + k + '\',this.value)">';
  var us = unitaDi(v[3], v[4]);
- var sel = us.length > 1 ? '<select onchange="Formulario.un(\'' + F.id + '\',\'' + k + '\',this.value)">' + us.map(function (u) { return '<option' + (u === s.un[k] ? ' selected' : '') + '>' + esc(u) + '</option>'; }).join('') + '</select>' : '<span class="pg">' + esc(us[0]) + '</span>';
- var radio = F.eq ? (F.eq[k] ? '<input type="radio" name="fx-inc-' + F.id + '" title="Calcola questa grandezza"' + (inc ? ' checked' : '') + ' onchange="Formulario.inc(\'' + F.id + '\',\'' + k + '\')">' : '') : '';
- return '<tr><td>' + radio + '</td><td class="fx-f" style="font-size:16px;line-height:1.3">' + v[1] + '</td><td class="pg">' + esc(v[2]) + (opz ? '</td><td colspan="2">' + inp : '</td><td>' + inp + '</td><td>' + sel) + '</td></tr>';
+ var sel = us.length > 1 ? '<select aria-label="Unità: ' + esc(v[2]) + '" onchange="Formulario.un(\'' + F.id + '\',\'' + k + '\',this.value)">' + us.map(function (u) { return '<option' + (u === s.un[k] ? ' selected' : '') + '>' + esc(u) + '</option>'; }).join('') + '</select>' : '<span class="pg">' + esc(us[0]) + '</span>';
+ var radio = F.eq ? (F.eq[k] ? '<input type="radio" name="fx-inc-' + F.id + '" title="Calcola questa grandezza" aria-label="Calcola: ' + esc(v[2]) + '"' + (inc ? ' checked' : '') + ' onchange="Formulario.inc(\'' + F.id + '\',\'' + k + '\')">' : '') : '';
+ return '<tr><td>' + radio + '</td><td class="fx-f" style="font-size:1rem;line-height:1.3">' + v[1] + '</td><td class="pg">' + esc(v[2]) + (opz ? '</td><td colspan="2">' + inp : '</td><td>' + inp + '</td><td>' + sel) + '</td></tr>';
 }
 function calcHTML(F) {
  if (!F.eq && !F.fn && !F.reaz) return '';
@@ -229,12 +229,12 @@ function calcHTML(F) {
   var R = F.reaz, us = unitaDi(R.d, R.b);
   h += '<table><tr><td class="pg">' + (R.modo === 'hess' ? 'fattore k (−1 inverte)' : 'lato') + '</td>' + (R.modo === 'hess' ? '' : '<td class="pg">coefficiente</td>') + '<td class="pg">' + R.g + '</td></tr>';
   s.righe.forEach(function (r, j) {
-   h += '<tr>' + (R.modo === 'hess' ? '' : '<td><select onchange="Formulario.riga(\'' + F.id + '\',' + j + ',0,this.value)"><option value="r"' + (r[0] === 'r' ? ' selected' : '') + '>reagente</option><option value="p"' + (r[0] === 'p' ? ' selected' : '') + '>prodotto</option></select></td>') +
-    '<td><input type="text" inputmode="decimal" value="' + esc(r[1]) + '" placeholder="' + (R.modo === 'hess' ? 'k' : 'ν') + '" style="width:5em" oninput="Formulario.riga(\'' + F.id + '\',' + j + ',1,this.value)"></td>' +
-    '<td><input type="text" inputmode="decimal" value="' + esc(r[2]) + '" oninput="Formulario.riga(\'' + F.id + '\',' + j + ',2,this.value)"></td></tr>';
+   h += '<tr>' + (R.modo === 'hess' ? '' : '<td><select aria-label="Lato della riga ' + (j + 1) + '" onchange="Formulario.riga(\'' + F.id + '\',' + j + ',0,this.value)"><option value="r"' + (r[0] === 'r' ? ' selected' : '') + '>reagente</option><option value="p"' + (r[0] === 'p' ? ' selected' : '') + '>prodotto</option></select></td>') +
+    '<td><input type="text" inputmode="decimal" value="' + esc(r[1]) + '" placeholder="' + (R.modo === 'hess' ? 'k' : 'ν') + '" aria-label="' + (R.modo === 'hess' ? 'Fattore k' : 'Coefficiente') + ', riga ' + (j + 1) + '" style="width:5em" oninput="Formulario.riga(\'' + F.id + '\',' + j + ',1,this.value)"></td>' +
+    '<td><input type="text" inputmode="decimal" value="' + esc(r[2]) + '" aria-label="Valore, riga ' + (j + 1) + '" oninput="Formulario.riga(\'' + F.id + '\',' + j + ',2,this.value)"></td></tr>';
   });
-  h += '</table>' + (us.length > 1 ? '<div style="margin-top:6px">Unità dei valori: <select onchange="Formulario.un(\'' + F.id + '\',\'_r\',this.value)">' + us.map(function (u) { return '<option' + (u === s.un._r ? ' selected' : '') + '>' + esc(u) + '</option>'; }).join('') + '</select></div>' : '');
-  if (R.confronto) h += '<div style="margin-top:6px">K nota (facoltativa, per il confronto con Q): <input type="text" value="' + esc(s.kconf) + '" oninput="Formulario.kconf(\'' + F.id + '\',this.value)"></div>';
+  h += '</table>' + (us.length > 1 ? '<div style="margin-top:6px"><label>Unità dei valori: <select onchange="Formulario.un(\'' + F.id + '\',\'_r\',this.value)">' + us.map(function (u) { return '<option' + (u === s.un._r ? ' selected' : '') + '>' + esc(u) + '</option>'; }).join('') + '</select></label></div>' : '');
+  if (R.confronto) h += '<div style="margin-top:6px"><label>K nota (facoltativa, per il confronto con Q): <input type="text" value="' + esc(s.kconf) + '" oninput="Formulario.kconf(\'' + F.id + '\',this.value)"></label></div>';
   h += '<div class="pg">Righe vuote o con coefficiente 0 sono ignorate.</div>';
  } else h += '<table>' + vars(F).map(function (v) { return campo(F, s, v); }).join('') + '</table>';
  return h + '<div class="fx-res" id="fx-res-' + F.id + '">' + res + '</div></div>';
@@ -314,7 +314,7 @@ function listaHTML(ctx) {
   var L = V.filter(function (F) { return F.b === +b; });
   if (!L.length) return;
   var ap = cartAperta(b, L);
-  h += '<details class="card fx-cart" data-cart="' + b + '"' + (ap ? ' open' : '') + '><summary><span class="fx-fr2">' + (ap ? '📂' : '📁') + '</span><h2>Blocco ' + b + ' · ' + esc(D.blocchi[b]) + '</h2> <span class="pg">(' + L.length + (L.length === 1 ? ' formula' : ' formule') + ')</span></summary>' +
+  h += '<details class="card fx-cart" data-cart="' + b + '"' + (ap ? ' open' : '') + '><summary><span class="fx-fr2" aria-hidden="true">' + (ap ? '📂' : '📁') + '</span><h2>Blocco ' + b + ' · ' + esc(D.blocchi[b]) + '</h2> <span class="pg">(' + L.length + (L.length === 1 ? ' formula' : ' formule') + ')</span></summary>' +
    (ap ? L.map(function (F) { return voceF(F, ctx); }).join('') : '') + '</details>';
  });
  return h;
@@ -345,19 +345,22 @@ function html(route, ctx) {
  CTX = ctx;
  var apri = leggiRotta(route), D = FD();
  if (!D) return '<div class="card">Formulario non disponibile.</div>';
- if (apri) { var F = byId(apri); if (F) { ST.open[ckey(F)] = true; ST.b = 0; ST.q = ''; ST.cart[ST.mat + '/' + F.b] = true; } }
+ var cart = /^b(\d+)$/.exec(apri || '');
+ if (cart && D.blocchi[cart[1]]) { ST.b = 0; ST.q = ''; ST.cart = {}; ST.cart[ST.mat + '/' + cart[1]] = true; Object.keys(ST.open).forEach(function (k) { delete ST.open[k]; }); }
+ else if (apri) { var F = byId(apri); if (F) { ST.open[ckey(F)] = true; ST.b = 0; ST.q = ''; ST.cart[ST.mat + '/' + F.b] = true; } }
  var L = materie();
- var h = '<style>' + CSS + '</style><div class="card"><h2>Formulario</h2>' +
-  (L.length > 1 ? '<div class="fx-mat" role="tablist">' + L.map(function (m) { var on = m === ST.mat; return '<button role="tab" aria-selected="' + on + '" class="' + (on ? 'on' : '') + '" onclick="Formulario.materia(\'' + m + '\')">' + (on ? '📂 ' : '📁 ') + esc(nomeMat(m)) + ' <span class="pg">(' + g.FORMULARI[m].formule.length + ')</span></button>'; }).join('') + '</div>' : '') +
+ var h = '<style>' + CSS + '</style><div class="testa"><h1 class="tit">Formule</h1></div><div class="card">' +
+  (L.length > 1 ? '<div class="fx-mat" role="group" aria-label="Materia">' + L.map(function (m) { var on = m === ST.mat; return '<button aria-pressed="' + on + '" class="' + (on ? 'on' : '') + '" onclick="Formulario.materia(\'' + m + '\')"><span aria-hidden="true">' + (on ? '📂' : '📁') + '</span> ' + esc(nomeMat(m)) + ' <span class="pg">(' + g.FORMULARI[m].formule.length + ')</span></button>'; }).join('') + '</div>' : '') +
   '<h2 style="margin-top:12px">' + esc(D.titolo) + '</h2><div class="mu">' + introHTML(D) + ' Apri una cartella per vedere le formule del blocco.</div>' +
-  '<div class="row first" style="margin-top:8px"><input class="fx-cerca" type="search" placeholder="' + esc(D.cerca || 'Cerca (es. Nernst, pH, ΔG, molalità)') + '" value="' + esc(ST.q) + '" oninput="Formulario.cerca(this.value)">' +
+  '<div class="row first" style="margin-top:8px"><input class="fx-cerca" type="search" aria-label="Cerca tra le formule" placeholder="' + esc(D.cerca || 'Cerca (es. Nernst, pH, ΔG, molalità)') + '" value="' + esc(ST.q) + '" oninput="Formulario.cerca(this.value)">' +
   '<label class="pg"><input type="checkbox"' + (ST.nascondi ? ' checked' : '') + ' onchange="Formulario.nascondi(this.checked)"> Ripasso: copri le formule</label></div></div>';
- if (D.costanti && D.costanti.length) h += '<div class="card"><details data-k="fx-costanti"><summary><h2 style="display:inline">' + esc(D.costantiTitolo || 'Costanti e conversioni') + '</h2></summary><table class="fx-cost">' + D.costanti.map(function (c) { return '<tr><td class="fx-f" style="font-size:16px;line-height:1.3">' + c[0] + '</td><td><b>' + c[1] + '</b><div class="pg">' + c[2] + ' (appunti ' + c[3] + ')</div></td></tr>'; }).join('') + '</table></details></div>';
+ if (D.costanti && D.costanti.length) h += '<div class="card"><details data-k="fx-costanti"><summary><h2 style="display:inline">' + esc(D.costantiTitolo || 'Costanti e conversioni') + '</h2></summary><table class="fx-cost">' + D.costanti.map(function (c) { return '<tr><td class="fx-f" style="font-size:1rem;line-height:1.3">' + c[0] + '</td><td><b>' + c[1] + '</b><div class="pg">' + c[2] + ' (appunti ' + c[3] + ')</div></td></tr>'; }).join('') + '</table></details></div>';
  return h + '<div id="fx-lista">' + listaHTML(ctx) + '</div>';
 }
 function dopo(main, route) {
  var id = route && (route[2] || (route[1] && !(g.FORMULARI || {})[route[1]] ? route[1] : null));
- if (id) { var el = document.getElementById('f-' + id); if (el) setTimeout(function () { el.scrollIntoView({ block: 'start' }); }, 0); }
+ var el = id && (document.getElementById('f-' + id) || (/^b\d+$/.test(id) && main.querySelector('[data-cart="' + id.slice(1) + '"]')));
+ if (el) { el.scrollIntoView({ block: 'start' }); return el.querySelector('summary'); }
 }
 function ridisegnaLista() { var el = document.getElementById('fx-lista'); if (el && CTX) el.innerHTML = listaHTML(CTX); }
 function aggiorna(id) { var F = byId(id), el = document.getElementById('fx-res-' + id); if (F && el) el.innerHTML = risultatoHTML(F); }
