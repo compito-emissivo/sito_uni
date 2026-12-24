@@ -174,6 +174,34 @@ function fitti(c, n) { var m = principale(c), o = []; n = n || 300; for (var i =
 /* la linea retta l della vista v appartiene alla curva d'intersezione? (cinque punti della linea tutti vicini a punti della curva) */
 function diCurva(c, v, l, F) { F = F || fitti(c, 600).map(function (P) { return pr(v, P); }); return [0.1, 0.3, 0.5, 0.7, 0.9].every(function (t) { var p = [l.a[0] + t * (l.b[0] - l.a[0]), l.a[1] + t * (l.b[1] - l.a[1])]; return F.some(function (q) { return Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.25; }); }); }
 
-g.DisCasi = { CASI: CASI, trova: trova, vista: vista, pr: pr, principale: principale, fitti: fitti, diCurva: diCurva, incrocia: incrocia, w: w };
+/* ================= casi con misure sempre nuove (per il Tavolo da disegno) ================= */
+/* cilindro verticale (raggio R, alto H) e cilindro orizzontale lungo X (raggio r, lungo L, asse a quota z, spostato di e verso chi guarda) */
+function cilCil(o) {
+ var cx = o.L / 2, cy = Math.max(o.R, o.e + o.r), ye = cy - o.e, dim = [o.L, cy + Math.max(o.R, o.r - o.e), o.H];
+ return { id: ['cc', o.R, o.r, o.L, o.H, o.z, o.e].join('-'), nome: o.e ? 'Due cilindri, assi sghembi' : 'Due cilindri, assi incidenti', dim: dim, chiave: 'A', fonte: 'misure a caso',
+  dati: 'Cilindro verticale ⌀' + 2 * o.R + ' alto ' + o.H + ' mm; cilindro orizzontale ⌀' + 2 * o.r + ' lungo ' + o.L + ' mm, asse a ' + o.z + ' mm dalla base' + (o.e ? ' e spostato di ' + o.e + ' mm verso chi guarda rispetto all\'asse verticale.' : ', incidente con quello verticale.'),
+  solido: S.unione(S.cilindro([cx, cy, 0], Z, o.R, o.H), S.cilindro([0, ye, o.z], X, o.r, o.L)),
+  metodi: { piani: pianiZ(dim, [o.z - o.r, o.z + o.r, 1], function (k) { return [{ c: [cx, cy], r: o.R }, striscia('y', ye - w(o.r, k - o.z), ye + w(o.r, k - o.z), 0, o.L)]; }) } };
+}
+/* prisma verticale a base quadrata girata di 45° (mezza diagonale a, alto H) e cilindro lungo Y (raggio r, lungo L, asse a quota z) */
+function prismaCil(o) {
+ var cx = o.a, cy = o.L / 2, q = [[0, cy], [cx, cy - o.a], [2 * o.a, cy], [cx, cy + o.a]], dim = [2 * o.a, o.L, o.H];
+ return { id: ['pc', o.a, o.r, o.L, o.H, o.z].join('-'), nome: 'Prisma e cilindro', dim: dim, chiave: 'C', fonte: 'misure a caso', dati: 'Prisma verticale a base quadrata (diagonale ' + 2 * o.a + ' mm, uno spigolo verso chi guarda) alto ' + o.H + ' mm; cilindro orizzontale ⌀' + 2 * o.r + ' lungo ' + o.L + ' mm, asse a ' + o.z + ' mm dalla base.',
+  solido: S.unione(S.prisma(q, 'z', 0, o.H), S.cilindro([cx, 0, o.z], Y, o.r, o.L)),
+  metodi: { piani: pianiZ(dim, [o.z - o.r, o.z + o.r, 1], function (k) { return [poligono(q), striscia('x', cx - w(o.r, k - o.z), cx + w(o.r, k - o.z), 0, o.L)]; }, 'C') } };
+}
+/* livello 1: prisma o cilindri incidenti; 2: cono o cilindri sghembi; 3: cilindri che si mordono solo in parte, cono con cilindro grande. cas() dà numeri fra 0 e 1 */
+function genera(liv, cas) {
+ cas = cas || Math.random; function r(a, b, p) { p = p || 1; return p * (a + Math.floor(cas() * (b - a + 1))); }
+ var R, q, z, H, L, a; if (liv === 1 && cas() < 0.4) { a = r(5, 7, 5); q = r(2, Math.floor(a * 0.7 / 5), 5); H = r(12, 16, 5); return prismaCil({ a: a, r: q, L: 2 * a + r(3, 6, 10), H: H, z: r(Math.ceil((q + 10) / 5), Math.floor((H - q - 10) / 5), 5) }); }
+ if (liv === 2 && cas() < 0.55) { // cono e cilindro: il cilindro esce dai fianchi del cono, sotto la punta
+  do { R = r(6, 9, 5); H = r(12, 18, 5); q = r(2, 4, 5); z = r(4, 9, 5); } while (z - q < 5 || R * (1 - (z + q) / H) < 4 || q > R * (1 - z / H) * 0.95); L = 2 * R + r(2, 4, 10);
+  return Object.assign({ id: ['co', R, H, q, L, z].join('-'), nome: 'Cono e cilindro' }, conoCil({ L: L, rb: R, h: H, r: q, z: z, Rmax: Math.hypot(q, R), info: { fonte: 'misure a caso', dati: 'Cono con base ⌀' + 2 * R + ', alto ' + H + ' mm; cilindro orizzontale ⌀' + 2 * q + ' lungo ' + L + ' mm, asse a ' + z + ' mm dalla base e incidente con quello del cono.' } }));
+ }
+ R = r(4, 6, 5); q = liv === 3 ? r(3, Math.floor(R / 5), 5) : r(2, Math.floor((R - 5) / 5), 5); H = 2 * q + r(5, 8, 5); L = 2 * R + r(3, 5, 10); z = q + 5 * Math.round((H - 2 * q) / 10);
+ return cilCil({ R: R, r: q, L: L, H: H, z: z, e: liv === 1 ? 0 : liv === 2 ? 5 * Math.max(1, Math.floor((R - q) / 5) - (cas() < 0.5 ? 1 : 0)) : R - q + 5 }); // livello 3: e > R − r, resta una curva sola
+}
+
+g.DisCasi = { CASI: CASI, genera: genera, cilCil: cilCil, prismaCil: prismaCil, trova: trova, vista: vista, pr: pr, principale: principale, fitti: fitti, diCurva: diCurva, incrocia: incrocia, w: w };
 if (typeof module !== 'undefined') module.exports = g.DisCasi;
 })(typeof window !== 'undefined' ? window : globalThis);

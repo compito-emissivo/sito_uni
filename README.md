@@ -47,6 +47,7 @@ La correttezza viene prima di tutto: ogni risposta è calcolata dal codice o ver
 - Indirizzi: `#oggi`, `#materie`, `#laboratori[/<materia>]`, `#m/<materia>`, `#m/<materia>/<blocco>/disp[/<unità>[/<voce>]]` (Argomenti, con la voce già aperta), `/tipo` (Esercizi), `/vis` (Laboratori del blocco), `/vis/<strumento>[/<dati>]` (un laboratorio), `#formule/<materia>[/<id formula> | /b<N>]`, `#cerca/<testo>`, `#rapido`, `#punti`, `#errori`, `#timer`, `#dati`, `#altro`. Gli indirizzi non si cambiano: sono nei segnalibri e nei testi dei blocchi.
 - "Indietro" ritrova la pagina com'era: punto dello scorrimento e riquadri aperti.
 - Ricerca: `js/core/cerca.js` (test `tests/cerca_test.js` e `tests/cerca_tutto_test.js`): codici (Q2.15, P1.1 c, D2.3) o parole, singolare e plurale insieme, correzione degli errori di battitura.
+- Stampa: ogni pagina esce su carta bianca, senza menu (`@media print` in `css/app.css`); in Formule, "Stampa queste formule" e "Stampa tutte" preparano un foglio su due colonne (test `tests/stampa_test.js`).
 - Pagina Oggi: le materie in breve; "Mostra i piani completi" (o il pannello Aa) rimette i piani blocco per blocco sempre aperti.
 
 ## Accessibilità

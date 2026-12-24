@@ -15,7 +15,7 @@
 'use strict';
 var S = g.DisSolidi, F = g.DisFoglio, M = g.DisMaglia, V = S._vec, PI = Math.PI, D = g.document;
 var GIRI = { A: [0, 0], B: [0, PI / 2], C: [PI / 2, 0], D: [-PI / 2, 0], E: [0, -PI / 2], F: [PI, 0] }, NOMI = { A: 'di fronte', B: 'dall\'alto', C: 'da sinistra', D: 'da destra', E: 'dal basso', F: 'da dietro' };
-var CSS = '.d3{position:relative;min-width:0}.d3 canvas{touch-action:none;outline-offset:-3px;border-radius:10px}.d3-b{position:absolute;right:6px;bottom:6px;display:flex;gap:4px;align-items:center}.d3-b.vi{right:auto;left:6px}' +
+var CSS = 'svg .dis-nm{font-size:calc(var(--px,.27)*13px)}.d3{position:relative;min-width:0}.d3 canvas{touch-action:none;outline-offset:-3px;border-radius:10px}.d3-b{position:absolute;right:6px;bottom:6px;display:flex;gap:4px;align-items:center}.d3-b.vi{right:auto;left:6px}' +
  '.d3-b button{min-width:34px;min-height:34px;padding:0 6px;margin:0;border:1px solid var(--bd2,#3a4775);border-radius:9px;background:rgba(18,26,51,.86);color:var(--tx,#e8ecf8);font:600 15px/1 system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}' +
  '.d3-b button:hover{background:#2b3970}.d3-b button[aria-pressed=true]{background:#3355dd;border-color:#8fb0ff;color:#fff}.d3-b button:disabled{opacity:.45;cursor:default}.d3-b svg{width:18px;height:18px;display:block}' +
  '@media(pointer:coarse){.d3-b button{min-width:44px;min-height:44px}}@media(max-width:700px){.d3 canvas{max-height:46vh}}@media print{.d3-b{display:none}}'; // sul telefono resta sempre un po' di pagina attorno, per scorrere
@@ -163,6 +163,6 @@ function foto(sol, o) {
  M.dipingi(Q, p.corpi, occhio(o.az, o.el, k, p.c)); M.colora(Q, d); for (i = 0; i < d.length; i += 4) { if (!d[i + 3]) d[i] = d[i + 1] = d[i + 2] = 255; else for (var j = 0; j < 3; j++) d[i + j] = 255 - (255 - d[i + j]) * 0.5; d[i + 3] = 255; } x.putImageData(im, 0, 0);
  sopra(x, Q, p, W, H, function (X) { var e = V.sub(X, p.c); return [W / 2 + k * V.dot(e, v.r), H / 2 - k * V.dot(e, v.u)]; }, { carta: true, nascosti: o.nascosti, esatto: true }); return cv.toDataURL('image/png');
 }
-g.DisPezzo3D = { gira: gira, foto: foto, parole: parole, GIRI: GIRI, NOMI: NOMI, _entra: entra, _prepara: prepara, _occhio: occhio };
+g.DisPezzo3D = { gira: gira, foto: foto, parole: parole, GIRI: GIRI, NOMI: NOMI, ICO: ICO, stile: stile, _entra: entra, _prepara: prepara, _occhio: occhio };
 if (typeof module !== 'undefined') module.exports = g.DisPezzo3D;
 })(typeof window !== 'undefined' ? window : globalThis);
