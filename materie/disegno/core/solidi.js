@@ -300,6 +300,10 @@ function vista(pezzi, v, opz) {
  var tr = opz.sezione ? tagli(corpi, V, opz) : { tratteggi: [], zone: [], bordi: [] };
  tr.bordi.forEach(function (b) { L.push(b); });
  var R = { linee: fondiLinee(L), archi: fondiArchi(C), curve: fondiCurve(K), tratteggi: tr.tratteggi, zone: tr.zone, vista: V };
+ // curva simmetrica guardata di taglio: va e torna sulla stessa linea, se ne tiene metà
+ R.curve.forEach(function (c) { var n = c.p.length; if (n > 4 && c.p.every(function (q, i) { var z = c.p[n - 1 - i]; return Math.hypot(q[0] - z[0], q[1] - z[1]) < 0.02; })) c.p = c.p.slice(0, (n >> 1) + 1); });
+ // una curva dello spazio può proiettarsi esattamente sopra un cerchio o una riga già disegnati: è la stessa linea, non se ne aggiunge un'altra
+ R.curve = R.curve.filter(function (c) { return !c.p.every(function (p) { return R.archi.some(function (a) { return (a.tipo === 'v' || a.tipo === c.tipo) && sullArco(p, a); }) || R.linee.some(function (l) { return (l.tipo === 'v' || l.tipo === c.tipo) && distSeg(p, l.a, l.b) < 0.01; }); }); });
  R.assi = opz.senzaAssi ? [] : assi(pezzi, V); R.box = ingombro(R); return R;
 }
 
@@ -328,6 +332,7 @@ function fondiArchi(C) {
   I.forEach(function (x) { out.push({ c: [pul(q.c[0]), pul(q.c[1])], r: pul(q.r), a0: x[0], a1: x[1], intero: x[1] - x[0] > T - 1e-3, tipo: z[1] }); }); }); });
  return out;
 }
+function sullArco(p, a) { if (Math.abs(Math.hypot(p[0] - a.c[0], p[1] - a.c[1]) - a.r) > 0.01) return false; var t = Math.atan2(p[1] - a.c[1], p[0] - a.c[0]), e = 0.01 / a.r; while (t < a.a0 - e) t += 2 * PI; while (t > a.a0 + 2 * PI - e) t -= 2 * PI; return t <= a.a1 + e; }
 function distSeg(p, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], m = dx * dx + dy * dy, t = m ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / m)) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); }
 function fondiCurve(K) {
  var out = [];
