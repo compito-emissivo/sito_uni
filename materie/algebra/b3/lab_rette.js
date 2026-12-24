@@ -124,7 +124,7 @@ function quadrati(v) { return v.map(function (x) { return pr(x) + '²'; }).join(
 function normaRiga(n, v) { return '‖' + n + '‖ = √(' + quadrati(v) + ') = ' + rad(C.norm2(v)); }
 /* n·(P + tv) = d scritto per esteso: 8(2 + λ) − (3 − 2λ) + 3(5 − 7λ) = 4 */
 function sostituita(p, r, t) {
- var s = ''; p.n.forEach(function (c, i) { if (C.isZ(c)) return; var a = C.abs(c), neg = C.sgn(c) < 0, d = B.lin(r.P[i], r.v[i], t), solo = !/ /.test(d); s += (neg ? (s ? ' − ' : '−') : s ? ' + ' : '') + (C.eq(a, C.ONE) ? (solo && !/^−/.test(d) ? d : '(' + d + ')') : fq(a) + '(' + d + ')'); }); return s + ' = ' + fq(p.d);
+ var s = ''; p.n.forEach(function (c, i) { if (C.isZ(c)) return; var a = C.abs(c), neg = C.sgn(c) < 0, d = B.lin(r.P[i], r.v[i], t), solo = !/ /.test(d); s += (neg ? (s ? ' − ' : '−') : s ? ' + ' : '') + (C.eq(a, C.ONE) ? (solo && !/^−/.test(d) ? d : '(' + d + ')') : fq(a) + '(' + d + ')'); }); return s + ' = ' + fq(p.d) + (s.indexOf(t) < 0 ? ' (' + t + ' non compare)' : '');
 }
 function passoCoseno(R, che, nomi, a, b, seno) {
  var d = C.dot(a, b), c2 = C.cos2(a, b), f = seno ? 'sin θ' : 'cos θ', A = seno ? C.angoloRettaPiano(a, b) : C.angoloRette(a, b), no = seno ? C.angoloNotevole(C.sub(1, c2), 1) : C.angoloNotevole(c2, 1);
@@ -139,7 +139,7 @@ function ricetta(calc, d) {
   var pro = C.proporzionali(r.v, s.v);
   R.push({ t: 'I direttori sono proporzionali?', r: 'v<sub>r</sub> = ' + fvh(r.v) + ', v<sub>s</sub> = ' + fvh(s.v) + ': ' + (pro ? '<b>sì</b>, quindi parallele o coincidenti' : '<b>no</b>, quindi incidenti o sghembe'), vedi: { dir: 1 } });
   if (pro) { w = C.vsub(s.P, r.P); R.push({ t: 'Un punto di s sta su r?', r: 'Q − P = ' + fvh(s.P) + ' − ' + fvh(r.P) + ' = ' + fvh(w) + ': ' + (C.proporzionali(w, r.v) ? 'è un multiplo del direttore, quindi le rette sono <b>coincidenti</b>' : 'non è un multiplo del direttore, quindi le rette sono <b>parallele</b>') }); if (k.tipo === 'parallele') R.push({ t: 'In più: distanza da un punto di s a r', r: 'd = <b>' + rad(k.dist2) + '</b> (si proietta Q su r)', chiedi: { forma: 'radicale', att: { sq: k.dist2 }, etichetta: 'd' }, vedi: { seg: 1, dist: 1 }, vera: true }); return R; }
-  R.push({ t: 'Uguaglia le coordinate, con due parametri diversi', r: NOMI.map(function (e, i) { return B.lin(r.P[i], r.v[i], 'λ') + ' = ' + B.lin(s.P[i], s.v[i], 'μ'); }).join('<br>') });
+  R.push({ t: 'Uguaglia le coordinate, con due parametri diversi', r: NOMI.map(function (e, i) { var senza = C.isZ(r.v[i]) && C.isZ(s.v[i]); return B.lin(r.P[i], r.v[i], 'λ') + ' = ' + B.lin(s.P[i], s.v[i], 'μ') + (senza ? C.eq(r.P[i], s.P[i]) ? ' (sempre vera)' : ' (mai vera)' : ''); }).join('<br>') });
   for (i = 0; i < 2; i++) for (j = i + 1; j < 3; j++) if (!n && !C.isZ(C.sub(C.mul(r.v[i], s.v[j]), C.mul(r.v[j], s.v[i])))) n = [i, j, 3 - i - j];
   x = C.risolvi([[r.v[n[0]], C.neg(s.v[n[0]])], [r.v[n[1]], C.neg(s.v[n[1]])]], [C.sub(s.P[n[0]], r.P[n[0]]), C.sub(s.P[n[1]], r.P[n[1]])]).x0; h = n[2];
   R.push({ t: 'Risolvi le equazioni di ' + NOMI[n[0]] + ' e di ' + NOMI[n[1]], r: 'λ = <b>' + fraz(x[0]) + '</b>, μ = <b>' + fraz(x[1]) + '</b>', chiedi: { forma: 'numero', att: x[0], etichetta: 'λ' } });
@@ -154,7 +154,7 @@ function ricetta(calc, d) {
   var nP = C.dot(p.n, r.P), nv = C.dot(p.n, r.v);
   R.push({ t: 'Scrivi la retta in forma parametrica', r: param(r, 'λ').join(', '), vedi: { dir: 1 } });
   R.push({ t: 'Sostituisci x, y, z nell’equazione del piano', r: sostituita(p, r, 'λ') });
-  R.push({ t: 'Raccogli: il coefficiente di λ è ⟨n, v⟩', r: B.lin(nP, nv, 'λ') + ' = ' + fq(p.d) + (C.isZ(nv) ? ': <b>λ sparisce</b>, la retta è parallela al piano o contenuta' : ''), chiedi: { forma: 'numero', att: nv, etichetta: 'coefficiente di λ' }, vedi: { nor: 1 } });
+  R.push({ t: 'Raccogli: il coefficiente di λ è ⟨n, v⟩', r: (C.isZ(nv) ? fq(nP) + ' + 0λ' : B.lin(nP, nv, 'λ')) + ' = ' + fq(p.d) + (C.isZ(nv) ? ': <b>λ sparisce</b>, la retta è parallela al piano o contenuta' : ''), chiedi: { forma: 'numero', att: nv, etichetta: 'coefficiente di λ' }, vedi: { nor: 1 } });
   if (C.isZ(nv)) { R.push({ t: 'Che cosa resta?', r: fq(nP) + ' = ' + fq(p.d) + (C.eq(nP, p.d) ? ' è sempre vera: la retta è <b>contenuta</b> nel piano' : ' è falsa: la retta è <b>parallela</b> al piano e non lo tocca').replace('= ', '= ') }); if (k.tipo === 'parallela') R.push({ t: 'In più: distanza', r: 'd = ' + B.sopra('|' + fq(nP) + ' − ' + pr(p.d) + '|', rq(C.norm2(p.n))) + ' = <b>' + rad(k.dist2) + '</b>', chiedi: { forma: 'radicale', att: { sq: k.dist2 }, etichetta: 'd' }, vedi: { seg: 1, dist: 1 }, vera: true }); return R; }
   R.push({ t: 'Ricava λ', r: 'λ = ' + B.sopra(fq(p.d) + ' − ' + pr(nP), fq(nv)) + ' = <b>' + fraz(k.lam) + '</b>', chiedi: { forma: 'numero', att: k.lam, etichetta: 'λ' } });
   R.push({ t: 'Rimetti λ nelle parametriche', r: 'X = ' + fvh(r.P) + ' + ' + (C.sgn(k.lam) < 0 ? '(' + fraz(k.lam) + ')' : fraz(k.lam)) + fvh(r.v) + ' = <b>' + fvh(k.X) + '</b>', chiedi: { forma: 'vettore', att: k.X, etichetta: 'X' }, vedi: { X: 1 } });
@@ -166,7 +166,8 @@ function ricetta(calc, d) {
   n = C.cross(p.n, q.n); x = C.primitivo(n); R.push({ t: 'Direttore della retta: è ortogonale a tutte e due le normali', r: 'n₁ × n₂ = ' + fvh(n) + (C.veq(n, x) ? '' : ', cioè la direzione <b>' + fvh(x) + '</b>'), chiedi: { forma: 'direzione', att: n, etichetta: 'direttore' } });
   for (i = 2; i >= 0; i--) if (!C.isZ(n[i])) break; j = [0, 1, 2].filter(function (e) { return e !== i; }); w = C.risolvi([[p.n[j[0]], p.n[j[1]]], [q.n[j[0]], q.n[j[1]]]], [p.d, q.d]).x0; h = [C.ZERO, C.ZERO, C.ZERO]; h[j[0]] = w[0]; h[j[1]] = w[1];
   R.push({ t: 'Un punto: metti ' + NOMI[i] + ' = 0 e risolvi le due equazioni', r: NOMI[j[0]] + ' = ' + fraz(w[0]) + ', ' + NOMI[j[1]] + ' = ' + fraz(w[1]) + ', cioè il punto <b>' + fvh(h) + '</b>', chiedi: { forma: 'vettore', att: h, etichetta: 'punto' } });
-  R.push({ t: 'Retta comune', r: 'r: ' + vettoriale({ P: h, v: x }, 'λ'), vedi: { X: 1 }, vera: false });
+  R.push({ t: 'Controllo: il punto sta in tutti e due i piani', r: B.esteso(p.n, h) + ' = ' + fraz(p.d) + ' ✓<br>' + B.esteso(q.n, h) + ' = ' + fraz(q.d) + ' ✓' });
+  R.push({ t: 'Retta comune', r: 'r: ' + vettoriale({ P: h, v: x }, 'λ') + '<br>cioè ' + param({ P: h, v: x }, 'λ').join(', '), vedi: { X: 1 } });
  }
  if (calc === 'projr') {
   if (d.cart) R.push({ t: 'Un punto e il direttore della retta', r: d.cart, chiedi: { forma: 'direzione', att: r.v, etichetta: 'v' }, vedi: { dir: 1 } }); else R[0] = null;
@@ -232,11 +233,13 @@ var ESERCIZI = [
  { id: 'S4.3', gr: 'Scheda sett. 4', nome: 'es. 3 · retta per (2, 3, 5), (3, 1, −2) e piano 8x − y + 3z = 4', calc: 'rp', r: R0('2p', ['2', '3', '5'], ['3', '1', '-2']), p: P0('eq', '8x - y + 3z = 4'), testo: 'La retta per (2, 3, 5) e (3, 1, −2) è contenuta nel piano 8x − y + 3z − 4 = 0? Se no, lo interseca? In che punto?' },
  { id: 'S4.4a', gr: 'Scheda sett. 4', nome: 'es. 4a–b · proiezione di (1, 2, 3) su 2x + 3y + 4z = 0', calc: 'projp', p: P0('eq', '2x + 3y + 4z = 0'), P: ['1', '2', '3'], testo: 'Proiezione ortogonale di P = (1, 2, 3) sul piano 2x + 3y + 4z = 0 e distanza.' },
  { id: 'C2', gr: 'Esercizi di controllo (p. 37)', nome: 'es. 2 · angolo tra direttore (1, 1, 1) e x + y + z = 2', calc: 'angrp', r: R0('pd', ['0', '0', '0'], ['1', '1', '1']), p: P0('eq', 'x + y + z = 2'), testo: 'Angolo tra la retta di direttore (1, 1, 1) e il piano x + y + z = 2.' },
+ { id: 'C5', gr: 'Esercizi di controllo (p. 37)', nome: 'es. 5 · sistema x + y + z = 3, x − y + z = 1', calc: 'pp', p: P0('eq', 'x + y + z = 3'), q: P0('eq', 'x - y + z = 1'), testo: 'Sistema x + y + z = 3, 2x + 2y + 2z = 6, x − y + z = 1: la seconda equazione è il doppio della prima, quindi restano due piani. Qual è la retta comune?' },
  { id: '18/02/2026 v1', gr: 'Compitino 18/02/2026, domanda 3', nome: 'versione 1 · P = (2, 0, 1)', calc: 'projr', r: R0('cart', 'x - y = 0', 'x - 2z = 0'), P: ['2', '0', '1'], cart: xy2z, testo: 'Proiezione ortogonale R del punto P = (2, 0, 1) sulla retta x = y = 2z.' },
  { id: '18/02/2026 v2', gr: 'Compitino 18/02/2026, domanda 3', nome: 'versione 2 · P = (2, 0, 2)', calc: 'projr', r: R0('cart', 'x - y = 0', 'x - 2z = 0'), P: ['2', '0', '2'], cart: xy2z, testo: 'Proiezione ortogonale R del punto P = (2, 0, 2) sulla retta x = y = 2z.' },
  { id: '18/02/2026 v3', gr: 'Compitino 18/02/2026, domanda 3', nome: 'versione 3 · P = (2, 0, −1)', calc: 'projr', r: R0('cart', 'x - y = 0', 'x - 2z = 0'), P: ['2', '0', '-1'], cart: xy2z, testo: 'Proiezione ortogonale R del punto P = (2, 0, −1) sulla retta x = y = 2z.' },
  { id: 'Q1', gr: 'Domande brevi', nome: '1 · (t, t, t) e (1, t, 1)', calc: 'rr', r: R0('pd', ['0', '0', '0'], ['1', '1', '1']), s: R0('pd', ['1', '0', '1'], ['0', '1', '0']), testo: 'Posizione delle rette r: (t, t, t) e s: (1, t, 1).' },
  { id: 'Q3', gr: 'Domande brevi', nome: '3 · piano 2x − y + z = 5 e retta (1, 0, 0) + t(1, 3, 1)', calc: 'rp', r: R0('pd', ['1', '0', '0'], ['1', '3', '1']), p: P0('eq', '2x - y + z = 5'), testo: 'Posizione della retta (1, 0, 0) + t(1, 3, 1) rispetto al piano 2x − y + z = 5.' },
+ { id: 'Q4', gr: 'Domande brevi', nome: '4 · distanza di (1, 1, 1) da x + 2y + 2z = 2', calc: 'projp', p: P0('eq', 'x + 2y + 2z = 2'), P: ['1', '1', '1'], testo: 'Distanza del punto P = (1, 1, 1) dal piano x + 2y + 2z = 2.' },
  { id: 'Q9', gr: 'Domande brevi', nome: '9 · (t, 0, 0) e (0, 1, t)', calc: 'rr', r: R0('pd', ['0', '0', '0'], ['1', '0', '0']), s: R0('pd', ['0', '1', '0'], ['0', '0', '1']), testo: 'Posizione delle rette r: (t, 0, 0) e s: (0, 1, t), e distanza.' }
 ];
 function esercizio(id) { return ESERCIZI.filter(function (e) { return e.id === id || 'b3-' + e.id === id; })[0]; }
