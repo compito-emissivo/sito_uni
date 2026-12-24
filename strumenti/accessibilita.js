@@ -65,7 +65,7 @@ const spia = () => {
   return scrivi.apply(this, arguments);
  };
 };
-const scritteSvg = () => { const el = document.querySelector('[id^=atlas]'), o = el && el.getBoundingClientRect(); return !el ? [] : [...el.querySelectorAll('svg text')].filter(e => /[\p{L}\p{N}]/u.test(e.textContent) && getComputedStyle(e).visibility !== 'hidden').map(e => {
+const scritteSvg = () => { const el = document.querySelector('[id^=atlas]'), o = el && el.getBoundingClientRect(); return !el ? [] : [...el.querySelectorAll('svg text')].filter(e => { const r = e.getBoundingClientRect(), k = e.ownerSVGElement.getBoundingClientRect(); return /[\p{L}\p{N}]/u.test(e.textContent) && getComputedStyle(e).visibility !== 'hidden' && r.left > k.left - 1 && r.right < k.right + 1 && r.top > k.top - 1 && r.bottom < k.bottom + 1; }).map(e => {
  const r = e.getBoundingClientRect(), s = getComputedStyle(e), M = e.getScreenCTM(); let op = parseFloat(s.fillOpacity); for (let k = e; k && k !== el; k = k.parentElement) op *= parseFloat(getComputedStyle(k).opacity);
  return { t: e.textContent.trim(), c: s.fill, op, px: parseFloat(s.fontSize) * Math.hypot(M.a, M.b), grosso: +s.fontWeight >= 600, r: [r.left - o.left, r.top - o.top, r.width, r.height].map(Math.round) };
 }).filter(s => s.op > 0.05 && s.r[2] > 1 && s.r[3] > 1); };

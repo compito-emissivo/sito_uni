@@ -9,7 +9,7 @@
 'use strict';
 var req = typeof require !== 'undefined' ? require : null;
 var S = g.DisSolidi || req('../core/solidi.js'), F = g.DisFoglio || req('../core/foglio.js'), U = g.FisUI || req('../../fisica/core/ui.js');
-var h = U.h, M = 65, COL = { 1: '#1c62d1', 2: '#7a3ff2', 3: '#a8570a' }, GIUSTO = '#0f7040', SBAGLIATO = '#c2255c', RICH = '#7fa3c7';
+var h = U.h, M = 65, COL = { 1: '#1a5dc9', 2: '#7a3ff2', 3: '#a8570a' }, GIUSTO = '#0f7040', SBAGLIATO = '#c2255c', RICH = '#7fa3c7';
 
 /* ================= calcolo ================= */
 function pr(P, i) { return i === 1 ? [-P[0], -P[1]] : i === 2 ? [-P[0], P[2]] : [P[1], P[2]]; }
