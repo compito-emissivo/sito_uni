@@ -1,0 +1,213 @@
+/* AlgBanco: comandi e scritte comuni ai laboratori di algebra, sopra la base js/lab/lab.js. Numeri sempre esatti (AlgCore).
+ *  AlgBanco.vettore({nome, colore, val, onch})   campo con una casella per coordinata (frazioni e decimali, frecce ↑ ↓ = ±1, si può incollare "(1, 2, 3)")
+ *  AlgBanco.numero, AlgBanco.piano, AlgBanco.matrice({nome, val, barra, onch})   gli altri campi
+ *  AlgBanco.rispondi({testo, forma, att, spiega, onEsito, altra})   risposta libera corretta nella sostanza; forma: numero, radicale, vettore, direzione, piano, retta, matrice, base
+ *  AlgBanco.passi({elenco: [{t, r, chiedi}], onPasso(k, avanti)})   la ricetta passo per passo: si può provare a scrivere ogni risultato prima di vederlo
+ *  AlgBanco.quiz({tipi, genera(tipo), onEsito(domanda, ok), mostra(domanda), svela()})   "Prevedi": domande a caso, sempre con lo stesso aspetto
+ *  AlgBanco.fq, fv, fraz, mat, comb, lin   numeri, vettori, frazioni in colonna, matrici e combinazioni scritte bene
+ * La parte senza DOM (leggi, verifica, comb, lin) è provata in tests/banco_algebra_test.js. Classi CSS: alg-. */
+(function (g) {
+'use strict';
+var L = g.Lab || {}, C = g.AlgCore || (typeof require !== 'undefined' ? require('./esatto.js') : null), D = g.document;
+var COL = { u: '#ff9a3c', v: '#4ad2ff', w: '#c79bff', ris: '#ffd24a', r: '#4ad2ff', s: '#ff8fa8', p1: '#8b7dff', p2: '#00c49a', p3: '#ff9a6b', P: '#ffd24a', H: '#ff9a3c', bianco: '#eef1fb', verde: '#5fdca0' };
+
+/* ---------------------------------------------------------------- scritte */
+function meno(s) { return String(s).replace(/-/g, '−'); }
+function fq(x) { return meno(C.str(x)); }
+function fv(v) { return '(' + v.map(fq).join(', ') + ')'; }
+/* frazione in colonna (HTML); il lettore di schermo legge "a/b" */
+function fraz(x) { x = C.Q(x); if (x.d === BigInt(1)) return fq(x); var neg = x.n < BigInt(0); return sopra((neg ? -x.n : x.n).toString(), x.d.toString(), neg, fq(x)); }
+function sopra(a, b, neg, letto) { return (neg ? '−' : '') + '<span class="alg-fr" role="img" aria-label="' + (letto || a + ' fratto ' + b).replace(/<[^>]*>/g, '') + '"><span>' + a + '</span><span>' + b + '</span></span>'; }
+/* scritta per il disegno: "d = √22/2", o "d ≈ 3,27" se la forma esatta è troppo lunga (sq = quadrato del numero) */
+function misura(n, sq) { var t = C.strSqrt(sq); return t.length > 12 ? n + ' ≈ ' + meno((Math.round(Math.sqrt(C.toNum(sq)) * 100) / 100).toString().replace('.', ',')) : n + ' = ' + t; }
+/* √ di un razionale non semplificata: √85, √(85/4) */
+function radice(x) { x = C.Q(x); return '√' + (x.d === BigInt(1) ? fq(x) : '(' + fq(x) + ')'); }
+function fvh(v) { return '(' + v.map(fraz).join(', ') + ')'; }
+function nome(t, c) { return '<b class="alg-n" style="color:' + c + '">' + t + '</b>'; }
+/* combinazione lineare: [[k, 'u'], [h, 'v']] → "2u − v"; vuota → "0" */
+function comb(T, zeri) {
+ var s = ''; T.forEach(function (t) { var k = C.Q(t[0]); if (C.isZ(k) && !zeri) return; var a = C.abs(k), n = C.sgn(k) < 0, u = t[1] === '' || t[1] === undefined; s += (n ? (s ? ' − ' : '−') : s ? ' + ' : '') + (C.eq(a, C.ONE) && !u ? '' : a.d === BigInt(1) || u ? fq(a) : '(' + fq(a) + ')') + (u ? '' : t[1]); });
+ return s || '0';
+}
+/* "a + b·t" */
+function lin(a, b, t) { return comb([[a, ''], [b, t || 't']]); }
+/* prodotto scalare scritto per esteso: 1·2 + 3·(−1) */
+function esteso(a, b) { return a.map(function (x, i) { return par(x) + '·' + par(b[i]); }).join(' + '); }
+function par(x) { x = C.Q(x); return C.sgn(x) < 0 || x.d !== BigInt(1) ? '(' + fq(x) + ')' : fq(x); }
+/* equazione a·x + b·y + ... = k con i nomi dati */
+function equazione(a, k, nomi) { nomi = nomi || ['x', 'y', 'z']; return comb(a.map(function (c, i) { return [c, nomi[i]]; })) + ' = ' + fq(k); }
+/* matrice in HTML: o = {barra: indice della colonna dei termini noti, cl: funzione(i, j) → classe, cella: funzione(x, i, j) → testo} */
+function mat(M, o) {
+ o = o || {}; var R = M.map(function (r, i) { return '<tr>' + r.map(function (x, j) { return '<td class="' + (o.barra === j ? 'br ' : '') + (o.cl ? o.cl(i, j) || '' : '') + '">' + (o.cella ? o.cella(x, i, j) : typeof x === 'string' ? x : fraz(x)) + '</td>'; }).join('') + '</tr>'; }).join('');
+ return '<table class="alg-mat"' + (o.letto ? ' aria-label="' + o.letto + '"' : '') + '><tbody>' + R + '</tbody></table>';
+}
+function colonna(v, o) { return mat(v.map(function (x) { return [x]; }), o); }
+
+/* ---------------------------------------------------------------- lettura e correzione delle risposte */
+var ESEMPI = { numero: 'un numero, anche frazione: −3/4', radicale: 'un numero, anche con radici: 2√3/3', vettore: 'numeri o frazioni: −3/4', direzione: 'numeri o frazioni: −3/4', piano: 'un’equazione come 2x − y + 3z = 4', retta: 'due equazioni come x − 3y = −5', matrice: 'numeri o frazioni in tutte le caselle', base: 'numeri o frazioni in tutte le caselle' };
+/* att: numero → Q; radicale → {sq, segno}; vettore → [Q]; direzione → [Q] (va bene ogni multiplo); piano → {n, d}; retta → {P, v}; matrice → [[Q]]; base → [[Q]] (stesso sottospazio e vettori indipendenti)
+ * t: testo, elenco di testi (vettore, retta) o tabella di testi (matrice, base) → {ok} oppure {msg} se non si capisce */
+function verifica(forma, t, att) {
+ var x, no = { msg: 'Scrivi ' + ESEMPI[forma] + '.' };
+ if (forma === 'numero') { x = C.parseQ(t); return x ? { ok: C.eq(x, att), letto: x } : no; }
+ if (forma === 'radicale') { x = C.parseRadicale(t); if (!x) return no; var s = att.segno === undefined ? (C.isZ(att.sq) ? 0 : 1) : att.segno; return { ok: C.eq(x.sq, att.sq) && x.s === s, letto: x }; }
+ if (forma === 'vettore') { x = typeof t === 'string' ? C.parseVettore(t, att.length) : leggiFila(t); if (!x || x.length !== att.length) return no; return { ok: C.veq(x, att), letto: x }; }
+ if (forma === 'direzione') { x = typeof t === 'string' ? C.parseVettore(t, att.length) : leggiFila(t); if (!x || x.length !== att.length) return no; if (C.isNull(x)) return { ok: false, letto: x, perche: 'il vettore nullo non dà una direzione' }; return { ok: C.proporzionali(x, att), letto: x }; }
+ if (forma === 'piano') { x = C.parsePiano(t); return x ? { ok: C.stessoPiano(x, att), letto: x } : no; }
+ if (forma === 'retta') {
+  var a = C.parsePiano(t[0]), b = C.parsePiano(t[1]); if (!a || !b) return no; if (C.proporzionali(a.n, b.n)) return { msg: 'Le due equazioni descrivono piani paralleli o uguali: insieme non danno una retta.' };
+  return { ok: [a, b].every(function (p) { return C.suPiano(att.P, p) && C.isZ(C.dot(p.n, att.v)); }), letto: [a, b] };
+ }
+ if (forma === 'matrice') { x = t.map(leggiFila); if (x.some(function (r) { return !r; })) return no; return { ok: x.length === att.length && x.every(function (r, i) { return r.length === att[i].length && C.veq(r, att[i]); }), letto: x }; }
+ if (forma === 'base') { x = t.map(leggiFila); if (x.some(function (r) { return !r; })) return no; var k = C.rank(x); if (k < x.length) return { ok: false, letto: x, perche: 'i vettori scritti sono linearmente dipendenti' }; return { ok: C.stessoSpan(x, att), letto: x }; }
+ throw new Error('forma sconosciuta: ' + forma);
+}
+function leggiFila(r) { var o = r.map(function (s) { return typeof s === 'string' ? C.parseQ(s) : s; }); return o.some(function (q) { return !q; }) ? null : o; }
+
+/* ---------------------------------------------------------------- stile */
+var CSS =
+ '.alg-n{font-weight:700}.alg-fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.12;font-size:.92em;margin:0 2px}.alg-fr>span{padding:0 3px}.alg-fr>span:first-child{border-bottom:1.5px solid currentColor}' +
+ '.alg-ca{margin:7px 0}.alg-ca .r{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px}.alg-ca .r>.nm{min-width:34px;font-weight:700}.alg-ca input{padding:5px 4px;text-align:center;font-size:1rem;font-variant-numeric:tabular-nums;width:54px;min-height:36px}.alg-ca input.lungo{width:auto;flex:1;min-width:150px;text-align:left;padding:5px 10px}.alg-ca input[aria-invalid=true]{border-color:var(--rv);box-shadow:0 0 0 1px var(--rv)}.alg-ca .pa{color:var(--mu);font-size:1.15rem}.alg-ca .er{color:var(--rv);font-size:.88rem;margin:3px 0 0}.alg-ca .er:empty{display:none}.alg-ca .av{color:var(--mu);font-size:.88rem}' +
+ '.lb table.alg-mat,table.alg-mat{display:inline-table;width:auto;max-width:none;border-collapse:separate;border-spacing:0;vertical-align:middle;margin:3px 2px;border-left:2px solid var(--mu);border-right:2px solid var(--mu);border-radius:9px;font-variant-numeric:tabular-nums;overflow:visible}.alg-mat td{border:0;padding:2px 9px;text-align:center;min-width:30px;background:transparent}.alg-mat td.br{border-left:1.5px solid var(--bd2);padding-left:13px}.alg-mat td.piv{background:rgba(255,210,74,.2);color:#ffe28a;font-weight:700;border-radius:7px}.alg-mat td.zero{color:var(--mu)}.alg-mat td.nuovo{background:rgba(60,207,142,.18);border-radius:7px}.alg-mat td.err{background:rgba(255,154,60,.2);border-radius:7px}' +
+ '.alg-ed td{padding:3px}.alg-ed td.br{padding-left:11px}.alg-ed input{width:50px;min-height:36px;padding:4px 2px;text-align:center;font-size:1rem;font-variant-numeric:tabular-nums}.alg-ed input[aria-invalid=true]{border-color:var(--rv);box-shadow:0 0 0 1px var(--rv)}.alg-ed th{border:0;background:transparent;color:var(--mu);font-weight:600;font-size:.88rem;padding:0 4px;text-align:center}' +
+ '.alg-ps{counter-reset:p;list-style:none;margin:4px 0 0;padding:0}.alg-ps>li{counter-increment:p;position:relative;padding:5px 0 7px 34px;color:var(--mu);line-height:1.45}.alg-ps>li::before{content:counter(p);position:absolute;left:0;top:5px;width:23px;height:23px;border-radius:50%;border:1.5px solid var(--bd2);display:grid;place-items:center;font-size:.86rem;font-weight:700;color:var(--mu)}.alg-ps>li::after{content:"";position:absolute;left:11px;top:32px;bottom:-3px;border-left:2px solid var(--bd)}.alg-ps>li:last-child::after{display:none}.alg-ps>li.fatto,.alg-ps>li.ora{color:var(--tx)}.alg-ps>li.fatto::before{background:#234d3d;border-color:var(--ok);color:#c9f7df}.alg-ps>li.ora::before{background:var(--ac);border-color:#c9d5ff;color:#fff}.alg-ps .t{font-weight:600}.alg-ps .ris{margin:2px 0 0}.alg-ps .ris .cal{overflow-x:auto;padding:2px 0}.alg-ps>li.ultimo .ris{background:#16204a;border-radius:9px;padding:5px 9px;margin-left:-9px}' +
+ '.alg-cg{margin:8px 0 2px}.alg-cg .fbk{margin:6px 0 0}.alg-eti{font-weight:600;margin:0 0 2px}.alg-pt{color:var(--mu);font-size:.9rem;margin:0 0 6px}' +
+ '@media(max-width:700px){.alg-ca input,.alg-ed input{min-height:44px;font-size:1rem}.alg-ca input{width:58px}.alg-ed input{width:46px}.alg-ed td{padding:2px}}';
+function stile() { if (D && !D.getElementById('algbancocss')) { var s = D.createElement('style'); s.id = 'algbancocss'; s.textContent = CSS; D.head.appendChild(s); } }
+function h(t, a, k) { return L.h(t, a, k); }
+var conta = 0;
+
+/* ---------------------------------------------------------------- campi */
+/* i dati si scrivono con al massimo 4 cifre sopra e 3 sotto: bastano per ogni esercizio e i risultati restano leggibili */
+function corto(x) { return x.n < BigInt(10000) && x.n > BigInt(-10000) && x.d < BigInt(1000); }
+var LUNGO = 'Numero troppo lungo: al massimo 4 cifre, e 3 al denominatore.';
+/* casella che contiene un razionale: si aggiorna mentre si scrive, frecce ↑ ↓ = ±1 */
+function casella(nomeLetto, val, onch, o) {
+ var e = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': nomeLetto, value: val === null || val === undefined ? '' : fq(val) }), v = val === undefined ? null : val; o = o || {};
+ function segna(x) { if (x) e.removeAttribute('aria-invalid'); else e.setAttribute('aria-invalid', 'true'); }
+ e.oninput = function () { var x = C.parseQ(e.value), g1 = x && !o.vuota && !corto(x); if (g1) x = null; segna(x || (o.vuota && !e.value.trim())); v = x; if (x) onch(x); else if (o.sbagliata) o.sbagliata(g1); };
+ e.onchange = function () { if (!v && !o.vuota) { v = o.ultimo ? o.ultimo() : val; e.value = v ? fq(v) : ''; segna(true); if (o.sistemata) o.sistemata(); } else if (v) e.value = fq(v); };
+ e.addEventListener('keydown', function (ev) { var d = ev.key === 'ArrowUp' ? 1 : ev.key === 'ArrowDown' ? -1 : 0; if (!d || o.senzaFrecce) return; ev.preventDefault(); var x = C.parseQ(e.value) || C.ZERO, y = C.add(x, C.q(d)); if (!o.vuota && !corto(y)) return; v = y; e.value = fq(v); segna(true); onch(v); });
+ return { el: e, val: function () { return v; }, metti: function (x) { v = x; e.value = x === null || x === undefined ? '' : fq(x); segna(true); } };
+}
+/* o = {nome: 'u', colore, val: [Q], onch(val), coord: ['x', 'y', 'z'], aiuto, risposta: caselle vuote} */
+function vettore(o) {
+ stile(); var n = o.n || (o.val ? o.val.length : 3), val = o.val ? o.val.slice() : null, er = h('p', { class: 'er' }), nomi = o.coord || ['x', 'y', 'z', 't', 's'], B = [], i, r = h('div', { class: 'r' }, [h('span', { class: 'nm', html: (o.colore ? nome(o.nome, o.colore) : L.esc(o.nome)) + ' =' }), h('span', { class: 'pa', text: '(' })]);
+ function cambia() { var x = B.map(function (b) { return b.val(); }); if (x.some(function (q) { return !q; })) return; er.textContent = ''; val = x; if (o.onch) o.onch(x); }
+ for (i = 0; i < n; i++) (function (i) {
+  var b = casella(o.nome.replace(/_/g, ' ') + ', coordinata ' + nomi[i], val ? val[i] : null, cambia, { vuota: o.risposta, ultimo: function () { return val[i]; }, sbagliata: function (lungo) { if (!o.risposta) er.textContent = lungo ? LUNGO : 'Scrivi un numero, anche frazione: −3/4.'; }, sistemata: function () { er.textContent = ''; } });
+  b.el.addEventListener('paste', function (e) { var t = (e.clipboardData || g.clipboardData).getData('text'), v = C.parseVettore(t, n); if (!v || !o.risposta && !v.every(corto)) return; e.preventDefault(); B.forEach(function (c, j) { c.metti(v[j]); }); cambia(); });
+  B.push(b); r.appendChild(b.el); if (i < n - 1) r.appendChild(h('span', { class: 'pa', text: ',' }));
+ })(i);
+ r.appendChild(h('span', { class: 'pa', text: ')' })); if (o.dopo) r.appendChild(o.dopo);
+ return { el: h('div', { class: 'alg-ca', role: 'group', 'aria-label': o.aria || o.nome.replace(/_/g, ' ') }, [r, er]), val: function () { return o.risposta ? B.map(function (b) { return b.el.value; }) : val; }, metti: function (v) { if (val && B.every(function (b, j) { return b.val() && C.eq(b.val(), v[j]); }) && D.activeElement && r.contains(D.activeElement)) { val = v.slice(); return; } val = v.slice(); B.forEach(function (b, j) { b.metti(v[j]); }); er.textContent = ''; }, attivo: function (si) { B.forEach(function (b) { b.el.disabled = !si; }); }, fuoco: function () { B[0].el.focus({ preventScroll: true }); }, tasto: function (fn) { B.forEach(function (b) { b.el.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); fn(); } }); }); } };
+}
+function numero(o) {
+ stile(); var er = h('p', { class: 'er' }), b = casella(o.aria || o.nome, o.val, function (x) { er.textContent = ''; o.val = x; if (o.onch) o.onch(x); }, { ultimo: function () { return o.val; }, sbagliata: function (lungo) { er.textContent = lungo ? LUNGO : 'Scrivi un numero, anche frazione: −3/4.'; }, sistemata: function () { er.textContent = ''; } });
+ return { el: h('div', { class: 'alg-ca' }, [h('div', { class: 'r' }, [h('span', { class: 'nm', html: (o.colore ? nome(o.nome, o.colore) : L.esc(o.nome)) + ' =' }), b.el]), er]), val: function () { return o.val; }, metti: function (x) { o.val = x; if (D.activeElement !== b.el) b.metti(x); }, attivo: function (si) { b.el.disabled = !si; } };
+}
+/* riga di testo che descrive un piano o una retta: o = {nome, colore, testo, leggi(testo) → {val} | {err}, onch(val, testo), segnaposto} */
+function riga(o) {
+ stile(); var er = h('p', { class: 'er' }), e = h('input', { type: 'text', class: 'lungo', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': o.aria || o.nome, value: o.testo || '', placeholder: o.segnaposto });
+ function leggi(fine) { var x = o.leggi(e.value); if (x.err) { e.setAttribute('aria-invalid', 'true'); if (fine) er.textContent = x.err; return; } e.removeAttribute('aria-invalid'); er.textContent = ''; if (o.onch) o.onch(x.val, e.value); }
+ e.oninput = function () { leggi(false); }; e.onchange = function () { leggi(true); };
+ return { el: h('div', { class: 'alg-ca' }, [h('div', { class: 'r' }, [h('span', { class: 'nm', html: o.colore ? nome(o.nome, o.colore) + ':' : L.esc(o.nome) }), e]), er]), val: function () { return e.value; }, metti: function (t) { if (D.activeElement !== e) { e.value = t; e.removeAttribute('aria-invalid'); er.textContent = ''; } }, attivo: function (si) { e.disabled = !si; }, input: e };
+}
+/* piano scritto come 2x − y + 3z = 4 */
+function piano(o) {
+ return riga({ nome: o.nome, colore: o.colore, aria: 'equazione di ' + o.nome.replace(/_/g, ' '), testo: o.val ? C.strPiano(o.val) : '', segnaposto: '2x − y + 3z = 4', leggi: function (t) { var p = C.parsePiano(t); if (p && !p.n.concat([p.d]).every(corto)) return { err: LUNGO }; return p ? { val: p } : { err: 'Scrivi un’equazione come 2x − y + 3z = 4 (almeno un coefficiente diverso da 0).' }; }, onch: function (p) { if (o.onch) o.onch(p); } });
+}
+/* tabella di caselle: o = {nome, val: [[Q]], barra: colonna dei termini noti, testa: ['x', 'y', 'z', ''], onch(M), risposta: caselle vuote, righe, colonne} */
+function matrice(o) {
+ stile(); var box = h('div', { class: 'alg-ca' }), er = h('p', { class: 'er' }), M, T, testo = o.nome ? h('div', { class: 'alg-eti', html: o.nome }) : null; if (testo) box.appendChild(testo); var posto = h('div', { style: 'overflow-x:auto' }); box.appendChild(posto); box.appendChild(er);
+ function cambia() { if (o.risposta) return; var x = T.map(function (r) { return r.map(function (c) { return c.val(); }); }); if (x.some(function (r) { return r.some(function (q) { return !q; }); })) return; er.textContent = ''; M = x; if (o.onch) o.onch(x); }
+ function fai(A, m, n) {
+  M = A; T = []; posto.innerHTML = ''; var tab = h('table', { class: 'alg-mat alg-ed', 'aria-label': o.aria || 'matrice' }), tb = h('tbody'); if (o.testa) posto.appendChild(tab), tab.appendChild(h('thead', {}, [h('tr', {}, o.testa.slice(0, n).map(function (t) { return h('th', { scope: 'col', text: t }); }))]));
+  for (var i = 0; i < m; i++) { var tr = h('tr'); T.push([]); for (var j = 0; j < n; j++) (function (i, j) {
+   var c = casella('riga ' + (i + 1) + ', ' + (o.barra === j ? 'termine noto' : 'colonna ' + (j + 1)), A ? A[i][j] : null, cambia, { vuota: o.risposta, senzaFrecce: true, ultimo: function () { return M[i][j]; }, sbagliata: function (lungo) { if (!o.risposta) er.textContent = lungo ? LUNGO : 'Scrivi numeri o frazioni: −3/4.'; }, sistemata: function () { er.textContent = ''; } });
+   c.el.addEventListener('keydown', function (e) { var k = { ArrowUp: [-1, 0], ArrowDown: [1, 0], Enter: [1, 0] }[e.key]; if (!k) return; if (e.key === 'Enter' && o.invio) { e.preventDefault(); o.invio(); return; } var a = T[i + k[0]]; if (a) { e.preventDefault(); a[j].el.focus(); a[j].el.select(); } });
+   T[i].push(c); tr.appendChild(h('td', { class: o.barra === j ? 'br' : '' }, [c.el]));
+  })(i, j); tb.appendChild(tr); }
+  tab.appendChild(tb); posto.appendChild(tab); er.textContent = '';
+ }
+ fai(o.val || null, o.righe || o.val.length, o.colonne || o.val[0].length);
+ return { el: box, val: function () { return o.risposta ? T.map(function (r) { return r.map(function (c) { return c.el.value; }); }) : M; }, metti: function (A, barra) { if (barra !== undefined) o.barra = barra; if (T.length === A.length && T[0].length === A[0].length && barra === undefined) { M = A; T.forEach(function (r, i) { r.forEach(function (c, j) { if (D.activeElement !== c.el) c.metti(A[i][j]); }); }); er.textContent = ''; } else fai(A, A.length, A[0].length); }, attivo: function (si) { T.forEach(function (r) { r.forEach(function (c) { c.el.disabled = !si; }); }); }, fuoco: function () { T[0][0].el.focus({ preventScroll: true }); } };
+}
+
+/* ---------------------------------------------------------------- risposta libera */
+/* campi per scrivere una risposta della forma data: {el, val(), attivo, fuoco} */
+function campiRisposta(o, invio) {
+ if (o.forma === 'vettore' || o.forma === 'direzione') { var v = vettore({ nome: o.etichetta || 'risposta', n: o.att.length, risposta: true, aria: 'la tua risposta' }); v.tasto(invio); return v; }
+ if (o.forma === 'matrice' || o.forma === 'base') return matrice({ nome: L.esc(o.etichetta || ''), righe: o.righe || o.att.length, colonne: o.colonne || o.att[0].length, risposta: true, invio: null, aria: 'la tua risposta' });
+ var N = o.forma === 'retta' ? 2 : 1, I = [], box = h('div', { class: 'alg-ca' }), i;
+ for (i = 0; i < N; i++) { var e = h('input', { type: 'text', class: N > 1 || o.forma === 'piano' ? 'lungo' : '', style: N > 1 || o.forma === 'piano' ? null : 'width:130px', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': (o.etichetta || 'la tua risposta') + (N > 1 ? ', equazione ' + (i + 1) : ''), placeholder: 'es. ' + { numero: '−3/4', radicale: '2√3/3', piano: '2x − y + 3z = 4', retta: 'x − 3y = −5' }[o.forma] }); e.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); invio(); } }); I.push(e); box.appendChild(h('div', { class: 'r', style: i ? 'margin-top:5px' : null }, [h('span', { class: 'nm', html: i ? '' : L.esc(o.etichetta || 'Risposta') + (o.forma === 'numero' || o.forma === 'radicale' ? ' =' : '') }), e, o.forma === 'radicale' && !i ? L.pulsante('√', function () { inserisci(I[0], '√'); }, { aria: 'inserisci il simbolo di radice' }) : null])); }
+ return { el: box, val: function () { return N > 1 ? I.map(function (e) { return e.value; }) : I[0].value; }, attivo: function (si) { I.forEach(function (e) { e.disabled = !si; }); }, fuoco: function () { I[0].focus({ preventScroll: true }); } };
+}
+function inserisci(e, t) { var a = e.selectionStart || 0, b = e.selectionEnd || 0; e.value = e.value.slice(0, a) + t + e.value.slice(b); e.focus(); e.setSelectionRange(a + t.length, a + t.length); }
+function scriviAtt(o) {
+ if (o.sol) return o.sol; var a = o.att;
+ return o.forma === 'numero' ? fraz(a) : o.forma === 'radicale' ? (a.segno < 0 ? '−' : '') + C.strSqrt(a.sq) : o.forma === 'vettore' || o.forma === 'direzione' ? fvh(a) : o.forma === 'piano' ? C.strPiano(a) : o.forma === 'retta' ? C.cartesianeRetta(a).map(C.strPiano).join(' e ') : o.forma === 'matrice' ? mat(a) : a.map(fvh).join(', ');
+}
+/* domanda a risposta libera, con lo stesso aspetto di Lab.domanda: o = {testo, forma, att, sol, etichetta, spiega, onEsito(ok), dopo, altra} */
+function rispondi(o) {
+ stile(); var fatto = false, es = h('div', { class: 'fbk' }), cam = campiRisposta(o, prova), bV = L.pulsante('Verifica', prova, { classe: 'pri' }), bS = L.pulsante('Mostra la risposta', function () { chiudi(false, true); });
+ function prova() { if (fatto) return; var v = verifica(o.forma, cam.val(), o.att); if (v.msg) { es.className = 'fbk no'; es.innerHTML = ''; es.appendChild(h('b', { class: 'e', text: v.msg })); return; } chiudi(v.ok, false, v.perche); }
+ function chiudi(ok, vista1, perche) {
+  fatto = true; cam.attivo(false); bV.disabled = bS.disabled = true; es.className = 'fbk ' + (ok ? 'si' : 'no'); es.innerHTML = '';
+  es.appendChild(h('b', { class: 'e', html: ok ? '✅ Giusto' : (vista1 ? 'Risposta: ' : '❌ No' + (perche ? ' (' + perche + ')' : '') + ': ') + scriviAtt(o) })); if (o.spiega) es.appendChild(h('div', { html: typeof o.spiega === 'function' ? o.spiega() : o.spiega }));
+  if (o.altra) es.appendChild(h('div', { class: 'lb-riga' }, [L.pulsante('Un’altra domanda →', o.altra, { classe: 'pri' })])); if (o.onEsito) o.onEsito(ok); if (o.dopo) o.dopo(ok);
+ }
+ return h('div', { class: 'lb-q' }, [h('p', { class: 'dom', html: o.testo }), cam.el, h('div', { class: 'lb-riga' }, [bV, bS]), es]);
+}
+
+/* ---------------------------------------------------------------- passo per passo */
+/* o = {elenco: [{t: che cosa si fa, r: risultato (HTML o funzione), chiedi: {forma, att, etichetta}, nota}], onPasso(k, avanti): k passi già mostrati, chiusa: HTML in fondo, da: passi già aperti} */
+function passi(o) {
+ stile(); var k = o.da || 0, N = o.elenco.length, lista = h('ol', { class: 'alg-ps' }), sotto = h('div'), bI = L.pulsante('◀ Indietro', function () { vai(k - 1); }), bA = L.pulsante('Avanti ▶', function () { vai(k + 1); }, { classe: 'pri' }), bT = L.pulsante('Tutti', function () { vai(N); }), dove = h('span', { class: 'lb-um' }), voce = h('div', { 'data-annuncia': '', class: 'fbk', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0' });
+ function vai(n, muto) { n = Math.max(0, Math.min(N, n)); var av = n > k; k = n; mostra(); if (!muto && o.onPasso) o.onPasso(k, av); if (!muto && av) voce.textContent = 'Passo ' + k + ': ' + lista.children[k - 1].textContent; }
+ function mostra() {
+  lista.innerHTML = '';
+  o.elenco.forEach(function (p, i) {
+   var li = h('li', { class: i < k ? 'fatto' + (i === k - 1 ? ' ultimo' : '') : i === k ? 'ora' : '' }, [h('span', { class: 't', html: p.t })]);
+   if (i < k) li.appendChild(h('div', { class: 'ris', html: '<div class="cal">' + (typeof p.r === 'function' ? p.r() : p.r) + '</div>' }));
+   if (i === k && p.chiedi) li.appendChild(chiedi(p.chiedi));
+   lista.appendChild(li);
+  });
+  bI.disabled = !k; bA.disabled = bT.disabled = k >= N; dove.textContent = 'Passo ' + k + ' di ' + N; sotto.innerHTML = k >= N && o.chiusa ? '<p class="lb-nt" style="color:var(--tx)">' + (typeof o.chiusa === 'function' ? o.chiusa() : o.chiusa) + '</p>' : '';
+ }
+ function chiedi(c) {
+  var es = h('div', { class: 'fbk' }), cam = campiRisposta(c, prova);
+  function prova() { var v = verifica(c.forma, cam.val(), c.att); es.className = 'fbk ' + (v.ok ? 'si' : 'no'); es.innerHTML = ''; es.appendChild(h('b', { class: 'e', text: v.msg || (v.ok ? '✅ Giusto' : 'Non ancora: ' + (c.aiuto || 'ricontrolla i conti, oppure premi Avanti per vedere il passaggio.')) })); if (v.ok) setTimeout(function () { if (lista.contains(es)) vai(k + 1); }, 650); }
+  return h('div', { class: 'alg-cg' }, [cam.el, h('div', { class: 'lb-riga', style: 'margin:3px 0' }, [L.pulsante('Verifica', prova)]), es]);
+ }
+ mostra();
+ return { el: h('div', {}, [lista, h('div', { class: 'lb-riga' }, [bI, bA, bT, dove]), sotto, voce]), vai: vai, ora: function () { return k; } };
+}
+
+/* ---------------------------------------------------------------- domande a caso ("Prevedi") */
+/* o = {tipi: [[id, nome]], genera(tipo) → d, mostra(d): prepara la figura coperta, svela(d, ok), onEsito(d, ok), avviso}
+ * d = {tipo, testo, opz: [testi], ok: indice} oppure {testo, forma, att, sol, etichetta}; in più spiega (HTML). Con opz e poi: la risposta giusta apre una seconda domanda. */
+function quiz(o) {
+ stile(); var tipo = '', box = h('div'), punti = { ok: 0, tot: 0 }, conto = h('p', { class: 'alg-pt' }), ora = null;
+ var m = L.menu({ nome: 'Domande su', opzioni: [['', 'un po’ di tutto']].concat(o.tipi), val: '', onch: function (v) { tipo = v; nuova(); } });
+ function nuova() {
+  var t = tipo || o.tipi[Math.floor(Math.random() * o.tipi.length)][0], d = o.genera(t); d.tipo = d.tipo || t; ora = d; d.chiusa = false; box.innerHTML = ''; o.mostra(d); box.appendChild(domanda(d));
+ }
+ function esito(d, ok) { if (d.chiusa) return; d.chiusa = true; punti.tot++; if (ok) punti.ok++; conto.textContent = 'In questa sessione: ' + punti.ok + ' giuste su ' + punti.tot; if (o.onEsito) o.onEsito(d, ok); if (o.svela) o.svela(d, ok); }
+ function domanda(d) {
+  if (!d.opz) return rispondi({ testo: d.testo, forma: d.forma, att: d.att, sol: d.sol, etichetta: d.etichetta, righe: d.righe, colonne: d.colonne, spiega: d.spiega, onEsito: function (ok) { esito(d, ok); }, altra: nuova });
+  return L.domanda({ testo: d.testo, opzioni: d.opz.map(function (t, i) { return [i, t]; }), giusta: d.ok, spiega: d.poi ? function (s) { return s === d.ok ? d.poi.prima || '' : d.spiega || ''; } : d.spiega, altra: d.poi ? null : nuova, dopo: function (ok, s) {
+   if (d.poi && ok) { box.appendChild(rispondi({ testo: d.poi.testo, forma: d.poi.forma, att: d.poi.att, sol: d.poi.sol, etichetta: d.poi.etichetta, spiega: d.spiega, onEsito: function (ok2) { esito(d, ok2); }, altra: nuova })); return; }
+   esito(d, ok, s); if (d.poi) box.appendChild(h('div', { class: 'lb-riga' }, [L.pulsante('Un’altra domanda →', nuova, { classe: 'pri' })]));
+  } });
+ }
+ return { el: h('div', {}, [m.el, conto, box]), nuova: nuova, ora: function () { return ora; }, aperta: function () { return !!ora && !ora.chiusa; } };
+}
+
+/* elenco di numeri esatti con il loro nome: [[nome HTML, valore HTML]] */
+function dati(R) { return '<dl class="alg-dl">' + R.filter(Boolean).map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>'; }
+CSS += '.alg-lett .lb-lett dd,.alg-lett .lb-lett dt{white-space:normal;overflow:visible}.alg-lett .lb-lett dd,.alg-dl dd,.alg-dl dt,.alg-ps .cal{overflow-wrap:anywhere;min-width:0}.alg-lett .lb-lett{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.alg-dl{margin:0}.alg-dl>div{display:flex;gap:4px 12px;flex-wrap:wrap;justify-content:space-between;padding:5px 0;border-top:1px solid var(--bd)}.alg-dl>div:first-child{border-top:0}.alg-dl dt{color:var(--mu);font-size:.93rem}.alg-dl dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}';
+
+g.AlgBanco = { COL: COL, fq: fq, fv: fv, fraz: fraz, sopra: sopra, radice: radice, fvh: fvh, misura: misura, corto: corto, nome: nome, comb: comb, lin: lin, esteso: esteso, par: par, equazione: equazione, mat: mat, colonna: colonna, meno: meno, verifica: verifica, vettore: vettore, numero: numero, riga: riga, piano: piano, matrice: matrice, rispondi: rispondi, passi: passi, quiz: quiz, dati: dati, stile: stile };
+if (typeof module !== 'undefined') module.exports = g.AlgBanco;
+})(typeof window !== 'undefined' ? window : globalThis);
