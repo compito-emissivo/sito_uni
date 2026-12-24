@@ -2,6 +2,7 @@
  * o = { specie: {nome: {m: massa molare, r: raggio}}, rnd: generatore 0..1 (facoltativo, per i test) }
  * W.p = [{sp, x, y, vx, vy, a, w, r, eta}]; W.lampi = [{x, y, t}] (dove è avvenuta una conversione).
  * Il numero di particelle lo decide chi usa lo sciame (in proporzione alle moli): qui dentro nessuna chimica, solo moto.
+ * W.urto = function(p, 'sx'|'dx'|'su'|'giu', velocità contro la parete), se c'è, viene chiamata a ogni urto con le pareti.
  * In un gas la velocità media è proporzionale a √(T/M), come nella teoria cinetica. Provato in tests/lab_test.js. */
 (function (g) {
 'use strict';
@@ -37,14 +38,16 @@ function sciame(o) {
   for (k in a) for (i = 0; i < a[k]; i++) { var an = rnd() * 6.28; W.p.push(nuova(k, cx + Math.cos(an + n * 2.1) * 12, cy + Math.sin(an + n * 2.1) * 12)); n++; }
   W.lampi.push({ x: cx, y: cy, t: 0 }); return [cx, cy];
  };
+ /* dà alla specie sp esattamente l'energia della sua temperatura e toglie il moto d'insieme (per misurare la pressione dagli urti) */
+ W.regola = function (sp) { var P = W.p.filter(function (p) { return p.sp === sp; }), n = P.length, mx = 0, my = 0, s = 0; if (n < 2) return; P.forEach(function (p) { mx += p.ux / n; my += p.uy / n; }); P.forEach(function (p) { p.ux -= mx; p.uy -= my; s += (p.ux * p.ux + p.uy * p.uy) / n; }); s = Math.sqrt(1.28 / s); P.forEach(function (p) { p.ux *= s; p.uy *= s; }); };
  /* avanza di dt nel riquadro B = {x0, y0, x1, y1}. modo 'gas': moto rettilineo e urti con le pareti; 'liquido': moto a scatti (browniano) */
  W.passo = function (dt, B, modo) {
   W.p.forEach(function (p) {
    var r = Math.min(p.r, (B.y1 - B.y0) / 2 - 0.5), v = W.vel(p.sp) / Math.SQRT2; p.eta += dt; p.a += p.w * dt;
    if (modo === 'liquido') { var q = Math.min(1, dt * 7); p.ux += -p.ux * q * 0.55 + gauss() * Math.sqrt(q) * 0.75; p.uy += -p.uy * q * 0.55 + gauss() * Math.sqrt(q) * 0.75; v *= 0.42; }
    p.vx = p.ux * v; p.vy = p.uy * v; p.x += p.vx * dt; p.y += p.vy * dt;
-   if (p.x < B.x0 + r) { p.x = B.x0 + r; if (p.ux < 0) p.ux = -p.ux; p.w = -p.w; } else if (p.x > B.x1 - r) { p.x = B.x1 - r; if (p.ux > 0) p.ux = -p.ux; p.w = -p.w; }
-   if (p.y < B.y0 + r) { p.y = B.y0 + r; if (p.uy < 0) p.uy = -p.uy; } else if (p.y > B.y1 - r) { p.y = B.y1 - r; if (p.uy > 0) p.uy = -p.uy; }
+   if (p.x < B.x0 + r) { p.x = B.x0 + r; if (p.ux < 0) { p.ux = -p.ux; if (W.urto) W.urto(p, 'sx', Math.abs(p.vx)); } p.w = -p.w; } else if (p.x > B.x1 - r) { p.x = B.x1 - r; if (p.ux > 0) { p.ux = -p.ux; if (W.urto) W.urto(p, 'dx', Math.abs(p.vx)); } p.w = -p.w; }
+   if (p.y < B.y0 + r) { p.y = B.y0 + r; if (p.uy < 0) { p.uy = -p.uy; if (W.urto) W.urto(p, 'su', Math.abs(p.vy)); } } else if (p.y > B.y1 - r) { p.y = B.y1 - r; if (p.uy > 0) { p.uy = -p.uy; if (W.urto) W.urto(p, 'giu', Math.abs(p.vy)); } }
   });
   W.lampi = W.lampi.filter(function (l) { l.t += dt; return l.t < 0.55; });
  };

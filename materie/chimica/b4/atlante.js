@@ -123,7 +123,18 @@ var QTYPES = [
  { id: 'mxforma', title: 'Forma della distribuzione', units: ['d12-4'] },
  { id: 'fstato', title: 'Stato sul diagramma P–T', units: ['d10-3'] },
  { id: 'fpercorso', title: 'Passaggi lungo un cammino', units: ['d10-3'] },
- { id: 'fclap', title: 'Segno di dP/dT (Clapeyron)', units: ['d10-4'] }
+ { id: 'fclap', title: 'Segno di dP/dT (Clapeyron)', units: ['d10-4'] },
+ { id: 'gasmol', title: 'Massa molare, densità e volume molare', units: ['d11-3'] },
+ { id: 'gasurti', title: 'La pressione come urti', units: ['d12-1'] },
+ { id: 'gasacqua', title: 'Gas raccolto sull\'acqua', units: ['d11-4'] },
+ { id: 'gasvol', title: 'Reazioni tra gas: contare i volumi', units: ['d11-3'] },
+ { id: 'gasz', title: 'Fattore z', units: ['d13-1'] },
+ { id: 'gascrit', title: 'Temperatura critica e liquefazione', units: ['d13-3'] },
+ { id: 'mxec', title: 'Temperatura ed energia cinetica', units: ['d12-2'] },
+ { id: 'fcalore', title: 'Passaggi di stato e calore', units: ['d10-2'] },
+ { id: 'fener', title: 'Energia cinetica e attrazioni', units: ['d10-1'] },
+ { id: 'vappress', title: 'Tensione di vapore ed ebollizione', units: ['d13-4'] },
+ { id: 'vapcc', title: 'Clausius–Clapeyron per il vapore', units: ['d13-4'] }
 ];
 function domandaGas(tipo) {
  var d = { tipo: tipo }, s, o, gname;
@@ -221,248 +232,37 @@ function domandaFasi(tipo) {
  return d;
 }
 
-/* ---------- interfaccia ---------- */
-function h(tag, a, kids) {
- var e = document.createElement(tag); a = a || {};
- Object.keys(a).forEach(function (k) { if (k === 'text') e.textContent = a[k]; else if (k === 'html') e.innerHTML = a[k]; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), a[k]); else e.setAttribute(k, a[k]); });
- (kids || []).forEach(function (c) { if (c) e.appendChild(c); }); return e;
-}
-/* canvas nitido: risoluzione doppia, coordinate logiche w × h */
-function tela(w, hh) { var e = h('canvas', { width: w * 2, height: hh * 2 }); e._w = w; e._h = hh; return e; }
-function ctx(cv) { var c = cv.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); return c; }
-var CSS = '.b4{color:var(--tx)}.b4 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:14px}' +
- '.b4 .pan{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}.b4 h3{color:var(--hd);margin:0 0 8px;font-size:15px}' +
- '.b4 .nt{color:var(--mu);font-size:13px}.b4 .eb{border:1px solid var(--bd);background:#222b4d;color:var(--tx);border-radius:8px;padding:6px 10px;cursor:pointer;margin:3px 4px 3px 0;font:inherit;font-size:14px}' +
- '.b4 .eb.on{background:var(--ac);border-color:var(--ac);color:#fff}.b4 .eb.pr{border-color:var(--hd)}.b4 canvas{width:100%;height:auto;background:#0b1020;border:1px solid var(--bd);display:block;max-width:760px}' +
- '.b4 .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14px;margin:8px 0}.b4 .kv b{color:var(--tx)}.b4 .kv span{color:var(--mu)}' +
- '.b4 .ctl{display:grid;grid-template-columns:110px 1fr 90px;gap:4px 8px;align-items:center;font-size:14px}.b4 input[type=range]{width:100%}' +
- '.b4 .veil{filter:blur(6px);pointer-events:none;user-select:none}.b4 .tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}' +
- '.b4 .qok{color:var(--ok);font-weight:600}.b4 .qno{color:var(--rv);font-weight:600}';
-
-/* pannello "prevedi e verifica" riusato dai tre strumenti */
-function pannelloDomande(cfg) {
- var st = { d: null, risp: null, punti: { ok: 0, tot: 0 } }, box = h('div'), pan = h('div', { class: 'pan' }, [h('h3', { text: '★ Prevedi e verifica' }),
-  h('div', { class: 'nt', text: 'Rispondi prima di guardare: i valori del modello restano coperti finché non scegli. Se sbagli, l\'argomento torna "da rivedere".' }), box]);
- function nuova() { st.d = cfg.genera(); st.risp = null; cfg.applica(st.d); disegna(); cfg.vela(true); }
- function disegna() {
-  var d = st.d; box.innerHTML = '';
-  box.appendChild(h('div', { style: 'font-size:16px;margin:8px 0', text: d.testo }));
-  d.opz.forEach(function (o) {
-   var b = h('button', { class: 'eb', text: o, onclick: function () {
-    if (st.risp !== null) return; st.risp = o; var ok = o === d.ok; st.punti.tot++; if (ok) st.punti.ok++;
-    cfg.risultato(d.tipo, ok); cfg.vela(false); disegna();
-   } });
-   if (st.risp !== null) { if (o === d.ok) b.style.cssText = 'background:var(--ok);color:#06281a;border-color:var(--ok)'; else if (o === st.risp) b.style.cssText = 'background:var(--rv);color:#2b1400;border-color:var(--rv)'; }
-   box.appendChild(b);
-  });
-  if (st.risp !== null) box.appendChild(h('div', { class: st.risp === d.ok ? 'qok' : 'qno', style: 'margin-top:6px', text: (st.risp === d.ok ? '✓ Giusto. ' : '✗ No. ') + d.spieg }));
-  box.appendChild(h('div', { style: 'margin-top:8px' }, [h('button', { class: 'eb pr', text: 'Altra domanda', onclick: nuova }), h('span', { class: 'nt', style: 'margin-left:8px', text: st.punti.tot ? 'Sessione: ' + st.punti.ok + '/' + st.punti.tot : '' })]));
- }
- return { el: pan, nuova: nuova };
-}
-function slider(lab, min, max, step, val, fmt, on) {
- var out = h('b'), r = h('input', { type: 'range', min: min, max: max, step: step, value: val });
- r.addEventListener('input', function () { on(+r.value); });
- return { row: [h('span', { text: lab }), r, out], set: function (v) { r.value = v; out.textContent = fmt(v); }, el: r };
-}
-
-function toolGas(el, opts, risultato) {
- var st = { gA: 'N₂', nA: 1, gB: 'He', nB: 0, T: 300, V: 10, cost: 'n', vel: false }, raf;
- var root = h('div', { class: 'b4' }); root.appendChild(h('style', { text: CSS }));
- var cv = tela(560, 300), gr = tela(560, 260);
- var kv = h('div', { class: 'kv' }), selA = h('select'), selB = h('select');
- GAS.forEach(function (x) { selA.appendChild(h('option', { value: x.nome, text: x.nome })); selB.appendChild(h('option', { value: x.nome, text: x.nome })); });
- selA.value = st.gA; selB.value = st.gB;
- var cost = h('div');
- var sN = slider('n gas A (mol)', 0.01, 5, 0.01, 1, function (v) { return fN(v, 3); }, function (v) { cambia('nA', v); });
- var sNB = slider('n gas B (mol)', 0, 5, 0.01, 0, function (v) { return v ? fN(v, 3) : '0'; }, function (v) { cambia('nB', v); });
- var sT = slider('T (K)', 100, 1000, 5, 300, function (v) { return v.toFixed(0) + ' K = ' + (v - K0).toFixed(0).replace('-', '−') + ' °C'; }, function (v) { cambia('T', v); });
- var sV = slider('V (L)', 0.5, 50, 0.5, 10, function (v) { return fN(v, 3) + ' L'; }, function (v) { cambia('V', v); });
- var ctl = h('div', { class: 'ctl' }, [].concat(sN.row, sNB.row, sT.row, sV.row));
- var left = h('div', { class: 'pan' }, [h('h3', { text: '1 · Laboratorio dei gas' }), cv,
-  h('div', { class: 'nt', text: 'Molecole in moto (illustrative: velocità ∝ √(T/M), urti elastici con le pareti). Il pistone a destra segna il volume. I numeri vengono dalle formule, non dall\'animazione.' }),
-  h('div', { style: 'margin:8px 0' }, [h('span', { text: 'Gas A ' }), selA, h('span', { text: '  Gas B ' }), selB]), ctl,
-  h('div', { style: 'margin-top:8px' }, [h('span', { class: 'nt', text: 'Tieni costante: ' }), cost])]);
- var right = h('div', { class: 'pan' }, [h('h3', { text: '2 · Misure' }), kv, gr, h('div', { class: 'nt', html: 'Grafico P–V a T costante: <span style="color:#4ad2ff">isoterma ideale</span>, <span style="color:#ffd24a">van der Waals (solo con un gas)</span>; il punto è lo stato attuale. Sotto Tc la curva di van der Waals ha un\'oscillazione non fisica: lì il gas reale condensa.' })]);
- var domande = pannelloDomande({ genera: function () { return domandaGas(rnd(['gasleggi', 'gasleggi', 'gaspv', 'gasdalton', 'gasreale'])); }, applica: function (d) { imposta(d.stato); }, vela: function (v) { st.vel = v; upd(); }, risultato: risultato });
- root.appendChild(domande.el); root.appendChild(h('div', { class: 'grid' }, [left, right])); el.appendChild(root);
- [['n', 'nessuna (muovi tutto)'], ['T', 'T (isoterma)'], ['P', 'P (isobara)'], ['V', 'V (isocora)']].forEach(function (c) {
-  cost.appendChild(h('button', { class: 'eb', 'data-c': c[0], text: c[1], onclick: function () { st.cost = c[0]; upd(); } }));
- });
- selA.addEventListener('change', function () { st.gA = selA.value; parts = null; upd(); });
- selB.addEventListener('change', function () { st.gB = selB.value; parts = null; upd(); });
- function cambia(k, v) {
-  var o = statoGas(st);
-  if (st.cost === 'P' && (k === 'T' || k === 'nA' || k === 'nB')) { st[k] = v; st.V = Math.min(50, Math.max(0.5, (st.nA + st.nB) * R * st.T / o.pTot)); }
-  else if (st.cost === 'T' && k === 'T') { /* isoterma: T bloccata */ }
-  else if (st.cost === 'V' && k === 'V') { /* isocora: V bloccato */ }
-  else if (st.cost === 'P' && k === 'V') { st.V = v; st.T = Math.min(1000, Math.max(100, o.pTot * v / ((st.nA + st.nB) * R))); }
-  else st[k] = v;
-  if (k === 'nA' || k === 'nB') parts = null;
-  upd();
- }
- function imposta(s) { for (var k in s) st[k] = s[k]; selA.value = st.gA; selB.value = st.gB; parts = null; upd(); }
- function upd() {
-  sN.set(st.nA); sNB.set(st.nB); sT.set(st.T); sV.set(st.V);
-  Array.prototype.forEach.call(cost.children, function (b) { b.classList.toggle('on', b.getAttribute('data-c') === st.cost); });
-  var o = statoGas(st), A = gasBy(st.gA), r = [];
-  r.push(['P ideale (totale)', fN(o.pTot, 4) + ' atm = ' + fN(o.pTot * 760, 4) + ' mmHg']);
-  if (st.nB > 0) r.push(['Pressioni parziali', st.gA + ' ' + fN(o.pA) + ' atm (x = ' + fN(o.xA) + ') · ' + st.gB + ' ' + fN(o.pB) + ' atm (x = ' + fN(o.xB) + ')']);
-  else r.push(['P van der Waals', fN(o.pv, 4) + ' atm (' + (o.diff >= 0 ? '+' : '') + fN(o.diff, 2) + ' %) · z = ' + fN(o.z, 4)]);
-  r.push(['a, b (' + st.gA + ')', A.a + ' L²·atm/mol², ' + A.b + ' L/mol' + (st.nB > 0 ? '' : ' · Tc (vdW) ≈ ' + fN(o.Tc, 3) + ' K')]);
-  r.push(['v quadratica media', st.gA + ' ' + fN(o.vA) + ' m/s' + (st.nB > 0 ? ' · ' + st.gB + ' ' + fN(o.vB) + ' m/s' : '')]);
-  r.push(['Ec media per molecola', fN(o.Ec) + ' J (= 3/2 kT, uguale per ogni gas)']);
-  r.push(['Volume molare', fN(st.V / (st.nA + st.nB)) + ' L/mol']);
-  kv.innerHTML = r.map(function (x) { return '<span>' + x[0] + '</span><b>' + x[1] + '</b>'; }).join('');
-  kv.classList.toggle('veil', st.vel); gr.classList.toggle('veil', st.vel);
-  grafico(o);
- }
- function grafico(o) {
-  var c = ctx(gr), W = gr._w, H = gr._h, x0 = 50, y0 = H - 30, nt = st.nA + st.nB, Vmax = 50, Pmax = Math.max(2, o.pTot * 2.2);
-  c.clearRect(0, 0, W, H); c.strokeStyle = '#2a3358'; c.beginPath(); c.moveTo(x0, 10); c.lineTo(x0, y0); c.lineTo(W - 10, y0); c.stroke();
-  c.fillStyle = '#aab4d8'; c.font = '12px sans-serif'; c.fillText('P (atm)', 4, 14); c.fillText('V (L)', W - 40, H - 8); c.fillText(fN(Pmax, 2), 6, 24); c.fillText('50', W - 24, y0 + 14);
-  function X(v) { return x0 + v / Vmax * (W - x0 - 10); } function Y(p) { return y0 - p / Pmax * (y0 - 10); }
-  function curva(f, col, dash) { c.strokeStyle = col; c.setLineDash(dash || []); c.beginPath(); var first = true; for (var v = 0.3; v <= Vmax; v += 0.1) { var p = f(v); if (!isFinite(p) || p < 0 || p > Pmax) { first = true; continue; } if (first) c.moveTo(X(v), Y(p)); else c.lineTo(X(v), Y(p)); first = false; } c.stroke(); c.setLineDash([]); }
-  curva(function (v) { return nt * R * st.T / v; }, '#4ad2ff');
-  if (st.nB === 0) { var A = gasBy(st.gA); curva(function (v) { return v > st.nA * A.b ? pVdw(st.nA, v, st.T, A.a, A.b) : NaN; }, '#ffd24a', [5, 4]); }
-  c.fillStyle = '#ff8fa8'; c.beginPath(); c.arc(X(st.V), Y(o.pTot), 5, 0, 7); c.fill();
- }
- /* animazione */
- var parts = null;
- function crea() {
-  parts = []; var spec = [[st.gA, st.nA, '#4ad2ff'], [st.gB, st.nB, '#ff8fa8']];
-  spec.forEach(function (s) { var N = s[1] > 0 ? Math.round(Math.max(10, Math.min(120, s[1] * 30))) : 0; for (var i = 0; i < N; i++) parts.push({ g: s[0], c: s[2], x: Math.random(), y: Math.random(), a: Math.random() * 6.283, z: 0.6 + Math.random() * 0.8 }); });
- }
- function frame() {
-  if (!document.body.contains(root)) return;
-  if (!parts) crea();
-  var c = ctx(cv), W = cv._w, H = cv._h, bx = 20, by = 20, bh = H - 40, bw = 40 + (W - 80) * st.V / 50;
-  c.clearRect(0, 0, W, H); c.strokeStyle = '#9fb4ff'; c.lineWidth = 2; c.strokeRect(bx, by, bw, bh);
-  c.fillStyle = '#3a5cff'; c.fillRect(bx + bw, by - 6, 10, bh + 12); c.fillRect(bx + bw + 10, by + bh / 2 - 4, W - bx - bw - 20, 8);
-  parts.forEach(function (p) {
-   var sp = 0.35 * Math.sqrt(st.T / gasBy(p.g).M) * p.z; // pixel per fotogramma: più urti sulle pareti se la scatola è piccola
-   p.x += Math.cos(p.a) * sp / (bw - 8); p.y += Math.sin(p.a) * sp / (bh - 8);
-   if (p.x < 0) { p.x = -p.x; p.a = Math.PI - p.a; } if (p.x > 1) { p.x = 2 - p.x; p.a = Math.PI - p.a; }
-   if (p.y < 0) { p.y = -p.y; p.a = -p.a; } if (p.y > 1) { p.y = 2 - p.y; p.a = -p.a; }
-   c.fillStyle = p.c; c.beginPath(); c.arc(bx + 4 + p.x * (bw - 8), by + 4 + p.y * (bh - 8), 3, 0, 7); c.fill();
-  });
-  var o = statoGas(st); c.fillStyle = '#e8ecf8'; c.font = '13px sans-serif';
-  c.fillText(st.vel ? 'P = ?' : 'P = ' + fN(o.pTot, 3) + ' atm', bx + 8, by + 16);
-  raf = requestAnimationFrame(frame);
- }
- upd(); frame(); domande.nuova();
-}
-
-function toolMaxwell(el, opts, risultato) {
- var st = { gA: 'N₂', gB: 'He', T: 300, T2: null, vel: false };
- var root = h('div', { class: 'b4' }); root.appendChild(h('style', { text: CSS }));
- var cv = tela(620, 320), kv = h('div', { class: 'kv' }), selA = h('select'), selB = h('select');
- GAS.forEach(function (x) { selA.appendChild(h('option', { value: x.nome, text: x.nome })); selB.appendChild(h('option', { value: x.nome, text: x.nome })); });
- var sT = slider('T (K)', 50, 2000, 10, 300, function (v) { return v + ' K'; }, function (v) { st.T = v; st.T2 = null; upd(); });
- var pan = h('div', { class: 'pan' }, [h('h3', { text: '3 · Distribuzione delle velocità di Maxwell' }), h('div', {}, [h('span', { text: 'Gas 1 ' }), selA, h('span', { text: '  Gas 2 ' }), selB]),
-  h('div', { class: 'ctl', style: 'margin-top:6px' }, sT.row), cv, kv,
-  h('div', { class: 'nt', text: 'f(v) = 4π·(M/2πRT)^(3/2)·v²·exp(−Mv²/2RT): frazione di molecole per intervallo di velocità; l\'area sotto ogni curva vale 1. Tratteggi: v più probabile, v media, v quadratica media.' })]);
- var domande = pannelloDomande({ genera: function () { return domandaMx(rnd(['mxvel', 'mxforma'])); }, applica: function (d) { st.gA = d.stato.gA; st.gB = d.stato.gB; st.T = d.stato.T; st.T2 = d.stato.T2 || null; selA.value = st.gA; selB.value = st.gB; upd(); }, vela: function (v) { st.vel = v; upd(); }, risultato: risultato });
- root.appendChild(domande.el); root.appendChild(pan); el.appendChild(root);
- selA.value = st.gA; selB.value = st.gB;
- selA.addEventListener('change', function () { st.gA = selA.value; upd(); }); selB.addEventListener('change', function () { st.gB = selB.value; upd(); });
- function upd() {
-  sT.set(st.T); var c = ctx(cv), W = cv._w, H = cv._h, x0 = 40, y0 = H - 30;
-  var cur = [[st.gA, st.T, '#4ad2ff'], [st.gB, st.T2 || st.T, '#ff8fa8']], vmax = 0, fmax = 0;
-  if (st.T2) cur[1] = [st.gA, st.T2, '#ff8fa8'];
-  cur.forEach(function (q) { var M = gasBy(q[0]).M; vmax = Math.max(vmax, 3.2 * vprob(q[1], M)); fmax = Math.max(fmax, maxwell(vprob(q[1], M), q[1], M)); });
-  c.clearRect(0, 0, W, H); c.strokeStyle = '#2a3358'; c.beginPath(); c.moveTo(x0, 10); c.lineTo(x0, y0); c.lineTo(W - 10, y0); c.stroke();
-  c.fillStyle = '#aab4d8'; c.font = '12px sans-serif'; c.fillText('f(v)', 6, 16); c.fillText('v (m/s) → ' + Math.round(vmax), W - 130, H - 8);
-  cur.forEach(function (q) {
-   var M = gasBy(q[0]).M; c.strokeStyle = q[2]; c.lineWidth = 2; c.beginPath();
-   for (var i = 0; i <= 300; i++) { var v = vmax * i / 300, y = y0 - maxwell(v, q[1], M) / fmax * (y0 - 20); if (i) c.lineTo(x0 + i / 300 * (W - x0 - 10), y); else c.moveTo(x0, y); }
-   c.stroke(); c.lineWidth = 1;
-   if (!st.vel) [vprob(q[1], M), vmedia(q[1], M), vrms(q[1], M)].forEach(function (v, k) { var X = x0 + v / vmax * (W - x0 - 10); c.setLineDash([2 + 2 * k, 4]); c.beginPath(); c.moveTo(X, y0); c.lineTo(X, 20); c.stroke(); }); c.setLineDash([]);
-  });
-  cv.classList.toggle('veil', st.vel);
-  kv.innerHTML = cur.map(function (q) { var M = gasBy(q[0]).M; return '<span style="color:' + q[2] + '">' + q[0] + ' a ' + q[1] + ' K</span><b>' + (st.vel ? '?' : 'v_p ' + fN(vprob(q[1], M)) + ' · v_media ' + fN(vmedia(q[1], M)) + ' · v_qm ' + fN(vrms(q[1], M)) + ' m/s') + '</b>'; }).join('') +
-   (st.T2 || st.vel ? '' : '<span>Graham v₁/v₂</span><b>√(M₂/M₁) = ' + fN(Math.sqrt(gasBy(st.gB).M / gasBy(st.gA).M), 4) + '</b>');
- }
- upd(); domande.nuova();
-}
-
-function toolFasi(el, opts, risultato) {
- var st = { sost: 'H₂O', T: 298.15, P: 1, path: null, vel: false };
- var root = h('div', { class: 'b4' }); root.appendChild(h('style', { text: CSS }));
- var cv = tela(620, 420), kv = h('div', { class: 'kv' }), sel = h('div'), fonte = h('div', { class: 'nt' });
- var pan = h('div', { class: 'pan' }, [h('h3', { text: '4 · Diagramma di stato P–T' }), sel, cv, kv, fonte,
-  h('div', { class: 'nt', text: 'Tocca il diagramma per scegliere un punto (T, P). Pressione in scala logaritmica. Le curve sono costruite da punti noti: il disegno è fedele vicino ai punti dati, qualitativo altrove.' })]);
- ['H₂O', 'CO₂'].forEach(function (n) { sel.appendChild(h('button', { class: 'eb', 'data-s': n, text: n, onclick: function () { st.sost = n; st.path = null; upd(); } })); });
- var domande = pannelloDomande({ genera: function () { return domandaFasi(rnd(['fstato', 'fstato', 'fpercorso', 'fclap'])); }, applica: function (d) { st.sost = d.stato.sost; if (d.stato.T) { st.T = d.stato.T; st.P = d.stato.P; } st.path = d.stato.path || null; upd(); }, vela: function (v) { st.vel = v; upd(); }, risultato: risultato });
- root.appendChild(domande.el); root.appendChild(pan); el.appendChild(root);
- var Tmin = 150, Tmax = 750, lPmin = Math.log(1e-4), lPmax = Math.log(1e4), x0 = 56, y0 = 390, x1 = 610, y1 = 10;
- function X(T) { return x0 + (T - Tmin) / (Tmax - Tmin) * (x1 - x0); } function Y(P) { return y0 - (Math.log(P) - lPmin) / (lPmax - lPmin) * (y0 - y1); }
- cv.addEventListener('click', function (e) {
-  var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * cv._w / r.width, y = (e.clientY - r.top) * cv._h / r.height;
-  st.T = Tmin + (x - x0) / (x1 - x0) * (Tmax - Tmin); st.P = Math.exp(lPmin + (y0 - y) / (y0 - y1) * (lPmax - lPmin)); st.path = null; upd();
- });
- function upd() {
-  Array.prototype.forEach.call(sel.children, function (b) { b.classList.toggle('on', b.getAttribute('data-s') === st.sost); });
-  var S = sostanza(st.sost), c = ctx(cv), W = cv._w, H = cv._h, T, first;
-  fonte.textContent = 'Fonti: ' + S.fonte;
-  c.clearRect(0, 0, W, H); c.fillStyle = '#aab4d8'; c.font = '12px sans-serif';
-  c.strokeStyle = '#2a3358'; c.beginPath(); c.moveTo(x0, y1); c.lineTo(x0, y0); c.lineTo(x1, y0); c.stroke();
-  [1e-4, 1e-2, 1, 1e2, 1e4].forEach(function (p) { c.fillText({ 0.0001: '0,0001', 0.01: '0,01', 10000: '10 000' }[p] || String(p), 4, Y(p) + 4); c.strokeStyle = '#1a2240'; c.beginPath(); c.moveTo(x0, Y(p)); c.lineTo(x1, Y(p)); c.stroke(); });
-  [200, 300, 400, 500, 600, 700].forEach(function (t) { c.fillText(t + ' K', X(t) - 14, y0 + 16); });
-  c.fillText('P (atm, log)', x1 - 84, y1 + 16);
-  // regioni colorate (campionamento a griglia)
-  var col = { solido: 'rgba(74,210,255,.10)', liquido: 'rgba(60,207,142,.12)', gas: 'rgba(255,210,74,.08)', supercritico: 'rgba(255,143,168,.10)' };
-  for (var i = x0; i < x1; i += 6) for (var j = y1; j < y0; j += 6) { var tt = Tmin + (i + 3 - x0) / (x1 - x0) * (Tmax - Tmin), pp = Math.exp(lPmin + (y0 - j - 3) / (y0 - y1) * (lPmax - lPmin)); c.fillStyle = col[fase(S, tt, pp)]; c.fillRect(i, j, 6, 6); }
-  c.lineWidth = 2;
-  c.strokeStyle = '#ffd24a'; c.beginPath(); for (T = S.Tt, first = true; T <= S.Tc; T += 1) { if (first) c.moveTo(X(T), Y(pVap(S, T))); else c.lineTo(X(T), Y(pVap(S, T))); first = false; } c.lineTo(X(S.Tc), Y(S.Pc)); c.stroke();
-  c.strokeStyle = '#4ad2ff'; c.beginPath(); for (T = Tmin, first = true; T <= S.Tt; T += 1) { var ps = pSub(S, T); if (ps < 1e-4) continue; if (first) c.moveTo(X(T), Y(ps)); else c.lineTo(X(T), Y(ps)); first = false; } c.lineTo(X(S.Tt), Y(S.Pt)); c.stroke();
-  c.strokeStyle = '#3ccf8e'; c.beginPath(); c.moveTo(X(S.Tt), Y(S.Pt)); for (var lp = Math.log(S.Pt); lp <= lPmax; lp += 0.02) { var P = Math.exp(lp); c.lineTo(X(tFus(S, P)), Y(P)); } c.stroke(); c.lineWidth = 1;
-  c.fillStyle = '#e8ecf8'; [[S.Tt, S.Pt, 'punto triplo', 10, 14], [S.Tc, S.Pc, 'punto critico', 8, 14]].forEach(function (q) { c.beginPath(); c.arc(X(q[0]), Y(q[1]), 4, 0, 7); c.fill(); c.fillText(q[2], X(q[0]) + q[3], Y(q[1]) + q[4]); });
-  if (!st.vel) { c.font = 'bold 13px sans-serif'; c.fillStyle = 'rgba(232,236,248,.55)'; [['solido', S.Tt - 40, S.Pt * 50], ['liquido', (S.Tt + S.Tc) / 2, S.Pc * 2], ['gas', S.Tc + 60, S.Pt / 50], ['fluido supercritico', S.Tc + 40, S.Pc * 8]].forEach(function (q) { if (q[1] > Tmin && q[1] < Tmax) c.fillText(q[0], X(q[1]) - 18, Y(q[2])); }); }
-  c.fillStyle = '#aab4d8'; c.font = '13px sans-serif';
-  if (st.path) { var p = st.path; c.strokeStyle = '#ff8fa8'; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(X(p[0]), Y(p[1])); c.lineTo(X(p[2]), Y(p[3])); c.stroke(); c.setLineDash([]); }
-  var dentro = st.T >= Tmin && st.T <= Tmax;
-  if (st.T && dentro) { c.fillStyle = '#ff8fa8'; c.beginPath(); c.arc(X(st.T), Y(st.P), 6, 0, 7); c.fill(); }
-  var f = st.T ? fase(S, st.T, st.P) : '–', r = [];
-  r.push(['Punto scelto', st.T ? fN(st.T - K0, 3) + ' °C · ' + fN(st.P, 3) + ' atm' : '–']);
-  r.push(['Stato', st.vel ? '?' : '<b>' + f + '</b>']);
-  r.push(['Punto triplo', fN(S.Tt - K0, 3) + ' °C · ' + fN(S.Pt, 3) + ' atm']);
-  r.push(['Punto critico', fN(S.Tc - K0, 4) + ' °C · ' + fN(S.Pc, 3) + ' atm']);
-  r.push(['Solido–liquido (Clapeyron)', st.vel ? '?' : (st.sost === 'H₂O' ? 'ΔH > 0, ΔV < 0 → pendenza negativa: P più alta, T di fusione più bassa' : 'ΔH > 0, ΔV > 0 → pendenza positiva: P più alta, T di fusione più alta')]);
-  if (st.path) r.push(['Lungo il cammino', st.vel ? '?' : descriviPercorso(S, st.path[0], st.path[1], st.path[2], st.path[3])]);
-  kv.innerHTML = r.map(function (x) { return '<span>' + x[0] + '</span><b>' + x[1] + '</b>'; }).join('');
- }
- upd(); domande.nuova();
-}
-
+/* ---------- strumenti ----------
+ * I laboratori stanno in lab_*.js (B4LAB); qui restano i dati, le funzioni pure e la mappa strumento → unità.
+ * "sotto" = id dello strumento nascosto a cui va l'esito di una domanda: così torna "da rivedere" proprio l'argomento sbagliato. */
+function lab(nome) { return function (el, rep, dati) { g.B4LAB[nome].mount(el, rep, dati); }; }
 var TOOLS = [
- { id: 'gas', title: 'Laboratorio dei gas (PV = nRT, Dalton, van der Waals)', units: ['d11-2', 'd11-1', 'd11-4', 'd13-1', 'd13-2', 'd12-1'] },
- { id: 'maxwell', title: 'Velocità delle molecole (Maxwell, Graham)', units: ['d12-4', 'd12-2', 'd12-3'] },
- { id: 'fasi', title: 'Diagramma di stato P–T (H₂O, CO₂)', units: ['d10-3', 'd10-4', 'd13-3', 'd10-2'] },
- { id: 'compito', title: 'Compito con correzione (problemi P4.x)', units: ['d11-1', 'd11-3', 'd11-4', 'd12-2', 'd12-3', 'd13-2', 'd13-4', 'd10-3', 'd10-4'] }
+ { id: 'gas', title: 'Il gas nel pistone: P, V, T, n', desc: 'Boyle, Charles e Gay-Lussac con un pistone da trascinare, la pressione misurata contando gli urti, un gas sconosciuto da pesare e le conversioni di unità.', units: ['d11-2', 'd11-1', 'd11-3', 'd12-1'], largo: true, m: lab('gas') },
+ { id: 'miscela', title: 'Miscele: pressioni parziali e reazioni', desc: 'Ogni gas spinge per conto suo: manometri separati, il gas raccolto sull’acqua e le reazioni in cui si contano i litri invece delle moli.', units: ['d11-4', 'd11-3', 'd11-1'], largo: true, m: lab('miscela') },
+ { id: 'maxwell', title: 'Quanto corrono le molecole', desc: 'Molecole che si urtano e si scambiano velocità fino alla curva di Maxwell, la gara di ammoniaca e acido cloridrico nel tubo, la fuga dal forellino.', units: ['d12-4', 'd12-2', 'd12-3'], largo: true, m: lab('maxwell') },
+ { id: 'reale', title: 'Gas veri: van der Waals e liquefazione', desc: 'Il volume delle molecole e le loro attrazioni, il fattore z, e la CO₂ compressa fino a diventare liquida, sopra e sotto la temperatura critica.', units: ['d13-2', 'd13-1', 'd13-3'], largo: true, m: lab('reale') },
+ { id: 'fasi', title: 'Solido, liquido, gas: il diagramma P–T', desc: 'Trascina il punto sul diagramma e guarda le molecole fondere, bollire, sublimare. Poi la curva di riscaldamento e la pendenza di Clapeyron.', units: ['d10-3', 'd10-4', 'd10-2', 'd10-1'], largo: true, m: lab('fasi') },
+ { id: 'vapore', title: 'Tensione di vapore ed ebollizione', desc: 'Un liquido chiuso con il suo vapore, l’acqua che bolle in montagna e in pentola a pressione, la retta ln P contro 1/T.', units: ['d13-4', 'd10-2'], largo: true, m: lab('vapore') },
+ { id: 'compito', title: 'Compito con correzione (problemi P4.x)', desc: 'I problemi del Blocco 4: scrivi i risultati e il sito li confronta con quelli calcolati.', units: ['d11-1', 'd11-3', 'd11-4', 'd12-2', 'd12-3', 'd13-2', 'd13-4', 'd10-3', 'd10-4'] }
 ];
+var MAPPA = { gasleggi: 'gas', gaspv: 'gas', gasmol: 'gas', gasurti: 'gas', gasdalton: 'miscela', gasacqua: 'miscela', gasvol: 'miscela', gasreale: 'reale', gasz: 'reale', gascrit: 'reale', mxvel: 'maxwell', mxforma: 'maxwell', mxec: 'maxwell', fstato: 'fasi', fpercorso: 'fasi', fclap: 'fasi', fcalore: 'fasi', fener: 'fasi', vappress: 'vapore', vapcc: 'vapore' };
+var CSS = '.b4t{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}';
+/* Con opts.tool si apre solo quello strumento (una pagina per laboratorio); senza, c'è un menu. */
 function mount(el, opts) {
  opts = opts || {}; el.innerHTML = '';
- var n = 0, tool = opts.tool, prob = null;
- var P = g.ProblemiB4 || [];
- P.forEach(function (p) { if (p.tool === tool) { prob = p.tool; tool = 'compito'; } });
- if (!TOOLS.some(function (t) { return t.id === tool; })) tool = QTYPES.some(function (q) { return q.id === tool; }) ? (tool.charAt(0) === 'm' ? 'maxwell' : tool.charAt(0) === 'f' ? 'fasi' : 'gas') : 'gas';
- var tabs = h('div', { class: 'tabs' }), area = h('div');
- var wrap = h('div', { class: 'b4' }, [h('style', { text: CSS }), tabs, area]); el.appendChild(wrap);
- function risultato(tipo, ok) { if (typeof opts.onResult === 'function') opts.onResult('atlas-b4-' + tipo + '-' + (++n), ok); }
- function apri(id) {
-  tool = id; area.innerHTML = '';
-  Array.prototype.forEach.call(tabs.children, function (b) { b.classList.toggle('on', b.getAttribute('data-t') === id); });
-  if (id === 'gas') toolGas(area, opts, risultato); else if (id === 'maxwell') toolMaxwell(area, opts, risultato); else if (id === 'fasi') toolFasi(area, opts, risultato);
-  else if (g.CompitoChimica) g.CompitoChimica.mount(area, P, { onResult: opts.onResult, problema: prob }, 'atlas-b4', 'b4');
+ var n = 0, P = g.ProblemiB4 || [], prob = P.filter(function (p) { return p.tool === opts.tool; })[0], D = g.document, id = prob ? 'compito' : MAPPA[opts.tool] || opts.tool;
+ var uno = TOOLS.filter(function (t) { return t.id === id; })[0], nav = D.createElement('div'), area = D.createElement('div'), css = D.createElement('style'); css.textContent = CSS; nav.className = 'b4t'; el.appendChild(css); if (!uno) el.appendChild(nav); el.appendChild(area);
+ function rep(t) { return function (ok, sotto) { if (typeof opts.onResult === 'function') opts.onResult('atlas-b4-' + (sotto || t.id) + '-' + (++n), ok); }; }
+ function apri(t) {
+  if (!uno) { nav.innerHTML = ''; TOOLS.forEach(function (x) { var b = D.createElement('button'); b.type = 'button'; b.className = 'pill' + (x === t ? ' on' : ''); b.textContent = x.title; b.onclick = function () { apri(x); }; nav.appendChild(b); }); }
+  area.innerHTML = ''; if (t.m) t.m(area, rep(t), t === uno ? opts.dati : undefined); else g.CompitoChimica.mount(area, P, { onResult: opts.onResult, problema: prob ? prob.tool : opts.dati }, 'atlas-b4', 'b4');
  }
- TOOLS.forEach(function (t) { tabs.appendChild(h('button', { class: 'eb', 'data-t': t.id, text: t.title, onclick: function () { apri(t.id); } })); });
- apri(tool);
+ apri(uno || TOOLS[0]);
 }
 
 g.AtlasB4 = {
- version: '1.0',
- tools: TOOLS.concat(QTYPES.map(function (q) { return { id: q.id, title: q.title, units: q.units, nascosto: true }; }))
+ version: '2.0',
+ tools: TOOLS.map(function (t) { return { id: t.id, title: t.title, units: t.units, desc: t.desc, largo: t.largo }; }).concat(QTYPES.map(function (q) { return { id: q.id, title: q.title, units: q.units, nascosto: true }; }))
   .concat((g.ProblemiB4 || []).map(function (p) { return { id: p.tool, title: 'Problema ' + p.id, units: [p.u], nascosto: true }; })),
  mount: mount,
  _core: { GAS: GAS, gasBy: gasBy, pIdeale: pIdeale, pVdw: pVdw, vrms: vrms, vmedia: vmedia, vprob: vprob, maxwell: maxwell, tcVdw: tcVdw, statoGas: statoGas,
