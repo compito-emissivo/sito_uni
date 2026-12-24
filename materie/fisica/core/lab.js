@@ -11,7 +11,7 @@
  *   tengono: [parametri che cambiano solo il punto di vista: il tempo resta dov'è],
  *   vincola(p, k): aggiusta gli altri parametri dopo aver cambiato k, vedi: [[id, nome, acceso]],
  *   letture: [{id, nome, unita}], valori(st) → {id: testo | [testo, stato, unita]}, sempre: [id mai coperti],
- *   conti(st) → [[nome, formula con i numeri]], grafici: [{titolo, nome, x, y, alto, dati(st) → {serie, segni, x, y}, istante(st) → {punti, segni}}],
+ *   conti(st) → [[nome, formula con i numeri]] (contiVivi: true se dipendono anche dall'istante), grafici: [{titolo, nome, x, y, alto, dati(st) → {serie, segni, x, y}, istante(st) → {punti, segni}}],
  *   domande: [[tipo, nome]], genera(tipo) → domanda, daDomanda(e, p) → p, svela(e, p) → p mostrati solo dopo la risposta (se quelli della
  *   domanda la rivelerebbero), momento(e, st) → istante in cui fermarsi dopo la risposta,
  *   sfide(A, st) → elenco di Lab.sfide, compiti: [{id, nome, par, nota}] (dati di esercizi veri, apribili dall'indirizzo) }
@@ -254,13 +254,13 @@ F.monta = function (el, rep, dati, c) {
   tR.value = Math.round(f * 1000); tR.style.setProperty('--p', f * 100 + '%'); var nd = st.T >= 100 ? 0 : st.T >= 10 ? 1 : st.T >= 0.5 ? 2 : 3, t = l.dec(st.t, nd) + ' s'; tO.textContent = no ? '' : t; tR.setAttribute('aria-valuetext', t); tS.textContent = st.cop ? '' : no ? 'non si muove' : testoRitmo(st.rit * S.velocita);
  }
  B.sx.appendChild(S.el); if (c.letture) { R = l.letture(c.letture); B.sx.appendChild(R.el); }
- var kDl = h('dl', { class: 'fl-conti' }); boxK = c.conti ? l.gruppo('I conti', [kDl]) : null; boxM = B.sotto || B.dx;
+ var tK = 0, kDl = h('dl', { class: 'fl-conti' }); boxK = c.conti ? l.gruppo('I conti', [kDl]) : null; boxM = B.sotto || B.dx;
  B.dx.appendChild(boxC); B.dx.appendChild(boxG); if (boxK) B.dx.appendChild(boxK); B.dx.appendChild(boxV); if (c.nota) B.dx.appendChild(h('p', { class: 'fl-nota', html: c.nota }));
  function aggiorna(tutto) {
   aggiornaTempo();
   if (R) { var v = c.valori(st); c.letture.forEach(function (q) { var y = v[q.id]; if (st.cop && (c.sempre || []).indexOf(q.id) < 0) { R.metti(q.id, null); return; } if (y === undefined || y === null) { R.mostra(q.id, false); return; } R.mostra(q.id, true); if (Array.isArray(y)) R.metti(q.id, y[0], y[1], y[2]); else R.metti(q.id, y); }); }
   Gr.forEach(function (G) { if (st.cop) return; var o = tutto ? G.d.dati(st) : {}, i = G.d.istante ? G.d.istante(st) : null, k; if (tutto) G.segni = o.segni || []; if (i) for (k in i) o[k] = k === 'segni' ? G.segni.concat(i.segni) : i[k]; if (tutto || i) G.g.metti(o); });
-  if (boxK && tutto && !st.cop) kDl.innerHTML = c.conti(st).filter(Boolean).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('');
+  if (boxK && !st.cop && (tutto || (c.contiVivi && (!S.viva || Date.now() - tK > 150)))) { tK = Date.now(); kDl.innerHTML = c.conti(st).filter(Boolean).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join(''); }
  }
  function mostra() { var d = st.cop ? 'none' : 'contents'; boxC.style.display = boxG.style.display = boxV.style.display = d; if (boxK) boxK.style.display = st.cop ? 'none' : ''; }
 
