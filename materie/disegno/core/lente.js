@@ -79,7 +79,7 @@ function metti(box, opz) {
    if (i !== dove) { dove = i; barra.classList.toggle('vi', !A[i][0]); barra.classList.toggle('su', !A[i][1]); }
   }, 150);
  }
- function avvolgi() { box.parentNode.insertBefore(giro, box); giro.appendChild(box); giro.appendChild(barra); } // anche quando il laboratorio ha spostato il foglio altrove
+ function avvolgi() { giro.style.flex = box.style.flex; box.parentNode.insertBefore(giro, box); giro.appendChild(box); giro.appendChild(barra); } // anche quando il laboratorio ha spostato il foglio altrove
  function aggiorna() { if (barra) pulsanti(); box.style.cursor = opz.clic ? (z > 1.01 ? 'zoom-out' : 'zoom-in') : (mano || opz.libero) && z > 1.01 ? 'grab' : ''; box.classList.toggle('dis-zz', z > 1.01); box.classList.toggle('dis-fer', !!opz.libero && z < 1.01); elenco(); }
  function pulsanti() { // a foglio intero resta solo il +, così copre meno disegno possibile
   var via = z < 1.01 && (D.activeElement === B.meno || D.activeElement === B.casa); ['meno', 'casa'].forEach(function (k) { B[k].disabled = z < 1.01; B[k].style.display = z < 1.01 ? 'none' : ''; }); if (via) B.piu.focus({ preventScroll: true }); B.piu.disabled = z > max - 0.01; if (B.mano) { B.mano.style.display = z < 1.01 ? 'none' : ''; B.mano.setAttribute('aria-pressed', mano); }
@@ -121,10 +121,13 @@ function metti(box, opz) {
 /* una lente per ogni foglio del laboratorio abbastanza grande da averne bisogno */
 function tutte(el) {
  function cerca() {
-  [].forEach.call(el.querySelectorAll('.carta'), function (b) {
-   var s = b.querySelector('svg'), r; if (b._lente || !s) return; r = b.getBoundingClientRect(); if (!r.width) return;
-   if (r.width < 280 || r.height < 170 || b.closest('button,label,[data-premi],[data-lente="no"]')) { [].forEach.call(b.querySelectorAll('svg'), leggibili); return; } // senza lente, ma con le scritte che si leggono
-   metti(b, { libero: !b.classList.contains('dis-att') && !/mano/.test(b.getAttribute('data-lente')), frecce: !/frecce/.test(b.getAttribute('data-lente')), clic: b.getAttribute('data-lente') === 'clic', nome: b.getAttribute('aria-label') || s.getAttribute('aria-label') || 'Disegno' });
+  [].forEach.call(el.querySelectorAll('.carta'), function (c) {
+   var S = c.querySelectorAll('svg'); [].forEach.call(S, function (s) { // più disegni sullo stesso foglio: una lente ciascuno
+    if (S.length > 1 && s.parentNode === c && s.getBoundingClientRect().width >= 230) { var w = D.createElement('div'); w.style.cssText = 'flex:' + (s.style.flex || '1 1 260px') + ';min-width:0'; c.insertBefore(w, s); w.appendChild(s); }
+    var b = S.length > 1 ? s.parentNode : c, r, d = c.getAttribute('data-lente') || ''; if (b._lente) return; r = b.getBoundingClientRect(); if (!r.width) return;
+    if (r.width < 230 || r.height < 170 || b.querySelectorAll('svg').length > 1 || b.closest('button,label,[data-premi],[data-lente="no"]')) return leggibili(s); // senza lente, ma con le scritte che si leggono
+    metti(b, { libero: !c.classList.contains('dis-att') && !/mano/.test(d), frecce: !/frecce/.test(d), clic: d === 'clic', nome: b.getAttribute('aria-label') || s.getAttribute('aria-label') || 'Disegno' });
+   });
   });
  }
  new g.MutationObserver(cerca).observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] }); if (g.ResizeObserver) new g.ResizeObserver(cerca).observe(el); cerca();
