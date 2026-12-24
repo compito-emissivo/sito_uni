@@ -1,6 +1,6 @@
 /* FisLab: base comune dei laboratori di fisica, sopra js/lab (Lab).
  *  F.monta(el, rep, dati, c)   costruisce un laboratorio intero dalla sua descrizione c (sotto): figura, tempo, comandi, valori, grafici, domande, sfide
- *  F.mappa, griglia, suolo, solido, blocco, ruota, carrucola, fune, molla, vettore, angolo, quota, nastro (energia), traccia, stato, pannello
+ *  F.mappa, griglia, suolo, solido, blocco, ruota, carrucola, fune, molla, vettore, angolo, quota, nastro (energia), traccia, stato, pannello; F.occupa(S, x0, y0, x1, y1) tiene libero un riquadro dai nomi delle frecce
  * Il moto non si calcola qui: ogni laboratorio dà modello(p) e durata(p, M) puri e disegna l'istante st.t. Il cursore del tempo può
  * quindi andare avanti e indietro, e i test controllano le stesse funzioni che muovono la figura.
  *
@@ -11,7 +11,8 @@
  *   vincola(p, k): aggiusta gli altri parametri dopo aver cambiato k, vedi: [[id, nome, acceso]],
  *   letture: [{id, nome, unita}], valori(st) → {id: testo | [testo, stato, unita]}, sempre: [id mai coperti],
  *   conti(st) → [[nome, formula con i numeri]], grafici: [{titolo, nome, x, y, alto, dati(st) → {serie, segni, x, y}, istante(st) → {punti, segni}}],
- *   domande: [[tipo, nome]], genera(tipo) → domanda, daDomanda(e, p) → p, momento(e, st) → istante in cui fermarsi dopo la risposta,
+ *   domande: [[tipo, nome]], genera(tipo) → domanda, daDomanda(e, p) → p, svela(e, p) → p mostrati solo dopo la risposta (se quelli della
+ *   domanda la rivelerebbero), momento(e, st) → istante in cui fermarsi dopo la risposta,
  *   sfide(A, st) → elenco di Lab.sfide, compiti: [{id, nome, par, nota}] (dati di esercizi veri, apribili dall'indirizzo) }
  * st = { p, M, T, t, cop (domanda senza risposta: niente risultati nella figura), vedi, modo, ex, fissi } */
 (function (g) {
@@ -104,11 +105,24 @@ F.molla = function (S, x0, y0, x1, y1, o) {
  function giro() { x.beginPath(); x.moveTo(x0, y0); x.lineTo(x0 + ux * c, y0 + uy * c); for (i = 0; i <= m; i++) { var f = i / m, s = c + (l - 2 * c) * f + Math.cos(f * n * 2 * PI) * r * 0.35 - r * 0.35, w = Math.sin(f * n * 2 * PI) * r; x.lineTo(x0 + ux * s - uy * w, y0 + uy * s + ux * w); } x.lineTo(x1, y1); x.stroke(); }
  x.save(); x.lineJoin = 'round'; x.strokeStyle = 'rgba(8,12,28,.9)'; x.lineWidth = 5; giro(); x.strokeStyle = '#cfd9ff'; x.lineWidth = 2.6; giro(); x.restore();
 };
+/* scritte che non si coprono: S.occupati sono i riquadri già presi in questo disegno. F.occupa ne aggiunge uno; F.posto prova i centri in ordine, prende il primo libero
+   e lo ricorda per nome, così la scritta non salta avanti e indietro mentre la figura si muove */
+F.occupa = function (S, x0, y0, x1, y1) { (S.occupati = S.occupati || []).push([x0, y0, x1, y1]); };
+F.posto = function (S, nome, w, h, centri) {
+ var B = S.occupati = S.occupati || [], U = S.posti = S.posti || {}, k = U[nome] || 0, i, c;
+ function libero(c, m) { return !B.some(function (b) { return c[0] - w / 2 - m < b[2] && c[0] + w / 2 + m > b[0] && c[1] - h / 2 - m < b[3] && c[1] + h / 2 + m > b[1]; }); }
+ if (k && (!libero(centri[k], 0) || libero(centri[0], 5))) k = 0;
+ if (!k && !libero(centri[0], 0)) for (i = 1; i < centri.length && !k; i++) if (libero(centri[i], 0)) k = i;
+ U[nome] = k; c = centri[k]; F.occupa(S, c[0] - w / 2, c[1] - h / 2, c[0] + w / 2, c[1] + h / 2); return c;
+};
 /* freccia con il nome in punta; (dx, dy) in unità della scena con dy verso l'alto. o = {sp, tratto, d, lato: sposta il nome di lato, sempre: scrive il nome anche se è nulla} */
 F.vettore = function (S, px, py, dx, dy, nome, col, o) {
  o = o || {}; var l = Math.hypot(dx, dy), d = S.dim(o.d || 14); if (l < 2) { if (nome && o.sempre) S.scrivi(nome + ' = 0', px + 10, py - 8, { d: o.d || 14, p: 700, c: col }); return; }
  var tx = px + dx, ty = py - dy, ux = dx / l, uy = dy / l; S.x.save(); S.x.shadowColor = 'rgba(5,8,20,.9)'; S.x.shadowBlur = 4 * S.k; S.freccia(px, py, tx, ty, col, o.sp || 3.4, { tratto: o.tratto, punta: o.punta }); S.x.restore();
- if (nome) { var w = S.largo(nome, { d: o.d || 14, p: 700 }), X = tx + ux * (9 + w / 2) - (o.lato || 0) * uy * (d + w / 2), Y = ty - uy * (6 + d * 0.65) - (o.lato || 0) * ux * d; S.scrivi(nome, lim(X, S.x0 + w / 2 + 4, S.x1 - w / 2 - 4), lim(Y, S.y0 + d * 0.8, S.y1 - d * 0.7), { a: 'center', b: 'middle', d: o.d || 14, p: 700, c: col, f: 'rgba(9,13,30,.62)' }); }
+ if (nome) {
+  var w = S.largo(nome, { d: o.d || 14, p: 700 }), L = o.lato || 0, P = F.posto(S, nome, w + 6, d * 1.25, [[L, 0], [L + 0.85, 0], [L - 0.85, 0], [L, d * 1.3], [L + 1.7, 0], [L - 1.7, 0], [L + 0.85, -d * 1.4], [L - 0.85, -d * 1.4]].map(function (c) { return [lim(tx + ux * (9 + w / 2 + c[1]) - c[0] * uy * (d + w / 2), S.x0 + w / 2 + 4, S.x1 - w / 2 - 4), lim(ty - uy * (6 + d * 0.65 + c[1]) - c[0] * ux * d, S.y0 + d * 0.8, S.y1 - d * 0.7)]; }));
+  S.scrivi(nome, P[0], P[1], { a: 'center', b: 'middle', d: o.d || 14, p: 700, c: col, f: 'rgba(9,13,30,.62)' });
+ }
 };
 /* arco di un angolo tra a0 e a1 (rad, antiorario) con la scritta */
 F.angolo = function (S, cx, cy, r, a0, a1, testo, o) { o = o || {}; var x = S.x, m = (a0 + a1) / 2; x.save(); x.strokeStyle = o.col || '#dfe7ff'; x.lineWidth = 1.8; x.beginPath(); x.arc(cx, cy, r, -Math.max(a0, a1), -Math.min(a0, a1)); x.stroke(); x.restore(); if (testo) S.scrivi(testo, cx + (r + (o.d || 14) * 1.2) * Math.cos(m), cy - (r + (o.d || 14) * 0.9) * Math.sin(m), { a: 'center', b: 'middle', d: 14, p: 600, c: o.col }); };
@@ -119,7 +133,7 @@ F.quota = function (S, x0, y0, x1, y1, testo, lato, col) {
 };
 F.pannello = function (S, a, b, w, hh) { var x = S.x; x.save(); x.fillStyle = 'rgba(12,18,40,.82)'; S.tondo(a, b, w, hh, 10); x.fill(); x.strokeStyle = 'rgba(150,170,235,.35)'; x.lineWidth = 1; x.stroke(); x.restore(); };
 /* frase sullo stato in alto a sinistra (o in o.x, o.y) */
-F.stato = function (S, t, col, o) { o = o || {}; var d = S.dim(15); S.scrivi(t, o.x === undefined ? S.x0 + 14 : o.x, o.y === undefined ? S.y0 + 12 + d : o.y, { d: 15, p: 600, c: col || '#fff', f: 'rgba(12,18,40,.82)', bordo: 'rgba(150,170,235,.35)', a: o.a }); };
+F.stato = function (S, t, col, o) { o = o || {}; var d = S.dim(15), X = o.x === undefined ? S.x0 + 14 : o.x, Y = o.y === undefined ? S.y0 + 12 + d : o.y, w = S.largo(t, { d: 15, p: 600 }), a0 = o.a === 'right' ? X - w : o.a === 'center' ? X - w / 2 : X; F.occupa(S, a0 - 4, Y - d - 2, a0 + w + 4, Y + d * 0.4); S.scrivi(t, X, Y, { d: 15, p: 600, c: col || '#fff', f: 'rgba(12,18,40,.82)', bordo: 'rgba(150,170,235,.35)', a: o.a }); };
 /* nastro dell'energia: pezzi colorati uno in fila all'altro, lunghi quanto valgono; il totale è la lunghezza intera.
  * parti = [{nome, v, col, testo}], o = {tot, titolo, h, coperto, unita: 'J'}; restituisce l'altezza occupata */
 F.nastro = function (S, a, b, w, parti, o) {
@@ -130,9 +144,19 @@ F.nastro = function (S, a, b, w, parti, o) {
  parti.forEach(function (p) { var t = p.nome + ' ' + (o.coperto ? '?' : (p.testo || l.num(p.v)) + ' ' + u), lw = S.largo(t, { d: 13, p: 600 }) + 32; if (X > a && X + lw - 14 > a + w) { X = a; y += d * 1.4; } x.fillStyle = p.col; x.fillRect(X, y - d * 0.72, 11, 11 * Math.max(1, d / 13)); S.scrivi(t, X + 16, y, { d: 13, p: 600 }); X += lw; });
  return y + d * 0.4 - b;
 };
+/* barre orizzontali sulla stessa scala, una sotto l'altra; righe = [{nome, v, col, testo}], o = {max, h, coperto, limite: v}; restituisce l'altezza occupata */
+F.barre = function (S, a, b, w, righe, o) {
+ o = o || {}; var x = S.x, d = S.dim(13), y = b, hh = o.h || 12, mx = o.max || righe.reduce(function (m, r) { return Math.max(m, r.v); }, 1e-12);
+ righe.forEach(function (r) {
+  S.scrivi(r.nome, a, y + d * 0.8, { d: 13, c: L().COL.mu }); S.scrivi(o.coperto ? '?' : r.testo, a + w, y + d * 0.8, { a: 'right', d: 13, p: 700, c: r.col }); y += d * 1.2;
+  x.save(); x.fillStyle = 'rgba(159,180,255,.13)'; S.tondo(a, y, w, hh, 4); x.fill(); if (!o.coperto) { var l = w * lim(r.v / mx, 0, 1); if (l > 0.5) { x.fillStyle = r.col; S.tondo(a, y, l, hh, 4); x.fill(); } } S.tondo(a, y, w, hh, 4); x.strokeStyle = 'rgba(220,230,255,.4)'; x.lineWidth = 1; x.stroke(); x.restore();
+  if (o.limite !== undefined && !o.coperto) S.riga(a + w * lim(o.limite / mx, 0, 1), y - 3, a + w * lim(o.limite / mx, 0, 1), y + hh + 3, '#ff9a3c', 2); y += hh + d * 0.75;
+ });
+ return y - b;
+};
 /* punti a intervalli di tempo uguali fino all'istante t; pos(t) → [X, Y]; o = {col, r, linea: false per i soli punti, da} */
 F.traccia = function (S, pos, t, dt, o) {
- o = o || {}; var x = S.x, da = o.da || 0, i, n; x.save(); x.strokeStyle = o.col || 'rgba(255,255,255,.5)'; x.fillStyle = o.col || 'rgba(255,255,255,.7)';
+ o = o || {}; var x = S.x, da = o.da || 0, i, n; if (!(dt > 0) || (t - da) / dt > 400) return; x.save(); x.strokeStyle = o.col || 'rgba(255,255,255,.5)'; x.fillStyle = o.col || 'rgba(255,255,255,.7)';
  if (o.linea !== false && t > da) { n = Math.max(12, Math.min(260, Math.ceil((t - da) / dt * 14))); x.globalAlpha *= 0.55; x.lineWidth = 1.8; x.beginPath(); for (i = 0; i <= n; i++) { var p = pos(da + (t - da) * i / n); if (i) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); } x.stroke(); x.globalAlpha /= 0.55; }
  for (i = 0; da + i * dt <= t + 1e-9; i++) { var q = pos(da + i * dt); x.beginPath(); x.arc(q[0], q[1], o.r || 3.2, 0, 7); x.fill(); } x.restore();
 };
@@ -201,15 +225,16 @@ F.monta = function (el, rep, dati, c) {
  }
  B = l.banco(el, { intro: c.intro, modi: ['esplora'].concat(c.domande ? ['prevedi'] : [], c.sfide ? ['sfida'] : []), onModo: cambiaModo });
  S = l.scena({ nome: c.nome, file: c.file || c.id, larga: c.larga || [860, 520], stretta: c.stretta, soglia: c.soglia, riserva: c.riserva, quota: c.quota, animata: !!c.durata,
-  disegna: function (S) { S.fondo(); c.disegna(S, st, A); if (c.maniglie && !st.cop && !S.viva) maniglie(S).forEach(function (m) { if (m.segno === 0 && !m.muto) anello(S, m); }); }, passo: passo, daCapo: c.durata ? function () { A.tempo(0); } : null,
+  disegna: function (S) { S.fondo(); S.occupati = []; if (S.car0 && !st.cop && !S.viva) maniglie(S).forEach(function (m) { var r = (m.r || 12) - 1; if (m.segno !== 0) F.occupa(S, m.x - r, m.y - r, m.x + r, m.y + r); }); c.disegna(S, st, A); if (c.maniglie && !st.cop && !S.viva) maniglie(S).forEach(function (m) { if (m.segno === 0 && !m.muto) anello(S, m); }); }, passo: passo, daCapo: c.durata ? function () { A.tempo(0); } : null,
   descrivi: function () { return st.cop ? 'Domanda aperta: rispondi per vedere i valori.' : (c.descrivi ? c.descrivi(st) : ''); },
   maniglie: c.maniglie ? maniglie : null,
+  frecce: c.maniglie ? function (dx, dy, grande) { var m = maniglie(S)[0]; if (!m) return; S.scelta = m.id; m.passo(dx, dy, grande); m = maniglie(S)[0]; if (m && g.SITO && g.SITO.annuncia) g.SITO.annuncia(m.nome + ': ' + (m.valore ? m.valore() : '')); } : null, // frecce senza aver scelto: si muove il primo pezzo
   clic: c.clic ? function (x, y) { if (!st.cop) c.clic(x, y, S, st, A); } : null, tasti: c.tasti });
  A.S = S; var bPlay = c.durata ? S.barra.querySelector('.lb-b') : null, avvia0 = S.avvia;
  S.avvia = function () { if (st.cop || !(st.T > 0)) return; if (st.t >= st.T - 1e-9) { st.t = 0; } avvia0(); };
  if (c.durata) {
   tR = h('input', { type: 'range', min: 0, max: 1000, step: 1, value: 0, 'aria-label': 'Tempo: porta il moto avanti e indietro' }); tO = h('output', {}); tS = h('small', {}); tBox = h('div', { class: 'fl-tempo' }, [tR, tO, tS]);
-  tR.oninput = function () { A.tempo(st.T * tR.value / 1000); }; S.barra.insertBefore(tBox, S.spazio); S.spazio.style.display = 'none'; S.barra.addEventListener('click', function () { aggiornaTempo(); });
+  tR.oninput = function () { A.tempo(st.T * tR.value / 1000); }; S.barra.insertBefore(tBox, S.spazio); S.spazio.style.display = 'none'; Array.prototype.forEach.call(S.barra.querySelectorAll('.lb-b'), function (b) { b.addEventListener('click', function () { aggiornaTempo(); }); });
  }
  function aggiornaTempo() {
   if (!tR) return; var no = st.cop || !(st.T > 0), f = st.T > 0 ? st.t / st.T : 0; tR.disabled = no; if (bPlay) { bPlay.disabled = no; bPlay.title = st.cop ? 'Prima rispondi alla domanda' : no ? 'Con questi valori non si muove' : ''; }
@@ -232,7 +257,7 @@ F.monta = function (el, rep, dati, c) {
   if (T.length > 1) boxM.appendChild(l.menu({ nome: 'Argomento', opzioni: [['', 'a caso']].concat(T), val: tipo, onch: function (v) { tipo = v; nuova(); } }).el);
   boxM.appendChild(l.domanda({ testo: e.testo, opzioni: e.opz.map(function (t, i) { return [i, t]; }), giusta: e.ok, spiega: function () { return l.esc(e.sol).replace(/\n/g, '<br>'); }, altra: nuova,
    onEsito: function (ok) { if (rep) rep(ok, e.tool || c.id); },
-   dopo: function () { st.cop = false; mostra(); aggiorna(true); st.stop = c.momento ? c.momento(e, st) : null; if (st.stop !== null) st.stop = lim(st.stop, 0, st.T); if (fermo()) { st.t = st.stop === null ? st.T : st.stop; aggiorna(); S.ridisegna(); } else if (st.stop === 0) S.ridisegna(); else S.avvia(); S.descrivi(); } }));
+   dopo: function () { st.cop = false; if (c.svela) { st.p = c.svela(e, st.p) || st.p; comandi(); rifai(); } mostra(); aggiorna(true); st.stop = c.momento ? c.momento(e, st) : null; if (st.stop !== null) st.stop = lim(st.stop, 0, st.T); if (fermo()) { st.t = st.stop === null ? st.T : st.stop; aggiorna(); S.ridisegna(); } else if (st.stop === 0) S.ridisegna(); else S.avvia(); S.descrivi(); } }));
  }
  function unisci(a, b) { for (var k in b) a[k] = b[k]; return a; }
  function cambiaModo(m) {
