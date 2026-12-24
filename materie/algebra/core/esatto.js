@@ -52,9 +52,15 @@ function parseQ(s) {
 
 /* ---------- radicali: sqrt(r) = c·√k con k intero senza quadrati ---------- */
 function isqrt(n) { if (n < Z) throw new Error('radice di negativo'); if (n < BigInt(2)) return n; var x = BigInt(Math.floor(Math.sqrt(Number(n)))); while (x * x > n) x--; while ((x + U) * (x + U) <= n) x++; return x; }
-function quadratoLibero(n) { // n = s² · k con k senza quadrati; restituisce [s, k]
- var s = U, k = U, p = BigInt(2), m = n;
- while (p * p <= m) { var e = 0; while (m % p === Z) { m /= p; e++; } if (e) { s *= p ** BigInt(e >> 1); if (e & 1) k *= p; } p += p === BigInt(2) ? U : BigInt(2); }
+function radiceIntera(n) { // parte intera di √n (Newton)
+ if (n < BigInt(2)) return n; var x = BigInt(1) << BigInt((n.toString(2).length + 1) >> 1), y; for (;;) { y = (x + n / x) >> U; if (y >= x) return x; x = y; }
+}
+/* n = s² · k con k senza quadrati; restituisce [s, k]. Si provano i fattori fino a 20011: oltre 8·10¹² può restare in k il quadrato di un primo più
+ * grande (la forma è giusta, solo meno ridotta), ma i quadrati perfetti si riconoscono sempre e numeri enormi non bloccano la pagina */
+function quadratoLibero(n) {
+ var s = U, k = U, p = BigInt(2), m = n, MAX = BigInt(20011);
+ while (p * p <= m && p <= MAX) { var e = 0; while (m % p === Z) { m /= p; e++; } if (e) { s *= p ** BigInt(e >> 1); if (e & 1) k *= p; } p += p === BigInt(2) ? U : BigInt(2); }
+ var r = radiceIntera(m); if (m > U && r * r === m) return [s * r, k];
  return [s, k * m];
 }
 function sqrtQ(r) { // r ≥ 0 razionale → {c: Q, k: BigInt} con sqrt(r) = c·√k
@@ -266,13 +272,15 @@ function parseVettore(s, n) {
 /* piano scritto come "2x - y + 3z = 4" (anche "= 0" o termine noto a sinistra) → piano o null */
 function parsePiano(s) {
  s = String(s).replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/·|\*/g, '');
+ // coefficienti tra parentesi, come li scrive il sito: (3/2)x, −(5/4)z, +(−1/2)y
+ s = s.replace(/([+-]?)\((-?)([\d.,]+(?:\/\d+)?)\)/g, function (t, a, m, x, i) { var primo = !i || s.charAt(i - 1) === '='; if (!a && !primo) return '?'; return ((a === '-') !== (m === '-') ? '-' : primo ? '' : '+') + x; });
  var lati = s.split('='); if (lati.length !== 2) return null;
  function lato(t) {
   if (!t || /[+-]([+-]|$)/.test(t)) return null; var c = { x: ZERO, y: ZERO, z: ZERO, k: ZERO };
   var toks = t.replace(/-/g, '+-').split('+').filter(function (x) { return x !== ''; });
   for (var i = 0; i < toks.length; i++) {
-   var m = /^(-?)([\d./]*)([xyz]?)$/.exec(toks[i]); if (!m || (!m[2] && !m[3])) return null;
-   var val = m[2] ? parseQ(m[2]) : ONE; if (!val) return null; if (m[1]) val = neg(val);
+   var m = /^(-?)([\d.,/]*)([xyz]?)(?:\/(\d+))?$/.exec(toks[i]); if (!m || (!m[2] && !m[3]) || m[4] && !m[3]) return null; // anche 3x/2
+   var val = m[2] ? parseQ(m[2]) : ONE; if (!val || m[4] && !+m[4]) return null; if (m[4]) val = div(val, Q(m[4])); if (m[1]) val = neg(val);
    c[m[3] || 'k'] = add(c[m[3] || 'k'], val);
   }
   return c;

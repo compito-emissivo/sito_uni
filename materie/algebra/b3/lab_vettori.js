@@ -85,7 +85,7 @@ function figura(q) {
  var u = num(q.u), v = num(q.v), O = [0, 0, 0], k = conti(q.u, q.v), w = q.vedi, R = [], zu = nullo(q.u), zv = nullo(q.v), per = S3.per, som = S3.som;
  function met(f) { return Math.max(0.001, f); }
  if (q.tema === 'coord') {
-  if (w.diff) R.push({ t: 'segmento', a: v, b: som(v, per(S3.dif(u, v), w.diff)), c: CR, s: w.lung ? '‖u − v‖ = ' + rad(k.dist2) : 'u − v', sp: 3.6 });
+  if (w.diff) R.push({ t: 'segmento', a: v, b: som(v, per(S3.dif(u, v), w.diff)), c: CR, s: w.lung ? B.misura('‖u − v‖', k.dist2) : 'u − v', sp: 3.6 });
   R.push({ t: 'vettore', v: u, c: CU, s: 'u', piede: w.cammino ? 'cammino' : true }, { t: 'vettore', v: v, c: CV, s: 'v', piede: true });
  }
  if (q.tema === 'somma') {
@@ -109,7 +109,7 @@ function figura(q) {
  }
  if (q.tema === 'cross') {
   var n = accorcia(k), x = per(num(k.x), 1 / n), z = nullo(k.x);
-  if (w.para && !z) R.push({ t: 'poligono', v: w.tri ? [O, u, v] : [O, u, som(u, v), v], c: CX, alfa: 0.3 + (w.tri ? 0.14 : 0), id: 'para', s: w.tri ? 'area = ' + rad(C.div(k.xx, 4)) : w.area ? 'area = ' + rad(k.xx) : null }); if (w.tri && !z) R.push({ t: 'segmento', a: u, b: som(u, v), c: CX, sp: 1.6, tr: 8, sottile: true }, { t: 'segmento', a: v, b: som(u, v), c: CX, sp: 1.6, tr: 8, sottile: true });
+  if (w.para && !z) R.push({ t: 'poligono', v: w.tri ? [O, u, v] : [O, u, som(u, v), v], c: CX, alfa: 0.3 + (w.tri ? 0.14 : 0), id: 'para', s: w.tri ? B.misura('area', C.div(k.xx, 4)) : w.area ? B.misura('area', k.xx) : null }); if (w.tri && !z) R.push({ t: 'segmento', a: u, b: som(u, v), c: CX, sp: 1.6, tr: 8, sottile: true }, { t: 'segmento', a: v, b: som(u, v), c: CX, sp: 1.6, tr: 8, sottile: true });
   if (w.x && !z) { R.push({ t: 'vettore', v: per(x, met(w.x)), c: CX, s: 'u × v' + (n > 1 ? '  (accorciato ' + n + ' volte)' : ''), sp: 5.4, id: 'x' }, { t: 'giro', o: O, u: u, w: v, c: '#ffffff', r: Math.min(1.3, 0.6 * S3.lun(u), 0.6 * S3.lun(v)) }); if (w.retti) R.push({ t: 'retto', o: O, u: u, w: x, c: CX, l: 0.45 }, { t: 'retto', o: O, u: v, w: x, c: CX, l: 0.45 }); }
   R.push({ t: 'vettore', v: u, c: CU, s: 'u', piede: true }, { t: 'vettore', v: v, c: CV, s: 'v', piede: true });
  }
@@ -179,7 +179,7 @@ function mount(el, esito, dati) {
  var S = S3.vista({ nome: 'Vettori u e v nello spazio', file: 'vettori', E: 5, oggetti: function () { return figura(q()); }, riserva: 104,
   maniglie: function () {
    var M = []; [['u', st.u], ['v', st.v]].forEach(function (x) { if (libero(x[0])) M.push({ id: x[0], nome: x[0], p: num(x[1]), lim: S.E + 1, metti: function (p) { imposta(x[0], p.map(function (c) { return C.q(Math.round(c)); })); } }); });
-   if (st.t !== null && st.tema === 'proj' && st.modo === 'esplora' && !nullo(st.v)) M.push({ id: 't', nome: 'punto tv sulla retta', su: { p: [0, 0, 0], v: num(st.v) }, t: C.toNum(st.t), passo: 0.1, da: -3, a: 3, valore: function () { return 't = ' + fq(st.t); }, metti: function (t) { st.t = C.q(Math.round(t * 10), 10); aggiorna(); } }); return M;
+   if (st.t !== null && st.tema === 'proj' && st.modo === 'esplora' && !nullo(st.v)) M.push({ id: 't', nome: 'punto tv sulla retta', su: { p: [0, 0, 0], v: num(st.v) }, t: C.toNum(st.t), passo: 0.1, da: -3, a: 3, valore: function () { return st.t === null ? '' : 't = ' + fq(st.t); }, metti: function (t) { st.t = C.q(Math.round(t * 10), 10); aggiorna(); } }); return M;
   },
   fine: function () { spazio(); }, descrivi: descrivi, sopra: sopra });
  S.attiva = 'u'; b.sx.appendChild(S.el); var postoLett = L.h('div', { class: 'alg-lett' }); b.sx.appendChild(postoLett); var lett = null, lettTema = '';

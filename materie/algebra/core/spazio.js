@@ -434,7 +434,7 @@ function vista(o) {
  /* barra: viste pronte, zoom, giro lento */
  function bot(t, fn, a, pc) { var b = L.pulsante(t, fn, { aria: a, titolo: a, classe: pc ? 'alg-pc' : '' }); S.barra.insertBefore(b, S.spazio); return b; }
  if (o.viste !== false) {
-  bot('3D', function () { V.intera(); }, 'Vista iniziale'); bot('Dall’alto', function () { V.vai({ yaw: 0 - PI / 2, pitch: PI / 2, q: 0, zoom: 1.1 }); }, 'Guarda dall’alto: piano xy', true); bot('Di fronte', function () { V.vai({ yaw: 0, pitch: 0, q: 0, zoom: 1.1 }); }, 'Guarda lungo l’asse x: piano yz', true); bot('Di lato', function () { V.vai({ yaw: -PI / 2, pitch: 0, q: 0, zoom: 1.1 }); }, 'Guarda lungo l’asse y: piano xz', true);
+  bot('3D', function () { V.intera(); }, '3D, vista iniziale'); bot('Dall’alto', function () { V.vai({ yaw: 0 - PI / 2, pitch: PI / 2, q: 0, zoom: 1.1 }); }, 'Dall’alto: si vede il piano xy', true); bot('Di fronte', function () { V.vai({ yaw: 0, pitch: 0, q: 0, zoom: 1.1 }); }, 'Di fronte: si guarda lungo l’asse x, piano yz', true); bot('Di lato', function () { V.vai({ yaw: -PI / 2, pitch: 0, q: 0, zoom: 1.1 }); }, 'Di lato: si guarda lungo l’asse y, piano xz', true);
   bot('−', function () { V.st.zoom = limita(V.st.zoom / 1.25, 0.4, 5); S.ridisegna(); }, 'Rimpicciolisci'); bot('+', function () { V.st.zoom = limita(V.st.zoom * 1.25, 0.4, 5); S.ridisegna(); }, 'Ingrandisci');
   bGira = bot('↻', function () { V.gira(!gira); }, 'Gira piano la figura'); bGira.setAttribute('aria-pressed', 'false');
  }

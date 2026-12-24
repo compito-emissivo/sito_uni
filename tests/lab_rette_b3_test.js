@@ -62,7 +62,7 @@ function rif(d) { return d.cfg === 'rr' ? RIF.rr(nr(d.r), nr(d.s)) : d.cfg === '
    if (o.t === 'retta' && o.s === 'r' && c !== 'pp') { if (!par(o.v, n(d.r.v)) || !suR(o.p, nr(d.r))) e('retta'); }
    if (o.t === 'angolo') { var g = gr(acos(dot(o.u, o.w) / nor(o.u) / nor(o.w))); if (!vic(g, R.ang, 1e-5)) e('angolo ' + c); if (c === 'rr' && !(par(o.u, n(d.r.v)) && par(o.w, n(d.s.v)))) e('lati'); if (c === 'rp' && (!par(o.u, n(d.r.v)) || Math.abs(dot(o.w, n(d.p.n))) > 1e-6)) e('lati rp'); if (c === 'pp' && (Math.abs(dot(o.u, n(d.p.n))) > 1e-6 || Math.abs(dot(o.w, n(d.q.n))) > 1e-6 || Math.abs(dot(o.u, n(k.retta.v))) > 1e-6)) e('lati pp'); if (!suP(o.o, c === 'rr' ? { n: cro(n(d.r.v), n(d.s.v)), d: dot(cro(n(d.r.v), n(d.s.v)), n(d.r.P)) } : np(d.p))) e('vertice'); }
    if (o.t === 'retto' && Math.abs(dot(o.u, o.w)) > 1e-6 * nor(o.u) * nor(o.w)) e('retto ' + c);
-   if (o.id === 'dist') { if (!vic(nor(men(o.a, o.b)), R.d, 1e-6)) e('distanza ' + c); if (R.d > 1e-9 && !vic(CS.valore(o.s.split('= ')[1].replace(/−/g, '-')), R.d, 1e-6)) e('scritta distanza'); }
+   if (o.id === 'dist') { if (!vic(nor(men(o.a, o.b)), R.d, 1e-6)) e('distanza ' + c); if (R.d > 1e-9 && !vic(CS.valore(o.s.split(/[=≈] /)[1].replace(/−/g, '-')), R.d, /≈/.test(o.s) ? 0.006 : 1e-6)) e('scritta distanza'); }
    if (o.t === 'vettore' && /^n/.test(o.s)) { var q = np(o.s === 'n_2' ? d.q : d.p); if (!par(o.v, q.n) || dot(o.v, q.n) <= 0 || !suP(o.a, q)) e('normale'); }
    if (o.t === 'vettore' && /^v/.test(o.s)) { var r = nr(o.s === 'v_s' ? d.s : d.r); if (!vic(o.v, r.v) || !suR(o.a, r)) e('direttore'); }
   });

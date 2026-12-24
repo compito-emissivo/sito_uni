@@ -73,6 +73,8 @@ function grandezza(d, k) {
 
 /* punto attorno a cui si disegnano le lastre: quello in comune o la proiezione, se sta nella figura */
 function centroLastre(d, k, E) { var c = k.X ? num(k.X) : k.H ? num(k.H) : [0, 0, 0]; return Math.max.apply(null, c.map(Math.abs)) > E * 1.05 ? [0, 0, 0] : c; }
+/* piani che i passaggi hanno trovato, con il punto attorno a cui si disegnano */
+function piani(ric, d) { return ric.trovato ? [{ p: ric.trovato, c: COL.p, s: 'π', ce: num(d.P) }] : (ric.piani || []).map(function (p, i) { return { p: p, c: i ? COL.q : COL.p, s: 'π_' + (i + 1), ce: num(d.punti[1]) }; }); }
 /* mezzo lato delle lastre: tutta la lastra resta nella figura */
 function lato(E) { return E * 0.8; }
 
@@ -96,7 +98,8 @@ function figura(d, k, w, E) {
  if (d.r && (z === 'rr' || z === 'rp' || z === 'Pr') && w.r !== 0) retta(d.r, COL.r, 'r'); if (d.s && z === 'rr' && w.s !== 0) retta(d.s, COL.s, 's');
  if (d.P && (z === 'Pr' || z === 'Pp') && w.P !== 0) O.push({ t: 'punto', p: num(d.P), c: COL.P, s: 'P', piede: true, forte: true });
  (d.punti || []).forEach(function (q, i) { O.push({ t: 'punto', p: num(q), c: '#ffffff', s: 'ABC'.charAt(i), piede: true }); }); (d.segni || []).forEach(function (q) { O.push({ t: 'punto', p: q.p, c: q.c, s: q.s, r: 5.5, id: 'segno' + q.s, piede: true }); });
- (w.lati && d.punti || []).slice(1).forEach(function (q, i) { O.push({ t: 'vettore', a: num(d.punti[0]), v: S3.per(S3.dif(num(q), num(d.punti[0])), w.lati), c: i ? COL.s : COL.r, s: i ? 'v' : 'u', id: 'lato' + i }); });
+ if (w.lati && d.punti && d.punti.length === 2) O.push({ t: 'vettore', a: num(d.punti[1]), v: S3.per(S3.dif(num(d.punti[0]), num(d.punti[1])), w.lati), c: COL.r, s: 'v', id: 'lato0' });
+ else (w.lati && d.punti || []).slice(1).forEach(function (q, i) { O.push({ t: 'vettore', a: num(d.punti[0]), v: S3.per(S3.dif(num(q), num(d.punti[0])), w.lati), c: i ? COL.s : COL.r, s: i ? 'v' : 'u', id: 'lato' + i }); });
  if (w.X && k.X && !due) O.push({ t: 'punto', p: num(k.X), c: COL.X, s: 'X', forte: true, anello: z === 'rp' ? num(d.p.n) : null });
  if (w.X && k.retta) O.push({ t: 'retta', p: num(k.retta.P), v: num(k.retta.v), c: COL.P, s: 'r', sp: 5 });
  if (w.ang && k.ang && k.X) {
@@ -105,7 +108,7 @@ function figura(d, k, w, E) {
   if (a) { if (S3.sca(a, b) < 0) b = S3.per(b, -1); if (Math.abs(k.ang.gradi - 90) < 1e-9) O.push({ t: 'retto', o: o, u: a, w: b, c: COL.H, l: E * 0.1 }); O.push({ t: 'angolo', o: o, u: a, w: b, r: rA, c: COL.H, s: angTesto(k.ang.c2 || C.sub(1, k.ang.s2), k.ang.gradi).replace('≈ ', '') }); }
   else O.push({ t: 'retto', o: o, u: num(d.r.v), w: num(C.nucleo([d.p.n])[0]), c: COL.H, l: E * 0.1 });
  }
- if (w.seg && k.piedi) { var x = num(k.piedi[0]), y = S3.tra(x, num(k.piedi[1]), w.seg), da = z === 'Pr' || z === 'Pp' ? null : COL.X; O.push({ t: 'segmento', a: x, b: y, c: COL.H, sp: 3.6, s: w.seg === 1 && w.dist && !C.isZ(k.dist2) ? 'd = ' + rad(k.dist2) : null, id: 'dist' }); if (w.seg === 1) { O.push({ t: 'punto', p: y, c: COL.H, s: da ? null : 'H', r: 6 }); if (da) O.push({ t: 'punto', p: x, c: COL.H, r: 6 }); if (!C.isZ(k.dist2)) { var g1 = S3.dif(x, y), h1 = z === 'Pr' || z === 'rr' ? num(d.r.v) : S3.vet(num((z === 'pp' ? d.q : d.p).n), S3.lun(S3.vet(num((z === 'pp' ? d.q : d.p).n), [0, 0, 1])) > 1e-9 ? [0, 0, 1] : [1, 0, 0]); O.push({ t: 'retto', o: y, u: h1, w: g1, c: COL.H, l: Math.min(E * 0.08, S3.lun(g1) * 0.5) }); if (z === 'rr' && k.tipo === 'sghembe') O.push({ t: 'retto', o: x, u: num(d.r.v), w: S3.per(g1, -1), c: COL.H, l: Math.min(E * 0.08, S3.lun(g1) * 0.5) }); } } }
+ if (w.seg && k.piedi) { var x = num(k.piedi[0]), y = S3.tra(x, num(k.piedi[1]), w.seg), da = z === 'Pr' || z === 'Pp' ? null : COL.X; O.push({ t: 'segmento', a: x, b: y, c: COL.H, sp: 3.6, s: w.seg === 1 && w.dist && !C.isZ(k.dist2) ? B.misura('d', k.dist2) : null, id: 'dist' }); if (w.seg === 1) { O.push({ t: 'punto', p: y, c: COL.H, s: da ? null : z === 'Pr' ? 'R' : 'H', r: 6 }); if (da) O.push({ t: 'punto', p: x, c: COL.H, r: 6 }); if (!C.isZ(k.dist2)) { var g1 = S3.dif(x, y), h1 = z === 'Pr' || z === 'rr' ? num(d.r.v) : S3.vet(num((z === 'pp' ? d.q : d.p).n), S3.lun(S3.vet(num((z === 'pp' ? d.q : d.p).n), [0, 0, 1])) > 1e-9 ? [0, 0, 1] : [1, 0, 0]); O.push({ t: 'retto', o: y, u: h1, w: g1, c: COL.H, l: Math.min(E * 0.08, S3.lun(g1) * 0.5) }); if (z === 'rr' && k.tipo === 'sghembe') O.push({ t: 'retto', o: x, u: num(d.r.v), w: S3.per(g1, -1), c: COL.H, l: Math.min(E * 0.08, S3.lun(g1) * 0.5) }); } } }
  if (d.T !== undefined && d.T !== null && z === 'Pr') { var T = num(C.vadd(d.r.P, C.vscale(d.T, d.r.v))); O.push({ t: 'segmento', a: T, b: num(d.P), c: '#ffffff', sp: 2.4, id: 'T' }, { t: 'punto', p: T, c: '#ffffff', r: 6.5, s: 'T', piede: false, id: 'T' }); }
  return O;
 }
@@ -284,7 +287,7 @@ function mount(el, esito, dati) {
  /* oggetti esatti della configurazione */
  function calcola() {
   if (st.modo === 'prevedi' && st.d) corr = st.d.dati; else { corr = { cfg: st.cfg, P: st.P, T: st.T, punti: st.punti, cart: st.cart }; ['r', 's'].forEach(function (n) { corr[n] = valuta(st[n]).r; }); ['p', 'q'].forEach(function (n) { corr[n] = valuta(st[n]).p; }); }
-  if (st.modo === 'Guidato' && st.calc === 'piano3') corr.p = C.pianoPerTrePunti(st.punti[0], st.punti[1], st.punti[2]); if (st.modo === 'Guidato' && st.calc === 'cart') corr.r = C.rettaPerPunti(st.punti[0], st.punti[1]);
+  if (st.modo === 'Guidato' && st.calc === 'piano3') corr.p = C.pianoPerTrePunti(st.punti[0], st.punti[1], st.punti[2]); if (st.modo === 'Guidato' && st.calc === 'cart') corr.r = C.rettaPerPunti(st.punti[1], st.punti[0]);
   if (corr.punti && (corr.cfg === 'Pp' || corr.cfg === 'Pr') && !(st.modo === 'esplora')) { corr.P0 = corr.P; if (!st.d || st.modo !== 'prevedi') corr.P = null; }
   rap = rapporto(corr); corr.norma = {}; corr.base = {}; corr.segni = []; if (st.modo === 'prevedi') return;
   USA[corr.cfg].forEach(function (n) {
@@ -303,14 +306,15 @@ function mount(el, esito, dati) {
  function coperta() { return st.modo === 'prevedi' && st.d && st.d.coperto && !st.d.chiusa && st.d.tipo === 'pos2r'; }
  function oggetti() {
   if (coperta()) return []; var w = vedi(), O = figura(corr, rap, w, S.E);
-  if (w.trovato && ric.trovato) O.push({ t: 'piano', n: num(ric.trovato.n), d: C.toNum(ric.trovato.d), c: COL.p, s: 'π', centro: num(st.P), r: S.E * 0.94 * (0.35 + 0.65 * w.trovato) });
-  if (w.duepiani && ric.piani) ric.piani.forEach(function (p, i) { O.push({ t: 'piano', n: num(p.n), d: C.toNum(p.d), c: i ? COL.q : COL.p, centro: num(st.punti[1]), r: S.E * 0.8 * (0.35 + 0.65 * w.duepiani) }); }); return O;
+  var f = w.trovato || w.duepiani; if (f) piani(ric, corr).forEach(function (x) { O.push({ t: 'piano', n: num(x.p.n), d: C.toNum(x.p.d), c: x.c, s: x.s, centro: x.ce, r: lato(S.E) * (0.35 + 0.65 * f) }); }); return O;
  }
  var S = S3.vista({ nome: 'Rette e piani nello spazio', file: 'rette_e_piani', E: 5, oggetti: oggetti, maniglie: maniglie, fine: function () { spazio(); }, descrivi: descrivi, legenda: legenda, riserva: 104, sopra: function (s) { if (coperta()) s.scrivi('La figura compare dopo la risposta: prevedi dalle equazioni', s.W / 2, s.y0 + 30, { a: 'center', d: 15, p: 600, c: '#c9d5ff', f: 'rgba(9,14,32,.8)' }); } });
  b.sx.appendChild(S.el); var postoLett = L.h('div', { class: 'alg-lett' }), lett = L.letture([{ id: 'tipo', nome: 'Posizione' }, { id: 'X', nome: 'Punto comune' }, { id: 'ang', nome: 'Angolo' }, { id: 'dist', nome: 'Distanza' }]); postoLett.appendChild(lett.el); b.sx.appendChild(postoLett);
 
  /* maniglie: punti e punte dei vettori che definiscono gli oggetti, nella forma scelta */
  function libero(q) { if (st.modo === 'sfida') return st.sf && st.sf.muovi.indexOf(q) >= 0; return st.modo === 'esplora' || st.modo === 'Guidato' && st.es === 'mio'; }
+ /* detto a voce poco dopo lo spostamento: intanto l'oggetto può essere cambiato forma, e allora non c'è niente da dire */
+ function dice(n, k, t) { return function () { var x = n ? st[n][k] : st[k]; return x === null || x === undefined ? '' : t + (Array.isArray(x) ? fv(x) : fq(x.n && x.d && Array.isArray(x.n) ? x.d : x)); }; }
  function maniglie() {
   var M = [], U = USA[corr.cfg]; if (st.modo === 'prevedi') return M;
   function inte(p) { return p.map(function (c) { return C.q(Math.round(c)); }); }
@@ -319,14 +323,14 @@ function mount(el, esito, dati) {
   if (U.indexOf('P') >= 0 && libero('P') && st.P) man('P', 'punto P', st.P, function (x) { st.P = x; tutto(); });
   U.forEach(function (n) {
    if (n === 'P') return; var o = st[n], ha = { r: 'r', s: 's', p: st.cfg === 'pp' ? 'π₁' : 'π', q: 'π₂' }[n];
-   if (o.k === 'retta' && o.forma !== 'cart') { if (libero(n + '.a')) man(n + '.a', (o.forma === '2p' ? 'primo punto di ' : 'punto di ') + ha, o.a, function (x) { cambia(n, { a: x }); }); if (libero(n + '.b')) man(n + '.b', (o.forma === '2p' ? 'secondo punto di ' : 'punta del direttore di ') + ha, o.forma === '2p' ? o.b : C.vadd(o.a, o.b), function (x) { cambia(n, { b: o.forma === '2p' ? x : C.vsub(x, st[n].a) }); }, o.forma === '2p' ? null : function () { return 'direttore ' + fv(st[n].b); }); }
+   if (o.k === 'retta' && o.forma !== 'cart') { if (libero(n + '.a')) man(n + '.a', (o.forma === '2p' ? 'primo punto di ' : 'punto di ') + ha, o.a, function (x) { cambia(n, { a: x }); }); if (libero(n + '.b')) man(n + '.b', (o.forma === '2p' ? 'secondo punto di ' : 'punta del direttore di ') + ha, o.forma === '2p' ? o.b : C.vadd(o.a, o.b), function (x) { cambia(n, { b: o.forma === '2p' ? x : C.vsub(x, st[n].a) }); }, o.forma === '2p' ? null : dice(n, 'b', 'direttore ')); }
    if (o.k === 'piano') {
-    if (o.forma === 'pn') { if (libero(n + '.a')) man(n + '.a', 'punto di ' + ha, o.a, function (x) { cambia(n, { a: x }); }); if (libero(n + '.b')) man(n + '.b', 'punta della normale di ' + ha, C.vadd(o.a, o.b), function (x) { cambia(n, { b: C.vsub(x, st[n].a) }); }, function () { return 'normale ' + fv(st[n].b); }); }
+    if (o.forma === 'pn') { if (libero(n + '.a')) man(n + '.a', 'punto di ' + ha, o.a, function (x) { cambia(n, { a: x }); }); if (libero(n + '.b')) man(n + '.b', 'punta della normale di ' + ha, C.vadd(o.a, o.b), function (x) { cambia(n, { b: C.vsub(x, st[n].a) }); }, dice(n, 'b', 'normale ')); }
     if (o.forma === '3p') ['a', 'b', 'c'].forEach(function (z, i) { if (libero(n + '.' + z)) man(n + '.' + z, 'punto ' + 'ABC'.charAt(i) + ' di ' + ha, o[z], function (x) { var m = {}; m[z] = x; cambia(n, m); }); });
-    if (o.forma === 'eq' && (libero(n + '.d') || st.modo !== 'sfida' && libero(n))) { var nn = C.norm2(o.e.n); M.push({ id: n + '.d', nome: 'sposta ' + ha + ' lungo la normale', su: { p: binario[n] || [0, 0, 0], v: num(o.e.n) }, t: C.toNum(C.div(o.e.d, nn)), passo: 1 / C.toNum(nn), da: -40, a: 40, valore: function () { return 'termine noto ' + fq(st[n].e.d); }, metti: function (t) { cambia(n, { e: { n: o.e.n, d: C.q(Math.round(t * C.toNum(nn))) } }); } }); }
+    if (o.forma === 'eq' && (libero(n + '.d') || st.modo !== 'sfida' && libero(n))) { var nn = C.norm2(o.e.n); M.push({ id: n + '.d', nome: 'sposta ' + ha + ' lungo la normale', su: { p: binario[n] || [0, 0, 0], v: num(o.e.n) }, t: C.toNum(C.div(o.e.d, nn)), passo: 1 / C.toNum(nn), da: -40, a: 40, valore: dice(n, 'e', 'termine noto '), metti: function (t) { cambia(n, { e: { n: o.e.n, d: C.q(Math.round(t * C.toNum(nn))) } }); } }); }
    }
   });
-  if (st.T !== null && corr.cfg === 'Pr' && libero('T')) M.push({ id: 'T', nome: 'punto T sulla retta', su: { p: num(corr.r.P), v: num(corr.r.v) }, t: C.toNum(st.T), passo: 0.25, da: -4, a: 4, valore: function () { return 'λ = ' + fq(st.T); }, metti: function (t) { st.T = C.q(Math.round(t * 4), 4); tutto(); } });
+  if (st.T !== null && corr.cfg === 'Pr' && libero('T')) M.push({ id: 'T', nome: 'punto T sulla retta', su: { p: num(corr.r.P), v: num(corr.r.v) }, t: C.toNum(st.T), passo: 0.25, da: -4, a: 4, valore: dice(null, 'T', 'λ = '), metti: function (t) { st.T = C.q(Math.round(t * 4), 4); tutto(); } });
   return M;
  }
  /* prova un cambiamento: se l'oggetto non esiste più (direttore nullo, punti allineati) resta quello di prima */
@@ -366,7 +370,7 @@ function mount(el, esito, dati) {
  function scegliCalc(c) { st.calc = c; st.cfg = confDi(c); st.punti = c === 'piano3' ? [V([1, 0, 0]), V([0, 2, 0]), V([0, 0, 3])] : c === 'cart' ? [V([3, 2, 1]), V([1, 0, 2])] : null; st.cart = null; pannello(); tutto(); spazio(); inquadra(); }
  function rifaiPassi() {
   var box = posto.querySelector('#algr-passi'); if (!box) return; calcola(); ric = ricetta(st.calc, corr); st.k = 0; box.innerHTML = '';
-  var P = B.passi({ elenco: ric, onPasso: function (k, avanti) { var p = ric[k - 1]; st.k = k; st.f = 1; tutto(true); if (avanti && p.vedi) S.anima(0.8, function (f) { st.f = Math.max(0.001, f); }, null, 'passo'); if (avanti && p.vera && rap.vera && rap.vera.length) S.guarda(num(rap.vera[rap.vera.length - 1][1]), { zoom: 1, c: num(rap.X || rap.H || (rap.piedi || [])[1] || V([0, 0, 0])) }); },
+  var P = B.passi({ elenco: ric, onPasso: function (k, avanti) { var p = ric[k - 1]; st.k = k; st.f = 1; tutto(true); if (avanti && p.vedi) S.anima(0.8, function (f) { st.f = Math.max(0.001, f); }, null, 'passo'); if (avanti && ric.slice(0, k).some(function (x) { return x.vedi && (x.vedi.trovato || x.vedi.duepiani || x.vedi.p); }) && !(ric.visti)) { ric.visti = true; inquadra(); } if (!avanti) ric.visti = false; if (avanti && p.vera && rap.vera && rap.vera.length) S.guarda(num(rap.vera[0][1]), { zoom: 1, c: num(rap.X || rap.H || (rap.piedi || [])[1] || V([0, 0, 0])) }); },
    chiusa: function () { return ric.some(function (p) { return p.vera; }) ? 'La figura ora è girata per vedere la misura in vera grandezza: con 3D torni alla vista normale.' : ''; } }); box.appendChild(P.el);
  }
  function apri(id) {
@@ -381,9 +385,10 @@ function mount(el, esito, dati) {
   for (var n in ED) { ED[n].mostra(); ED[n].attivo(st.modo !== 'sfida'); } if (st.P) cP.metti(st.P); conf.metti(st.cfg);
   var t = TIPO_TESTO[k.tipo] || '–', X = k.X && corr.cfg !== 'pp' ? fv(k.X) : k.H ? fv(k.H) : '–', punto = /^P/.test(corr.cfg), T = senza && C.vadd(corr.r.P, C.vscale(st.T, corr.r.v)); if (corr.cfg === 'pp' && k.retta) X = vettoriale(k.retta, 'λ');
   function leggi(id, nome, x) { lett.nome(id, nome); lett.metti(id, cop ? null : x); }
+  postoLett.style.display = st.modo === 'Guidato' && /^piano|^cart/.test(st.calc) || corr.punti ? 'none' : '';
   if (punto && corr.P) {
    var v = corr.cfg === 'Pr' ? corr.r.v : corr.p.n; if (senza) { leggi('tipo', 'λ di T', fq(st.T)); leggi('X', 'T', fv(T)); leggi('ang', '⟨P − T, v⟩', fq(C.dot(C.vsub(corr.P, T), v))); leggi('dist', 'Distanza TP', rad(C.dist2(corr.P, T))); }
-   else { leggi('tipo', corr.cfg === 'Pr' ? 'λ di H' : 'λ (P + λn = H)', fq(k.lam)); leggi('X', 'Proiezione H', X); leggi('ang', corr.cfg === 'Pr' ? '⟨P − H, v⟩' : '⟨n, P⟩ − d', corr.cfg === 'Pr' ? '0' : fq(C.sub(C.dot(v, corr.P), corr.p.d))); leggi('dist', 'Distanza', rad(k.dist2)); }
+   else { leggi('tipo', corr.cfg === 'Pr' ? 'λ di R' : 'λ (P + λn = H)', fq(k.lam)); leggi('X', corr.cfg === 'Pr' ? 'Proiezione R' : 'Proiezione H', X); leggi('ang', corr.cfg === 'Pr' ? '⟨P − R, v⟩' : '⟨n, P⟩ − d', corr.cfg === 'Pr' ? '0' : fq(C.sub(C.dot(v, corr.P), corr.p.d))); leggi('dist', 'Distanza', rad(k.dist2)); }
   } else { leggi('tipo', 'Posizione', t); leggi('X', corr.cfg === 'pp' ? 'Retta comune' : 'Punto comune', X); leggi('ang', 'Angolo', k.ang ? angTesto(k.ang.c2 || C.sub(1, k.ang.s2), k.ang.gradi) : '–'); leggi('dist', 'Distanza', k.dist2 ? rad(k.dist2) : '–'); }
   if (st.modo === 'esplora' || st.modo === 'sfida') {
    var R = []; if (t !== '–' && k.tipo !== 'fuori') R.push(['posizione', t]); if (k.X && corr.cfg !== 'pp') R.push(['punto comune', fvh(k.X)]); if (k.retta) R.push(['retta comune', vettoriale(k.retta, 'λ')]); if (k.H && !senza) R.push(['proiezione di P', fvh(k.H)]);
@@ -407,7 +412,8 @@ function mount(el, esito, dati) {
   /* il piano in cui si legge l'angolo o la distanza non deve stare di taglio */
   if (corr.cfg === 'rp') N.push(num(C.cross(corr.r.v, corr.p.n))); if (corr.cfg === 'Pr' && corr.P) N.push(num(C.cross(C.vsub(corr.P, corr.r.P), corr.r.v)));
   /* gli angoli delle lastre, così si vedono per intero */
-  var E = S.E; USA[corr.cfg].forEach(function (n) { if ((n === 'p' || n === 'q') && corr[n]) { var T = S3._core.telaio(num(corr[n].n), C.toNum(corr[n].d), centroLastre(corr, rap, E)), l = lato(E) * 0.94; [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (z) { A.push(S3.som(T.c, S3.som(S3.per(T.h, z[0] * l), S3.per(T.g, z[1] * l)))); }); } });
+  var E = S.E; function lastra(p, ce) { var T = S3._core.telaio(num(p.n), C.toNum(p.d), ce), l = lato(E) * 0.94; [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (z) { A.push(S3.som(T.c, S3.som(S3.per(T.h, z[0] * l), S3.per(T.g, z[1] * l)))); }); }
+  USA[corr.cfg].forEach(function (n) { if ((n === 'p' || n === 'q') && corr[n] && vedi()[n] !== 0) lastra(corr[n], centroLastre(corr, rap, E)); }); if (vedi().trovato || vedi().duepiani) piani(ric, corr).forEach(function (x) { lastra(x.p, x.ce); N.push(num(x.p.n)); });
   S.inquadra(D, N, A.concat(P.filter(function (p) { return Math.max.apply(null, p.map(Math.abs)) <= E * 1.2; })), subito);
  }
 

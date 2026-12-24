@@ -18,6 +18,8 @@ function fv(v) { return '(' + v.map(fq).join(', ') + ')'; }
 /* frazione in colonna (HTML); il lettore di schermo legge "a/b" */
 function fraz(x) { x = C.Q(x); if (x.d === BigInt(1)) return fq(x); var neg = x.n < BigInt(0); return sopra((neg ? -x.n : x.n).toString(), x.d.toString(), neg, fq(x)); }
 function sopra(a, b, neg, letto) { return (neg ? '−' : '') + '<span class="alg-fr" role="img" aria-label="' + (letto || a + ' fratto ' + b).replace(/<[^>]*>/g, '') + '"><span>' + a + '</span><span>' + b + '</span></span>'; }
+/* scritta per il disegno: "d = √22/2", o "d ≈ 3,27" se la forma esatta è troppo lunga (sq = quadrato del numero) */
+function misura(n, sq) { var t = C.strSqrt(sq); return t.length > 12 ? n + ' ≈ ' + meno((Math.round(Math.sqrt(C.toNum(sq)) * 100) / 100).toString().replace('.', ',')) : n + ' = ' + t; }
 /* √ di un razionale non semplificata: √85, √(85/4) */
 function radice(x) { x = C.Q(x); return '√' + (x.d === BigInt(1) ? fq(x) : '(' + fq(x) + ')'); }
 function fvh(v) { return '(' + v.map(fraz).join(', ') + ')'; }
@@ -76,13 +78,16 @@ function h(t, a, k) { return L.h(t, a, k); }
 var conta = 0;
 
 /* ---------------------------------------------------------------- campi */
+/* i dati si scrivono con al massimo 4 cifre sopra e 3 sotto: bastano per ogni esercizio e i risultati restano leggibili */
+function corto(x) { return x.n < BigInt(10000) && x.n > BigInt(-10000) && x.d < BigInt(1000); }
+var LUNGO = 'Numero troppo lungo: al massimo 4 cifre, e 3 al denominatore.';
 /* casella che contiene un razionale: si aggiorna mentre si scrive, frecce ↑ ↓ = ±1 */
 function casella(nomeLetto, val, onch, o) {
  var e = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': nomeLetto, value: val === null || val === undefined ? '' : fq(val) }), v = val === undefined ? null : val; o = o || {};
  function segna(x) { if (x) e.removeAttribute('aria-invalid'); else e.setAttribute('aria-invalid', 'true'); }
- e.oninput = function () { var x = C.parseQ(e.value); segna(x || (o.vuota && !e.value.trim())); v = x; if (x) onch(x); else if (o.sbagliata) o.sbagliata(); };
+ e.oninput = function () { var x = C.parseQ(e.value), g1 = x && !o.vuota && !corto(x); if (g1) x = null; segna(x || (o.vuota && !e.value.trim())); v = x; if (x) onch(x); else if (o.sbagliata) o.sbagliata(g1); };
  e.onchange = function () { if (!v && !o.vuota) { v = o.ultimo ? o.ultimo() : val; e.value = v ? fq(v) : ''; segna(true); if (o.sistemata) o.sistemata(); } else if (v) e.value = fq(v); };
- e.addEventListener('keydown', function (ev) { var d = ev.key === 'ArrowUp' ? 1 : ev.key === 'ArrowDown' ? -1 : 0; if (!d || o.senzaFrecce) return; ev.preventDefault(); var x = C.parseQ(e.value) || C.ZERO; v = C.add(x, C.q(d)); e.value = fq(v); segna(true); onch(v); });
+ e.addEventListener('keydown', function (ev) { var d = ev.key === 'ArrowUp' ? 1 : ev.key === 'ArrowDown' ? -1 : 0; if (!d || o.senzaFrecce) return; ev.preventDefault(); var x = C.parseQ(e.value) || C.ZERO, y = C.add(x, C.q(d)); if (!o.vuota && !corto(y)) return; v = y; e.value = fq(v); segna(true); onch(v); });
  return { el: e, val: function () { return v; }, metti: function (x) { v = x; e.value = x === null || x === undefined ? '' : fq(x); segna(true); } };
 }
 /* o = {nome: 'u', colore, val: [Q], onch(val), coord: ['x', 'y', 'z'], aiuto, risposta: caselle vuote} */
@@ -90,15 +95,15 @@ function vettore(o) {
  stile(); var n = o.n || (o.val ? o.val.length : 3), val = o.val ? o.val.slice() : null, er = h('p', { class: 'er' }), nomi = o.coord || ['x', 'y', 'z', 't', 's'], B = [], i, r = h('div', { class: 'r' }, [h('span', { class: 'nm', html: (o.colore ? nome(o.nome, o.colore) : L.esc(o.nome)) + ' =' }), h('span', { class: 'pa', text: '(' })]);
  function cambia() { var x = B.map(function (b) { return b.val(); }); if (x.some(function (q) { return !q; })) return; er.textContent = ''; val = x; if (o.onch) o.onch(x); }
  for (i = 0; i < n; i++) (function (i) {
-  var b = casella(o.nome.replace(/_/g, ' ') + ', coordinata ' + nomi[i], val ? val[i] : null, cambia, { vuota: o.risposta, ultimo: function () { return val[i]; }, sbagliata: function () { if (!o.risposta) er.textContent = 'Scrivi un numero, anche frazione: −3/4.'; }, sistemata: function () { er.textContent = ''; } });
-  b.el.addEventListener('paste', function (e) { var t = (e.clipboardData || g.clipboardData).getData('text'), v = C.parseVettore(t, n); if (!v) return; e.preventDefault(); B.forEach(function (c, j) { c.metti(v[j]); }); cambia(); });
+  var b = casella(o.nome.replace(/_/g, ' ') + ', coordinata ' + nomi[i], val ? val[i] : null, cambia, { vuota: o.risposta, ultimo: function () { return val[i]; }, sbagliata: function (lungo) { if (!o.risposta) er.textContent = lungo ? LUNGO : 'Scrivi un numero, anche frazione: −3/4.'; }, sistemata: function () { er.textContent = ''; } });
+  b.el.addEventListener('paste', function (e) { var t = (e.clipboardData || g.clipboardData).getData('text'), v = C.parseVettore(t, n); if (!v || !o.risposta && !v.every(corto)) return; e.preventDefault(); B.forEach(function (c, j) { c.metti(v[j]); }); cambia(); });
   B.push(b); r.appendChild(b.el); if (i < n - 1) r.appendChild(h('span', { class: 'pa', text: ',' }));
  })(i);
  r.appendChild(h('span', { class: 'pa', text: ')' })); if (o.dopo) r.appendChild(o.dopo);
  return { el: h('div', { class: 'alg-ca', role: 'group', 'aria-label': o.aria || o.nome.replace(/_/g, ' ') }, [r, er]), val: function () { return o.risposta ? B.map(function (b) { return b.el.value; }) : val; }, metti: function (v) { if (val && B.every(function (b, j) { return b.val() && C.eq(b.val(), v[j]); }) && D.activeElement && r.contains(D.activeElement)) { val = v.slice(); return; } val = v.slice(); B.forEach(function (b, j) { b.metti(v[j]); }); er.textContent = ''; }, attivo: function (si) { B.forEach(function (b) { b.el.disabled = !si; }); }, fuoco: function () { B[0].el.focus({ preventScroll: true }); }, tasto: function (fn) { B.forEach(function (b) { b.el.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); fn(); } }); }); } };
 }
 function numero(o) {
- stile(); var er = h('p', { class: 'er' }), b = casella(o.aria || o.nome, o.val, function (x) { er.textContent = ''; o.val = x; if (o.onch) o.onch(x); }, { ultimo: function () { return o.val; }, sbagliata: function () { er.textContent = 'Scrivi un numero, anche frazione: −3/4.'; }, sistemata: function () { er.textContent = ''; } });
+ stile(); var er = h('p', { class: 'er' }), b = casella(o.aria || o.nome, o.val, function (x) { er.textContent = ''; o.val = x; if (o.onch) o.onch(x); }, { ultimo: function () { return o.val; }, sbagliata: function (lungo) { er.textContent = lungo ? LUNGO : 'Scrivi un numero, anche frazione: −3/4.'; }, sistemata: function () { er.textContent = ''; } });
  return { el: h('div', { class: 'alg-ca' }, [h('div', { class: 'r' }, [h('span', { class: 'nm', html: (o.colore ? nome(o.nome, o.colore) : L.esc(o.nome)) + ' =' }), b.el]), er]), val: function () { return o.val; }, metti: function (x) { o.val = x; if (D.activeElement !== b.el) b.metti(x); }, attivo: function (si) { b.el.disabled = !si; } };
 }
 /* riga di testo che descrive un piano o una retta: o = {nome, colore, testo, leggi(testo) → {val} | {err}, onch(val, testo), segnaposto} */
@@ -110,7 +115,7 @@ function riga(o) {
 }
 /* piano scritto come 2x − y + 3z = 4 */
 function piano(o) {
- return riga({ nome: o.nome, colore: o.colore, aria: 'equazione di ' + o.nome.replace(/_/g, ' '), testo: o.val ? C.strPiano(o.val) : '', segnaposto: '2x − y + 3z = 4', leggi: function (t) { var p = C.parsePiano(t); return p ? { val: p } : { err: 'Scrivi un’equazione come 2x − y + 3z = 4 (almeno un coefficiente diverso da 0).' }; }, onch: function (p) { if (o.onch) o.onch(p); } });
+ return riga({ nome: o.nome, colore: o.colore, aria: 'equazione di ' + o.nome.replace(/_/g, ' '), testo: o.val ? C.strPiano(o.val) : '', segnaposto: '2x − y + 3z = 4', leggi: function (t) { var p = C.parsePiano(t); if (p && !p.n.concat([p.d]).every(corto)) return { err: LUNGO }; return p ? { val: p } : { err: 'Scrivi un’equazione come 2x − y + 3z = 4 (almeno un coefficiente diverso da 0).' }; }, onch: function (p) { if (o.onch) o.onch(p); } });
 }
 /* tabella di caselle: o = {nome, val: [[Q]], barra: colonna dei termini noti, testa: ['x', 'y', 'z', ''], onch(M), risposta: caselle vuote, righe, colonne} */
 function matrice(o) {
@@ -119,7 +124,7 @@ function matrice(o) {
  function fai(A, m, n) {
   M = A; T = []; posto.innerHTML = ''; var tab = h('table', { class: 'alg-mat alg-ed', 'aria-label': o.aria || 'matrice' }), tb = h('tbody'); if (o.testa) posto.appendChild(tab), tab.appendChild(h('thead', {}, [h('tr', {}, o.testa.slice(0, n).map(function (t) { return h('th', { scope: 'col', text: t }); }))]));
   for (var i = 0; i < m; i++) { var tr = h('tr'); T.push([]); for (var j = 0; j < n; j++) (function (i, j) {
-   var c = casella('riga ' + (i + 1) + ', ' + (o.barra === j ? 'termine noto' : 'colonna ' + (j + 1)), A ? A[i][j] : null, cambia, { vuota: o.risposta, senzaFrecce: true, ultimo: function () { return M[i][j]; }, sbagliata: function () { if (!o.risposta) er.textContent = 'Scrivi numeri o frazioni: −3/4.'; }, sistemata: function () { er.textContent = ''; } });
+   var c = casella('riga ' + (i + 1) + ', ' + (o.barra === j ? 'termine noto' : 'colonna ' + (j + 1)), A ? A[i][j] : null, cambia, { vuota: o.risposta, senzaFrecce: true, ultimo: function () { return M[i][j]; }, sbagliata: function (lungo) { if (!o.risposta) er.textContent = lungo ? LUNGO : 'Scrivi numeri o frazioni: −3/4.'; }, sistemata: function () { er.textContent = ''; } });
    c.el.addEventListener('keydown', function (e) { var k = { ArrowUp: [-1, 0], ArrowDown: [1, 0], Enter: [1, 0] }[e.key]; if (!k) return; if (e.key === 'Enter' && o.invio) { e.preventDefault(); o.invio(); return; } var a = T[i + k[0]]; if (a) { e.preventDefault(); a[j].el.focus(); a[j].el.select(); } });
    T[i].push(c); tr.appendChild(h('td', { class: o.barra === j ? 'br' : '' }, [c.el]));
   })(i, j); tb.appendChild(tr); }
@@ -201,8 +206,8 @@ function quiz(o) {
 
 /* elenco di numeri esatti con il loro nome: [[nome HTML, valore HTML]] */
 function dati(R) { return '<dl class="alg-dl">' + R.filter(Boolean).map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>'; }
-CSS += '.alg-lett .lb-lett dd,.alg-lett .lb-lett dt{white-space:normal;overflow:visible}.alg-lett .lb-lett{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.alg-dl{margin:0}.alg-dl>div{display:flex;gap:4px 12px;flex-wrap:wrap;justify-content:space-between;padding:5px 0;border-top:1px solid var(--bd)}.alg-dl>div:first-child{border-top:0}.alg-dl dt{color:var(--mu);font-size:.93rem}.alg-dl dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}';
+CSS += '.alg-lett .lb-lett dd,.alg-lett .lb-lett dt{white-space:normal;overflow:visible}.alg-lett .lb-lett dd,.alg-dl dd,.alg-dl dt,.alg-ps .cal{overflow-wrap:anywhere;min-width:0}.alg-lett .lb-lett{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.alg-dl{margin:0}.alg-dl>div{display:flex;gap:4px 12px;flex-wrap:wrap;justify-content:space-between;padding:5px 0;border-top:1px solid var(--bd)}.alg-dl>div:first-child{border-top:0}.alg-dl dt{color:var(--mu);font-size:.93rem}.alg-dl dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}';
 
-g.AlgBanco = { COL: COL, fq: fq, fv: fv, fraz: fraz, sopra: sopra, radice: radice, fvh: fvh, nome: nome, comb: comb, lin: lin, esteso: esteso, par: par, equazione: equazione, mat: mat, colonna: colonna, meno: meno, verifica: verifica, vettore: vettore, numero: numero, riga: riga, piano: piano, matrice: matrice, rispondi: rispondi, passi: passi, quiz: quiz, dati: dati, stile: stile };
+g.AlgBanco = { COL: COL, fq: fq, fv: fv, fraz: fraz, sopra: sopra, radice: radice, fvh: fvh, misura: misura, corto: corto, nome: nome, comb: comb, lin: lin, esteso: esteso, par: par, equazione: equazione, mat: mat, colonna: colonna, meno: meno, verifica: verifica, vettore: vettore, numero: numero, riga: riga, piano: piano, matrice: matrice, rispondi: rispondi, passi: passi, quiz: quiz, dati: dati, stile: stile };
 if (typeof module !== 'undefined') module.exports = g.AlgBanco;
 })(typeof window !== 'undefined' ? window : globalThis);
