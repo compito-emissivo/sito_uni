@@ -240,7 +240,7 @@ function stile() { var D = g.document; if (D && !D.getElementById('algausscss'))
 function mount(el, esito, dati) {
  B.stile(); stile(); var P2 = g.AlgPiano, h = L.h;
  var st = { M0: null, M: null, n: 3, ids: [], storia: [], modo: 'esplora', es: 'C1', k: 0, w: {}, d: null, sf: null, mossa: { op: 'somma', i: 1, j: 0, k: C.Q(-2) }, prova: false, anim: null, ultima: -1, t: null, par: false }, ric = [], quiz, sfide, tav, PS = null, E0 = 5;
- var b = L.banco(el, { intro: 'Le righe della matrice cambiano, le soluzioni no. Fai le mosse e guarda che cosa succede alle equazioni: con 3 incognite sono piani, con 2 sono rette.', modi: ['esplora', 'Guidato', 'prevedi', 'sfida'], modo: 'esplora', onModo: modo });
+ var b = B.banco(el, { intro: 'Le righe della matrice cambiano, le soluzioni no. Fai le mosse e guarda che cosa succede alle equazioni: con 3 incognite sono piani, con 2 sono rette.', modi: ['esplora', 'Guidato', 'prevedi', 'sfida'], modo: 'esplora', onModo: modo });
  var palco = h('div', { class: 'alg-pal' }), tag = h('ul', { class: 'alg-tag', 'aria-label': 'Come è la matrice' }), fig = h('div'), vuoto = h('p', { class: 'alg-vuoto' }); b.sx.appendChild(palco); b.sx.appendChild(tag); b.sx.appendChild(fig); b.sx.appendChild(vuoto);
  var posto = h('div', { style: 'display:contents' }), info = h('div'), storia = h('ol', { class: 'alg-sto' }); b.sotto.appendChild(posto);
 

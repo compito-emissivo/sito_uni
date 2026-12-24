@@ -330,7 +330,7 @@ function editore(o) {
 function mount(el, esito, dati) {
  B.stile(); stile(); var h = L.h;
  var st = { modo: 'esplora', n: 2, A: { 2: leggi(esempio('gen').T), 3: leggi(esempio('z45').T) }, es: { 2: 'gen', 3: 'z45' }, v: { 2: V([1, 2]), 3: V([1, 2, 1]) }, b: { 2: V([3, 1]), 3: V([1, 2, 1]) }, tema: 'col', fig: { 2: 'effe', 3: 'cubo' }, eg: 'S5.2a7', parte: 'nome', q: null, f: 1, corre: false, fermo: false, sf: null, vinta: false, d: null, e: null, E0: 0 }, ric = [], quiz, sfide, C1 = {}, altezza = 0;
- var b = L.banco(el, { intro: 'Una matrice porta ogni vettore v in av. Le sue colonne dicono dove vanno i vettori della base: trascinale, e tutto il resto si muove con loro.', modi: ['esplora', 'Guidato', 'prevedi', 'sfida'], modo: 'esplora', onModo: modo });
+ var b = B.banco(el, { intro: 'Una matrice porta ogni vettore v in av. Le sue colonne dicono dove vanno i vettori della base: trascinale, e tutto il resto si muove con loro.', modi: ['esplora', 'Guidato', 'prevedi', 'sfida'], modo: 'esplora', onModo: modo });
  var palco = h('div', { class: 'alg-pal' }), dice = h('div', { class: 'alg-esi' }), alto = h('div', { class: 'alg-alto alg-tr' }, [palco, dice]), fig = h('div', { class: 'alg-figk' }), sotto = h('div', { class: 'alg-cmk' }); b.sx.appendChild(alto); b.sx.appendChild(fig);
  var posto = h('div', { style: 'display:contents' }), info = h('div'), boxP = h('div'); b.sotto.appendChild(posto);
 

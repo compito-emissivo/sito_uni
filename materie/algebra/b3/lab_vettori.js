@@ -168,7 +168,7 @@ var DICE = {
 function mount(el, esito, dati) {
  B.stile();
  var st = { u: V([1, 3, 0]), v: V([2, 1, 2]), a: C.ONE, b: C.ONE, t: null, tema: 'ang', modo: 'esplora', es: 'mio', calc: 'ang', k: 0, f: 1, d: null, sf: null }, passi = null, ric = [], quiz, sfide, gr;
- var b = L.banco(el, { intro: 'Trascina le punte di <b>u</b> e <b>v</b> (il pomello ↕ cambia l’altezza) e guarda come cambiano angoli, proiezioni e aree. Tutti i numeri sono esatti.', modi: ['esplora', 'Guidato', 'prevedi', 'sfida'], modo: 'esplora', onModo: modo });
+ var b = B.banco(el, { intro: 'Trascina le punte di <b>u</b> e <b>v</b> (il pomello ↕ cambia l’altezza) e guarda come cambiano angoli, proiezioni e aree. Tutti i numeri sono esatti.', modi: ['esplora', 'Guidato', 'prevedi', 'sfida'], modo: 'esplora', onModo: modo });
  function vedi() {
   if (st.modo === 'Guidato') { var w = {}; ric.slice(0, st.k).forEach(function (p, i) { for (var c in p.vedi || {}) w[c] = i === st.k - 1 ? st.f : 1; }); return w; }
   if (st.modo === 'prevedi') return st.d && st.d.chiusa ? (st.d.tipo === 'area' ? TUTTO.cross : TUTTO[st.tema]) : st.tema === 'proj' ? { retta: 1 } : {};

@@ -235,7 +235,7 @@ function stile() { var D = g.document; if (D && !D.getElementById('algparcss')) 
 function mount(el, esito, dati) {
  B.stile(); G.stile(); stile(); var P2 = g.AlgPiano, h = L.h;
  var st = { P: null, M: null, n: 3, s: 'k', ids: [], modo: 'esplora', es: 'S5.1a', fisso: {}, k: C.Q(3), x: 3, k0: C.Q(3), spec: [], casi: [], q: null, num: null, usati: [], visti: [], gen: false, w: {}, d: null, sf: null, h: null, vinta: false, anim: null, strada: false, da: -5, a: 5 }, ric = [], quiz, sfide, tav, CK = null, corsa = null, giro = null, attesa = 0;
- var b = L.banco(el, { intro: 'Muovi il parametro e guarda rette e piani spostarsi: quante soluzioni ci sono cambia solo in pochi valori, e Gauss dice quali.', modi: ['esplora', 'Guidato', 'prevedi', 'sfida'], modo: 'esplora', onModo: modo });
+ var b = B.banco(el, { intro: 'Muovi il parametro e guarda rette e piani spostarsi: quante soluzioni ci sono cambia solo in pochi valori, e Gauss dice quali.', modi: ['esplora', 'Guidato', 'prevedi', 'sfida'], modo: 'esplora', onModo: modo });
  var palco = h('div', { class: 'alg-pal' }), fig = h('div', { class: 'alg-figk' }), vuoto = h('p', { class: 'alg-vuoto' }), dice = h('p', { class: 'alg-esi' }), sotto = h('div', { class: 'alg-cmk' }), alto = h('div', { class: 'alg-alto' }, [palco, dice]); b.sx.appendChild(alto); b.sx.appendChild(fig);
  var posto = h('div', { style: 'display:contents' }), info = h('div'), casiT = h('div'); b.sotto.appendChild(posto);
 
