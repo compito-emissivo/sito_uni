@@ -136,7 +136,7 @@ function crea(cv, opt) {
   ax.forEach(function (a) {
    D.segmento(mulv(-L, a[1]), mulv(L, a[1]), COL.assi, 1.3);
    var tip = pr(mulv(L * 1.06, a[1])); occupati.push([tip[0] - 5, tip[1] - 8, tip[0] + 6, tip[1] + 8]); items.push({ z: 100, f: function () { ctx.fillStyle = COL[a[0]]; ctx.font = 'bold 15px system-ui,sans-serif'; ctx.fillText(a[0], tip[0] - 4, tip[1] + 5); } });
-   for (var k = -L; k <= L; k++) if (k && k % ps === 0) { var p = pr(mulv(k, a[1])); (function (p, k) { items.push({ z: p[2], f: function () { ctx.fillStyle = 'rgba(220,228,255,0.6)'; ctx.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3); if (k === L || k === -L) return; if (ps > 1 || Math.abs(k) % (L > 6 ? 2 : 1) === 0 && a[0] !== 'z' || a[0] === 'z' && k % 2 === 0) { ctx.font = '10px system-ui,sans-serif'; ctx.fillStyle = 'rgba(220,228,255,0.45)'; ctx.fillText(String(k).replace('-', '−'), p[0] + 3, p[1] + 11); } } }); })(p, k); }
+   for (var k = -L; k <= L; k++) if (k && k % ps === 0) { var p = pr(mulv(k, a[1])); (function (p, k) { items.push({ z: p[2], f: function () { ctx.fillStyle = 'rgba(220,228,255,0.6)'; ctx.fillRect(p[0] - 1.5, p[1] - 1.5, 3, 3); if (k === L || k === -L) return; if (ps > 1 || Math.abs(k) % (L > 6 ? 2 : 1) === 0 && a[0] !== 'z' || a[0] === 'z' && k % 2 === 0) { var n = String(k).replace('-', '−'); ctx.font = '12px system-ui,sans-serif'; ctx.strokeStyle = 'rgba(11,16,32,0.8)'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeText(n, p[0] + 3, p[1] + 13); ctx.fillStyle = 'rgba(220,228,255,0.8)'; ctx.fillText(n, p[0] + 3, p[1] + 13); } } }); })(p, k); }
   });
  }
  var pending = false;

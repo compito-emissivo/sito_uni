@@ -18,6 +18,7 @@ TT.adatta = function () {
 };
 g.addEventListener('resize', TT.adatta);
 g.addEventListener('load', TT.adatta);
+if (g.ResizeObserver) { var misura = new g.ResizeObserver(TT.adatta); misura.observe(el('nav')); misura.observe(el('si-aa')); }      // scritte più larghe per i caratteri o la spaziatura scelti nel browser
 
 /* ---------- suggerimenti: la pagina cambia solo quando si sceglie ---------- */
 var q = el('q'), lista = el('q-lista'), scelto = -1, attesa = 0;

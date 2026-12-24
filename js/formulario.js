@@ -204,6 +204,7 @@ var CSS = '.fx-f{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",
  '.fx-fig svg{display:block;width:100%;max-width:340px;height:auto;margin:8px 0;background:var(--bg);border:1px solid var(--bd);border-radius:10px}.fx-in{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Georgia,serif;font-size:1.06em}.fx-der{line-height:1.75}' +
  '.fx-mat{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.fx-mat button{cursor:pointer;min-height:44px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;padding:8px 14px;font-size:1rem}.fx-mat button.on{border-color:var(--ac);background:#1a2a55;font-weight:600}' +
  'details.fx-cart>summary{cursor:pointer;list-style:none}details.fx-cart>summary::-webkit-details-marker{display:none}details.fx-cart>summary h2{display:inline;margin:0}details.fx-cart>summary .fx-fr2{color:var(--mu);margin-right:6px}details.fx-cart[open]>summary{margin-bottom:8px}' +
+ '.fx-st{display:flex;justify-content:flex-end;margin:-2px 0 4px}' +
  '@media (max-width:700px){.fx-calc{padding:8px 6px}.fx-calc td{padding:3px 2px}.fx-calc td .pg{display:none}.fx-calc input[type=text]{width:6em}.fx-calc input.fx-txt{width:12em}.fx-calc select{max-width:5.5em}.fx-calc select.fx-opz{max-width:min(12.4em,46vw)}.fx-body{padding-left:8px}}';
 
 function voceHTML(F, ctx) {
@@ -315,13 +316,32 @@ function listaHTML(ctx) {
   if (!L.length) return;
   var ap = cartAperta(b, L);
   h += '<details class="card fx-cart" data-cart="' + b + '"' + (ap ? ' open' : '') + '><summary><span class="fx-fr2" aria-hidden="true">' + (ap ? '📂' : '📁') + '</span><h2>Blocco ' + b + ' · ' + esc(D.blocchi[b]) + '</h2> <span class="pg">(' + L.length + (L.length === 1 ? ' formula' : ' formule') + ')</span></summary>' +
-   (ap ? L.map(function (F) { return voceF(F, ctx); }).join('') : '') + '</details>';
+   (ap ? cartellaHTML(b, ctx) : '') + '</details>';
  });
  return h;
 }
 function cartellaHTML(b, ctx) {
  var V = visibili().filter(function (F) { return F.b === +b; });
- return V.map(function (F) { return voceF(F, ctx); }).join('');
+ return '<div class="fx-st"><button type="button" class="b" onclick="Formulario.stampa(' + +b + ')"><span aria-hidden="true">🖨</span> Stampa queste formule</button></div>' + V.map(function (F) { return voceF(F, ctx); }).join('');
+}
+/* foglio da stampare: nome, formula e "quando vale", su due colonne; b = blocco, 0 = tutta la materia (con le costanti). Rispetta la ricerca in corso */
+function foglioHTML(b) {
+ var D = FD(), V = visibili().filter(function (F) { return !b || F.b === b; });
+ var tit = 'Formule di ' + nomeMat(ST.mat) + (b ? ' · Blocco ' + b + ', ' + D.blocchi[b] : '');
+ return { titolo: tit, n: V.length, html: '<h1>' + esc(tit) + '</h1><div class="col">' + Object.keys(D.blocchi).map(function (k) {
+  var L = V.filter(function (F) { return F.b === +k; });
+  return !L.length ? '' : (b ? '' : '<h2>Blocco ' + k + ' · ' + esc(D.blocchi[k]) + '</h2>') + L.map(function (F) { return '<section><h3>' + esc(F.t) + '</h3><div class="fx-f">' + F.f + '</div><p class="q">' + F.cond + '</p></section>'; }).join('');
+ }).join('') + (!b && !ST.q.trim() && D.costanti && D.costanti.length ? '<h2>' + esc(D.costantiTitolo || 'Costanti e conversioni') + '</h2><table>' + D.costanti.map(function (c) { return '<tr><td class="fx-f">' + c[0] + '</td><td>' + c[1] + '</td></tr>'; }).join('') + '</table>' : '') + '</div>' };
+}
+var CSS_FOGLIO = '@page{size:A4;margin:11mm}body{font:9.5pt/1.35 system-ui,sans-serif;color:#000;margin:0}h1{font-size:13pt;margin:0 0 3mm}h2{font-size:11pt;margin:3mm 0 1mm;border-bottom:1px solid #000;break-after:avoid}h3{font-size:9.5pt;margin:0}' +
+ '.col{columns:2;column-gap:8mm}section{break-inside:avoid;padding:1.4mm 0;border-bottom:.2mm solid #bbb}.fx-f{font-size:11.5pt!important;line-height:1.45!important;color:#000!important;margin:.6mm 0}.q{margin:0;color:#333;font-size:8.5pt}.senza .q{display:none}' +
+ 'table{border-collapse:collapse}td{padding:.6mm 2mm .6mm 0;vertical-align:top;border-bottom:.2mm solid #ddd}.barra{display:flex;gap:16px;align-items:center;padding:10px;margin-bottom:10px;background:#eef1fb;border-radius:8px;font-size:11pt}.barra button{font:inherit;font-weight:600;padding:8px 18px}@media print{.barra{display:none}}@media screen{body{max-width:190mm;margin:10px auto;padding:0 8px}}';
+function stampa(b) {
+ var f = foglioHTML(+b || 0), w = g.open('', '_blank');
+ if (!w) { if (g.App && g.App.avviso) g.App.avviso('Il browser ha bloccato la finestra di stampa: consenti le finestre popup per questo sito.'); return; }
+ var t = document.createElement('div'); t.hidden = true; t.innerHTML = f.html; document.body.appendChild(t); g.SITO.tipografia(t); f.html = t.innerHTML; t.remove();      // pedici ed esponenti veri anche nel foglio
+ w.document.write('<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>' + esc(f.titolo) + '</title><style>' + CSS + CSS_FOGLIO + '</style></head><body><div class="barra"><button onclick="print()">Stampa</button><label><input type="checkbox" checked onchange="document.body.className=this.checked?\'\':\'senza\'"> anche quando valgono</label></div>' + f.html + '</body></html>');
+ w.document.close(); w.focus();
 }
 /* rotta → materia e formula da aprire */
 function leggiRotta(route) {
@@ -351,9 +371,9 @@ function html(route, ctx) {
  var L = materie();
  var h = '<style>' + CSS + '</style><div class="testa"><h1 class="tit">Formule</h1></div><div class="card">' +
   (L.length > 1 ? '<div class="fx-mat" role="group" aria-label="Materia">' + L.map(function (m) { var on = m === ST.mat; return '<button aria-pressed="' + on + '" class="' + (on ? 'on' : '') + '" onclick="Formulario.materia(\'' + m + '\')"><span aria-hidden="true">' + (on ? '📂' : '📁') + '</span> ' + esc(nomeMat(m)) + ' <span class="pg">(' + g.FORMULARI[m].formule.length + ')</span></button>'; }).join('') + '</div>' : '') +
-  '<h2 style="margin-top:12px">' + esc(D.titolo) + '</h2><div class="mu">' + introHTML(D) + ' Apri una cartella per vedere le formule del blocco.</div>' +
+  '<h2 style="margin-top:12px">' + esc(D.titolo) + '</h2><div class="mu">' + introHTML(D) + ' Apri una cartella per vedere le formule del blocco, anche da stampare.</div>' +
   '<div class="row first" style="margin-top:8px"><input class="fx-cerca" type="search" aria-label="Cerca tra le formule" placeholder="' + esc(D.cerca || 'Cerca (es. Nernst, pH, ΔG, molalità)') + '" value="' + esc(ST.q) + '" oninput="Formulario.cerca(this.value)">' +
-  '<label class="pg"><input type="checkbox"' + (ST.nascondi ? ' checked' : '') + ' onchange="Formulario.nascondi(this.checked)"> Ripasso: copri le formule</label></div></div>';
+  '<label class="pg"><input type="checkbox"' + (ST.nascondi ? ' checked' : '') + ' onchange="Formulario.nascondi(this.checked)"> Ripasso: copri le formule</label><button type="button" class="b" onclick="Formulario.stampa(0)"><span aria-hidden="true">🖨</span> Stampa tutte</button></div></div>';
  if (D.costanti && D.costanti.length) h += '<div class="card"><details data-k="fx-costanti"><summary><h2 style="display:inline">' + esc(D.costantiTitolo || 'Costanti e conversioni') + '</h2></summary><table class="fx-cost">' + D.costanti.map(function (c) { return '<tr><td class="fx-f" style="font-size:1rem;line-height:1.3">' + c[0] + '</td><td><b>' + c[1] + '</b><div class="pg">' + c[2] + ' (appunti ' + c[3] + ')</div></td></tr>'; }).join('') + '</table></details></div>';
  return h + '<div id="fx-lista">' + listaHTML(ctx) + '</div>';
 }
@@ -386,7 +406,7 @@ if (typeof document !== 'undefined') {
 }
 
 g.Formulario = {
- html: html, dopo: dopo,
+ html: html, dopo: dopo, stampa: stampa,
  cerca: function (q) { ST.q = q; ridisegnaLista(); },
  blocco: function (b) { ST.b = b; ridisegnaLista(); },
  materia: function (m) { scegliMat(m); ST.q = ''; ST.b = 0; if (typeof location !== 'undefined' && location.hash !== '#formule/' + m) location.hash = '#formule/' + m; },
@@ -402,6 +422,6 @@ g.Formulario = {
  inc: function (id, k) { var F = byId(id); if (!F) return; statoCalc(F).inc = k; var d = document.querySelector('details[data-fx="' + id + '"] .fx-calc'); if (d) d.outerHTML = calcHTML(F).replace(/^<div class="fx-k">Calcolatrice<\/div>/, ''); },
  riga: function (id, j, c, v) { var F = byId(id); if (!F) return; statoCalc(F).righe[j][c] = v; aggiorna(id); },
  kconf: function (id, v) { var F = byId(id); if (!F) return; statoCalc(F).kconf = v; aggiorna(id); },
- _core: { materie: materie, leggiRotta: leggiRotta, scegliMat: scegliMat, listaHTML: listaHTML, cartellaHTML: cartellaHTML, UNITA: UNITA, aSI: aSI, daSI: daSI, conv: conv, unitaDi: unitaDi, leggi: leggi, num: num, numInput: numInput, risolvi: risolvi, reazione: reazione, uscite: uscite, ST: ST, statoCalc: statoCalc, risultatoHTML: risultatoHTML, html: html, corpoHTML: corpoHTML }
+ _core: { materie: materie, leggiRotta: leggiRotta, scegliMat: scegliMat, listaHTML: listaHTML, cartellaHTML: cartellaHTML, UNITA: UNITA, aSI: aSI, daSI: daSI, conv: conv, unitaDi: unitaDi, leggi: leggi, num: num, numInput: numInput, risolvi: risolvi, reazione: reazione, uscite: uscite, ST: ST, statoCalc: statoCalc, risultatoHTML: risultatoHTML, html: html, corpoHTML: corpoHTML, foglioHTML: foglioHTML }
 };
 })(typeof window !== 'undefined' ? window : globalThis);

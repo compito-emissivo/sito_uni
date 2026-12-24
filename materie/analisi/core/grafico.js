@@ -1,7 +1,7 @@
 /* Analisi · grafici interattivi (AnGraf): piano cartesiano su canvas con spostamento (trascina, frecce), zoom (rotella, due dita, pulsanti, + e −)
  * e grafici di funzione che reggono oscillazioni fitte e salti.
  * var G = AnGraf.crea({ vista: [xmin, xmax, ymin, ymax], classe: 'medio', disegna: function (G) { ... } });  G.nodo → da inserire; G.aggiorna().
- * Dentro disegna: G.funzione(f, {col, larg, tratt, da, a}), G.punto(x, y, {col, et, vuoto, r}), G.vert(x, {col, et, tratt}), G.oriz(y, ...),
+ * Dentro disegna: G.funzione(f, {col, larg, tratt, da, a, et: nome della curva}), G.punto(x, y, {col, et, vuoto, r}), G.vert(x, {col, et, tratt}), G.oriz(y, ...),
  *  G.fasciaX(a, b, col), G.fasciaY(a, b, col), G.segmento(x1, y1, x2, y2, {...}), G.testo(s, x, y, col), G.px, G.py.
  * tratti(f, a, b, larghezza, ymin, ymax) (pura, provata nei test) campiona f in tante colonne: ogni colonna dà minimo e massimo. */
 (function (g) {
@@ -38,9 +38,9 @@ function tratti(f, a, b, n, ymin, ymax) {
 function passo(r) { var p = Math.pow(10, Math.floor(Math.log10(r / 5))), m = r / 5 / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
 function crea(o) {
  var h = U.h, cv = h('canvas', { class: o.classe || 'medio', style: 'cursor:grab;touch-action:pan-y' }), V = o.vista.slice(), base = V.slice(), G = { V: V, cv: cv }, ctx, W, H, dpr;
- var L = 6, R = 6, T = 6, B = 6;
+ var L = 6, R = 6, T = 6, B = 6, curve = [];
  function bottone(t, titolo, fn) { return h('button', { class: 'eb', text: t, title: titolo, 'aria-label': titolo, onclick: fn }); }
- var barra = h('div', { class: 'riga' }, [bottone('+', 'ingrandisci', function () { zoom(0.6); }), bottone('−', 'rimpicciolisci', function () { zoom(1 / 0.6); }), bottone('↔', 'allarga in orizzontale', function () { zoom(1 / 0.6, 1); }), bottone('↕', 'allarga in verticale', function () { zoom(1, 1 / 0.6); }), bottone('↺ vista', 'torna alla vista iniziale', function () { G.vista(base); }), h('span', { class: 'nt', style: 'margin:0', text: 'trascina per spostarti, oppure frecce' })]);
+ var barra = h('div', { class: 'riga' }, [bottone('+', 'ingrandisci', function () { zoom(0.6); }), bottone('−', 'rimpicciolisci', function () { zoom(1 / 0.6); }), bottone('↔', 'allarga in orizzontale', function () { zoom(1 / 0.6, 1); }), bottone('↕', 'allarga in verticale', function () { zoom(1, 1 / 0.6); }), bottone('↺ vista', 'torna alla vista iniziale', function () { G.vista(base); }), h('span', { class: 'nt', style: 'margin:0', text: 'trascina o doppio clic per spostarti, oppure frecce' })]);
  G.nodo = h('div', {}, [cv, barra]);
  function lim(k, v) { return Math.max(1e-7, Math.min(1e7, v)) * k; }
  function zoom(kx, ky, cx, cy) { if (ky === undefined) ky = kx; cx = cx === undefined ? (V[0] + V[1]) / 2 : cx; cy = cy === undefined ? (V[2] + V[3]) / 2 : cy; var rx = lim(1, (V[1] - V[0]) * kx) / (V[1] - V[0]), ry = lim(1, (V[3] - V[2]) * ky) / (V[3] - V[2]); V[0] = cx - (cx - V[0]) * rx; V[1] = cx + (V[1] - cx) * rx; V[2] = cy - (cy - V[2]) * ry; V[3] = cy + (V[3] - cy) * ry; G.aggiorna(); }
@@ -50,11 +50,24 @@ function crea(o) {
  G.ix = function (p) { return V[0] + (p - L) / (W - L - R) * (V[1] - V[0]); }; G.iy = function (p) { return V[3] - (p - T) / (H - T - B) * (V[3] - V[2]); };
  function cl(p) { return Math.max(-1e4, Math.min(1e4, p)); }
  G.funzione = function (f, q) {
-  q = q || {}; var a = Math.max(V[0], q.da === undefined ? -Infinity : q.da), b = Math.min(V[1], q.a === undefined ? Infinity : q.a); if (!(b > a)) return;
+  q = q || {}; var a = Math.max(V[0], q.da === undefined ? -Infinity : q.da), b = Math.min(V[1], q.a === undefined ? Infinity : q.a); if (!(b > a)) return; curve.push({ f: f, a: a, b: b, col: q.col || COL.f, et: q.et });
   ctx.strokeStyle = q.col || COL.f; ctx.lineWidth = q.larg || 2.2; ctx.lineJoin = 'round'; ctx.setLineDash(q.tratt ? [6, 5] : []); ctx.globalAlpha = q.alfa || 1;
   tratti(f, a, b, Math.max(20, Math.round((b - a) / (V[1] - V[0]) * (W - L - R))), V[2], V[3]).forEach(function (t) { ctx.beginPath(); t.forEach(function (p, i) { var X = G.px(p[0]), Y = cl(G.py(p[1])); if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }); if (t.length === 1) ctx.lineTo(G.px(t[0][0]) + 0.5, cl(G.py(t[0][1]))); ctx.stroke(); });
   ctx.setLineDash([]); ctx.globalAlpha = 1;
  };
+ /* nomi delle curve (et), scritti per ultimi: ognuno dove la sua curva è più lontana dalle altre, così si distinguono anche senza i colori */
+ function nomi() {
+  var presi = [];
+  curve.forEach(function (c) {
+   if (!c.et) return; var meglio = null, voto = -1;
+   for (var k = 0.95; k > 0.04; k -= 0.03) {
+    var x = V[0] + (V[1] - V[0]) * k, y = x < c.a || x > c.b ? NaN : c.f(x), X = G.px(x), Y = G.py(y), d = 50; if (!isFinite(y) || Y < 28 || Y > H - 14) continue;
+    curve.forEach(function (q) { var z = q === c || x < q.a || x > q.b ? NaN : G.py(q.f(x)); if (isFinite(z)) d = Math.min(d, Math.abs(z - Y)); }); presi.forEach(function (p) { if (Math.abs(p[0] - X) < 70) d = Math.min(d, Math.abs(p[1] - Y) - 10); });
+    if (d + k * 12 > voto) { voto = d + k * 12; meglio = [x, y, X, Y, c.f(x + (V[1] - V[0]) * 0.02) > y]; }
+   }
+   if (!meglio) return; ctx.font = 'bold 13px system-ui,sans-serif'; presi.push([meglio[2], meglio[3]]); G.testo(c.et, meglio[0], meglio[1], c.col, meglio[4] ? -U.larghezza(ctx, c.et) - 8 : 8, -8);
+  });
+ }
  G.testo = function (s, x, y, col, dx, dy) { ctx.font = 'bold 13px system-ui,sans-serif'; ctx.fillStyle = col || '#fff'; var w = U.larghezza(ctx, s); U.scrivi(ctx, s, Math.max(4, Math.min(W - w - 4, G.px(x) + (dx === undefined ? 7 : dx))), Math.max(14, Math.min(H - 6, G.py(y) + (dy === undefined ? -7 : dy)))); };
  G.punto = function (x, y, q) { q = q || {}; if (!isFinite(y)) return; var X = G.px(x), Y = G.py(y); ctx.beginPath(); ctx.arc(X, cl(Y), q.r || 5, 0, 2 * Math.PI); if (q.vuoto) { ctx.fillStyle = '#0b1020'; ctx.fill(); ctx.strokeStyle = q.col || '#fff'; ctx.lineWidth = 2; ctx.stroke(); } else { ctx.fillStyle = q.col || '#fff'; ctx.fill(); } if (q.et) G.testo(q.et, x, y, q.col || '#fff'); };
  G.segmento = function (x1, y1, x2, y2, q) { q = q || {}; ctx.strokeStyle = q.col || '#fff'; ctx.lineWidth = q.larg || 2; ctx.setLineDash(q.tratt ? [5, 4] : []); ctx.beginPath(); ctx.moveTo(G.px(x1), cl(G.py(y1))); ctx.lineTo(G.px(x2), cl(G.py(y2))); ctx.stroke(); ctx.setLineDash([]); };
@@ -74,7 +87,7 @@ function crea(o) {
  }
  G.aggiorna = function () {
   dpr = g.devicePixelRatio || 1; W = cv.clientWidth || 600; H = cv.clientHeight || 400; cv.width = W * dpr; cv.height = H * dpr; ctx = G.ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); G.W = W; G.H = H; ctx.clearRect(0, 0, W, H);
-  if (o.sfondo) o.sfondo(G); griglia(); o.disegna(G);
+  curve = []; if (o.sfondo) o.sfondo(G); griglia(); o.disegna(G); nomi();
  };
  /* trascinamento con mouse o un dito, due dita per lo zoom */
  var dita = {}, ult = null;
@@ -87,6 +100,7 @@ function crea(o) {
  };
  cv.onpointerup = cv.onpointercancel = function (e) { delete dita[e.pointerId]; ult = null; cv.style.cursor = 'grab'; };
  cv.addEventListener('wheel', function (e) { if (!e.ctrlKey && !(g.DISEGNI ? g.DISEGNI.rotella(cv) : document.activeElement === cv)) return; /* solo dopo un clic sul grafico: la pagina deve poter scorrere */ e.preventDefault(); var p = pos(e), k = Math.exp(e.deltaY * 0.0015); zoom(k, k, G.ix(p[0]), G.iy(p[1])); }, { passive: false });
+ cv.addEventListener('dblclick', function (e) { var p = pos(e), x = G.ix(p[0]), y = G.iy(p[1]), a = (V[1] - V[0]) / 2, b = (V[3] - V[2]) / 2; V[0] = x - a; V[1] = x + a; V[2] = y - b; V[3] = y + b; zoom(0.6); });      // spostarsi senza trascinare
  cv.setAttribute('aria-label', o.titolo || 'grafico');
  if (g.DISEGNI) g.DISEGNI.tasti(cv, {
   tasti: 'frecce = spostano il grafico (Maiusc = di più) · + − = zoom · 0 = vista iniziale',
