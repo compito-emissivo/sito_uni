@@ -173,7 +173,7 @@ function moliSemi(s, segno, q, d, qm) {
  return s.sp.map(function (x) {
   if (x.ph === 's' || x.ph === 'g') return null;
   var mol0 = (x.c || 0) * s.V, k = x.nu * segno / s.n;
-  if (k < 0 && isFinite(qm) && d !== undefined) { var qi = mol0 / -k; return -k * ((qi - qm) + d); }
+  if (k < 0 && isFinite(qm) && d !== undefined) { var qi = mol0 * s.n / Math.abs(x.nu); return -k * ((qi - qm) + d); } // stessa espressione di qMax: per la specie che finisce qi − qm è zero esatto
   return mol0 + k * q;
  });
 }

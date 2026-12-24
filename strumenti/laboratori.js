@@ -17,6 +17,7 @@ function aCaso() { // un comando a caso; ritorna un problema o null
  else if (c.type === 'checkbox' || c.type === 'radio') c.click();
  else if (c.tagName === 'INPUT') { c.value = ['0', '1', '0,5', '2,5·10^-3', '100', 'abc', '', '-3', '1e6', '7'][Math.floor(u() * 10)]; ev('input'); ev('change'); }
  else { c.focus(); var K = ['p', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', '+', '-', '0', 'Escape', 'Enter']; for (var i = 0; i < 4; i++) c.dispatchEvent(new KeyboardEvent('keydown', { key: K[Math.floor(u() * K.length)], bubbles: true, shiftKey: u() < 0.4 })); }
+ if (document.documentElement.scrollWidth - innerWidth > 1 && !window._largo) { window._largo = 1; var chi = [].slice.call(el.querySelectorAll('*')).filter(function (y) { return y.getBoundingClientRect().right > innerWidth + 1 && !y.children.length; }).slice(0, 2).map(function (y) { return y.outerHTML.slice(0, 160); }); return 'PAGINA PIÙ LARGA DELLO SCHERMO di ' + (document.documentElement.scrollWidth - innerWidth) + ' px dopo "' + (c.textContent || c.getAttribute('aria-label') || c.id || '').slice(0, 40) + '": ' + chi.join(' | '); }
  var m = el.innerText.match(/.{0,40}(\bNaN\b|undefined|\[object |Infinity).{0,30}/); return m ? 'TESTO ' + m[0].replace(/\n/g, ' ') : null;
 }
 function modo(n) { var b = [].slice.call(document.querySelectorAll('.lb-modi button')).filter(function (x) { return x.textContent === n && x.getClientRects().length; })[0]; if (b) b.click(); return !!b; }
@@ -39,7 +40,7 @@ function verdetto() { var f = [].slice.call(document.querySelectorAll('.lb-q .fb
     if (!await p.evaluate(premi, 'Mostrami come')) { reg('SFIDA ' + (i + 1) + ' senza soluzione mostrata'); continue; } var fine = Date.now() + 12000; do { await p.waitForTimeout(400); await p.evaluate(premi, 'Controlla'); v = await p.evaluate(verdetto); } while (v.indexOf('si') !== 0 && Date.now() < fine); if (v.indexOf('si') !== 0) reg('SFIDA ' + (i + 1) + ': la soluzione mostrata non riesce: ' + v);
    } nota = n + ' sfide, '; await apri();
   }
-  if (SOLO !== 'sfide') { var t1 = Date.now() + SEC * 1000, k = 0, r; while (Date.now() < t1) { r = await p.evaluate(aCaso); if (r) reg(r); if (++k % 4 === 0) await p.waitForTimeout(40); } nota += k + ' comandi'; var x = await p.evaluate(function () { return document.documentElement.scrollWidth - innerWidth; }); if (x > 1) reg('PAGINA PIÙ LARGA DELLO SCHERMO di ' + x + ' px'); }
+  if (SOLO !== 'sfide') { var t1 = Date.now() + SEC * 1000, k = 0, r; while (Date.now() < t1) { r = await p.evaluate(aCaso); if (r) reg(r); if (++k % 4 === 0) await p.waitForTimeout(40); } nota += k + ' comandi'; }
   await p.close(); var q = Object.keys(E); if (q.length) male++; console.log((q.length ? '✗ ' : '✓ ') + l.join('/') + ' ' + w + ' px, ' + nota); q.forEach(function (e) { console.log('    ' + E[e] + '× ' + e); });
  }
  await Promise.all([0, 1, 2, 3].map(async function () { var c; while ((c = coda.shift())) await uno(c[0], c[1]); })); await b.close(); console.log(male ? male + ' laboratori con problemi' : 'nessun problema'); process.exit(male ? 1 : 0);

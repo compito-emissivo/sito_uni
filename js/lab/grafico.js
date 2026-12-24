@@ -46,7 +46,7 @@ function estremi(serie, x0, x1, logx, y) {
 /* ---------- grafico ---------- */
 function grafico(o) {
  L.stile(); var h = L.h, C = L.COL;
- var cv = h('canvas', { tabindex: '0', role: 'slider', 'aria-label': 'Grafico: ' + (o.nome || o.titolo || ''), 'data-tasti': 'frecce sinistra e destra leggono i valori lungo il grafico (Maiusc = passo grande)' }), leg = h('div', { class: 'lb-leg' }), tab = h('details', {}, [h('summary', { text: 'Valori in tabella' })]), corpoT = h('div'), el = h('div', { class: 'lb-gr' }, [o.titolo ? h('div', { class: 'tit', text: o.titolo }) : null, leg, cv, o.tabella === false ? null : tab]);
+ var cv = h('canvas', { tabindex: '0', role: 'slider', 'aria-label': 'Grafico: ' + (o.nome || o.titolo || ''), 'data-tasti': 'frecce sinistra e destra leggono i valori lungo il grafico (Maiusc = passo grande)' }), leg = h('div', { class: 'lb-leg' }), tab = h('details', {}, [h('summary', { text: 'Valori in tabella' })]), corpoT = h('div', { style: 'overflow-x:auto;max-width:100%', tabindex: '-1' }), el = h('div', { class: 'lb-gr' }, [o.titolo ? h('div', { class: 'tit', text: o.titolo }) : null, leg, cv, o.tabella === false ? null : tab]);
  tab.appendChild(corpoT); var x = cv.getContext('2d'), dpr = 1, W = 0, H = 0, F = 13, att = 0, xr = null, tasto = false, R = null, chiaveL = '';
  function colore(s, i) { return s.colore || L.SERIE[i % L.SERIE.length]; }
  function tratto(s, i) { return s.tratto || L.TRATTI[i % L.TRATTI.length]; }

@@ -327,7 +327,7 @@ var TOOLS = [
  { id: 'equilibrio', title: 'Laboratorio dell’equilibrio (Q contro K, Le Châtelier)', desc: 'Molecole in un recipiente con pistone: disturba il sistema e guarda Q tornare uguale a K. Con i dati dei compiti.', units: ['d17-3', 'd17-1', 'd17-2'], m: function (el, rep, dati) { g.B6LAB.equilibrio.mount(el, rep, dati); } },
  { id: 'ph', title: 'Laboratorio del pH', desc: 'Becher con pH-metro e lente sugli ioni: acidi, basi, sali, diluizioni e miscele, con il metodo del compito.', units: ['d18-3', 'd18-2', 'd18-4'], m: function (el, rep, dati) { g.B6LAB.ph.mount(el, rep, dati); } },
  { id: 'kps', title: 'Solubilità e Kps', desc: 'Sciogli un sale, mescola due soluzioni, separa due ioni: Q contro Kps con il solido che si forma davvero.', units: ['d19-2', 'd19-1', 'd19-3'], m: function (el, rep, dati) { g.B6LAB.kps.mount(el, rep, dati); } },
- { id: 'pila', title: 'Costruisci una pila (Nernst e scarica)', units: ['d20-4', 'd20-1', 'd20-2', 'd20-3'], m: mountPila }
+ { id: 'pila', title: 'Costruisci una pila (Nernst e scarica)', desc: 'Due semicelle, ponte salino e voltmetro: chiudi il circuito e guarda elettroni, ioni, masse e fem fino a pila scarica.', units: ['d20-4', 'd20-1', 'd20-2', 'd20-3'], m: function (el, rep, dati) { g.B6LAB.pila.mount(el, rep, dati); } }
 ];
 function mount(el, opts) {
  opts = opts || {}; stile(); el.innerHTML = ''; el.classList.add('b6');

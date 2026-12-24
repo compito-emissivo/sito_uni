@@ -255,7 +255,7 @@ function sfide(o) {
 /* ---------------------------------------------------------------- scena */
 /* o = {nome (che cos'è), larga: [W, H], stretta: [W, H] per il telefono, soglia: 560, disegna(S), passo(dt, S), descrivi(S) → testo,
  *      maniglie(S) → [{id, nome, x, y, r | dentro(px, py), cursore, muovi(x, y, dx, dy), passo(dirx, diry, grande), valore() → testo}],
- *      trascina(dx, dy), frecce(dx, dy, grande), zoom(f), iniziale(), animata: true, daCapo(), riserva: px liberi da lasciare sotto} */
+ *      trascina(dx, dy), frecce(dx, dy, grande), zoom(f), iniziale(), animata: true, daCapo(), riserva: px liberi da lasciare sotto, quota: parte dello schermo occupata sul telefono (0,44)} */
 function scena(o) {
  stile();
  var cv = h('canvas', { class: 'lb-cv' }), barra = h('div', { class: 'lb-barra' }), el = h('div', { class: 'lb-scena' }, [cv, barra]), x = cv.getContext('2d');
@@ -266,7 +266,7 @@ function scena(o) {
 
  function altezzaMax(w) {
   var pieno = !!el.closest('.lb-pieno'), H = g.innerHeight || 700;
-  if (g.innerWidth < 860) return H >= 560 ? Math.max(230, H * (pieno ? 0.5 : 0.44)) : 1e4;
+  if (g.innerWidth < 860) return H >= 560 ? Math.max(230, H * (pieno ? 0.5 : o.quota || 0.44)) : 1e4;
   var cont = el.closest('.lb-pieno'), top = cont ? Math.min(230, el.getBoundingClientRect().top - cont.getBoundingClientRect().top + cont.scrollTop) : parseFloat(getComputedStyle(el).getPropertyValue('--lb-top')) || 8; return Math.max(300, H - top - 50 - (o.riserva === undefined ? 92 : o.riserva));
  }
  function misura() {
