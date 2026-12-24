@@ -164,16 +164,10 @@ function mount(el, esito, dati) {
  function agita(D) {
   var f = st.e === 'mappa' ? st.T / st.s.Tt : st.e === 'calore' ? scalda(st.c, st.Q).T / st.c.tr[0].T1 : st.T / st.k.T; D.T.S = 0.03 + 0.11 * L.limita((f - 0.7) / 0.3, 0, 1.2); D.T.L = 0.4 + 0.16 * L.limita((f - 1) / 0.5, 0, 1); D.T.G = 0.9 * f; D.T.C = 0.8 * Math.min(1.4, f / 1.6);
  }
- /* superficie del liquido, lisciata */
- function pelo(D) { var P = [], i, k, a, n; for (i = 0; i <= 40; i++) P.push(D.acqua(D.lx * i / 40)); return P.map(function (v, i) { a = n = 0; for (k = Math.max(0, i - 5); k <= Math.min(40, i + 5); k++) { a += P[k]; n++; } return a / n; }); }
  function pallina(id, X, Y, an, u) { if (dis(id)) Mol.disegna(S, id, X, Y, an, u * 0.47 / Mol.info(id).r); else O.sfera(S.x, X, Y, u * 0.44, id === 'Ga' ? '#aabed7' : '#78c8aa'); }
  function vaso(id, ret, q, f) {
-  var x = S.x, c = q.c, u = q.u, i, j; if (st.cop && !(f && f.mostra)) { O.cilindro(S, { x: c.x, y: c.y, w: c.w, h: c.h, f: 0.55, asta: q.l ? 26 : 18, tetto: 12 }); S.scrivi('?', c.x + c.w / 2, c.y + c.h * 0.74, { a: 'center', b: 'middle', d: 44, p: 700, c: C.mu }); return; }
-  var D = sim(id, ret, q), z, n, X0 = c.x + 2, Y0 = c.y + c.h, P = [], col = 'rgba(80,150,240,.3)'; agita(D); geo.tetto = alta(D, q); z = O.cilindro(S, { x: c.x, y: c.y, w: c.w, h: c.h, f: D.ly * u / c.h, asta: q.l ? 26 : 18, tetto: 12 }); geo.z = z; n = D.conti();
-  x.save(); if (n.C) { x.fillStyle = 'rgba(152,135,239,' + (0.1 + 0.22 * n.C / D.n).toFixed(2) + ')'; x.fillRect(X0, z.y0, c.w - 4, z.y1 - z.y0 - 1); } if (n.L) { x.fillStyle = col; x.beginPath(); x.moveTo(X0, Y0 - 1); pelo(D).forEach(function (v, i) { x.lineTo(X0 + D.lx * i / 40 * u, Math.max(z.y0, Y0 - v * u)); }); x.lineTo(X0 + c.w - 4, Y0 - 1); x.closePath(); x.fill(); } x.restore();
-  D.ogni({ x0: X0, y0: Y0, u: u }, function (i, X, Y, an) { P[i] = [X, Y, an]; });
-  if (id === 'H2O' && n.S) { x.save(); x.strokeStyle = 'rgba(160,205,255,.6)'; x.lineWidth = 1.3; x.setLineDash([3, 3]); x.beginPath(); for (i = 0; i < D.n; i++) if (D.f[i] === 0) for (j = i + 1; j < D.n; j++) if (D.f[j] === 0) { var dx = P[i][0] - P[j][0], dy = P[i][1] - P[j][1]; if (dx * dx + dy * dy < 1.5 * u * u) { x.moveTo(P[i][0], P[i][1]); x.lineTo(P[j][0], P[j][1]); } } x.stroke(); x.restore(); }
-  P.forEach(function (p) { pallina(id, p[0], p[1], p[2], u); });
+  var c = q.c, u = q.u; if (st.cop && !(f && f.mostra)) { O.cilindro(S, { x: c.x, y: c.y, w: c.w, h: c.h, f: 0.55, asta: q.l ? 26 : 18, tetto: 12 }); S.scrivi('?', c.x + c.w / 2, c.y + c.h * 0.74, { a: 'center', b: 'middle', d: 44, p: 700, c: C.mu }); return; }
+  var D = sim(id, ret, q); agita(D); geo.tetto = alta(D, q); geo.z = O.vaso(S, D, c, u, function (X, Y, an) { pallina(id, X, Y, an, u); }, { asta: q.l ? 26 : 18, tetto: 12, legami: id === 'H2O' });
  }
  /* assi: X lineare, Y data */
  function assi(q, tx, X, ty, Y, nx, ny) {

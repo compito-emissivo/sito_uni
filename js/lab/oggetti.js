@@ -30,6 +30,19 @@ O.cilindro = function (S, o) {
  return { x0: a + 2, x1: a + w - 2, y0: yp, y1: yb, py: ya - 2, px: xm };
 };
 
+/* cilindro con dentro le molecole di Lab.dinamica: q = {x, y, w, h}, u = quanto misura un diametro, uno(X, Y, ang, i) disegna una molecola;
+ * o = {asta, tetto, tacche, legami: true (tratteggio tra le molecole vicine del solido)} → come O.cilindro. L'altezza del pistone è D.ly */
+O.vaso = function (S, D, q, u, uno, o) {
+ o = o || {}; var x = S.x, X0 = q.x + 2, Y0 = q.y + q.h, n = D.conti(), P = [], A = [], i, j, k, z = O.cilindro(S, { x: q.x, y: q.y, w: q.w, h: q.h, f: D.ly * u / q.h, asta: o.asta, tetto: o.tetto, tacche: o.tacche });
+ x.save(); if (n.C) { x.fillStyle = 'rgba(152,135,239,' + (0.1 + 0.22 * n.C / D.n).toFixed(2) + ')'; x.fillRect(X0, z.y0, q.w - 4, z.y1 - z.y0 - 1); }
+ if (n.L) { // superficie del liquido, lisciata
+  for (i = 0; i <= 40; i++) A.push(D.acqua(D.lx * i / 40)); x.fillStyle = 'rgba(80,150,240,.3)'; x.beginPath(); x.moveTo(X0, Y0 - 1); A.forEach(function (v, i) { var a = 0, m = 0; for (k = Math.max(0, i - 5); k <= Math.min(40, i + 5); k++) { a += A[k]; m++; } x.lineTo(X0 + D.lx * i / 40 * u, Math.max(z.y0, Y0 - a / m * u)); }); x.lineTo(X0 + q.w - 4, Y0 - 1); x.closePath(); x.fill();
+ }
+ x.restore(); D.ogni({ x0: X0, y0: Y0, u: u }, function (i, X, Y, an) { P[i] = [X, Y, an]; });
+ if (o.legami && n.S) { x.save(); x.strokeStyle = 'rgba(160,205,255,.6)'; x.lineWidth = 1.3; x.setLineDash([3, 3]); x.beginPath(); for (i = 0; i < D.n; i++) if (D.f[i] === 0) for (j = i + 1; j < D.n; j++) if (D.f[j] === 0) { var dx = P[i][0] - P[j][0], dy = P[i][1] - P[j][1]; if (dx * dx + dy * dy < 1.5 * u * u) { x.moveTo(P[i][0], P[i][1]); x.lineTo(P[j][0], P[j][1]); } } x.stroke(); x.restore(); }
+ P.forEach(function (p, i) { uno(p[0], p[1], p[2], i); }); return z;
+};
+
 /* becher con liquido. o = {x, y, w, h, f (0..1 livello), col: [r,g,b], alfa, tacche: [[f, testo]], t (tempo, per l'onda), agita (0..1)} → {x0, x1, y0 (pelo del liquido), y1} */
 O.becher = function (S, o) {
  var x = S.x, a = o.x, b = o.y, w = o.w, hh = o.h, yb = b + hh, r = Math.min(18, w * 0.09), yl = yb - (hh - 10) * o.f, ry = Math.min(7, w * 0.03), k = o.col || [90, 150, 255], al = o.alfa === undefined ? 0.28 : o.alfa, on = o.agita ? Math.sin((o.t || 0) * 5) * 3 * o.agita : 0;
