@@ -79,6 +79,21 @@ O.display = function (S, a, b, w, hh, testo, unita, o) {
  if (o.nome) S.scrivi(o.nome, a + w / 2, b - 7, { a: 'center', d: 12, c: C.mu });
 };
 
+/* barre verticali con segno attorno allo zero: righe = [{nome, v, testo, colore, coperto}], o = {max, titolo, zero: 0..1 (posto dello zero dall'alto, 0.5), scala: unità di scena per unità di v, scarto: spazio tra barra e valore} */
+O.barreSegno = function (S, a, b, w, hh, righe, o) {
+ o = o || {}; var x = S.x, z = o.zero === undefined ? 0.5 : o.zero, y0 = b + hh * z, max = o.max || Math.max.apply(null, righe.map(function (r) { return Math.abs(r.v); }).concat([1e-12])), dx = w / righe.length, bw = Math.min(o.larga || 46, dx * 0.62), k = o.scala || Math.min(z > 0.02 ? hh * z : 1e9, z < 0.98 ? hh * (1 - z) : 1e9) / max, sc = o.scarto || 0;
+ if (o.titolo) S.scrivi(o.titolo, a + w / 2, b - 22, { a: 'center', d: 13, p: 700 });
+ S.riga(a, y0, a + w, y0, 'rgba(214,226,255,.7)', 1.6);
+ righe.forEach(function (r, i) {
+  var X = a + dx * (i + 0.5), l = L.limita(r.v * k, -hh * (1 - z), hh * z), su = r.v >= 0; if (r.coperto) { S.scrivi('?', X, y0 - 12, { a: 'center', d: 20, p: 700, c: C.mu }); } else {
+   if (Math.abs(l) > 0.7) { x.save(); x.fillStyle = r.colore; S.tondo(X - bw / 2, su ? y0 - l : y0, bw, Math.abs(l), Math.min(4, Math.abs(l) / 2)); x.fill(); x.restore(); }
+   S.scrivi(r.testo, X, su ? y0 - l - 7 - sc : y0 - l + 17 + sc, { a: 'center', d: 13, p: 700 });
+  }
+  S.scrivi(r.nome, X, b + hh + (o.giu === undefined ? 34 : o.giu), { a: 'center', d: 13, p: 600 });
+ });
+ return function (v) { return y0 - v * k; };
+};
+
 /* bussola Q contro K su scala logaritmica: lq, lk = log10; ampiezza in decadi per lato. o = {nq, nk, sin, des, coperto} */
 O.bussola = function (S, a, b, w, lq, lk, o) {
  o = o || {}; var x = S.x, A = o.ampiezza || 3, cx = a + w / 2, d = lq - lk, eq = Math.abs(d) < 0.004, q = cx + L.limita(isFinite(d) ? d : d > 0 ? A : -A, -A, A) / A * (w / 2 - 12); x.save();

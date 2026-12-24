@@ -1,7 +1,7 @@
 /* Lab.grafico(o): grafico cartesiano da leggere col mouse, col dito o con le frecce, con tabella dei valori.
  * o = { titolo, nome (per i lettori di schermo), alto: 190,
  *       x: {nome, unita, min, max, log}, y: {nome, unita, min, max, log, daZero: true} (min e max mancanti: calcolati dai dati),
- *       serie: [{id, nome, breve, colore, tratto, punti: [[x, y], ...] | f: function (x), largo, fioca, muta}],
+ *       serie: [{id, nome, breve, colore, tratto, punti: [[x, y], ...] | f: function (x), largo, fioca, muta, area: 0..1 (riempie fino all'asse, solo con punti)}],
  *       segni: [{x | y, nome, colore}] rette di riferimento, fasce: [{x0, x1, nome, colore}], punti: [{x, y, nome, colore, vuoto}],
  *       cifre: 3, onx(x) clic o trascinamento sul grafico }
  * G = { el, metti(o2) cambia solo i campi dati e ridisegna, leggi(x) mette il punto di lettura, valore(id, x) }.
@@ -100,6 +100,7 @@ function grafico(o) {
   S.forEach(function (s) {
    var k = o.serie.indexOf(s), aperto = false; x.save(); x.strokeStyle = colore(s, k); x.lineWidth = s.largo || 2.2; if (s.fioca) x.globalAlpha = 0.45; x.setLineDash(tratto(s, k)); x.beginPath();
    function va(a, b) { if (!isFinite(b) || (Y.log && b <= 0)) { aperto = false; return; } var P = px(a), Q = Math.max(mT - 400, Math.min(mT + hh + 400, py(b))); if (aperto) x.lineTo(P, Q); else { x.moveTo(P, Q); aperto = true; } }
+   if (s.area && s.punti && s.punti.length > 1) { x.save(); x.globalAlpha = s.area; x.fillStyle = colore(s, k); x.beginPath(); s.punti.forEach(function (p, j) { x[j ? 'lineTo' : 'moveTo'](px(p[0]), py(p[1])); }); x.lineTo(px(s.punti[s.punti.length - 1][0]), py(Y.log ? y0 : Math.max(y0, 0))); x.lineTo(px(s.punti[0][0]), py(Y.log ? y0 : Math.max(y0, 0))); x.closePath(); x.fill(); x.restore(); x.beginPath(); }
    if (s.f) { for (i = 0; i <= w; i += 2) { var a = daPx(mL + i); va(a, s.f(a)); } va(X.max, s.f(X.max)); } else (s.punti || []).forEach(function (p) { va(p[0], p[1]); });
    x.stroke(); x.restore();
   });
