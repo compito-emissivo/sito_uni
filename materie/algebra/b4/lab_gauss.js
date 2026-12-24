@@ -133,7 +133,7 @@ function centroW(s, n) {
 function grandezza(M, n) {
  var s = risolvi(M, n), c = centroW(s, n), m = Math.max.apply(null, c.map(Math.abs)) * 1.3; M.forEach(function (r) { var a = lun(num(r.slice(0, n))); if (a > 0) m = Math.max(m, Math.abs(C.toNum(r[n])) / a * 1.12); }); return S3.semilato(Math.max(n === 2 ? 4 : 3, Math.min(m, 400)));
 }
-/* d = {righe: [[numeri]], ids, n, E, c: centro dei piani, prova: {r, s}, asse: {p, v}, s: soluzioni, w: {W, p, W0, t}} → oggetti per AlgSpazio o AlgPiano */
+/* d = {righe: [[numeri]], ids, n, E, c: centro dei piani, prova: {r, s}, asse: {p, v}, s: soluzioni, w: {W, p, W0, t}, nomeP: scritta del punto se non va bene quella esatta} → oggetti per AlgSpazio o AlgPiano */
 function figura(d) {
  var n = d.n, tre = n === 3, O = [], lato = d.E * 0.86, c = d.c || seq(n).map(function () { return 0; }), w = d.w || {}, s = d.s;
  function lastra(r, col, nome, q, alfa) {
@@ -148,7 +148,7 @@ function figura(d) {
  if (w.W0 && G.length && !C.isNull(s.x0)) { if (G.length === 1) O.push({ t: 'retta', p: zero, v: G[0], c: VERDE, s: 'W₀', sp: 3, tr: true }); else if (tre && G.length === 2) O.push({ t: 'piano', n: S3.vet(G[0], G[1]), d: 0, c: VERDE, s: 'W₀', centro: zero, r: lato * 0.8, alfa: 0.18 }); }
  if (w.W0) G.slice(0, 2).forEach(function (v, i) { O.push({ t: 'vettore', v: v, c: VERDE, s: G.length > 1 ? 'v_' + (i + 1) : 'v' }); });
  if (w.W) {
-  if (!G.length) O.push({ t: 'punto', p: x0, c: BIANCO, r: 8, forte: true, s: fv(s.x0) });
+  if (!G.length) O.push({ t: 'punto', p: x0, c: BIANCO, r: 8, forte: true, s: d.nomeP || fv(s.x0) });
   else if (G.length === 1) O.push({ t: 'retta', p: x0, v: G[0], c: BIANCO, sp: 5, s: 'W' });
   else if (G.length === 2) O.push(tre ? { t: 'piano', n: S3.vet(G[0], G[1]), d: S3.sca(S3.vet(G[0], G[1]), x0), c: BIANCO, s: 'W', centro: c, r: lato * 0.72, alfa: 0.3 } : { t: 'tutto', c: BIANCO, alfa: 0.14 });
   else O.push({ t: 'scritta', p: zero, c: BIANCO, s: 'W = tutto lo spazio' });
@@ -386,6 +386,6 @@ function mount(el, esito, dati) {
 }
 
 g.ALGLAB = g.ALGLAB || {};
-g.ALGLAB.gauss = { mount: mount, _core: { nomi: nomi, scriviMossa: scriviMossa, etichetta: etichetta, equazione: equazione, pivot: pivot, annulla: annulla, proponi: proponi, prossima: prossima, conta: conta, geometria: geometria, ricetta: ricetta, scriviW: scriviW, centroW: centroW, grandezza: grandezza, figura: figura, comune: comune, SISTEMI: SISTEMI, sistema: sistema, leggi: leggi, domanda: domanda, TIPI: TIPI, SFIDE: SFIDE, scalini: scalini, ridotta: ridotta, perche: perche, frazioni: frazioni, RIGA: RIGA } };
+g.ALGLAB.gauss = { mount: mount, _core: { stile: stile, nomi: nomi, scriviMossa: scriviMossa, etichetta: etichetta, equazione: equazione, pivot: pivot, annulla: annulla, proponi: proponi, prossima: prossima, conta: conta, geometria: geometria, ricetta: ricetta, scriviW: scriviW, centroW: centroW, grandezza: grandezza, figura: figura, comune: comune, SISTEMI: SISTEMI, sistema: sistema, leggi: leggi, domanda: domanda, TIPI: TIPI, SFIDE: SFIDE, scalini: scalini, ridotta: ridotta, perche: perche, frazioni: frazioni, RIGA: RIGA } };
 if (typeof module !== 'undefined') module.exports = g.ALGLAB.gauss;
 })(typeof window !== 'undefined' ? window : globalThis);

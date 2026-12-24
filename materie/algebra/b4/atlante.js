@@ -664,7 +664,7 @@ function parsePoly(txt, sym) {
  if (!s) return null;
  var r = expr(); return r === null || i !== s.length ? null : r;
 }
-var SIMBOLI = ['k', 'λ', 't', 'c', 'a', 'h'];
+var SIMBOLI = ['k', 'λ', 'µ', 't', 'c', 'a', 'h'];
 function dividiEntrate(s) { // spazi o virgole separano le entrate, tranne dentro le parentesi
  var out = [], cur = '', lv = 0;
  for (var i = 0; i < s.length; i++) { var ch = s[i]; if (ch === '(') lv++; if (ch === ')') lv--; if (/[\s,]/.test(ch) && lv === 0) { if (cur) out.push(cur); cur = ''; } else cur += ch; }
@@ -673,9 +673,9 @@ function dividiEntrate(s) { // spazi o virgole separano le entrate, tranne dentr
 /* "k 1 1 | 0 ; 1 k 1 | 0 ; 1 1 k | 0" → {M (polinomi), n, sym} o {err} */
 function parseSistemaK(txt) {
  txt = String(txt);
- var lettere = (txt.match(/[a-zλ]/gi) || []).map(function (c) { return c.toLowerCase(); }).filter(function (c, i, a) { return a.indexOf(c) === i; });
+ var lettere = (txt.match(/[a-zλµ]/gi) || []).map(function (c) { return c.toLowerCase(); }).filter(function (c, i, a) { return a.indexOf(c) === i; });
  if (lettere.length > 1) return { err: 'Usa un solo parametro (trovati: ' + lettere.join(', ') + ').' };
- if (lettere.length && SIMBOLI.indexOf(lettere[0]) < 0) return { err: 'Il parametro può chiamarsi k, λ, t, c, a oppure h.' };
+ if (lettere.length && SIMBOLI.indexOf(lettere[0]) < 0) return { err: 'Il parametro può chiamarsi k, λ, µ, t, c, a oppure h.' };
  var sym = lettere[0] || 'k';
  var righe = txt.toLowerCase().split(/[\n;]+/).map(function (r) { return r.trim(); }).filter(Boolean);
  if (!righe.length) return { err: 'Scrivi almeno una riga, es. 1 k | 2' };
@@ -945,7 +945,7 @@ function toolParametro(el, opts) {
 
 var TOOLS = [
  { id: 'gauss', title: 'Gauss passo per passo', desc: 'Le righe della matrice si muovono e le equazioni, rette o piani, girano intorno alle soluzioni. Tutti i sistemi delle schede e del compitino, una mossa alla volta.', largo: true, units: ['d4s-2', 'd4s-1', 'd4s-3', 'd5-1', 'd5-2', 'd6-4', 'd6-5'] },
- { id: 'parametro', title: 'Sistemi con parametro k (cursore: una, nessuna o infinite soluzioni)', units: ['d4s-1', 'd4s-3', 'd5-2'] },
+ { id: 'parametro', title: 'Sistemi con parametro', desc: 'Si muove k e rette e piani si spostano: si vede quando le soluzioni sono una, nessuna o infinite. Gli esercizi della scheda 5 passo per passo, con Gauss sui polinomi.', largo: true, units: ['d4s-1', 'd4s-3', 'd5-2'] },
  { id: 'trasforma', title: 'Matrice come trasformazione (griglia, cerchio, nucleo, punti fissi in R² e R³)', units: ['d5-5', 'd5-4', 'd6-1', 'd6-2', 'd6-3'] },
  // nascosti: servono a rimettere "da rivedere" l'argomento giusto quando una domanda è sbagliata
  { id: 'gforma', title: 'Forma a scalini ridotta', units: ['d5-2'], nascosto: true },
@@ -969,15 +969,15 @@ g.AtlasAlgB4 = {
   function esito(t, ok) { if (typeof opts.onResult === 'function') opts.onResult('atlas-b4-' + t + '-' + (++nEsiti), ok); }
   if (opts.tool === 'gauss') { el.appendChild(a); g.ALGLAB.gauss.mount(a, esito, opts.dati); return; }
   if (opts.tool === 'trasforma') { el.appendChild(a); toolTrasforma(a, opts); return; }
-  if (opts.tool === 'parametro') { el.appendChild(a); toolParametro(a, opts); return; }
+  if (opts.tool === 'parametro') { el.appendChild(a); g.ALGLAB.parametro.mount(a, esito, opts.dati); return; }
   var c = h('div', { style: 'margin-top:16px' });
-  el.appendChild(a); el.appendChild(c); el.appendChild(b); g.ALGLAB.gauss.mount(a, esito, opts.dati); toolParametro(c, opts); toolTrasforma(b, opts);
+  el.appendChild(a); el.appendChild(c); el.appendChild(b); g.ALGLAB.gauss.mount(a, esito, opts.dati); g.ALGLAB.parametro.mount(c, esito, opts.dati); toolTrasforma(b, opts);
  },
  _core: { parseSistema: parseSistema, testoSistema: testoSistema, applica: applica, strMossa: strMossa, forma: forma, soluzioni: soluzioni, stessoInsieme: stessoInsieme, suggerita: suggerita, descriviSol: descriviSol, nomeInsieme: nomeInsieme,
   genSistema: genSistema, genGauss: genGauss, verificaSoluzione: verificaSoluzione, verificaUguale: verificaUguale, verificaGeneratore: verificaGeneratore, verificaNumero: verificaNumero,
   parseVoce: parseVoce, leggiMatrice: leggiMatrice, analizza: analizza, nucleoF: nucleoF, mvF: mvF, interp: interp, genTrasf: genTrasf, descriviSottospazio: descriviSottospazio, NOMI: NOMI, PRESET2: PRESET2, PRESET3: PRESET3, ESEMPI: ESEMPI, TOOLS: TOOLS,
   parsePoly: parsePoly, pstr: pstr, peval: peval, pmul: pmul, padd: padd, psub: psub, pdivmod: pdivmod, pgcd: pgcd, detP: detP, parseSistemaK: parseSistemaK, testoSistemaK: testoSistemaK,
-  rangoGenerico: rangoGenerico, radiciRazionali: radiciRazionali, sostituisci: sostituisci, esitoIn: esitoIn, analizzaK: analizzaK, riassuntoK: riassuntoK, verificaValori: verificaValori, genSistemaK: genSistemaK, genParametro: genParametro, ESEMPI_K: ESEMPI_K }
+  rangoGenerico: rangoGenerico, ptrim: ptrim, radiciRazionali: radiciRazionali, sostituisci: sostituisci, esitoIn: esitoIn, analizzaK: analizzaK, riassuntoK: riassuntoK, verificaValori: verificaValori, genSistemaK: genSistemaK, genParametro: genParametro, ESEMPI_K: ESEMPI_K }
 };
 if (typeof module !== 'undefined') module.exports = g.AtlasAlgB4;
 })(typeof window !== 'undefined' ? window : globalThis);

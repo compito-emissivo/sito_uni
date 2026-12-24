@@ -5,6 +5,7 @@
  *   T.mossa(mv, M1, {multiplo: riga λ·Rj già calcolata, nome: 'λRj' in HTML, dur, cambia: {colori}, su: function (f), fine}) fa vedere la mossa:
  *     somma    una copia di Rj diventa λ·Rj, scende (o sale) sotto Ri e si somma casella per casella; su(f) segue la somma, da 0 a 1
  *     scala    la riga si moltiplica sul posto          scambia   le due righe si danno il cambio
+ *   T.scritte() riscrive solo le equazioni accanto alle righe (quando cambia un parametro)
  *   T.finisci() porta subito alla fine la mossa in corso. Se si è chiesto meno movimento le mosse sono istantanee.
  * mv = {op: 'scambia' | 'scala' | 'somma', i, j, k}. Qui non si fanno conti: i numeri arrivano già pronti. Classi CSS: alg-rg. */
 (function (g) {
@@ -15,7 +16,7 @@ var CSS = '.alg-rg{position:relative;overflow-x:auto;overflow-y:hidden;padding:0
  '.alg-rg .n{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:38px;padding:0 7px;margin:0;border:1.5px solid transparent;border-radius:8px;background:transparent;color:var(--tx);font:inherit;box-sizing:border-box}.alg-rg button.n{cursor:pointer}.alg-rg button.n:hover{border-color:var(--bd2);background:#1b2550}.alg-rg button.n:focus-visible{outline:3px solid #ffd24a;outline-offset:-1px}' +
  '.alg-rg td.pa{min-width:9px;width:9px}.alg-rg td.pa i{display:block;height:46px;margin:-3px 0;border:2px solid var(--mu);border-width:0 0 0 2.5px}.alg-rg td.pd i{border-width:0 2.5px 0 0}.alg-rg tr.pr td.pa i{border-top-width:2.5px;border-radius:9px 0 0 0;height:43px;margin-top:0}.alg-rg tr.pr td.pd i{border-radius:0 9px 0 0}.alg-rg tr.ul td.pa i{border-bottom-width:2.5px;border-radius:0 0 0 9px;height:43px;margin-bottom:0}.alg-rg tr.ul td.pd i{border-radius:0 0 9px 0}.alg-rg tr.pr.ul td.pa i{border-radius:9px 0 0 9px;height:40px}.alg-rg tr.pr.ul td.pd i{border-radius:0 9px 9px 0}' +
  '.alg-rg td.br{border-left:1.5px dashed var(--mu)}.alg-rg .mn{display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:34px;padding:0 6px;margin:0;border:1.5px solid;border-radius:9px;background:#131c3a;font:inherit;font-weight:700;font-size:1rem;box-sizing:border-box}.alg-rg button.mn{cursor:grab;touch-action:none}.alg-rg button.mn:focus-visible{outline:3px solid #ffd24a;outline-offset:1px}' +
- '.alg-rg .piv .n{border-color:#ffd24a;background:rgba(255,210,74,.16);color:#ffe28a;font-weight:700}.alg-rg .zi .n{background:rgba(120,140,220,.13);color:var(--mu);border-radius:0}.alg-rg .nuovo .n{background:rgba(60,207,142,.2);color:#c9f7df}.alg-rg .male .n{background:rgba(255,154,60,.18);color:#ffc48f}.alg-rg .spento .n{color:var(--mu)}' +
+ '.alg-rg .piv .n{border-color:#ffd24a;background:rgba(255,210,74,.16);color:#ffe28a;font-weight:700}.alg-rg .zi .n{background:rgba(120,140,220,.13);color:var(--mu);border-radius:0}.alg-rg .nuovo .n{background:rgba(60,207,142,.2);color:#c9f7df}.alg-rg .male .n{background:rgba(255,154,60,.18);color:#ffc48f}.alg-rg .spento .n{color:var(--mu)}.alg-rg .par .n{color:#ff9cc6;font-weight:700}' +
  '.alg-rg tr.su .mn{box-shadow:0 0 0 3px rgba(255,210,74,.75)}.alg-rg tr.da .mn{box-shadow:0 0 0 2px var(--bd2)}.alg-rg tr.bersaglio td .n{background:rgba(255,210,74,.2)}.alg-rg .eq{min-width:0;padding-left:20px;text-align:left;white-space:nowrap;font-size:1rem;color:var(--mu)}.alg-rg .eq b{color:var(--tx);font-weight:600}' +
  '.alg-rg .fan{position:absolute;z-index:3;pointer-events:none;background:#1c2756;border:1.5px solid var(--bd2);border-radius:11px;box-shadow:0 6px 20px rgba(0,0,0,.45)}.alg-rg .fan table{border-spacing:0;table-layout:fixed}.alg-rg .fan th,.alg-rg .fan td{border:0;min-width:0;height:40px}.alg-rg .fan th{font-size:.95rem;white-space:nowrap;padding:0 4px 0 6px;text-align:right;color:#ffe28a}.alg-rg .piu{position:absolute;z-index:4;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#ffd24a;color:#1a1400;font-weight:700}' +
  '@media(max-width:700px){.alg-rg .eq{display:none}.alg-rg td{min-width:44px}.alg-rg .n{padding:0 4px;min-height:44px}.alg-rg .mn{min-width:44px;min-height:44px}}';
@@ -90,7 +91,7 @@ function tavola(o) {
  }
  function finisci() { if (corsa) { var c = corsa; corsa = null; c.finisci(); } }
  M = o.M; disegna();
- return { el: box, metti: function (N, a) { finisci(); for (var k in a || {}) o[k] = a[k]; M = N; disegna(); }, mossa: mossa, finisci: finisci, viva: function () { return !!corsa && corsa.viva(); }, segna: segna, attiva: function (si) { if (si !== attiva) { attiva = si; finisci(); disegna(); } }, matrice: function () { return M; } };
+ return { el: box, metti: function (N, a) { finisci(); for (var k in a || {}) o[k] = a[k]; M = N; disegna(); }, mossa: mossa, finisci: finisci, viva: function () { return !!corsa && corsa.viva(); }, segna: segna, scritte: function () { if (o.eq) TR.forEach(function (tr, i) { var c = tr.lastChild; if (c.className === 'eq') c.innerHTML = o.eq(i); }); }, attiva: function (si) { if (si !== attiva) { attiva = si; finisci(); disegna(); } }, matrice: function () { return M; } };
 }
 
 g.AlgRighe = { tavola: tavola, corri: corri, _core: { fase: fase } };

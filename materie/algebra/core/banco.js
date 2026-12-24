@@ -1,7 +1,7 @@
 /* AlgBanco: comandi e scritte comuni ai laboratori di algebra, sopra la base js/lab/lab.js. Numeri sempre esatti (AlgCore).
  *  AlgBanco.vettore({nome, colore, val, onch})   campo con una casella per coordinata (frazioni e decimali, frecce ↑ ↓ = ±1, si può incollare "(1, 2, 3)")
  *  AlgBanco.numero, AlgBanco.piano, AlgBanco.matrice({nome, val, barra, onch})   gli altri campi
- *  AlgBanco.rispondi({testo, forma, att, spiega, onEsito, altra})   risposta libera corretta nella sostanza; forma: numero, radicale, vettore, direzione, soluzione, piano, retta, matrice, base
+ *  AlgBanco.rispondi({testo, forma, att, spiega, onEsito, altra})   risposta libera corretta nella sostanza; forma: numero, radicale, vettore, direzione, soluzione, piano, retta, matrice, base, testo
  *  AlgBanco.passi({elenco: [{t, r, chiedi}], onPasso(k, avanti)})   la ricetta passo per passo: si può provare a scrivere ogni risultato prima di vederlo
  *  AlgBanco.quiz({tipi, genera(tipo), onEsito(domanda, ok), mostra(domanda), svela()})   "Prevedi": domande a caso, sempre con lo stesso aspetto
  *  AlgBanco.fq, fv, fraz, mat, comb, lin   numeri, vettori, frazioni in colonna, matrici e combinazioni scritte bene
@@ -16,7 +16,7 @@ function meno(s) { return String(s).replace(/-/g, '−'); }
 function fq(x) { return meno(C.str(x)); }
 function fv(v) { return '(' + v.map(fq).join(', ') + ')'; }
 /* frazione in colonna (HTML); il lettore di schermo legge "a/b" */
-function fraz(x) { x = C.Q(x); if (x.d === BigInt(1)) return fq(x); var neg = x.n < BigInt(0); return sopra((neg ? -x.n : x.n).toString(), x.d.toString(), neg, fq(x)); }
+function fraz(x) { x = C.Q(x); if (x.d === BigInt(1)) return fq(x); var neg = x.n < BigInt(0); return sopra((neg ? -x.n : x.n).toString(), x.d.toString(), neg, fq(C.abs(x))); }
 function sopra(a, b, neg, letto) { return (neg ? '−' : '') + '<span class="alg-fr" role="img" aria-label="' + (letto || a + ' fratto ' + b).replace(/<[^>]*>/g, '') + '"><span>' + a + '</span><span>' + b + '</span></span>'; }
 /* scritta per il disegno: "d = √22/2", o "d ≈ 3,27" se la forma esatta è troppo lunga (sq = quadrato del numero) */
 function misura(n, sq) { var t = C.strSqrt(sq); return t.length > 12 ? n + ' ≈ ' + meno((Math.round(Math.sqrt(C.toNum(sq)) * 100) / 100).toString().replace('.', ',')) : n + ' = ' + t; }
@@ -46,6 +46,7 @@ function colonna(v, o) { return mat(v.map(function (x) { return [x]; }), o); }
 /* ---------------------------------------------------------------- lettura e correzione delle risposte */
 var ESEMPI = { numero: 'un numero, anche frazione: −3/4', radicale: 'un numero, anche con radici: 2√3/3', vettore: 'numeri o frazioni: −3/4', direzione: 'numeri o frazioni: −3/4', piano: 'un’equazione come 2x − y + 3z = 4', retta: 'due equazioni come x − 3y = −5', matrice: 'numeri o frazioni in tutte le caselle', base: 'numeri o frazioni in tutte le caselle', soluzione: 'numeri o frazioni: −3/4' };
 /* att: numero → Q; radicale → {sq, segno}; vettore → [Q]; direzione → [Q] (va bene ogni multiplo); piano → {n, d}; retta → {P, v}; matrice → [[Q]]; base → [[Q]] (stesso sottospazio e vettori indipendenti); soluzione → righe [a | b] (va bene ogni soluzione del sistema)
+ * testo → la corregge il laboratorio: att è una funzione(testo) → {ok} o {msg}, con "sol" e "esempio" scritti a parte
  * t: testo, elenco di testi (vettore, retta) o tabella di testi (matrice, base) → {ok} oppure {msg} se non si capisce */
 function verifica(forma, t, att) {
  var x, no = { msg: 'Scrivi ' + ESEMPI[forma] + '.' };
@@ -61,6 +62,7 @@ function verifica(forma, t, att) {
  }
  if (forma === 'matrice') { x = t.map(leggiFila); if (x.some(function (r) { return !r; })) return no; return { ok: x.length === att.length && x.every(function (r, i) { return r.length === att[i].length && C.veq(r, att[i]); }), letto: x }; }
  if (forma === 'base') { x = t.map(leggiFila); if (x.some(function (r) { return !r; })) return no; var k = C.rank(x); if (k < x.length) return { ok: false, letto: x, perche: 'i vettori scritti sono linearmente dipendenti' }; return { ok: C.stessoSpan(x, att), letto: x }; }
+ if (forma === 'testo') return att(t);
  throw new Error('forma sconosciuta: ' + forma);
 }
 function leggiFila(r) { var o = r.map(function (s) { return typeof s === 'string' ? C.parseQ(s) : s; }); return o.some(function (q) { return !q; }) ? null : o; }
@@ -142,7 +144,7 @@ function campiRisposta(o, invio) {
  if (o.forma === 'vettore' || o.forma === 'direzione' || o.forma === 'soluzione') { var v = vettore({ nome: o.etichetta || 'risposta', n: o.forma === 'soluzione' ? o.att[0].length - 1 : o.att.length, coord: o.coord, risposta: true, aria: 'la tua risposta' }); v.tasto(invio); return v; }
  if (o.forma === 'matrice' || o.forma === 'base') return matrice({ nome: L.esc(o.etichetta || ''), righe: o.righe || o.att.length, colonne: o.colonne || o.att[0].length, risposta: true, invio: null, aria: 'la tua risposta' });
  var N = o.forma === 'retta' ? 2 : 1, I = [], box = h('div', { class: 'alg-ca' }), i;
- for (i = 0; i < N; i++) { var e = h('input', { type: 'text', class: N > 1 || o.forma === 'piano' ? 'lungo' : '', style: N > 1 || o.forma === 'piano' ? null : 'width:130px', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': (o.etichetta || 'la tua risposta') + (N > 1 ? ', equazione ' + (i + 1) : ''), placeholder: 'es. ' + { numero: '−3/4', radicale: '2√3/3', piano: '2x − y + 3z = 4', retta: 'x − 3y = −5' }[o.forma] }); e.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); invio(); } }); I.push(e); box.appendChild(h('div', { class: 'r', style: i ? 'margin-top:5px' : null }, [h('span', { class: 'nm', html: i ? '' : L.esc(o.etichetta || 'Risposta') + (o.forma === 'numero' || o.forma === 'radicale' ? ' =' : '') }), e, o.forma === 'radicale' && !i ? L.pulsante('√', function () { inserisci(I[0], '√'); }, { aria: 'inserisci il simbolo di radice' }) : null])); }
+ for (i = 0; i < N; i++) { var e = h('input', { type: 'text', class: N > 1 || o.forma === 'piano' ? 'lungo' : '', style: N > 1 || o.forma === 'piano' ? null : 'width:' + (o.forma === 'testo' ? 170 : 130) + 'px', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': (o.etichetta || 'la tua risposta') + (N > 1 ? ', equazione ' + (i + 1) : ''), placeholder: 'es. ' + (o.esempio || { numero: '−3/4', radicale: '2√3/3', piano: '2x − y + 3z = 4', retta: 'x − 3y = −5' }[o.forma]) }); e.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); invio(); } }); I.push(e); box.appendChild(h('div', { class: 'r', style: i ? 'margin-top:5px' : null }, [h('span', { class: 'nm', html: i ? '' : L.esc(o.etichetta || 'Risposta') + (o.forma === 'numero' || o.forma === 'radicale' || o.forma === 'testo' && o.uguale !== false ? ' =' : '') }), e, o.forma === 'radicale' && !i ? L.pulsante('√', function () { inserisci(I[0], '√'); }, { aria: 'inserisci il simbolo di radice' }) : null])); }
  return { el: box, val: function () { return N > 1 ? I.map(function (e) { return e.value; }) : I[0].value; }, attivo: function (si) { I.forEach(function (e) { e.disabled = !si; }); }, fuoco: function () { I[0].focus({ preventScroll: true }); } };
 }
 function inserisci(e, t) { var a = e.selectionStart || 0, b = e.selectionEnd || 0; e.value = e.value.slice(0, a) + t + e.value.slice(b); e.focus(); e.setSelectionRange(a + t.length, a + t.length); }
@@ -197,7 +199,7 @@ function quiz(o) {
  }
  function esito(d, ok) { if (d.chiusa) return; d.chiusa = true; punti.tot++; if (ok) punti.ok++; conto.textContent = 'In questa sessione: ' + punti.ok + ' giuste su ' + punti.tot; if (o.onEsito) o.onEsito(d, ok); if (o.svela) o.svela(d, ok); }
  function domanda(d) {
-  if (!d.opz) return rispondi({ testo: d.testo, forma: d.forma, att: d.att, sol: d.sol, etichetta: d.etichetta, coord: d.coord, righe: d.righe, colonne: d.colonne, spiega: d.spiega, onEsito: function (ok) { esito(d, ok); }, altra: nuova });
+  if (!d.opz) return rispondi({ testo: d.testo, forma: d.forma, att: d.att, sol: d.sol, etichetta: d.etichetta, coord: d.coord, righe: d.righe, colonne: d.colonne, esempio: d.esempio, uguale: d.uguale, spiega: d.spiega, onEsito: function (ok) { esito(d, ok); }, altra: nuova });
   return L.domanda({ testo: d.testo, opzioni: d.opz.map(function (t, i) { return [i, t]; }), giusta: d.ok, spiega: d.poi ? function (s) { return s === d.ok ? d.poi.prima || '' : d.spiega || ''; } : d.spiega, altra: d.poi ? null : nuova, dopo: function (ok, s) {
    if (d.poi && ok) { box.appendChild(rispondi({ testo: d.poi.testo, forma: d.poi.forma, att: d.poi.att, sol: d.poi.sol, etichetta: d.poi.etichetta, spiega: d.spiega, onEsito: function (ok2) { esito(d, ok2); }, altra: nuova })); return; }
    esito(d, ok, s); if (d.poi) box.appendChild(h('div', { class: 'lb-riga' }, [L.pulsante('Un’altra domanda →', nuova, { classe: 'pri' })]));

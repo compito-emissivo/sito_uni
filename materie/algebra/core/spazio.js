@@ -9,7 +9,7 @@
  *   {t:'segmento', a, b, c, s, sp, tr}         {t:'retta', p, v, c, s, sp, tr, ombra}
  *   {t:'piano', n, d, c, s, centro, r, alfa}   lastra quadrata con i quadretti da una unità, centrata nel punto del piano più vicino a "centro"
  *   {t:'poligono', v: [vertici], c, alfa, s}   {t:'angolo', o, u, w, r, c, s}   {t:'retto', o, u, w, l, c}   {t:'giro', o, u, w, r, c, s}
- *   {t:'scritta', p, s, c}
+ *   {t:'linea', v: [punti], c, sp, chiusa, sottile, alfa, s}   curva per punti      {t:'scritta', p, s, c}
  * AlgSpazio.taglio(A, B): il tratto in cui due oggetti 'piano' si tagliano, [a, b].
  * Maniglie: {id, nome, p, metti(p), passo: 1, lim, alto: false}, oppure con su: {p, v} (sta su una retta: metti(t)). Si trascinano sul piano
  *   orizzontale alla loro altezza; il pomello ↕ e i tasti Pag↑ Pag↓ cambiano l'altezza. fine(id): lo spostamento è finito.
@@ -149,6 +149,7 @@ var FAI = {
   if (o.s) P.eti.push({ id: 'v' + (o.id || o.s), a: o.meta ? [tra(a, b, 0.55)] : [b, tra(a, b, 0.62)], s: o.s, c: c, gap: o.meta ? 8 : 12, pri: 0 });
  },
  segmento: function (o, P, A) { var c = rgb(o.c || '#eef1fb'); filo(P, A, o.a, o.b, { c: c, sp: o.sp || 3, tr: o.tr, tipo: o.sottile ? 'sottile' : 'tubo', alfa: o.alfa }); if (o.s) P.eti.push({ id: 's' + (o.id || o.s), a: [tra(o.a, o.b, 0.5), tra(o.a, o.b, 0.3), tra(o.a, o.b, 0.7)], s: o.s, c: c, gap: 7, pri: 1 }); },
+ linea: function (o, P, A) { var c = rgb(o.c || '#4ad2ff'), n = o.v.length, i; for (i = o.chiusa ? 0 : 1; i < n; i++) P.seg.push({ a: o.v[(i + n - 1) % n], b: o.v[i], c: c, sp: o.sp || 2.4, sf: 1, tipo: o.sottile ? 'sottile' : 'tubo', alfa: o.alfa, strato: 3 }); if (o.s) P.eti.push({ id: 'l' + (o.id || o.s), a: [o.v[Math.floor(n * 0.12)], o.v[Math.floor(n * 0.62)]], s: o.s, c: c, gap: 8, pri: 1 }); },
  retta: function (o, P, A) {
   var T = nellaSfera(o.p, o.v, A.C, A.R), c = rgb(o.c || '#4ad2ff'); if (!T) return; var a = som(o.p, per(o.v, T[0])), b = som(o.p, per(o.v, T[1]));
   if (o.ombra) filo(P, A, [a[0], a[1], 0], [b[0], b[1], 0], { c: c, sp: 2.2, tipo: 'sottile', alfa: 0.28, sfuma: true });
