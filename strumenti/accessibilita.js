@@ -1,0 +1,90 @@
+/* Controllo di accessibilità di tutto il sito nel browser: ogni pagina, ogni blocco, ogni laboratorio (un minuto circa).
+ *   NODE_PATH=/opt/node22/lib/node_modules node strumenti/accessibilita.js [opzioni]
+ *   --pagine <regex>   solo le pagine il cui indirizzo corrisponde, es. --pagine 'chimica/b6/vis'
+ *   --tel              telefono (390 px, tocco)        --largo <px>   larghezza della finestra
+ *   --testo <n>        grandezza del testo del pannello Aa: 90, 100, 112, 125, 150
+ *   --usa              prima di guardare un laboratorio ne preme una dozzina di pulsanti a caso (sempre gli stessi): si vedono anche gli esiti
+ *   --rapporto <file>  scrive anche il dettaglio pagina per pagina (JSON)
+ *   --nomi             elenca i campi dei laboratori senza una scritta accanto: hanno un nome generico, meglio dargli un aria-label
+ * Regole WCAG 2.2 A e AA con axe-core, se c'è (npm install --prefix /tmp/axe axe-core), più i controlli del sito: comandi e disegni con
+ * un nome, comandi abbastanza grandi, testi mai sotto 13 px, niente che esce di lato, un solo titolo principale, nessun errore.
+ * Esce con codice 1 se trova qualcosa. L'interfaccia (tastiera, ricerca, "Indietro") si prova con strumenti/interfaccia.js. */
+const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
+const arg = (n, d) => { const i = process.argv.indexOf('--' + n), v = process.argv[i + 1]; return i < 0 ? d : v && !v.startsWith('--') ? v : true; };
+const tel = !!arg('tel'), largo = +arg('largo', tel ? 390 : 1366), testo = +arg('testo', 100), filtro = arg('pagine') && new RegExp(arg('pagine')), rapporto = arg('rapporto'), NOMI = {};
+const URLB = 'file://' + path.join(__dirname, '../index.html');
+let AXE = ''; for (const f of [arg('axe'), '/tmp/axe/node_modules/axe-core/axe.min.js', '/tmp/a11y/npm/node_modules/axe-core/axe.min.js']) if (!AXE && f && fs.existsSync(f)) AXE = fs.readFileSync(f, 'utf8');
+if (!AXE) console.log('axe-core non trovato: solo i controlli del sito (npm install --prefix /tmp/axe axe-core)');
+
+/* parti che si aprono: si guardano aperte (solo senza --pagine) */
+const STATI = [
+ ['materie', 'suggerimenti', p => p.fill('#q', 'equilibio').then(() => p.waitForSelector('#q-lista a'))],
+ ['materie', 'nessun suggerimento', p => p.fill('#q', 'xyzwkj').then(() => p.waitForSelector('#q-lista .si-nulla'))],
+ ['oggi', 'pannello Aa', p => p.click('#si-aa')],
+ ['oggi', 'menu Altro', p => p.evaluate(() => { const d = document.querySelector('#nav details.altro'); if (d) d.open = true; })],
+ ['oggi', 'piani completi', p => p.evaluate(() => { ASPETTO.set('piani', true); App.ridisegna(); })],
+ ['rapido', 'elenco dei tasti', p => p.evaluate(() => TASTIERA.aiuto())],
+ ['rapido', 'domanda', p => p.evaluate(() => document.querySelector('.rap .go').click())],
+ ['rapido', 'risposta', p => p.evaluate(() => { document.querySelector('.rap .go').click(); document.querySelector('.rap .opt').click(); })],
+ ['timer', 'timer acceso', p => p.evaluate(() => [...document.querySelectorAll('#main button')].find(b => /5 min/.test(b.textContent)).click())],
+];
+/* dentro la pagina */
+const usa = async () => {
+ let s = 20261224; const caso = n => { s = (s * 16807) % 2147483647; return s % n; }; window.print = window.alert = () => {}; window.confirm = () => true; window.open = () => null;
+ for (let i = 0; i < 12; i++) { const B = [...document.querySelectorAll('[id^=atlas] button')].filter(b => !b.disabled && b.getClientRects().length); if (!B.length) return; B[caso(B.length)].click(); await new Promise(r => setTimeout(r, 12)); }
+ await new Promise(r => setTimeout(r, 200));
+};
+const elenco = () => {
+ const L = ['oggi', 'materie', 'laboratori', 'laboratori/disegno', 'altro', 'punti', 'errori', 'timer', 'dati', 'rapido', 'cerca/forza', 'cerca/Q2.15', 'cerca/xyzw', 'formule'].map(h => [h]);
+ Object.keys(window.FORMULARI || {}).forEach(m => L.push(['formule/' + m, 1]));
+ SITO.materie.forEach(m => { L.push(['m/' + m.id]); m.blocchi.forEach(b => {
+  L.push(['m/' + m.id + '/' + b.id + '/disp', 1], ['m/' + m.id + '/' + b.id + '/tipo', 1]);
+  [].concat(b.atlante || []).map(n => window[n]).filter(Boolean).forEach(A => A.tools.forEach(t => { if (!t.nascosto) L.push(['m/' + m.id + '/' + b.id + '/vis/' + t.id]); }));
+ }); });
+ return L;
+};
+const esamina = async tel => {
+ const guai = {}, D = document, main = D.querySelector('main'), dire = (k, e) => { (guai[k] = guai[k] || []).push(typeof e === 'string' ? e : e.outerHTML.replace(/\s+/g, ' ').slice(0, 150)); };
+ const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.si-voce'); };
+ if (window.axe) (await axe.run(D, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }, resultTypes: ['violations'], preload: false })).violations.forEach(v => v.nodes.filter(n => v.id !== 'label-content-name-mismatch' || !D.querySelector(n.target[0] + ' svg')).forEach(n => dire(v.id, n.html.replace(/\s+/g, ' ').slice(0, 150) + (n.any[0] && n.any[0].data && n.any[0].data.contrastRatio ? ' [contrasto ' + n.any[0].data.contrastRatio + ' ' + n.any[0].data.fgColor + ' su ' + n.any[0].data.bgColor + ']' : ''))));
+ [...main.querySelectorAll('canvas,svg')].filter(vis).forEach(e => { if (!e.closest('[aria-hidden=true],button,a') && !e.getAttribute('aria-label') && !e.getAttribute('aria-labelledby') && !e.parentElement.closest('[role=img],[role=application],[role=slider]')) dire('disegno senza nome', e); });
+ [...D.querySelectorAll('a[href],button,select,input,textarea,summary')].filter(vis).filter(e => !e.disabled).forEach(e => {
+  const r = e.getBoundingClientRect(), c = getComputedStyle(e), min = tel ? 44 : 32; if (e.tagName === 'A' && c.display === 'inline') return;
+  if (/checkbox|radio/.test(e.type) || e.tagName === 'SUMMARY' || e.closest('.crumb') || e.type === 'range') { if (r.height < 18) dire('comando troppo piccolo', Math.round(r.width) + '×' + Math.round(r.height) + ' ' + e.outerHTML.slice(0, 110)); return; }
+  if (r.height < min - 1 || r.width < 24) dire('comando troppo piccolo', Math.round(r.width) + '×' + Math.round(r.height) + ' ' + e.outerHTML.replace(/\s+/g, ' ').slice(0, 110));
+ });
+ const w = D.createTreeWalker(D.body, 4); while (w.nextNode()) { const n = w.currentNode, e = n.parentElement; if (!n.nodeValue.trim() || !e || e.closest('svg,script,style,sub,sup,noscript,[hidden]') || !vis(e)) continue; const f = parseFloat(getComputedStyle(e).fontSize); if (f < 12.99) dire('testo sotto 13 px', f + 'px «' + n.nodeValue.trim().slice(0, 40) + '» in ' + e.tagName + '.' + e.className); }
+ if (D.documentElement.scrollWidth - innerWidth > 1) dire('esce di lato', (D.documentElement.scrollWidth - innerWidth) + ' px');
+ if (D.querySelectorAll('h1').length !== 1) dire('titolo principale', D.querySelectorAll('h1').length + ' h1');
+ return guai;
+};
+(async () => {
+ const apri = async () => { const b = await chromium.launch(), c = await b.newContext(tel ? { viewport: { width: largo, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: largo, height: 768 } }); if (testo !== 100) await c.addInitScript(x => localStorage.setItem('sito_uni_aspetto', JSON.stringify({ testo: x })), testo); const p = await c.newPage(); p.guai = []; p.on('pageerror', e => p.guai.push(e.message)); p.on('console', m => m.type() === 'error' && p.guai.push(m.text())); await p.goto(URLB); if (AXE) await p.addScriptTag({ content: AXE }); return { b, p }; };
+ const uno = await apri(), coda = (await uno.p.evaluate(elenco)).filter(x => !filtro || filtro.test(x[0])), out = [], tot = coda.length + (filtro ? 0 : STATI.length);
+ if (!filtro) STATI.forEach(s => coda.push([s[0], 0, s]));
+ const lavora = async ({ b, p }) => {
+  let x; while ((x = coda.shift())) {
+   p.guai.length = 0; let g;
+   try {
+    await p.evaluate(h => { location.hash = h; }, x[0]); await p.waitForTimeout(/\/vis\//.test(x[0]) ? 260 : 60);
+    if (x[1]) { await p.evaluate(() => document.querySelectorAll('main details').forEach((d, i) => { if (i < 14) d.open = true; })); await p.waitForTimeout(60); }
+    if (x[2]) { await p.reload(); if (AXE) await p.addScriptTag({ content: AXE }); await x[2][2](p); await p.waitForTimeout(150); }
+    if (arg('usa') && /\/vis\//.test(x[0])) await p.evaluate(usa);
+    g = await p.evaluate(esamina, tel);
+    if (arg('nomi')) { const L = await p.evaluate(() => [...document.querySelectorAll('[id^=atlas] input,[id^=atlas] select,[id^=atlas] textarea')].filter(e => e.siSolo).map(e => e.getAttribute('aria-label'))); if (L.length) NOMI[x[0]] = L; }
+   } catch (e) { g = { 'pagina rotta': [e.message.slice(0, 200)] }; }
+   if (p.guai.length) g['errore nella console'] = p.guai.slice();
+   out.push({ pagina: x[0] + (x[2] ? ' (' + x[2][1] + ')' : ''), guai: g });
+  if (x[2]) { await p.evaluate(() => { localStorage.clear(); ASPETTO.azzera(); }); if (testo !== 100) await p.evaluate(x => ASPETTO.set('testo', x), testo); await p.goto('about:blank'); await p.goto(URLB); if (AXE) await p.addScriptTag({ content: AXE }); }
+  }
+  await b.close();
+ };
+ await Promise.all([lavora(uno)].concat(Array.from({ length: Math.min(3, tot >> 3) }, async () => lavora(await apri()))));
+ const S = {}; out.forEach(o => Object.keys(o.guai).forEach(k => { const s = S[k] = S[k] || { n: 0, pagine: [], es: o.guai[k][0] }; s.n += o.guai[k].length; s.pagine.push(o.pagina); }));
+ if (typeof rapporto === 'string') fs.writeFileSync(rapporto, JSON.stringify(out, null, 1));
+ console.log(tot + ' pagine · ' + (tel ? 'telefono' : 'computer') + ' ' + largo + ' px' + (testo !== 100 ? ' · testo ' + testo + '%' : ''));
+ Object.keys(S).sort((a, b) => S[b].pagine.length - S[a].pagine.length).forEach(k => console.log(k + ': ' + S[k].n + ' in ' + S[k].pagine.length + (S[k].pagine.length === 1 ? ' pagina' : ' pagine') + ' · ' + S[k].pagine.slice(0, 5).join(', ') + '\n   es. ' + S[k].es));
+ if (!Object.keys(S).length) console.log('Nessun problema.');
+ if (arg('nomi')) Object.keys(NOMI).sort().forEach(k => console.log('nome generico in ' + k + ': ' + NOMI[k].join(' | ')));
+ process.exit(Object.keys(S).length ? 1 : 0);
+})();

@@ -1,23 +1,30 @@
 # Sito di studio · Ingegneria Meccanica (Pisa)
 
 Sito personale per studiare: materiale organizzato per materia e blocco, quiz con correzione verificata, ripasso a intervalli, strumenti interattivi.
-Per ora contiene **Chimica, Blocco 1** (esame 13/01/2027). Gli altri blocchi e le altre materie si aggiungono come file di contenuto, senza toccare il motore.
+Contiene Chimica, Algebra lineare, Fisica generale I, Analisi 1 e Disegno tecnico. Blocchi e materie si aggiungono come file di contenuto, senza toccare il motore.
 
 ## Come si usa
 Apri `index.html` nel browser (doppio clic: funziona anche offline, senza server).
+La casella **Cerca** (tasto `/`) trova argomenti, laboratori, formule e domande, anche con un errore di battitura. Il pulsante **Aa** cambia grandezza del testo, distanza tra le righe, contrasto e animazioni. Il tasto `?` mostra tutti i tasti rapidi.
 I progressi restano nel browser di quel computer: dalla scheda **Dati** puoi esportarli in un file e reimportarli. Al primo avvio vengono ripresi in automatico i progressi della vecchia pagina `chimica_studio.html`, se aperta nello stesso browser; altrimenti si può importare il suo file esportato.
 
 ## Struttura
 ```
 index.html                  elenco degli script: motore, contenuti, interfaccia
-css/app.css                 stile (variabili --bg --card --tx --mu --ac --ok --rv --bd, tema chiaro/scuro)
+css/app.css                 stile (tema scuro, variabili --bg --card --tx --mu --ac --ok --rv --bd; testi in rem)
 js/core/registro.js         SITO: registro di materie e blocchi + controlli di coerenza dei dati
 js/core/ripasso.js          RIPASSO: logica del ripasso a intervalli (funzioni pure, testate)
-js/app.js                   interfaccia (viste Oggi, Materia, Blocco, Errori, Timer, Dati)
+js/core/cerca.js            CERCA: ricerca in tutto il sito (funzioni pure, testate)
+js/core/aspetto.js          ASPETTO: le scelte del pannello Aa
+js/core/accesso.js          ACCESSO: nomi per i lettori di schermo, esiti letti ad alta voce, selezione che resta al suo posto
+js/app.js                   le pagine del sito
+js/testata.js, tastiera.js  testata, suggerimenti e pannello Aa; tasti rapidi
+js/formulario.js            pagina Formule
 materie/<materia>/materia.js        dati della materia (nome, data d'esame, tipi di voce, piano dei blocchi)
 materie/<materia>/b<N>/dati.js      contenuti di un blocco
 materie/<materia>/b<N>/atlante.js   strumenti interattivi del blocco (facoltativo)
 tests/                      test Node: `node tests/run.js`
+strumenti/                  calendario automatico e prove nel browser (interfaccia.js, accessibilita.js)
 ```
 
 ## Formato di un blocco (`SITO.blocco({...})`)
@@ -28,13 +35,26 @@ tests/                      test Node: `node tests/run.js`
 - `testi`: `{id: {t}}` per le domande aperte.
 
 ## Contratto degli strumenti interattivi
-`window.AtlasBn = {version, tools:[{id, title, units:[...]}], mount(el, opts), _core}`.
-`opts.tool` apre uno strumento; `opts.onResult(itemId, ok)` con `itemId = "atlas-b<n>-<tool>-<k>"`: un errore rimette "da rivedere" la prima unità di `tools[].units`.
+`window.AtlasBn = {version, tools:[{id, title, units:[...]}], mount(el, opts), _core}`. Facoltativi in un tool: `desc` (una riga per la tessera e per la ricerca), `largo: true` (usa tutta la larghezza della finestra, fino a 1500 px; `false` = mai; se manca decide il sito: largo solo se così il laboratorio diventa più basso).
+`opts.tool` apre uno strumento; `opts.dati` è la parte finale dell'indirizzo (`#m/<materia>/<blocco>/vis/<strumento>/<dati>`), per aprire un laboratorio con valori già scelti; `opts.onResult(itemId, ok)` con `itemId = "atlas-b<n>-<tool>-<k>"`: un errore rimette "da rivedere" la prima unità di `tools[].units`.
 
 ## Regole sui contenuti
 La correttezza viene prima di tutto: ogni risposta è calcolata dal codice o verificata, e coperta da un test. Nel dubbio, correzione disattivata con l'avviso, mai una risposta inventata.
 
 ## Interfaccia (js/app.js, css/app.css)
-- Menu: Oggi, materie, Ripasso rapido, Formule; il resto (Punti deboli, Errori, Timer, Dati) sta in "Altro" (sul telefono barra in basso, pagina `#altro`).
-- Pagina di un blocco: schede Argomenti (`#m/<materia>/<blocco>/disp`, con `/disp/<unità>` apre e mostra un argomento), Esercizi (`/tipo`), Laboratori (`/vis`). Gli indirizzi sono quelli di prima: i testi dei blocchi che citano "Per tipo" o "Visuale" restano validi.
-- Ricerca: `js/core/cerca.js` (test `tests/cerca_test.js`), pagina `#cerca/<testo>`: codici (Q2.15, P1.1 c, D2.3) o parole.
+- Testata su una riga: Oggi, le materie con i giorni che mancano, Ripasso, Laboratori, Formule, Altro (Punti deboli, Errori, Timer, Dati), Cerca, Aa. Se non ci sta, `js/testata.js` toglie un pezzo alla volta. Sul telefono: barra in basso con cinque voci (Oggi, Materie, Ripasso, Formule, Altro) e conto alla rovescia sotto la ricerca.
+- Indirizzi: `#oggi`, `#materie`, `#laboratori[/<materia>]`, `#m/<materia>`, `#m/<materia>/<blocco>/disp[/<unità>[/<voce>]]` (Argomenti, con la voce già aperta), `/tipo` (Esercizi), `/vis` (Laboratori del blocco), `/vis/<strumento>[/<dati>]` (un laboratorio), `#formule/<materia>[/<id formula> | /b<N>]`, `#cerca/<testo>`, `#rapido`, `#punti`, `#errori`, `#timer`, `#dati`, `#altro`. Gli indirizzi non si cambiano: sono nei segnalibri e nei testi dei blocchi.
+- "Indietro" ritrova la pagina com'era: punto dello scorrimento e riquadri aperti.
+- Ricerca: `js/core/cerca.js` (test `tests/cerca_test.js` e `tests/cerca_tutto_test.js`): codici (Q2.15, P1.1 c, D2.3) o parole, singolare e plurale insieme, correzione degli errori di battitura.
+- Pagina Oggi: le materie in breve; "Mostra i piani completi" (o il pannello Aa) rimette i piani blocco per blocco sempre aperti.
+
+## Accessibilità
+Obiettivo: WCAG 2.2, livelli A e AA. Tutto si usa da tastiera, ogni comando ha un nome, testi mai sotto 13 px, contrasto almeno 4,5 : 1, comandi alti almeno 32 px con il mouse e 44 px con il dito.
+- `js/core/accesso.js` fa da rete di sicurezza per tutti i laboratori; quello che un laboratorio dichiara da sé vince sempre.
+- Prima di pubblicare una modifica all'interfaccia o a un laboratorio (serve Playwright; axe-core con `npm install --prefix /tmp/axe axe-core`):
+```
+export NODE_PATH=/opt/node22/lib/node_modules
+node strumenti/interfaccia.js                                        menu, ricerca, tastiera, Indietro, timer, telefono
+node strumenti/accessibilita.js --pagine 'fisica/b2/vis' --usa       un gruppo di laboratori, anche dopo averli usati
+node strumenti/accessibilita.js                                      tutto il sito (con --tel, --largo 320, --testo 150)
+```
