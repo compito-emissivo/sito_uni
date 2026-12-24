@@ -1,0 +1,14 @@
+/* Test dell'impaginazione comune dei laboratori di disegno (DisBanco): domande di FisUI portate nei modi del sito, sfide provate senza pagina, atlanti che mettono la lente. */
+const fs = require('fs'), path = require('path'); let ok = 0, ko = 0; function t(n, c, i) { if (c) ok++; else { ko++; console.log('FAIL', n, i === undefined ? '' : JSON.stringify(i).slice(0, 300)); } }
+globalThis.Lab = { esc: s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';') };
+const B = require('../materie/disegno/core/banco.js');
+/* domanda a scelta: ogni opzione conserva il suo numero, la giusta resta la stessa; numero: valore, tolleranza e unità */
+{ const e = { testo: 'Quale?', opz: ['uno', 'due', 'tre'], ok: 2, sol: 'perché', tool: 'dpos' }, q = B.perLab(e); t('scelta', q.opzioni.length === 3 && q.opzioni[q.giusta][1] === 'tre' && q.opzioni.every((o, i) => o[0] === i) && q.testo === e.testo && q.spiega === e.sol && q.sotto === 'dpos' && q.e === e && q.numero === undefined); }
+{ const q = B.perLab({ testo: 'Quanto?', forma: 'num', atteso: 42.5, tol: 0.5, unita: 'mm', sol: 's', tool: 'x' }); t('numero', q.numero === 42.5 && q.toll === 0.5 && q.unita === 'mm' && !q.opzioni); t('tolleranza zero rispettata', B.perLab({ forma: 'num', atteso: 3, tol: 0 }).toll === 0); t('tolleranza se manca', B.perLab({ forma: 'num', atteso: 3 }).toll === 0.01); }
+/* sfida: parte dal caso dato, mostra porta alla soluzione, il giudizio è quello di manca, i testi escono senza codice della pagina */
+{ let st = null; const s = { nome: 'N', testo: 'a < b', da: 1, sol: 5, manca: x => x === 5 ? '' : 'mancano ' + (5 - x) + ' & basta', aiuto: 'aiuto', spiega: 'ecco' }, q = B.sfida(s, { metti: x => { st = x; }, stato: () => st }); q.prepara(); t('sfida: partenza', st === 1 && !q.verifica().ok); t('sfida: dice che cosa manca', q.verifica().testo === 'mancano 4 &#38; basta'); q.mostra(); t('sfida: mostra risolve', st === 5 && q.verifica().ok && q.verifica().testo === ''); t('sfida: testo protetto', q.testo === 'a &#60; b' && q.aiuto === 'aiuto' && q.spiega === 'ecco'); }
+/* ogni atlante di disegno passa da sistema (lente e scritte leggibili) e la base comune è caricata prima */
+{ const R = path.join(__dirname, '..'), html = fs.readFileSync(path.join(R, 'index.html'), 'utf8'), po = s => html.indexOf(s), D = path.join(R, 'materie/disegno');
+fs.readdirSync(D).filter(b => /^b\d+$/.test(b)).forEach(b => { const f = b === 'b12' ? 'simulatore.js' : 'atlante.js'; t('lente in ' + b, /DisBanco[^;]*\.sistema\(/.test(fs.readFileSync(path.join(D, b, f), 'utf8'))); });
+t('ordine degli script', po('disegno/core/lente.js') > 0 && po('disegno/core/pezzo3d.js') > 0 && po('disegno/core/banco.js') > po('disegno/core/tavolo.js') && po('disegno/core/banco.js') < po('disegno/b1/atlante.js') && po('js/lab/lab.js') > 0); }
+console.log('banco_disegno: ' + ok + ' OK, ' + ko + ' KO'); process.exit(ko ? 1 : 0);

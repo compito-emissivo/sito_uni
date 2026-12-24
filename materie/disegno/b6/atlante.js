@@ -100,7 +100,7 @@ function toolPiano(el, opts) {
  function upd() {
   var e = st.ex, cop = e && !st.esito, yy = e ? e.ys[e.ok] : y, z = conPiano(p, yy), R = T.sezione(z), o = F.posti(p.dim), s = F.vista(R, [0, 0]) + F.vista(S.vista(p.solido, 'B'), o.B, { nascoste: true }), W = p.dim[0];
   cb.style.display = e ? 'none' : ''; sel.value = p.id;
-  if (!e) s += T.traccia(z, o.B).svg; else e.ys.forEach(function (v, i) { var col = st.esito ? (i === e.ok ? '#12854a' : i === st.scelta ? '#e8590c' : '#9aa0ad') : '#1c62d1'; s += F.linea([-7, v], [W + 7, v], 'a', o.B, col) + '<text x="' + (W + 9) + '" y="' + (-(o.B[1] + v) + 1.6) + '" font-size="5" fill="' + col + '">' + (i + 1) + '</text>'; });
+  if (!e) s += T.traccia(z, o.B).svg; else e.ys.forEach(function (v, i) { var col = st.esito ? (i === e.ok ? '#0f7040' : i === st.scelta ? '#e8590c' : '#9aa0ad') : '#1c62d1'; s += F.linea([-7, v], [W + 7, v], 'a', o.B, col) + '<text x="' + (W + 9) + '" y="' + (-(o.B[1] + v) + 1.6) + '" font-size="5" fill="' + col + '">' + (i + 1) + '</text>'; });
   s += '<text x="0" y="' + (-p.dim[2] - 4) + '" font-size="4.5" fill="#1b2233">' + (e ? 'sezione da riconoscere' : 'A–A') + '</text>';
   fo.innerHTML = F.svg(s, [-9, o.B[1] - 5, W + 9, p.dim[2] + 8], 6);
   var sol = cop ? p.solido : S.taglia(p.solido, 'A', { tratti: z.sez }); tre.solido(sol);

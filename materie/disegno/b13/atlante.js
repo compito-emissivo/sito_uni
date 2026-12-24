@@ -12,7 +12,7 @@
 'use strict';
 var req = typeof require !== 'undefined' ? require : null;
 var O = g.DisTol || req('./iso.js'), T = g.DisTavolo || req('../core/tavolo.js'), U = g.FisUI || req('../../fisica/core/ui.js'), N = g.FisNum || req('../../fisica/core/num.js');
-var h = U.h, um = O.um, VERDE = '#12854a', ROSSO = '#c2255c', BLU = '#1c62d1', INCH = '#1b2233', ARANCIO = '#e8590c';
+var h = U.h, um = O.um, VERDE = '#0f7040', ROSSO = '#c2255c', BLU = '#1c62d1', INCH = '#1b2233', ARANCIO = '#e8590c', ARANT = '#b84300';
 var NOMI = { gioco: 'con gioco', interferenza: 'con interferenza', incerto: 'incerto' };
 var SIST = { foro: 'foro base', albero: 'albero base', entrambi: 'foro base e albero base insieme (H/h)', nessuno: 'nessuno dei due' };
 var DIAM = [5, 8, 10, 12, 15, 16, 20, 24, 25, 28, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100, 110];
@@ -55,7 +55,7 @@ function quota(x, y0, y1, nome, v, c) { // quota verticale tra due livelli, scri
  var a = Math.min(y0, y1), b = Math.max(y0, y1), s = '', fuori = b - a < 20;
  function p(y, d) { return '<path d="M' + r1(x) + ' ' + r1(y) + 'l-3.2 ' + 8 * d + 'h6.4z" fill="' + c + '"/>'; }
  s += fuori ? ln(x, a - 16, x, a, 1.2, c) + ln(x, b, x, b + 16, 1.2, c) + p(a, -1) + p(b, 1) : ln(x, a, x, b, 1.2, c) + p(a, 1) + p(b, -1);
- var y = (a + b) / 2; return s + '<text x="' + (x + 7) + '" y="' + r1(y - 1) + '" font-size="13" font-weight="700" fill="' + c + '" stroke="#f6f4ec" stroke-width="4" paint-order="stroke" font-family="system-ui,sans-serif">' + nome[0] + '<tspan font-size="10" dy="3">' + nome.slice(1) + '</tspan><tspan x="' + (x + 7) + '" dy="12" font-size="13">' + num(v) + '</tspan></text>';
+ var y = (a + b) / 2; return s + '<text x="' + (x + 7) + '" y="' + r1(y - 1) + '" font-size="13" font-weight="700" fill="' + (c === ARANCIO ? ARANT : c) + '" stroke="#f6f4ec" stroke-width="4" paint-order="stroke" font-family="system-ui,sans-serif">' + nome[0] + '<tspan font-size="10" dy="3">' + nome.slice(1) + '</tspan><tspan x="' + (x + 7) + '" dy="12" font-size="13">' + num(v) + '</tspan></text>';
 }
 /* zone di tolleranza in scala; o: { quote, nomi: [foro, albero], R: metà campo fissa, maniglie, griglia } */
 var ZW = 440, ZH = 300, ZX = { F: 82, A: 192, w: 78 };
@@ -63,8 +63,8 @@ function scalaZone(F, A, R) { var su = R || Math.max(F.sup, A.sup, 0), giu = R ?
 function zone(D, F, A, o) {
  o = o || {}; var S = scalaZone(F, A, o.R), y = S.y, id = 'tol' + (++ID), s = '<defs>' + trama(id + 'f', VERDE, 45) + trama(id + 'a', ROSSO, -45) + '</defs>', y0 = y(0), scritte = '';
  if (o.griglia) { var p = o.R <= 40 ? 10 : o.R <= 100 ? 20 : o.R <= 200 ? 50 : 100; for (var q = -Math.floor(o.R / p) * p; q <= o.R; q += p) s += ln(44, y(q), ZW - 8, y(q), 0.5, '#b9bfce') + tx(39, y(q) + 4, um(q), { f: 11, a: 'end', c: '#5a6480' }); }
- s += ln(44, 14, 44, ZH - 14, 1.2) + '<path d="M44 8l-4 10h8z" fill="' + INCH + '"/>' + tx(50, 18, '+ µm', { f: 12 }) + tx(50, ZH - 8, '−', { f: 14 }) + ln(o.griglia ? 44 : 34, y0, ZW - 8, y0, 1.8, ARANCIO) + (o.griglia ? '' : tx(30, y0 + 5, '0', { f: 14, a: 'end', b: 1, c: ARANCIO }));
- s += tx(ZW - 8, y0 - 5, 'linea dello zero', { f: 11, a: 'end', c: ARANCIO }).replace('<text', o.quote ? '<text opacity="0"' : '<text');
+ s += ln(44, 14, 44, ZH - 14, 1.2) + '<path d="M44 8l-4 10h8z" fill="' + INCH + '"/>' + tx(50, 18, '+ µm', { f: 12 }) + tx(50, ZH - 8, '−', { f: 14 }) + ln(o.griglia ? 44 : 34, y0, ZW - 8, y0, 1.8, ARANCIO) + (o.griglia ? '' : tx(30, y0 + 5, '0', { f: 14, a: 'end', b: 1, c: ARANT }));
+ s += tx(ZW - 8, y0 - 5, 'linea dello zero', { f: 11, a: 'end', c: ARANT }).replace('<text', o.quote ? '<text opacity="0"' : '<text');
  [[F, ZX.F, 'f', VERDE, 0], [A, ZX.A, 'a', ROSSO, 1]].forEach(function (z) {
   var a = y(z[0].sup), b = y(z[0].inf), n = (o.nomi || [F.sigla, A.sigla])[z[4]], alt = b - a;
   s += rc(z[1], a, ZX.w, alt, 'url(#' + id + z[2] + ')', z[3], 1.8);
@@ -86,7 +86,7 @@ function sezione(F, A, xf, xa, p) {
  s += rc(x, cy - ra, 190, 2 * ra, '#dfe5f2', ROSSO, 2);
  var x0 = Math.max(230, x), x1 = Math.min(350, x + 190); if (ra > rf && x1 > x0) s += rc(x0, cy - ra, x1 - x0, ra - rf, ARANCIO, 'none') + rc(x0, cy + rf, x1 - x0, ra - rf, ARANCIO, 'none');
  s += ln(230, cy - R, 350, cy - R, 0.8, ARANCIO, '4 3') + ln(230, cy + R, 350, cy + R, 0.8, ARANCIO, '4 3') + ln(8, cy, W - 8, cy, 0.9, '#5a6480', '16 3 2 3');
- return s + tx(x + 12, cy - 8, 'albero', { f: 13, c: ROSSO, b: 1 }) + tx(358, 30, 'foro', { f: 13, c: VERDE, b: 1 }) + tx(358, 178, 'nominale: a tratti', { f: 9.5, c: ARANCIO });
+ return s + tx(x + 12, cy - 8, 'albero', { f: 13, c: ROSSO, b: 1 }) + tx(358, 30, 'foro', { f: 13, c: VERDE, b: 1 }) + tx(358, 178, 'nominale: a tratti', { f: 9.5, c: ARANT });
 }
 function finta(sup, inf, sigla) { return { sup: sup, inf: inf, sigla: sigla }; }
 
@@ -277,7 +277,7 @@ function toolPosizioni(el, opts) {
   if (!cop) { if (st.base) s += rc(36, y(B.sup), W - 44, (B.sup - B.inf) * k, st.foro ? ROSSO : VERDE).replace('/>', ' fill-opacity="0.18"/>') + tx(W - 12, y((B.sup + B.inf) / 2) + 5, B.sigla, { a: 'end', b: 1, c: st.foro ? ROSSO : VERDE });
    Z.forEach(function (z, i) { if (!z[1]) return; var x = 40 + i * 28, on = z[0] === st.l, col = st.foro ? VERDE : ROSSO; s += '<g data-l="' + z[0] + '" data-premi="Zona ' + z[0] + (on ? ', scelta' : '') + '" style="cursor:pointer">' + rc(x - 4, 20, 28, H - 30, '#000').replace('/>', ' fill-opacity="0"/>') + rc(x, y(z[1].sup), 20, (z[1].sup - z[1].inf) * k, col, on ? INCH : col, on ? 3 : 1).replace('/>', ' fill-opacity="' + (on ? 0.85 : 0.45) + '"/>') + tx(x + 10, z[1].sup + z[1].inf >= 0 ? y(z[1].sup) - 5 : y(z[1].inf) + 15, z[0], { a: 'middle', b: on, f: 14 }) + '</g>'; }); }
   else s += tx(W / 2, 90, 'Rispondi: poi le zone compaiono qui', { a: 'middle', f: 15, c: '#5a6480' });
-  s += ln(28, y(0), W - 6, y(0), 1.8, ARANCIO) + tx(22, y(0) + 5, '0', { a: 'end', b: 1, c: ARANCIO }) + tx(6, 16, '+ µm', { f: 11 }) + tx(6, H - 6, '−', { f: 13 }); fo.innerHTML = svg(s, W, H);
+  s += ln(28, y(0), W - 6, y(0), 1.8, ARANCIO) + tx(22, y(0) + 5, '0', { a: 'end', b: 1, c: ARANT }) + tx(6, 16, '+ µm', { f: 11 }) + tx(6, H - 6, '−', { f: 13 }); fo.innerHTML = svg(s, W, H);
   Array.prototype.forEach.call(fo.querySelectorAll('[data-l]'), function (x) { x.addEventListener('click', function () { st.l = x.getAttribute('data-l'); upd(); }); });
   var c = O.classe(st.D, st.l + st.n); D.dati.className = cop ? 'veil' : ''; var r = [['Classe', '⌀' + st.D + ' ' + st.l + st.n]]; if (c) r.push(['Superiore', cop ? '?' : um(c.sup) + ' µm'], ['Inferiore', cop ? '?' : um(c.inf) + ' µm'], ['Ampiezza', cop ? '?' : num(c.t) + ' µm'], ['Limiti', cop ? '?' : O.dmm(st.D, c.inf) + ' ÷ ' + O.dmm(st.D, c.sup) + ' mm']); else r.push(['Scostamenti', 'non previsti']);
   if (c && st.base && !cop) { var q = st.foro ? O.accoppia(st.D, st.l + st.n, 'h' + st.n) : O.accoppia(st.D, 'H' + st.n, st.l + st.n); r.push(['Con ' + B.sigla, 'accoppiamento ' + NOMI[q.tipo]]); } D.kv.innerHTML = U.kvHtml(r); piede(D, st, nuova, esito, upd);

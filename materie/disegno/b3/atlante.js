@@ -10,7 +10,7 @@
 'use strict';
 var req = typeof require !== 'undefined' ? require : null;
 var S = g.DisSolidi || req('../core/solidi.js'), F = g.DisFoglio || req('../core/foglio.js'), T = g.DisTavolo || req('../core/tavolo.js'), C = g.DisCasi || req('./casi.js'), U = g.FisUI || req('../../fisica/core/ui.js'), N = g.FisNum || req('../../fisica/core/num.js');
-var h = U.h, PI = Math.PI, VERDE = '#12854a', ROSSO = '#d6336c', BLU = '#1c62d1', ARANCIO = '#e8590c', VISTE = ['A', 'B', 'C'];
+var h = U.h, PI = Math.PI, VERDE = '#0f7040', ROSSO = '#c2255c', BLU = '#1c62d1', ARANCIO = '#e8590c', VISTE = ['A', 'B', 'C'];
 function n1(x) { return N.fmt(Math.round(x * 100) / 100, 4); }
 
 /* ================= viste senza e con la curva ================= */

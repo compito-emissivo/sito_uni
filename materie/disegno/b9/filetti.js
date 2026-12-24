@@ -156,7 +156,7 @@ function tracciaEl(e, t, col, w) {
  return e.seg.map(function (s) { return F.linea([s[0], s[1]], [s[2], s[3]], t, [0, 0], col, w); }).join('');
 }
 function areaSvg(poli, col, op) { return '<path d="M' + poli.map(function (p) { return p[0].toFixed(3) + ' ' + (-p[1]).toFixed(3); }).join('L') + 'Z" fill="' + col + '" fill-opacity="' + op + '"/>'; }
-var ROSSO = '#d6336c', VERDE = '#12854a';
+var ROSSO = '#c2255c', VERDE = '#0f7040';
 /* corpo SVG: opz.fantasma = mostra in grigio le linee non ancora scelte; opz.C = correzione; opz.sel = id evidenziato */
 function corpo(f, sc, ca, opz) {
  opz = opz || {}; var s = '', C = opz.C, passo = opz.passo || 2.6;

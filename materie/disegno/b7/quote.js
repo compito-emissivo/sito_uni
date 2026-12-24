@@ -169,7 +169,7 @@ function tornito(seme, tipo) {
 }
 
 /* ================= disegno ================= */
-var COL = { ok: '#12854a', no: '#d6336c', sel: '#1c62d1' };
+var COL = { ok: '#0f7040', no: '#c2255c', sel: '#1c62d1' };
 function freccia(p, dir, col) { var c = Math.cos(dir), s = Math.sin(dir), L = 3, w = 0.8; function q(a, b) { return (p[0] - a * c - b * s).toFixed(2) + ' ' + (-(p[1] - a * s + b * c)).toFixed(2); } return '<path d="M' + p[0].toFixed(2) + ' ' + (-p[1]).toFixed(2) + 'L' + q(L, w) + 'L' + q(L, -w) + 'z" fill="' + (col || F.INCH) + '"/>'; }
 function scritta(p, t, rot, col, anc) { return '<text transform="translate(' + p[0].toFixed(2) + ' ' + (-p[1]).toFixed(2) + ')' + (rot ? ' rotate(-90)' : '') + '" font-size="3.5" font-family="system-ui,sans-serif" text-anchor="' + (anc || 'middle') + '" fill="' + (col || F.INCH) + '" stroke="#f6f4ec" stroke-width="0.9" paint-order="stroke">' + t + '</text>'; }
 /* linea di misura generica tra due punti allineati a, b (già alla posizione della linea), testo sopra; ext = segmenti di riferimento */
