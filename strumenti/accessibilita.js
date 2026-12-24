@@ -5,6 +5,7 @@
  *   --testo <n>        grandezza del testo del pannello Aa: 90, 100, 112, 125, 150
  *   --usa              prima di guardare un laboratorio ne preme una dozzina di pulsanti a caso (sempre gli stessi): si vedono anche gli esiti
  *   --rapporto <file>  scrive anche il dettaglio pagina per pagina (JSON)
+ *   --foto <cartella>  dei laboratori con scritte poco leggibili o piccole nei disegni salva una fotografia, con le scritte riquadrate in rosso
  *   --nomi             elenca i campi dei laboratori senza una scritta accanto: hanno un nome generico, meglio dargli un aria-label
  * Regole WCAG 2.2 A e AA con axe-core, se c'è (npm install --prefix /tmp/axe axe-core), più i controlli del sito: comandi e disegni con
  * un nome, comandi abbastanza grandi, testi mai sotto 13 px, niente che esce di lato, un solo titolo principale, nessun errore; nei laboratori,
@@ -13,7 +14,7 @@
  * Esce con codice 1 se trova qualcosa. L'interfaccia (tastiera, ricerca, "Indietro") si prova con strumenti/interfaccia.js. */
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n), v = process.argv[i + 1]; return i < 0 ? d : v && !v.startsWith('--') ? v : true; };
-const tel = !!arg('tel'), largo = +arg('largo', tel ? 390 : 1366), testo = +arg('testo', 100), filtro = arg('pagine') && new RegExp(arg('pagine')), rapporto = arg('rapporto'), NOMI = {};
+const tel = !!arg('tel'), largo = +arg('largo', tel ? 390 : 1366), testo = +arg('testo', 100), filtro = arg('pagine') && new RegExp(arg('pagine')), rapporto = arg('rapporto'), cartella = arg('foto'), NOMI = {};
 const URLB = 'file://' + path.join(__dirname, '../index.html');
 let AXE = ''; for (const f of [arg('axe'), '/tmp/axe/node_modules/axe-core/axe.min.js', '/tmp/a11y/npm/node_modules/axe-core/axe.min.js']) if (!AXE && f && fs.existsSync(f)) AXE = fs.readFileSync(f, 'utf8');
 if (!AXE) console.log('axe-core non trovato: solo i controlli del sito (npm install --prefix /tmp/axe axe-core)');
@@ -48,6 +49,9 @@ const elenco = () => {
 /* scritte dentro i disegni. Canvas: ogni fillText mette da parte i pixel che sta per coprire. SVG: si guarda la fotografia del laboratorio */
 const spia = () => {
  const P = CanvasRenderingContext2D.prototype, scrivi = P.fillText, pixel = P.getImageData, L = window.siScritte = [];
+ const rifatto = cv => { cv.siGiro = (cv.siGiro || 0) + 1; }, W = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'width');               // figura ridisegnata da capo
+ Object.defineProperty(HTMLCanvasElement.prototype, 'width', Object.assign({}, W, { set(v) { rifatto(this); W.set.call(this, v); } }));
+ ['clearRect', 'fillRect'].forEach(n => { const f = P[n]; P[n] = function (x, y, w, h) { const T = this.getTransform(); if (Math.abs(w * T.a) > this.canvas.width * 0.9 && Math.abs(h * T.d) > this.canvas.height * 0.9) rifatto(this.canvas); return f.apply(this, arguments); }; });
  P.fillText = function (t, x, y) {
   const cv = this.canvas, px0 = parseFloat((/([\d.]+)px/.exec(this.font) || [0, 0])[1]);
   if (px0 && cv.isConnected && cv.clientWidth && typeof this.fillStyle === 'string' && /[\p{L}\p{N}]/u.test(t) && L.length < 3000) {
@@ -55,7 +59,8 @@ const spia = () => {
    const q = [[0, 0], [0, 1], [1, 0], [1, 1]].map(i => [T.a * X[i[0]] + T.c * Y[i[1]] + T.e, T.b * X[i[0]] + T.d * Y[i[1]] + T.f]), lim = (i, f, max) => Math.max(0, Math.min(max, Math.round(f(...q.map(p => p[i])))));
    const a = lim(0, Math.min, cv.width), b = lim(1, Math.min, cv.height), w = Math.min(lim(0, Math.max, cv.width) - a, 260), h = Math.min(lim(1, Math.max, cv.height) - b, 60), px = px0 * Math.hypot(T.a, T.b) / k, u = cv.siUltima;
    const pedice = u && px < u.px * 0.9 && Math.abs(q[0][0] - u.fine) < 4 * k && Math.abs(q[0][1] - u.alto) < 30 * k; if (!pedice) cv.siUltima = { px, fine: q[2][0], alto: q[0][1] }; else u.fine = q[2][0];
-   if (w > 1 && h > 1) L.push({ cv, t: String(t), c: this.fillStyle, op: this.globalAlpha, px, pedice, grosso: /bold|[6-9]00/.test(this.font), d: pixel.call(this, a, b, w, h).data });
+   const z = L[L.length - 1], doppia = z && z.cv === cv && z.t === String(t) && Math.hypot(z.r[0] - a / k, z.r[1] - b / k) < 2;                              // ridisegnata sopra se stessa
+   if (w > 1 && h > 1 && !doppia) L.push({ cv, t: String(t), c: this.fillStyle, op: this.globalAlpha, px, pedice, grosso: /bold|[6-9]00/.test(this.font), r: [a / k, b / k, w / k, h / k], giro: cv.siGiro, d: pixel.call(this, a, b, w, h).data });
   }
   return scrivi.apply(this, arguments);
  };
@@ -65,19 +70,20 @@ const scritteSvg = () => { const el = document.querySelector('[id^=atlas]'), o =
  return { t: e.textContent.trim(), c: s.fill, op, px: parseFloat(s.fontSize) * Math.hypot(M.a, M.b), grosso: +s.fontWeight >= 600, r: [r.left - o.left, r.top - o.top, r.width, r.height].map(Math.round) };
 }).filter(s => s.op > 0.05 && s.r[2] > 1 && s.r[3] > 1); };
 const leggibili = async ([svg, png]) => {
- const guai = {}, visti = {}, una = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), C = {}; una.canvas.width = una.canvas.height = 1;
+ const guai = {}, peggio = {}, riquadri = [], una = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), C = {}; una.canvas.width = una.canvas.height = 1;
  const colore = s => { if (!C[s]) { una.clearRect(0, 0, 1, 1); una.fillStyle = s; una.fillRect(0, 0, 1, 1); const d = una.getImageData(0, 0, 1, 1).data; C[s] = [d[0], d[1], d[2], d[3] / 255]; } return C[s]; };
  const lum = c => c.slice(0, 3).map(v => (v /= 255) <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0), con = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
  const fondo = e => { for (; e; e = e.parentElement) { const q = colore(getComputedStyle(e).backgroundColor); if (q[3] > 0.95) return q; } return [15, 20, 36]; };
- const guarda = (s, d, F) => {
+ const guarda = (s, d, F, dove) => {                                                    // dove: riquadro della scritta, se si vede ancora
   const N = {}; let k = null; for (let i = 0; i < d.length; i += 4) { const a = d[i + 3] / 255, p = [0, 1, 2].map(j => d[i + j] * a + F[j] * (1 - a)), h = p.map(v => v >> 4).join(), q = N[h] = N[h] || [0, 0, 0, 0]; q[0]++; for (let j = 0; j < 3; j++) q[j + 1] += p[j]; if (!k || q[0] > k[0]) k = q; }
   const sotto = [1, 2, 3].map(j => k[j] / k[0]), f = colore(s.c), al = f[3] * s.op, v = con(sotto.map((x, j) => f[j] * al + x * (1 - al)), sotto), min = s.px >= 24 || (s.grosso && s.px >= 18.6) ? 3 : 4.5, che = '«' + s.t.slice(0, 30) + '» ', chi = s.c + (s.op < 1 ? ' al ' + Math.round(s.op * 100) + '%' : '') + ' su rgb(' + sotto.map(Math.round) + ')';
-  const dire = (g, t, k) => { if (!visti[g + k]) { visti[g + k] = 1; (guai[g] = guai[g] || []).push(t); } };
-  if (v < min - 0.05) dire('scritta poco leggibile nel disegno', che + v.toFixed(2) + ' : 1, ' + chi, chi); if (s.px < 11.9 && !s.pedice) dire('scritta sotto 12 px nel disegno', che + s.px.toFixed(1) + ' px', s.px.toFixed(1));
+  const dire = (g, t, n) => { const P = peggio[g] = peggio[g] || {}, i = s.t + (g[8] === 's' ? '' : s.c); if (!P[i] || n < P[i].n) P[i] = { n, t }; if (dove) riquadri.push(dove); };
+  if (v < min - 0.05) dire('scritta poco leggibile nel disegno', che + v.toFixed(2) + ' : 1, ' + chi, v); if (s.px < 11.9 && !s.pedice) dire('scritta sotto 12 px nel disegno', che + s.px.toFixed(1) + ' px', s.px);
  };
- siScritte.forEach(s => { if (s.cv.isConnected) guarda(s, s.d, fondo(s.cv)); }); siScritte.length = 0;
- if (png) { const im = new Image(); im.src = 'data:image/png;base64,' + png; await im.decode(); const x = Object.assign(document.createElement('canvas'), { width: im.width, height: im.height }).getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); svg.forEach(s => { if (s.r[0] >= 0 && s.r[1] >= 0 && s.r[0] + s.r[2] <= im.width && s.r[1] + s.r[3] <= im.height) guarda(s, x.getImageData(...s.r).data, [255, 255, 255]); }); }
- return guai;
+ const el = document.querySelector('[id^=atlas]'), o = el && el.getBoundingClientRect();
+ siScritte.forEach(s => { if (!s.cv.isConnected) return; const q = s.cv.getBoundingClientRect(); guarda(s, s.d, fondo(s.cv), s.cv.siGiro === s.giro && [q.left + s.cv.clientLeft - o.left + s.r[0], q.top + s.cv.clientTop - o.top + s.r[1], s.r[2], s.r[3]]); }); siScritte.length = 0;
+ if (png) { const im = new Image(); im.src = 'data:image/png;base64,' + png; await im.decode(); const x = Object.assign(document.createElement('canvas'), { width: im.width, height: im.height }).getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); svg.forEach(s => { if (s.r[0] >= 0 && s.r[1] >= 0 && s.r[0] + s.r[2] <= im.width && s.r[1] + s.r[3] <= im.height) guarda(s, x.getImageData(...s.r).data, [255, 255, 255], s.r); }); }
+ Object.keys(peggio).forEach(g => { guai[g] = Object.values(peggio[g]).sort((a, b) => a.n - b.n).map(z => z.t); }); return { guai, riquadri };
 };
 const esamina = async tel => {
  const guai = {}, D = document, main = D.querySelector('main'), dire = (k, e) => { (guai[k] = guai[k] || []).push(typeof e === 'string' ? e : e.outerHTML.replace(/\s+/g, ' ').slice(0, 150)); };
@@ -119,7 +125,14 @@ const esamina = async tel => {
     if (x[1]) { await p.evaluate(() => document.querySelectorAll('main details').forEach((d, i) => { if (i < 14) d.open = true; })); await p.waitForTimeout(60); }
     if (x[2]) { await p.reload(); if (AXE) await p.addScriptTag({ content: AXE }); await x[2][2](p); await p.waitForTimeout(150); }
     if (arg('usa') && /\/vis\//.test(x[0])) await p.evaluate(usa);
-    let L = null; if (/\/vis\//.test(x[0])) { const svg = await p.evaluate(scritteSvg); if (svg.length) await p.evaluate(() => { document.querySelectorAll('header,nav').forEach(e => { e.style.visibility = 'hidden'; }); }); const foto = svg.length ? (await p.locator('[id^=atlas]').first().screenshot({ scale: 'css' })).toString('base64') : ''; if (svg.length) await p.evaluate(() => { document.querySelectorAll('header,nav').forEach(e => { e.style.visibility = ''; }); scrollTo(0, 0); }); L = await p.evaluate(leggibili, [svg, foto]); }
+    let L = null; if (/\/vis\//.test(x[0])) {
+     const scatta = async file => { await p.evaluate(() => document.querySelectorAll('header,nav').forEach(e => { e.style.visibility = 'hidden'; })); const f = await p.locator('[id^=atlas]').first().screenshot({ scale: 'css', path: file }); await p.evaluate(() => { document.querySelectorAll('header,nav').forEach(e => { e.style.visibility = ''; }); scrollTo(0, 0); }); return f; };
+     const svg = await p.evaluate(scritteSvg), R = await p.evaluate(leggibili, [svg, svg.length ? (await scatta()).toString('base64') : '']); L = R.guai;
+     if (typeof cartella === 'string' && R.riquadri.length) {
+      await p.evaluate(L => { const el = document.querySelector('[id^=atlas]'), o = el.getBoundingClientRect(), d = document.createElement('div'); d.id = 'si-foto'; d.style.cssText = 'position:absolute;pointer-events:none;z-index:99;left:' + (o.left + scrollX) + 'px;top:' + (o.top + scrollY) + 'px'; L.forEach(r => { const q = document.createElement('i'); q.style.cssText = 'position:absolute;outline:2px solid #f00;left:' + (r[0] - 3) + 'px;top:' + (r[1] - 3) + 'px;width:' + (r[2] + 6) + 'px;height:' + (r[3] + 6) + 'px'; d.appendChild(q); }); document.body.appendChild(d); }, R.riquadri);
+      fs.mkdirSync(cartella, { recursive: true }); await scatta(path.join(cartella, x[0].replace(/^m\//, '').replace(/\W+/g, '_') + (tel ? '_tel' : '') + '.png')); await p.evaluate(() => document.getElementById('si-foto').remove());
+     }
+    }
     g = Object.assign(await p.evaluate(esamina, tel), L);
     if (arg('nomi')) { const L = await p.evaluate(() => [...document.querySelectorAll('[id^=atlas] input,[id^=atlas] select,[id^=atlas] textarea')].filter(e => e.siSolo).map(e => e.getAttribute('aria-label'))); if (L.length) NOMI[x[0]] = L; }
    } catch (e) { g = { 'pagina rotta': [e.message.slice(0, 200)] }; }
