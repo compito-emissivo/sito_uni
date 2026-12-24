@@ -1,7 +1,7 @@
 /* Disegno tecnico · laboratori del Blocco 11: complessivi e particolari. Sei strumenti:
  *  montaggio   – dall'esploso alla sezione del gruppo, un pezzo alla volta (lab_montaggio.js)
  *  componi     – la sezione del gruppo si compone trascinando i pezzi al loro posto
- *  errore      – caccia all'errore nella sezione di un complessivo
+ *  errore      – caccia all'errore nella sezione di un complessivo: dov'è e perché (lab_errore.js)
  *  distinta    – numeri di posizione, nomi e quantità
  *  particolare – quattro disegni dello stesso pezzo: quale permette davvero il montaggio?
  *  catene      – catene di quote: gioco risultante, con le tolleranze
@@ -9,7 +9,7 @@
 (function (g) {
 'use strict';
 var req = typeof require !== 'undefined' ? require : null;
-var S = g.DisSolidi || req('../core/solidi.js'), F = g.DisFoglio || req('../core/foglio.js'), T = g.DisTavolo || req('../core/tavolo.js'), D = g.DisInsiemi || req('./insiemi.js'), G = g.DisGruppo || req('./gruppo.js'), U = g.FisUI || req('../../fisica/core/ui.js');
+var S = g.DisSolidi || req('../core/solidi.js'), F = g.DisFoglio || req('../core/foglio.js'), T = g.DisTavolo || req('../core/tavolo.js'), D = g.DisInsiemi || req('./insiemi.js'), G = g.DisGruppo || req('./gruppo.js'), LE = g.LabErrore || req('./lab_errore.js'), U = g.FisUI || req('../../fisica/core/ui.js');
 var h = U.h, min = G.min, scena = G.scena, disegno = G.disegno;
 function num(x) { return String(Math.round(x * 100) / 100).replace('.', ','); }
 
@@ -58,25 +58,6 @@ function toolComponi(el, opts) {
   else if (fatto) { q.appendChild(h('div', { class: 'fbk no', text: '❌ ' + (fatto.length === 1 ? 'Un pezzo è fuori posto' : fatto.length + ' pezzi sono fuori posto') })); q.appendChild(h('ul', { class: 'com' }, fatto.map(function (p) { var d = pos[p.id], v = Object.keys(D.blocchi(I).T[p.id]).filter(function (k) { return D.blocchi(I).T[p.id][k] || D.blocchi(I).T[k][p.id]; }).map(function (k) { return min(D.pezzo(I, k).nome); }); return h('li', { text: p.nome + ': sei a ' + num(Math.hypot(d[0], d[1])) + ' mm dal posto giusto. Deve toccare: ' + v.join(', ') + '.' }); }))); }
  }
  metti('puleggia');
-}
-
-/* ================= caccia all'errore ================= */
-function genErrore(rnd, id, k) { // k = indice del caso; oltre la fine = nessun errore
- rnd = rnd || Math.random; var I = id ? D.trova(id) : D.elenco[Math.floor(rnd() * D.elenco.length)], C = D.CASI[I.id]; if (k === undefined) k = Math.floor(rnd() * (C.length + 0.6)); var c = C[k] || null, giusta = c ? c[0] : 'nessuno';
- var altre = C.map(function (x) { return x[0]; }).concat(['nessuno', 'filetto', 'uguale', 'intero', 'manca']).filter(function (x, i, a) { return x !== giusta && a.indexOf(x) === i && (x !== 'filetto' || I.pezzi.some(function (p) { return p.fil; })) && (x !== 'manca' || C.some(function (y) { return y[0] === 'manca'; })); }).sort(function () { return rnd() - 0.5; }).slice(0, 3);
- var o = [giusta].concat(altre).sort(function () { return rnd() - 0.5; }); return { I: I, c: c, opz: o, ok: o.indexOf(giusta), perche: c ? c[2] : 'Il disegno è corretto: tratteggi diversi tra i pezzi a contatto, viti e alberi interi, giochi e filetti al loro posto.' };
-}
-function toolErrore(el, opts) {
- T.stile(); var st = U.nuovoStato(), esito = esitoDi('errore', st, opts), fo = h('div', { class: 'carta', 'data-lente': 'clic' }), q = h('div', {}), fo2 = h('div', { class: 'carta', 'data-lente': 'clic', style: 'margin-top:10px;display:none' }), ult = '';
- el.appendChild(griglia([h('h3', { text: 'Che cosa non va in questo complessivo?' }), fo, h('div', { class: 'nt', text: 'Clicca sul disegno per ingrandire un punto, clicca di nuovo per tornare. Il gioco sopra le linguette è disegnato più grande del vero.' }), fo2], [q]));
- function nuova() { var e; do { e = genErrore(); } while (e.I.id + (e.c ? e.c[2] : '') === ult); ult = e.I.id + (e.c ? e.c[2] : ''); st.ex = e; st.esito = null; st.scelta = undefined; fo.innerHTML = F.svg(disegno(D.conErrore(e.I, e.c)), D.box(e.I), 6); fo2.style.display = 'none'; upd(); }
- function upd() {
-  var e = st.ex; q.innerHTML = ''; q.appendChild(h('div', { style: 'margin-bottom:8px', text: e.I.nome + '. ' + e.I.scopo }));
-  e.opz.forEach(function (k, i) { var b = h('button', { class: 'eb', style: 'display:block;width:100%;text-align:left;margin:4px 0' + (st.esito ? (i === e.ok ? ';border-color:var(--ok)' : i === st.scelta ? ';border-color:var(--rv)' : '') : ''), text: D.FRASI[k], onclick: function () { if (st.esito) return; st.scelta = i; st.esito = { ok: i === e.ok }; esito(i === e.ok); if (e.c) { fo2.innerHTML = F.svg(disegno(D.sezione(e.I)), D.box(e.I), 6); fo2.insertAdjacentHTML('afterbegin', '<div style="color:#1b2233;font-size:14px;padding:8px 12px 0">Disegno corretto</div>'); fo2.style.display = ''; } upd(); } }); q.appendChild(b); });
-  if (st.esito) { q.appendChild(h('div', { class: 'fbk ' + (st.esito.ok ? 'si' : 'no'), text: (st.esito.ok ? '✅ Giusto' : '❌ Era: ' + min(D.FRASI[e.opz[e.ok]])) })); q.appendChild(h('div', { style: 'margin:6px 0', text: e.perche })); }
-  q.appendChild(h('div', { style: 'margin-top:8px' }, [h('button', { class: 'eb prim', text: 'Altro disegno', onclick: nuova }), punti(st)]));
- }
- nuova();
 }
 
 /* ================= distinta ================= */
@@ -164,14 +145,14 @@ function toolCatene(el, opts) {
 var TOOLS = [
  { id: 'montaggio', title: 'Monta il gruppo in 3D', units: ['d11-2', 'd11-5'], largo: true, desc: 'Dall\'esploso al complessivo: monti un pezzo alla volta e la sezione si costruisce accanto' },
  { id: 'componi', title: 'Componi la sezione del gruppo', units: ['d11-3', 'd11-2'] },
- { id: 'errore', title: 'Caccia all\'errore nel complessivo', units: ['d11-4', 'd11-3'] },
+ { id: 'errore', title: 'Caccia all\'errore nel complessivo', units: ['d11-4', 'd11-3'], largo: true, desc: 'Clicca il punto sbagliato di una sezione, poi spiega perché: 33 disegni, alcuni corretti' },
  { id: 'distinta', title: 'Numeri di posizione e distinta', units: ['d11-1'] },
  { id: 'particolare', title: 'Dal complessivo al particolare', units: ['d11-6', 'd11-5'] },
  { id: 'catene', title: 'Catene di quote', units: ['d11-7'] }
 ];
-var FN = { montaggio: function (el, o) { g.LabMontaggio.mount(el, o); }, componi: toolComponi, errore: toolErrore, distinta: toolDistinta, particolare: toolParticolare, catene: toolCatene };
+var FN = { montaggio: function (el, o) { g.LabMontaggio.mount(el, o); }, componi: toolComponi, errore: function (el, o) { g.LabErrore.mount(el, o); }, distinta: toolDistinta, particolare: toolParticolare, catene: toolCatene };
 g.AtlasDisB11 = { version: '1.0', tools: TOOLS,
  mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || FN.montaggio)(a, opts); g.DisBanco.sistema(a); },
- _core: { TOOLS: TOOLS, scena: scena, partenze: partenze, genErrore: genErrore, CATENE: CATENE, cammini: cammini, misura: misura, valore: valore, schizzo: schizzo, disegno: disegno, palline: palline } };
+ _core: { TOOLS: TOOLS, scena: scena, partenze: partenze, genErrore: LE._core.genErrore, CATENE: CATENE, cammini: cammini, misura: misura, valore: valore, schizzo: schizzo, disegno: disegno, palline: palline } };
 if (typeof module !== 'undefined') module.exports = g.AtlasDisB11;
 })(typeof window !== 'undefined' ? window : globalThis);
