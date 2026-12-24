@@ -30,6 +30,14 @@
 - Laboratori di fisica animati: `var an = U.animazione(st, durata, upd)` (▶, cursore del tempo, velocità) e in `upd` `an.tempo(cop)` (null = figura ferma). Il moto è una funzione pura in `_core` (`moto…`, `pos…`), controllata in `tests/animazioni_fisica_test.js`. Scritte sui canvas con `U.scrivi`/`testo` (pedici veri). In `upd` non chiamare `an` altre variabili.
 - Le classi CSS dei laboratori valgono in tutta la pagina e viceversa: prima di usarne una nuova in `css/app.css` controllare che i laboratori non la usino già (`.pr` era un pulsante).
 
+## Laboratori con la base comune (`js/lab/`)
+- Modello da copiare: `materie/chimica/b6/lab_pila.js` (o `lab_kps.js`). Un laboratorio = un file `lab_<nome>.js` con parte pura in `_core` (provata in node) e `mount(el, esito(ok), dati)`; l'atlante del blocco lo chiama nel `m` del tool. `dati` = id di un compito da aprire già impostato (`App.openAtlas(materia, blocco, tool, dati)`).
+- `lab.js` (Lab): `banco` (figura a sinistra, comandi a destra, modi Esplora/Prevedi/Sfida), `scena` (canvas con maniglie trascinabili, tastiera, ▶, descrizione per lettori di schermo), `cursore`, `menu`, `scelta`, `interruttore`, `pulsante`, `letture`, `gruppo`, `domanda`, `domandaNumero`, `sfide`, `num`/`dec` (numeri all'italiana). `grafico.js`: `Lab.grafico` (una sola asse y, legenda, valori con mouse e tastiera, tabella). `oggetti.js`: `Lab.ogg` (becher, cilindro, bussola Q/K, lente, barre logaritmiche...). `particelle.js`: `Lab.sciame`. `materie/chimica/core/molecole.js`: ChiMol.
+- I test di node non caricano `js/lab`: nel file usare `var L = g.Lab || {}` e niente chiamate a L durante il caricamento.
+- Le animazioni non partono mai da sole; `S.tocca()` le avvia solo dopo un comando dell'utente. Figura utile entro circa 640 px di altezza su PC; canvas mai sotto 12 px.
+- Ogni sfida ha `verifica`, `aiuto`, `mostra` (porta davvero alla soluzione) e `spiega`; le domande "Prevedi" sono generate da `domanda(rnd)` e un test ne rifà migliaia a partire dal testo.
+- Controllo nel browser (serve Playwright, non fa parte di run.js): `node strumenti/laboratori.js chimica/b6 --sec 6 --largo 1366,390` preme comandi a caso, cerca errori e testi sbagliati e verifica che ogni sfida si possa risolvere.
+
 ## Interfaccia e accessibilità (dic 2026; indirizzi e file nel README)
 - Classi CSS: quelle del sito cominciano con `si-`, quelle della base dei laboratori con `lb-`. Testi in `rem`, mai sotto 13 px (`tests/aspetto_test.js` controlla `css/app.css` e il contrasto dei colori).
 - Un laboratorio per pagina (`#m/<materia>/<blocco>/vis/<strumento>[/<dati>]`): `montaLab` monta solo il modulo che contiene lo strumento, in `#atlas<i>`, e passa `opts.dati`. Non riscrivere `el.className` da fuori: tanti laboratori ci mettono la loro classe.
