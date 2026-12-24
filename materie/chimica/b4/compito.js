@@ -2,8 +2,9 @@
  * Ogni problema è descritto da {id, voce, u, titolo, calc()}: calc() CALCOLA dai dati del testo i risultati
  * ({r:[risposte], passi:[righe della soluzione]}). Risposte numeriche {k, lab, u, v, tol} (tol relativa, default 1 %)
  * oppure a scelta {k, lab, scelte:[...], v:indice}. Il testo completo viene dalla voce del blocco (SITO, testi[voce]).
- * Lo studente scrive il numero (virgola o punto, anche 3,6e4 o 3,6·10^4), preme Verifica; "Mostra soluzione" svela i passi.
- * Funzioni pure in _core (parseNum, verifica, fmt) testate in tests/compito_b4_test.js. */
+ * Lo studente scrive il numero (virgola o punto, anche 3,6e4 o 3,6·10^4) e preme Verifica o Invio; diagnosi(x, v) prova a dire che errore è;
+ * la soluzione si apre un passo alla volta. Un problema con lab: [strumento, dati] porta al laboratorio già impostato con i suoi numeri.
+ * Funzioni pure in _core (parseNum, verifica, fmt, diagnosi) testate in tests/dati_b4_test.js e tests/compito_chimica_test.js. Usa la base js/lab/lab.js. */
 (function (g) {
 'use strict';
 function parseNum(s) {
@@ -31,71 +32,72 @@ function fmt(x, n) {
 }
 function supStr(e) { var m = '⁰¹²³⁴⁵⁶⁷⁸⁹'; return String(e).split('').map(function (c) { return c === '-' ? '⁻' : m.charAt(+c); }).join(''); }
 
-function h(tag, a, kids) {
- var e = document.createElement(tag); a = a || {};
- Object.keys(a).forEach(function (k) { if (k === 'text') e.textContent = a[k]; else if (k === 'html') e.innerHTML = a[k]; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), a[k]); else e.setAttribute(k, a[k]); });
- (kids || []).forEach(function (c) { if (c) e.appendChild(c); }); return e;
+/* che errore può essere: x scritto, v giusto, u unità. Un consiglio che non svela il risultato: vince la spiegazione che torna meglio */
+function diagnosi(x, v, tol, u) {
+ if (!v || !x) return 'non torna: ricontrolla i passaggi.';
+ var m = Math.max(tol === undefined ? 0.01 : tol, 0.012), s = Math.abs(x / v), k = Math.round(Math.log10(s)), seg = x * v < 0 ? ' E controlla anche il segno.' : '', V = [];
+ if (/^(K|°C)$/.test(u || '') && Math.abs(Math.abs(x - v) - 273.15) <= 0.6) return 'differisce di 273: kelvin o gradi Celsius?';
+ if (Math.abs(s - 1) <= m) return 'il numero è giusto, il segno no.';
+ function prova(f, t) { [f, 1 / f].forEach(function (a) { var e = Math.abs(s / a - 1); if (e <= m) V.push([e, t]); }); }
+ if (k !== 0 && Math.abs(k) <= 9) prova(Math.pow(10, k), 'le cifre sono giuste, ma il risultato è 10' + supStr(Math.abs(k)) + ' volte più ' + (k > 0 ? 'grande' : 'piccolo') + ' del dovuto: controlla le unità (g e kg, J e kJ, mL e L).');
+ prova(101.325, 'c’è di mezzo un fattore 101,3: stai mescolando atmosfere e pascal (R = 0,0821 vuole atm e litri, R = 8,314 vuole pascal e metri cubi).');
+ prova(760, 'c’è di mezzo un fattore 760: atmosfere o torr?'); prova(4.184, 'c’è di mezzo un fattore 4,184: calorie o joule?'); prova(2, 'è ' + (s > 1 ? 'il doppio' : 'la metà') + ' del dovuto: controlla i coefficienti della reazione.');
+ if (Math.abs(Math.abs(x * v) - 1) <= m) V.push([m, 'sembra l’inverso: controlla che cosa va diviso per che cosa.']);
+ V.sort(function (a, b) { return a[0] - b[0]; }); if (V.length) return V[0][1] + seg;
+ return (s > 0.94 && s < 1.06 ? 'ci sei quasi: tieni più cifre nei passaggi e controlla le costanti.' : 'non torna: ricontrolla unità e passaggi.') + seg;
 }
-var CSS = '.cp{color:var(--tx)}.cp .pan{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}' +
- '.cp h3{color:var(--hd);margin:0 0 6px}.cp .nt{color:var(--mu);font-size:13px}.cp .eb{border:1px solid var(--bd);background:#222b4d;color:var(--tx);border-radius:8px;padding:6px 10px;cursor:pointer;margin:3px 4px 3px 0;font:inherit;font-size:14px}' +
- '.cp .eb.on{background:var(--ac);border-color:var(--ac);color:#fff}.cp .eb.pr{border-color:var(--hd)}.cp .tx{background:#0f1730;border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:15px}' +
- '.cp .rq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--bd)}.cp .rq .l{flex:1;min-width:200px}.cp input{width:130px}' +
- '.cp .ok{color:var(--ok);font-weight:600}.cp .no{color:var(--rv);font-weight:600}.cp ol{margin:6px 0;padding-left:20px}.cp li{margin:3px 0}';
+function maiuscola(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
 
-/* problemi: lista; opts.onResult(id, ok); prefisso: 'atlas-b4' → itemId 'atlas-b4-<toolProblema>-<k>' */
+var CSS = '.cp .cp-tx{background:#0f1730;border:1px solid var(--bd);border-radius:9px;padding:10px 13px;margin:8px 0;line-height:1.55}.cp .cp-r{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--bd)}.cp .cp-c{display:flex;flex-wrap:wrap;align-items:center;gap:7px}.cp .cp-c input{width:128px}.cp .cp-e{grid-column:1/-1;margin:0;font-weight:600}.cp .cp-e:empty{display:none}.cp .cp-e.ok{color:var(--ok)}.cp .cp-e.no{color:var(--rv)}.cp .cp-u{color:var(--mu);font-size:.88rem}' +
+ '.cp .cp-t{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.cp .cp-t .lb-campo{flex:1;min-width:220px;margin:0}.cp ol{margin:6px 0 10px;padding-left:22px}.cp li{margin:6px 0;line-height:1.5}.cp .cp-f{color:var(--mu);margin:0 0 2px;font-size:.9rem}.cp .lb-corpo{margin-top:10px}.cp .cp-a{display:inline-block;padding:6px 0;font-weight:600}@media(max-width:700px){.cp .cp-r{grid-template-columns:1fr}}';
+
+/* problemi: lista; opts.onResult(id, ok); prefisso: 'atlas-b4' → itemId 'atlas-b4-<toolProblema>-<k>'.
+ * Un problema con lab: [strumento, dati] ha il collegamento al laboratorio già impostato con i suoi numeri. */
 function mount(el, problemi, opts, prefisso, bloccoId) {
  opts = opts || {}; el.innerHTML = '';
- var root = h('div', { class: 'cp' }); root.appendChild(h('style', { text: CSS }));
- var lista = h('div'), corpo = h('div'), n = 0, cur = null;
- root.appendChild(h('div', { class: 'pan' }, [h('h3', { text: '✎ Compito con correzione' }),
-  h('div', { class: 'nt', text: 'Risolvi su carta, poi scrivi i risultati: il sito li confronta con quelli calcolati dal codice (tolleranza indicata accanto, per gli arrotondamenti). Se sbagli, l\'argomento torna "da rivedere". La soluzione passo passo si apre solo quando la chiedi.' }), lista]));
- root.appendChild(corpo); el.appendChild(root);
+ var L = g.Lab, h = L.h, n = 0, STATO = {}, cur = null; L.stile();
+ var sx = h('div', { class: 'lb-sx' }), dx = h('div', { class: 'lb-dx' }), conto = h('p', { class: 'cp-f' });
+ var scegli = L.menu({ nome: 'Problema', opzioni: problemi.map(function (p) { return [p.id, p.id + ' · ' + p.titolo]; }), onch: function (id) { apri(trova(id)); } });
+ function vicino(d) { return L.pulsante(d < 0 ? '◀' : '▶', function () { var i = problemi.indexOf(cur) + d; apri(problemi[(i + problemi.length) % problemi.length]); }, { aria: d < 0 ? 'Problema precedente' : 'Problema successivo' }); }
+ el.appendChild(h('div', { class: 'lb cp' }, [h('style', { text: CSS }), h('div', { class: 'lb-testa' }, [h('p', { html: 'Risolvi <b>su carta</b>, poi scrivi i risultati: il sito li confronta con quelli calcolati (la tolleranza è scritta accanto). Se sbagli prova a dirti <b>che tipo di errore</b> può essere, e l’argomento torna «da rivedere».' })]), h('div', { class: 'cp-t' }, [scegli.el, vicino(-1), vicino(1)]), conto, h('div', { class: 'lb-corpo' }, [sx, dx])]));
+ function trova(id) { return problemi.filter(function (p) { return p.id === id; })[0]; }
  function testo(p) {
   if (p.testo) return p.testo;
   try { var b = g.SITO.byMateria.chimica.blocchi.filter(function (x) { return x.id === bloccoId; })[0]; return b.testi[p.voce].t; } catch (e) { return ''; }
  }
- problemi.forEach(function (p) {
-  lista.appendChild(h('button', { class: 'eb', 'data-p': p.id, text: p.id, title: p.titolo, onclick: function () { apri(p); } }));
- });
- function apri(p) {
-  cur = p; Array.prototype.forEach.call(lista.children, function (b) { b.classList.toggle('on', b.getAttribute('data-p') === p.id); });
-  var S = p.calc(), box = h('div', { class: 'pan' });
-  box.appendChild(h('h3', { text: p.id + ' · ' + p.titolo })); box.appendChild(h('div', { class: 'nt', text: p.fonte || '' }));
-  box.appendChild(h('div', { class: 'tx', text: testo(p) }));
-  S.r.forEach(function (r) {
-   var esito = h('span'), row = h('div', { class: 'rq' }), inp;
-   row.appendChild(h('div', { class: 'l', html: '<b>' + r.k + ')</b> ' + r.lab }));
-   if (r.scelte) {
-    r.scelte.forEach(function (s, i) {
-     row.appendChild(h('button', { class: 'eb', text: s, onclick: function () {
-      if (row.getAttribute('data-fatto')) return; row.setAttribute('data-fatto', 1);
-      var ok = i === r.v; esito.className = ok ? 'ok' : 'no'; esito.textContent = ok ? '✓ giusto' : '✗ no: ' + r.scelte[r.v];
-      riporta(p, ok);
-     } }));
-    });
-   } else {
-    inp = h('input', { inputmode: 'decimal', placeholder: 'valore' });
-    row.appendChild(inp); row.appendChild(h('span', { class: 'nt', text: (r.u || '') + ' (±' + Math.round((r.tol === undefined ? 0.01 : r.tol) * 1000) / 10 + ' %)' }));
-    row.appendChild(h('button', { class: 'eb pr', text: 'Verifica', onclick: function () {
-     var x = parseNum(inp.value);
-     if (isNaN(x)) { esito.className = 'no'; esito.textContent = 'scrivi un numero (es. 0,25 oppure 3,6e4)'; return; }
-     var ok = verifica(x, r.v, r.tol);
-     esito.className = ok ? 'ok' : 'no';
-     esito.textContent = ok ? '✓ giusto (valore calcolato ' + fmt(r.v) + ')' : '✗ non torna' + (Math.sign(x) !== Math.sign(r.v) && r.v !== 0 ? ': controlla il segno' : ': ricontrolla unità e conversioni');
-     if (!row.getAttribute('data-fatto')) { row.setAttribute('data-fatto', 1); riporta(p, ok); }
-    } }));
-   }
-   row.appendChild(esito); box.appendChild(row);
-  });
-  var sol = h('ol'); sol.style.display = 'none';
-  S.passi.forEach(function (s) { sol.appendChild(h('li', { html: s })); });
-  box.appendChild(h('button', { class: 'eb', text: 'Mostra / nascondi soluzione', onclick: function () { sol.style.display = sol.style.display === 'none' ? '' : 'none'; } }));
-  box.appendChild(sol);
-  corpo.innerHTML = ''; corpo.appendChild(box);
- }
  function riporta(p, ok) { if (typeof opts.onResult === 'function') opts.onResult(prefisso + '-' + p.tool + '-' + (++n), ok); }
- var start = problemi.filter(function (p) { return p.tool === opts.problema || p.id === opts.problema; })[0] || problemi[0];
- if (start) apri(start);
+ function contaTutti() { var f = problemi.filter(function (p) { var s = STATO[p.id]; return s && s.fatto.length && s.fatto.every(function (x) { return x !== undefined; }); }), b = f.filter(function (p) { return STATO[p.id].fatto.every(Boolean); }); conto.textContent = f.length ? 'In questa sessione: ' + f.length + (f.length === 1 ? ' problema finito' : ' problemi finiti') + ' su ' + problemi.length + ', ' + b.length + ' senza errori.' : ''; }
+ function apri(p) {
+  cur = p; scegli.metti(p.id); sx.innerHTML = ''; dx.innerHTML = '';
+  var S = p.calc(), st = STATO[p.id] = STATO[p.id] || { val: [], fatto: S.r.map(function () { return undefined; }), esito: [], passi: 0 }, righe = [], tot = h('p', { class: 'cp-e fbk' });
+  function segna(i, ok, t) { if (st.fatto[i] === undefined) { st.fatto[i] = ok; riporta(p, ok); contaTutti(); } st.esito[i] = [ok, t]; }
+  S.r.forEach(function (r, i) {
+   var es = h('p', { class: 'cp-e fbk' }), c = h('div', { class: 'cp-c' }), nome = String(r.lab).replace(/<[^>]+>/g, ''); function scrivi(ok, t) { es.className = 'cp-e fbk ' + (ok ? 'ok' : 'no'); es.textContent = t; }
+   if (r.scelte) {
+    var B = r.scelte.map(function (s, k) { var b = L.pulsante(s, function () { if (st.scelta && st.scelta[i] !== undefined) return; (st.scelta = st.scelta || [])[i] = k; var ok = k === r.v; segna(i, ok, ok ? '✅ Giusto' : '❌ No: ' + r.scelte[r.v]); dopo(); }); c.appendChild(b); return b; });
+    var dopo = function () { if (!st.scelta || st.scelta[i] === undefined) return; B.forEach(function (b, k) { b.setAttribute('aria-pressed', String(k === st.scelta[i])); b.classList.toggle('on', k === st.scelta[i]); }); scrivi(st.esito[i][0], st.esito[i][1]); }; dopo();
+    righe.push({ guarda: function () { return st.scelta && st.scelta[i] !== undefined ? st.esito[i][0] : null; }, manca: function () { scrivi(false, 'Scegli una risposta.'); } });
+   } else {
+    var inp = h('input', { type: 'text', inputmode: 'decimal', class: 'lb-num', autocomplete: 'off', placeholder: 'valore', 'aria-label': nome + (r.u ? ', in ' + r.u : '') }), verificaRiga = function () {
+     st.val[i] = inp.value; var x = parseNum(inp.value); if (isNaN(x)) { scrivi(false, 'Scrivi un numero, per esempio 0,25 oppure 3,6e4.'); return null; }
+     var ok = verifica(x, r.v, r.tol); segna(i, ok, ok ? '✅ Giusto: il valore calcolato è ' + fmt(r.v) + (r.u ? ' ' + r.u : '') : '❌ ' + maiuscola(diagnosi(x, r.v, r.tol, r.u))); scrivi(ok, st.esito[i][1]); return ok;
+    };
+    inp.value = st.val[i] || ''; inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); verificaRiga(); } }; if (st.esito[i]) scrivi(st.esito[i][0], st.esito[i][1]);
+    c.appendChild(inp); c.appendChild(h('span', { class: 'cp-u', text: (r.u ? r.u + ' ' : '') + '(±' + String(Math.round((r.tol === undefined ? 0.01 : r.tol) * 1000) / 10).replace('.', ',') + '%)' })); c.appendChild(L.pulsante('Verifica', verificaRiga, { aria: 'Verifica: ' + nome }));
+    righe.push({ guarda: function () { return inp.value.trim() ? verificaRiga() : null; }, manca: function () { scrivi(false, 'Manca la risposta.'); } });
+   }
+   r.riga = h('div', { class: 'cp-r' }, [h('div', { html: '<b>' + r.k + ')</b> ' + r.lab }), c, es]);
+  });
+  var tutto = L.pulsante('Correggi tutto', function () { var g0 = 0; righe.forEach(function (q) { var e = q.guarda(); if (e === null) q.manca(); else if (e) g0++; }); tot.className = 'cp-e fbk ' + (g0 === righe.length ? 'ok' : 'no'); tot.textContent = g0 + ' giuste su ' + righe.length + (g0 === righe.length ? ': problema risolto.' : '.'); }, { classe: 'pri' });
+  sx.appendChild(h('section', { class: 'lb-p' }, [h('h3', { text: p.id + ' · ' + p.titolo }), p.fonte ? h('p', { class: 'cp-f', text: p.fonte }) : null, h('div', { class: 'cp-tx', text: testo(p) })].concat(S.r.map(function (r) { return r.riga; })).concat([h('div', { class: 'cp-r' }, [h('div', {}, [tutto]), h('span'), tot])])));
+  // soluzione, un passo alla volta
+  var ol = h('ol'), avanti = L.pulsante('', function () { st.passi++; mostra(true); }), fine = L.pulsante('Tutta la soluzione', function () { st.passi = S.passi.length; mostra(); }), via = L.pulsante('Nascondi', function () { st.passi = 0; mostra(); });
+  function mostra(ult) { ol.innerHTML = ''; S.passi.slice(0, st.passi).forEach(function (s) { ol.appendChild(h('li', { html: s })); }); ol.hidden = !st.passi; avanti.textContent = st.passi ? 'Passo successivo (' + Math.min(st.passi + 1, S.passi.length) + ' di ' + S.passi.length + ')' : 'Mostra il primo passo'; avanti.hidden = fine.hidden = st.passi >= S.passi.length; via.hidden = !st.passi; if (ult && ol.lastChild) L.annuncia(ol.lastChild.textContent); }
+  mostra(); dx.appendChild(h('section', { class: 'lb-p' }, [h('h3', { text: 'Soluzione, un passo alla volta' }), h('p', { class: 'cp-f', text: 'Se ti blocchi, scopri solo il passo che ti serve.' }), ol, h('div', { class: 'cp-c' }, [avanti, fine, via])]));
+  if (p.lab) { var t = nomeLab(p.lab[0]); dx.appendChild(h('section', { class: 'lb-p' }, [h('h3', { text: 'Con la figura' }), h('p', { class: 'cp-f', text: 'Gli stessi numeri, già impostati, in un laboratorio che si muove.' }), h('a', { class: 'cp-a', href: '#m/chimica/' + bloccoId + '/vis/' + p.lab[0] + (p.lab[1] ? '/' + encodeURIComponent(p.lab[1]) : ''), text: '▶ Apri in «' + t + '»' })])); }
+ }
+ function nomeLab(id) { var A = g['Atlas' + bloccoId.toUpperCase()], t = A && A.tools.filter(function (x) { return x.id === id; })[0]; return t ? t.title : 'laboratorio'; }
+ apri(problemi.filter(function (p) { return p.tool === opts.problema || p.id === opts.problema; })[0] || problemi[0]);
 }
-g.CompitoChimica = { mount: mount, _core: { parseNum: parseNum, verifica: verifica, fmt: fmt } };
+g.CompitoChimica = { mount: mount, _core: { parseNum: parseNum, verifica: verifica, fmt: fmt, diagnosi: diagnosi } };
 })(typeof window !== 'undefined' ? window : globalThis);
