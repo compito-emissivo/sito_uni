@@ -16,7 +16,7 @@ function fig(R, m) { return F.svg(F.vista(R, [0, 0]), R.box, m || 8); }
 /* più viste al loro posto sul foglio (primo diedro), in scala tra loro; quadretti da 5 mm se richiesti */
 function viste(V, dim, quali, quad) {
  var p = F.posti(dim, 'I', 20), s = '', B = [1e9, 1e9, -1e9, -1e9], d = '';
- quali.forEach(function (v) { var c = F.campo(dim, v, p[v]), i; B = [Math.min(B[0], c[0]), Math.min(B[1], c[1]), Math.max(B[2], c[2]), Math.max(B[3], c[3])]; if (quad) { for (i = c[0]; i <= c[2] + 1e-6; i += 5) d += 'M' + i + ' ' + -c[1] + 'V' + -c[3]; for (i = c[1]; i <= c[3] + 1e-6; i += 5) d += 'M' + c[0] + ' ' + -i + 'H' + c[2]; } s += '<text x="' + c[0] + '" y="' + (-c[3] - 5) + '" font-size="4" font-family="system-ui,sans-serif" fill="#66708a">' + S.VISTE[v].nome + '</text>' + F.vista(V[v], p[v]); });
+ quali.forEach(function (v) { var c = F.campo(dim, v, p[v]), i; B = [Math.min(B[0], c[0]), Math.min(B[1], c[1]), Math.max(B[2], c[2]), Math.max(B[3], c[3])]; if (quad) { for (i = c[0]; i <= c[2] + 1e-6; i += 5) d += 'M' + i + ' ' + -c[1] + 'V' + -c[3]; for (i = c[1]; i <= c[3] + 1e-6; i += 5) d += 'M' + c[0] + ' ' + -i + 'H' + c[2]; } s += '<text x="' + c[0] + '" y="' + (-c[3] - 5) + '" font-size="4" font-family="system-ui,sans-serif" fill="#5a6480">' + S.VISTE[v].nome + '</text>' + F.vista(V[v], p[v]); });
  return F.svg('<path d="' + d + '" stroke="#b9c2d6" stroke-width=".15" fill="none"/>' + s, B, 12);
 }
 var GEO = ['Le viste sono al posto giusto e allineate tra loro', 'La curva passa per i punti estremi e per almeno altri quattro', 'Le parti nascoste sono a tratti, quelle in vista continue', 'Ci sono assi e linee di costruzione fini'];

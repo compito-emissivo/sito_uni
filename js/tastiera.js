@@ -16,7 +16,7 @@ K.comando = function (tasto, domanda) {
 K.ELENCO = [
  ['Dappertutto', [['/', 'cerca argomenti, laboratori, formule e domande'], ['Tab', 'passa al comando successivo, Maiusc + Tab al precedente'], ['Invio', 'apre o preme quello che è selezionato'], ['Esc', 'chiude menu, suggerimenti e finestre'], ['Alt + ←', 'torna indietro e ritrova la pagina com\'era'], ['?', 'apre questo elenco']]],
  ['In una domanda aperta e nel Ripasso rapido', [['A B C D E', 'risponde (vanno bene anche 1–5)'], ['S', 'segna «Sicura»'], ['R', 'segna «Da rivedere»'], ['Invio', 'dopo la risposta passa alla domanda successiva (Ripasso rapido)']]],
- ['Nei laboratori', [['← ↑ → ↓', 'muovono il cursore o il disegno selezionato'], ['Tab', 'su un disegno che si muove, sotto compare l\'elenco dei suoi tasti']]]
+ ['Nei laboratori, sul disegno selezionato', [['← ↑ → ↓', 'spostano la mira o il punto scelto, oppure girano la figura; con Maiusc il passo è più lungo'], ['Invio', 'fa clic dove sta la mira, oppure prende e lascia un punto'], ['P', 'passa al punto o al pezzo successivo'], ['+ −', 'ingrandiscono e rimpiccioliscono'], ['0', 'torna alla vista iniziale'], ['Esc', 'lascia quello che si stava facendo'], ['Tab', 'entra nel disegno: in basso compare l\'elenco dei suoi tasti']]]
 ];
 if (!D) { g.TASTIERA = K; if (typeof module !== 'undefined') module.exports = K; return; }
 

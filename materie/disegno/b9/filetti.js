@@ -176,6 +176,14 @@ function distSeg(x, y, s) { var dx = s[2] - s[0], dy = s[3] - s[1], l = dx * dx 
 function distArco(x, y, a) { var t = Math.atan2(y - a[1], x - a[0]), T2 = 2 * PI; while (t < a[3]) t += T2; while (t > a[3] + T2) t -= T2; if (t <= a[4] + 1e-9) return Math.abs(Math.hypot(x - a[0], y - a[1]) - a[2]); return Math.min.apply(null, [a[3], a[4]].map(function (k) { return Math.hypot(x - a[0] - a[2] * Math.cos(k), y - a[1] - a[2] * Math.sin(k)); })); }
 /* linea più vicina al punto, entro tol mm */
 function vicina(f, x, y, tol) { var b = null, m = tol; f.el.forEach(function (e) { var d = e.arco ? distArco(x, y, e.arco) : Math.min.apply(null, e.seg.map(function (s) { return distSeg(x, y, s); })); if (d < m) { m = d; b = e; } }); return b; }
+/* punto dell'elemento e dove un clic prende proprio lui e non un altro che gli passa sopra */
+function presa(f, e) {
+ var L = [], T3 = [0.5, 0.3, 0.7, 0.15, 0.85, 0.05, 0.95]; if (e.arco) T3.forEach(function (t) { var a = e.arco[3] + t * (e.arco[4] - e.arco[3]); L.push([e.arco[0] + e.arco[2] * Math.cos(a), e.arco[1] + e.arco[2] * Math.sin(a)]); });
+ else e.seg.slice().sort(function (a, b) { return Math.hypot(b[2] - b[0], b[3] - b[1]) - Math.hypot(a[2] - a[0], a[3] - a[1]); }).forEach(function (s) { T3.forEach(function (t) { L.push([s[0] + t * (s[2] - s[0]), s[1] + t * (s[3] - s[1])]); }); });
+ return L.filter(function (p) { return vicina(f, p[0], p[1], 3) === e; })[0] || L[0];
+}
+/* un punto dentro la zona: a metà della riga di campitura più lunga */
+function mezzo(z) { var b = null, m = 0; z.poli.forEach(function (p) { campisci(p, 45, 0.7).forEach(function (l) { var d = Math.hypot(l[2] - l[0], l[3] - l[1]); if (d > m) { m = d; b = [(l[0] + l[2]) / 2, (l[1] + l[3]) / 2]; } }); }); return b; }
 /* zona cliccata: una striscia più stretta di circa 10 px vince se il clic le cade vicino (tol = 5 px in mm), altrimenti non si riuscirebbe a prenderla */
 function zonaClic(f, x, y, tol) {
  var b = null, m = tol; f.zone.forEach(function (z) { z.poli.forEach(function (p) {
@@ -194,6 +202,14 @@ function monta(el, o) {
  T.stile(); var st = { pen: 'v', sc: {}, ca: {}, C: null, sel: null, tipo: o.scelte[0][0], f: null, punti: { ok: 0, tot: 0 }, vista: false }, fo = h('div', { class: 'carta', style: 'cursor:pointer' }), pal = h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:4px;margin-bottom:8px' }), q = h('div', {}), txt = h('div', { style: 'margin:0 0 8px;line-height:1.45' });
  var sel = U.selettore([['', 'Una a caso']].concat(o.scelte), '', function (v) { nuova(v); });
  el.appendChild(h('div', { class: 'fis dis' }, [h('div', { class: 'grid' }, [h('div', { class: 'pan' }, [h('h3', { text: o.titolo }), h('div', { class: 'riga' }, [sel, h('button', { class: 'eb', text: 'Altra figura', onclick: function () { nuova(sel.value); } })]), txt, pal, fo, h('div', { class: 'nt', text: 'Le linee grigie sono solo possibili: alcune non ci vanno. Scegli un tipo di linea e clicca quelle giuste; con la campitura clicca le zone tagliate.' })]), h('div', { class: 'pan' }, [h('h3', { text: 'Correzione' }), q])])]));
+ /* da tastiera: P passa da una linea all'altra; con la campitura, da una zona all'altra. Il nome si legge solo quando lo vede anche chi usa il mouse */
+ function tappe() {
+  var L = [], E = st.f.el, Z = st.f.zone, zone = typeof st.pen === 'number';
+  if (!zone || st.C) E.forEach(function (e, i) { var p = presa(st.f, e); L.push([p[0], p[1], st.C || st.sc[e.id] ? e.nome : 'linea ' + (i + 1) + ' di ' + E.length]); });
+  if (zone || st.C || st.pen === 'x') Z.forEach(function (z, i) { var p = mezzo(z); if (p) L.push([p[0], p[1], st.C ? z.nome : 'zona ' + (i + 1) + ' di ' + Z.length]); });
+  return L;
+ }
+ if (g.DISEGNI) g.DISEGNI.mira(fo, { nome: 'Disegno da completare', passo: 1, grande: 5, punti: tappe, da: function () { var L = tappe(); return L.length ? L[0].slice(0, 2) : [0, 0]; }, dillo: function (p) { var n = g.DISEGNI.num, b = st.f.box; return n(p[0] - b[0]) + ' da sinistra, ' + n(p[1] - b[1]) + ' dal basso'; }, tasti: function () { return 'P = ' + (typeof st.pen === 'number' ? 'zona successiva' : 'linea successiva') + ' · Invio = clic · frecce = 1 mm (Maiusc = 5)'; } });
  function nuova(t) { st.tipo = t || U.pick(o.scelte)[0]; st.f = o.genera(st.tipo); st.sc = {}; st.ca = {}; st.C = null; st.sel = null; st.vista = false; upd(); }
  fo.addEventListener('click', function (ev) {
   var svg = fo.querySelector('svg'), m = svg.getScreenCTM(); if (!m) return; var p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; p = p.matrixTransform(m.inverse()); var x = p.x, y = -p.y, tol = 13 / m.a, e = vicina(st.f, x, y, tol), z = zonaClic(st.f, x, y, 5 / m.a);
@@ -210,7 +226,7 @@ function monta(el, o) {
   pal.innerHTML = ''; PENNE.forEach(function (p) { pal.appendChild(h('button', { class: 'eb' + (st.pen === p[0] ? ' on' : ''), style: 'display:flex;align-items:center;gap:7px;text-align:left;margin:0;padding:5px 7px;font-size:13px', html: icona(p[0]) + '<span>' + p[1] + '</span>', onclick: function () { st.pen = p[0]; st.sel = null; upd(); } })); });
   q.innerHTML = '';
   if (!st.C) {
-   var e = st.sel && st.f.el.filter(function (x) { return x.id === st.sel; })[0]; q.appendChild(h('div', { class: 'nt', style: 'color:var(--tx);min-height:20px', text: e ? e.nome + ': ' + TIPO[st.sc[e.id]] : '' }));
+   var e = st.sel && st.f.el.filter(function (x) { return x.id === st.sel; })[0]; q.appendChild(h('div', { class: 'nt', style: 'color:var(--tx);min-height:20px', 'data-annuncia': '', text: e ? e.nome + ': ' + TIPO[st.sc[e.id]] : '' }));
    var b = h('button', { class: 'eb prim', style: 'margin-top:8px', text: 'Verifica', onclick: function () { if (Object.keys(st.sc).length) verifica(); } }); b.disabled = !Object.keys(st.sc).length; q.appendChild(b);
   } else {
    var C = st.C, com = []; C.el.forEach(function (r) { if (r.ok) return; com.push(r.e.nome + ': ' + (r.e.t ? TIPO[r.e.t] + (r.dato ? ', non ' + TIPO[r.dato] : ' (mancava)') : 'non va tracciata') + '. Perché: ' + r.e.perche + '.'); });
@@ -235,6 +251,6 @@ function stampa(f) {
  win.document.close(); win.focus(); setTimeout(function () { win.print(); }, 300); return true;
 }
 
-g.DisFilett = { zonaClic: zonaClic, PASSO: PASSO, FINI: FINI, Y5710: Y5710, metrica: metrica, CASI: CASI, TIPO: TIPO, PERCHE: PERCHE, due: due, rett: rett, specchia: specchia, punta: punta, contorno: contorno, onda: onda, gira: gira, campisci: campisci, dentro: dentro, correggi: correggi, soluzione: soluzione, svgDi: svgDi, vicina: vicina, zonaDi: zonaDi, monta: monta, stampa: stampa };
+g.DisFilett = { zonaClic: zonaClic, PASSO: PASSO, FINI: FINI, Y5710: Y5710, metrica: metrica, CASI: CASI, TIPO: TIPO, PERCHE: PERCHE, due: due, rett: rett, specchia: specchia, punta: punta, contorno: contorno, onda: onda, gira: gira, campisci: campisci, dentro: dentro, correggi: correggi, soluzione: soluzione, svgDi: svgDi, vicina: vicina, zonaDi: zonaDi, presa: presa, mezzo: mezzo, monta: monta, stampa: stampa };
 if (typeof module !== 'undefined') module.exports = g.DisFilett;
 })(typeof window !== 'undefined' ? window : globalThis);

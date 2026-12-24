@@ -206,7 +206,7 @@ function nota(G, t) { G.ctx.fillStyle = 'rgba(255,255,255,0.7)'; G.ctx.font = '1
 function toolTangente(el, opts) {
  var st = U.nuovoStato(); st.F = FUNZ[0]; st.x0 = 1; st.h = 1.5; st.s = 1;
  var sel = U.selettore(FUNZ.map(function (F) { return [F.id, F.s + (F.in0 !== undefined ? ', f(0) = 0' : '')]; }), 'quad', function (v) { st.ex = null; metti(trovaF(v)); });
- var cx = U.cursore('punto x₀', -3, 3, 0.05, 1, '', function (v) { st.x0 = v; upd(); }), ch = cursLog('distanza |h|', 0.001, 3, 1.5, function (v) { st.h = v; upd(); }), lato = U.selettore([['1', 'da destra (h > 0)'], ['-1', 'da sinistra (h < 0)']], '1', function (v) { st.s = +v; upd(); });
+ var cx = U.cursore('punto x₀', -3, 3, 0.05, 1, '', function (v) { st.x0 = v; upd(); }), ch = cursLog('distanza |h|', 0.001, 3, 1.5, function (v) { st.h = v; upd(); }), lato = U.selettore([['1', 'da destra (h > 0)'], ['-1', 'da sinistra (h < 0)']], '1', function (v) { st.s = +v; upd(); }); lato.setAttribute('aria-label', 'da che parte si avvicina Q');
  var bz = h('button', { class: 'eb', text: 'Ingrandisci sul punto', onclick: function () { var r = Math.max(st.h * 2, 0.004); G.setBase([st.x0 - r, st.x0 + r, st.F.f(st.x0) - r * 0.7, st.F.f(st.x0) + r * 0.7]); G.aggiorna(); } });
  function metti(F) { st.F = F; st.x0 = F.x0; cx.set(F.x0); sel.value = F.id; st.h = (F.vista[1] - F.vista[0]) / 5; ch.set(st.h); G.setBase(F.vista); upd(); }
  var G = R.crea({ vista: FUNZ[0].vista, titolo: 'grafico della funzione con secante e tangente', disegna: function (G) {

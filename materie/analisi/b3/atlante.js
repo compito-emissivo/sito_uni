@@ -199,6 +199,7 @@ function toolGara(el, opts) {
  var st = U.nuovoStato(); st.a = 6; st.b = 4; st.M = 80;
  function vocis() { return GARA.map(function (T, i) { return [i, T.s]; }); }
  var sa = U.selettore(vocis(), 6, function (v) { st.ex = null; st.a = +v; vista(); }), sb = U.selettore(vocis(), 4, function (v) { st.ex = null; st.b = +v; vista(); }), cm = U.selettore([[20, 'fino a n = 20'], [80, 'fino a n = 80'], [300, 'fino a n = 300'], [1000, 'fino a n = 1000']], 80, function (v) { st.M = +v; vista(); });
+ sa.setAttribute('aria-label', 'prima successione'); sb.setAttribute('aria-label', 'seconda successione'); cm.setAttribute('aria-label', 'fin dove arriva n');
  function coppia() { var e = st.ex; return e && e.A ? [e.A, e.B] : [GARA[st.a], GARA[st.b]]; }
  function vista() { var c = coppia(), M = st.M, y = Math.min(c[0].ln(M), c[1].ln(M)) / L10 * 1.8 + 3; G.setBase([0, M, -y * 0.08, y]); upd(); }
  var G = R.crea({ vista: [0, 80, -2, 40], titolo: 'numero di cifre delle due successioni al crescere di n', disegna: function (G) {
