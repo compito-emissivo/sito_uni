@@ -241,7 +241,10 @@ SITO.lezioni('fisica', {
   'b6-T2': ['2026-10-28', 105], 'b7-L1': ['2026-12-04', 201], 'b7-T1': ['2026-12-04', 201], 'b7-T2': ['2026-12-04', 198]
  },
  avvisi: {
-  'b3-S4.4a': 'nel registro il numero 4.4 è accanto al cuneo mobile: potrebbe essere un refuso',
+  'b3-S4.4a': 'data incerta: nel registro il numero 4.4 è accanto al cuneo mobile e potrebbe essere un refuso',
+  'b3-S4.4b': 'data incerta: nel registro il numero 4.4 è accanto al cuneo mobile e potrebbe essere un refuso',
+  'b3-S4.4c': 'data incerta: nel registro il numero 4.4 è accanto al cuneo mobile e potrebbe essere un refuso',
+  'b3-S4.4d': 'data incerta: nel registro il numero 4.4 è accanto al cuneo mobile e potrebbe essere un refuso',
   'b4-S5.16': 'nel registro, ma non svolto nel libro'
  },
  nonFatti: {
