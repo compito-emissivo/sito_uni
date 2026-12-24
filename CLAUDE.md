@@ -38,6 +38,13 @@
 - Ogni sfida ha `verifica`, `aiuto`, `mostra` (porta davvero alla soluzione) e `spiega`; le domande "Prevedi" sono generate da `domanda(rnd)` e un test ne rifà migliaia a partire dal testo.
 - Controllo nel browser (serve Playwright, non fa parte di run.js): `node strumenti/laboratori.js chimica/b6 --sec 6 --largo 1366,390` preme comandi a caso, cerca errori e testi sbagliati e verifica che ogni sfida si possa risolvere.
 
+## Laboratori di fisica (`materie/fisica/core/lab.js`, FisLab)
+- Un laboratorio = `materie/fisica/b<N>/lab_<strumento>.js`, caricato in `index.html` dopo `atlante.js` del blocco. Modello da copiare: `b5/lab_molla.js`. `FisLab.monta(el, rep, dati, c)` costruisce tutto dalla descrizione `c` (campi elencati in testa a `core/lab.js`): figura, cursore del tempo, comandi, valori, grafici, conti, domande, sfide, esercizi veri (`compiti`, apribili dall'indirizzo con il loro id).
+- `atlante.js` del blocco tiene `_core` (calcoli e generatori di domande, usati dai test) e TOOLS; il suo `mount` chiama solo `FisLab.apri(el, opts, N, TOOLS)`. Strumento visibile: `largo: true` e `desc`. Gli strumenti nascosti servono agli esiti delle domande (`e.tool`): non rinominarli.
+- Il moto è una funzione pura del tempo (`modello(p)`, `durata(p, M)`, `stato(p, M, t)`): la figura si può portare avanti e indietro. Cambiare un parametro riporta a t = 0; nessuna animazione parte da sola.
+- Si trascina la figura: `A.man({par, val, ...})` per un parametro; `segno: 0` = si prende il corpo stesso (anello tratteggiato). Colori fissi: `FisLab.C` (forze, velocità) e `FisLab.E` (K, U, calore, lavoro). `st.cop` = domanda aperta: la figura non deve mostrare risultati. Disegni pronti: `vettore`, `blocco`, `ruota`, `carrucola`, `molla`, `fune`, `solido`, `suolo`, `nastro` (energia), `traccia`.
+- Test: `tests/lab_fisica_prova.js` (non è un test) fa girare un laboratorio senza pagina; `P.controlli(t, N, 'strumento')` prova comandi e maniglie a caso, domande, sfide ed esercizi. In `tests/lab_fisica_b<N>_test.js` si aggiunge la fisica rifatta per un'altra strada. Poi `node strumenti/laboratori.js fisica/b<N> --sec 6 --largo 1366,390` e `node strumenti/accessibilita.js --pagine 'fisica/b<N>/vis' --usa` (anche `--tel`).
+
 ## Interfaccia e accessibilità (dic 2026; indirizzi e file nel README)
 - Classi CSS: quelle del sito cominciano con `si-`, quelle della base dei laboratori con `lb-`. Testi in `rem`, mai sotto 13 px (`tests/aspetto_test.js` controlla `css/app.css` e il contrasto dei colori).
 - Un laboratorio per pagina (`#m/<materia>/<blocco>/vis/<strumento>[/<dati>]`): `montaLab` monta solo il modulo che contiene lo strumento, in `#atlas<i>`, e passa `opts.dati`. Non riscrivere `el.className` da fuori: tanti laboratori ci mettono la loro classe.
