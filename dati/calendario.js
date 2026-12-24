@@ -1,42 +1,9 @@
 /* Generato da strumenti/calendario.js: impegni di studio dal calendario (solo argomenti). Non modificare a mano. */
 window.CALENDARIO = {
- "aggiornato": "2026-12-23T12:35:55.602Z",
- "da": "2026-12-23",
- "a": "2026-12-29",
+ "aggiornato": "2026-12-24T12:43:51.594Z",
+ "da": "2026-12-24",
+ "a": "2026-12-30",
  "eventi": [
-  {
-   "d": "2026-12-23",
-   "fascia": "mattina",
-   "tipo": "Recupero attivo",
-   "materia": "chimica",
-   "titolo": "Gas e stati",
-   "testo": "A libro chiuso: Ec contro Ep nei tre stati, le tre leggi semplici, quando vale 22,4 L/mol.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2026-12-23",
-   "fascia": "pomeriggio",
-   "tipo": "Fisica",
-   "materia": "fisica",
-   "titolo": "Statica e distacco",
-   "testo": "2 problemi Cap. 9 (statica, distacco), senza momento angolare (9.9). Niente indizi finché non li chiedi.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2026-12-23",
-   "fascia": "sera",
-   "tipo": "Revisione",
-   "materia": "chimica",
-   "titolo": "Da rivedere (slot serale)",
-   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
   {
    "d": "2026-12-24",
    "fascia": "mattina",
@@ -289,6 +256,67 @@ window.CALENDARIO = {
   },
   {
    "d": "2026-12-29",
+   "fascia": "sera",
+   "tipo": "Revisione",
+   "materia": "chimica",
+   "titolo": "Da rivedere (slot serale)",
+   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2026-12-30",
+   "fascia": "mattina",
+   "tipo": "Recupero attivo",
+   "materia": "chimica",
+   "titolo": "Blocco 5",
+   "testo": "A libro chiuso: perche G = H - TS decide la spontaneita, quando esiste una temperatura di inversione.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": [
+    "b5"
+   ]
+  },
+  {
+   "d": "2026-12-30",
+   "fascia": "mattina",
+   "tipo": "Teoria",
+   "materia": "chimica",
+   "titolo": "Dispensa 17 (equilibrio chimico)",
+   "testo": "Dispensa 17: reversibilita, K e Q, Kc e Kp, equilibri eterogenei, Le Chatelier, tabella iniziale-equilibrio, G = -RT ln K, van t Hoff.",
+   "voci": [],
+   "dispense": [
+    "d17"
+   ],
+   "blocchi": [
+    "b6"
+   ]
+  },
+  {
+   "d": "2026-12-30",
+   "fascia": "pomeriggio",
+   "tipo": "Esercizi",
+   "materia": "chimica",
+   "titolo": "Equilibrio, Q contro K",
+   "testo": "Problemi nuovi: scrivi K, confronta Q con K per il verso, costruisci la tabella iniziale-equilibrio e verifica le approssimazioni.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2026-12-30",
+   "fascia": "pomeriggio",
+   "tipo": "Fisica",
+   "materia": "fisica",
+   "titolo": "Misto Cap. 1-9",
+   "testo": "Ripasso Cap. 1-3 più 1 problema misto con tempo reale (senza momento angolare). Niente indizi finché non li chiedi.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2026-12-30",
    "fascia": "sera",
    "tipo": "Revisione",
    "materia": "chimica",
