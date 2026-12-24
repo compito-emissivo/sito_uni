@@ -11,6 +11,7 @@
  *   {t:'poligono', v: [vertici], c, alfa, s}   {t:'angolo', o, u, w, r, c, s}   {t:'retto', o, u, w, l, c}   {t:'giro', o, u, w, r, c, s}
  *   {t:'linea', v: [punti], c, sp, chiusa, sottile, alfa, s}   curva per punti      {t:'scritta', p, s, c}
  *   {t:'ellissoide', m: matrice, c, s, centro}   la sfera di raggio 1 trasformata da m      {t:'telo', o, u, w, lim, c, alfa, tr, s}   i punti o + iu + jw, |i|, |j| ≤ lim
+ * V.nomi = ['1', 'x', 'x²'] cambia i nomi dei tre assi (null = x, y, z).
  * AlgSpazio.taglio(A, B): il tratto in cui due oggetti 'piano' si tagliano, [a, b].
  * Maniglie: {id, nome, p, metti(p), passo: 1, lim, alto: false}, oppure con su: {p, v} (sta su una retta: metti(t)). Si trascinano sul piano
  *   orizzontale alla loro altezza; il pomello ↕ e i tasti Pag↑ Pag↓ cambiano l'altezza. fine(id): lo spostamento è finito.
@@ -221,7 +222,7 @@ function componi(O, A) {
  if (A.assi) [0, 1, 2].forEach(function (i) {
   var e = [0, 0, 0], b = [0, 0, 0], f = [0, 0, 0], c = rgb(ASSI[i]), h = 13 / A.cam.k, la = E * (i === 2 ? 1.02 : 1.12); e[i] = 1; b[i] = -E * (i === 2 ? 0.98 : 1.06); f[i] = la - h;
   filo(P, A, b, [0, 0, 0], { c: c, sp: 1.5, tipo: 'sottile', alfa: 0.5, strato: 3 }); filo(P, A, [0, 0, 0], f, { c: c, sp: 2.1, tipo: 'sottile', alfa: 0.95, strato: 3 });
-  P.pun.push({ p: per(e, la - h / 2), tipo: 'cono', b: f, dir: e, h: h, r: h * 0.36, c: c }); P.assi.push({ a: per(e, la), da: per(e, la - h), s: 'xyz'.charAt(i), c: c });
+  P.pun.push({ p: per(e, la - h / 2), tipo: 'cono', b: f, dir: e, h: h, r: h * 0.36, c: c }); P.assi.push({ a: per(e, la), da: per(e, la - h), s: (A.nomi || ['x', 'y', 'z'])[i], c: c });
  });
  O.forEach(function (o) { if (o) FAI[o.t](o, P, A); });
  P.pol.sort(function (a, b) { return b.area - a.area; });
@@ -393,7 +394,7 @@ function vista(o) {
 
  function disegna() {
   var x = S.x, i; aggiorna(); fondale(x);
-  var A = { cam: cam, E: ED, C: V.C, R: ED * 1.5, pavimento: o.pavimento !== false, assi: o.assi !== false, luce: ver(som(som(per(cam.w, 0.6), per(cam.v, 0.7)), per(cam.u, -0.4))) };
+  var A = { cam: cam, E: ED, C: V.C, R: ED * 1.5, nomi: V.nomi, pavimento: o.pavimento !== false, assi: o.assi !== false, luce: ver(som(som(per(cam.w, 0.6), per(cam.v, 0.7)), per(cam.u, -0.4))) };
   var P = componi(o.oggetti(V) || [], A); x.save();
   ordina(P.pol, P.seg, P.pun, cam.lato, ED * 1e-7).forEach(function (e) { PENNELLO[e.tipo](x, A, e); });
   x.restore(); if (A.assi && o.numeri !== false) numeri();
