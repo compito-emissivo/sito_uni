@@ -3,6 +3,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Studio · Ingegneria Meccanica</title>
 <meta name="theme-color" content="#0f1424">
+<script>
+/* File che non arrivano (rete che cade): si riprova da soli una volta, poi si dice che cosa manca. Sta qui dentro perché deve funzionare proprio quando i file non arrivano. */
+(function () {
+ var M = [], K = 'sito_uni_riprova', dirlo = function (testo, tasto) { var a = document.getElementById('si-avviso'); a.textContent = testo + ' '; var b = document.createElement('button'); b.className = 'b'; b.textContent = tasto; b.onclick = function () { location.reload(); }; a.appendChild(b); };
+ var nome = function (f) { var p = f.split('/'); return p[0] !== 'materie' ? (p[0] === 'dati' ? 'calendario' : 'interfaccia') : p[1].charAt(0).toUpperCase() + p[1].slice(1) + (/^b\d+$/.test(p[2]) ? ' blocco ' + p[2].slice(1) : ''); };
+ addEventListener('error', function (e) { var t = e.target, f = t && t.tagName === 'SCRIPT' ? t.getAttribute('src') : t && t.tagName === 'LINK' ? t.getAttribute('href') : ''; if (f) M.push(f); }, true);
+ addEventListener('load', function () {
+  var qui = location.protocol === 'file:', gia = 1, fermo = !!document.querySelector('.si-carica');
+  try { gia = sessionStorage.getItem(K); if (M.length && !gia && !qui) { sessionStorage.setItem(K, 1); location.reload(); return; } sessionStorage.removeItem(K); } catch (e) {}
+  if (fermo) document.querySelector('.si-carica').textContent = 'Il sito non si è aperto.';
+  if (M.length) dirlo((qui ? 'Nella cartella del sito mancano dei file: ' : 'Non è arrivato tutto dalla rete. Manca: ') + M.map(nome).filter(function (n, i, L) { return L.indexOf(n) === i; }).join(', ') + '. I progressi sono salvi.', 'Riprova');
+  else if (fermo) dirlo('Qualcosa ha bloccato l\'avvio. I progressi sono salvi.', 'Riprova');
+ });
+})();
+</script>
 <script src="js/core/aspetto.js"></script>
 <link rel="stylesheet" href="css/app.css">
 </head><body>
@@ -15,15 +30,16 @@
 <button type="button" id="si-aa" aria-expanded="false" aria-controls="si-aspetto" aria-label="Aa: grandezza del testo, contrasto, tasti">Aa</button>
 <div id="si-aspetto" role="group" aria-label="Aspetto del sito" hidden></div></div>
 <div id="cd"></div></header>
-<main id="main" tabindex="-1"></main>
+<main id="main" tabindex="-1"><p class="si-carica">Sto aprendo il sito…<span>Ci mette più del solito: controlla la connessione o ricarica la pagina.</span></p></main>
 <nav id="bnav" aria-label="Sezioni principali"></nav>
 <div id="annuncio" class="si-voce" role="status" aria-live="polite"></div>
 <div id="si-avviso" role="alert"></div>
-<noscript><p style="padding:20px">Per usare il sito serve JavaScript attivo nel browser.</p></noscript>
+<noscript><style>.si-carica{display:none}</style><p style="padding:20px">Per usare il sito serve JavaScript attivo nel browser.</p></noscript>
 <!-- motore -->
 <script src="js/core/registro.js"></script><script src="js/core/testo.js"></script>
 <script src="js/core/ripasso.js"></script>
 <script src="js/core/punti.js"></script>
+<script src="js/core/copie.js"></script>
 <script src="js/core/rapido.js"></script>
 <script src="js/core/cerca.js"></script>
 <script src="js/core/accesso.js"></script><script src="js/core/disegni.js"></script>
