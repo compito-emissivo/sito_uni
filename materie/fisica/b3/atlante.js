@@ -1,10 +1,10 @@
-/* Fisica · Blocco 3 · Laboratori: (1) sistemi di funi e carrucole risolti come sistema lineare (equazioni di Newton per ogni
+/* Fisica · Blocco 3 · Calcoli e domande dei laboratori (figure e comandi stanno nei file lab_*.js, su core/lab.js): (1) sistemi di funi e carrucole risolti come sistema lineare (equazioni di Newton per ogni
  * corpo + vincoli delle funi), con i corpi che si spostano nel tempo; (2) moto con forza motrice costante e forza frenante −rv o
  * −kv², con v(t), x(t) e velocità limite (scheda cap. 4, es. 4–8); (3) forze sui giunti di un treno con due locomotive
  * (scheda es. 3): la terza legge in un sistema di corpi.
  * Calcoli: sistemi risolti con eliminazione di Gauss; leggi orarie delle forze frenanti in forma chiusa. I test
  * (tests/atlante_fisica_b3_test.js) le ricontrollano con integrazione numerica e con le formule della scheda.
- * Domande "prevedi e verifica": i dati restano coperti finché non rispondi; esiti con opts.onResult('atlas-b3-<tool>-<n>', ok). */
+ * Domande "Prevedi": gen… dà testo, opzioni, parametri della figura e strumento (anche nascosto) a cui va l'esito 'atlas-b3-<tool>-<n>'. */
 (function (g) {
 'use strict';
 var N = g.FisNum || (typeof require !== 'undefined' ? require('../core/num.js') : null);
@@ -140,163 +140,11 @@ function genTreno(tipo) {
 function quattro(fn) { return function (tipo) { var e; for (var i = 0; i < 30; i++) { e = fn(tipo); if (e.opz && e.opz.length >= 4) return e; } return e; }; }
 genCarrucole = quattro(genCarrucole); genFrenata = quattro(genFrenata); genTreno = quattro(genTreno);
 
-/* ================= interfaccia ================= */
-var h = U.h, COL = U.COL;
-function nuovaDomanda(st, e, upd) { st.ex = e; st.esito = null; st.scelta = undefined; st.ultimaRisposta = ''; upd(); }
-function blocco(c, x, y, w, hh, col, testo) { c.fillStyle = col; c.fillRect(x - w / 2, y - hh / 2, w, hh); c.fillStyle = '#06101f'; c.font = 'bold 12px system-ui,sans-serif'; c.fillText(testo, x - c.measureText(testo).width / 2, y + 4); }
-function linea(c, x0, y0, x1, y1, col, lw) { c.strokeStyle = col || 'rgba(255,255,255,0.75)'; c.lineWidth = lw || 1.5; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }
-function ruota(c, x, y, r) { c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 2 * PI); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 2.5, 0, 2 * PI); c.fill(); }
-
-function toolCarrucole(el, opts) {
- var st = U.nuovoStato(); st.id = 'atwood'; st.par = JSON.parse(JSON.stringify(SISTEMI.atwood.par)); st.t = 0;
- var cv = h('canvas', { class: 'medio' }), boxC = h('div', {});
- var sel = U.selettore(Object.keys(SISTEMI).map(function (k) { return [k, SISTEMI[k].nome]; }), st.id, function (v) { st.id = v; st.par = JSON.parse(JSON.stringify(SISTEMI[v].par)); st.ex = null; cursori(); upd(); });
- var cT = U.cursore('tempo trascorso', 0, 1.2, 0.01, 0, 's', function (v) { st.t = v; upd(); });
- function cursori() { boxC.innerHTML = ''; SISTEMI[st.id].cur.forEach(function (q) { boxC.appendChild(q[0] === 'th' ? U.cursore(q[1], 5, 80, 1, st.par.th, '°', function (v) { st.par.th = v; st.ex = null; upd(); }) : U.cursore(q[1], 0.1, 10, 0.1, st.par[q[0]], 'kg', function (v) { st.par[q[0]] = v; st.ex = null; upd(); })); }); }
- /* i corpi si disegnano fino a 2,5 m: l'animazione finisce lì, al massimo dopo 1,2 s */
- var an = U.animazione(st, function () { var R = SISTEMI[st.id].risolvi(st.par), a = Math.max.apply(null, Object.keys(R.acc).map(function (k) { return Math.abs(R.acc[k]); })); return a > 1e-9 ? Math.min(1.2, Math.sqrt(5 / a)) : 0; }, function () { upd(); }, { senzaCursore: true, da: function () { return st.t; } });
- var sx = [h('div', { class: 'riga' }, [h('label', { text: 'sistema' }), sel]), boxC, cT, an, cv,
-  h('div', { class: 'nt', html: 'Funi e carrucole ideali, nessun attrito. <span class="leg" style="background:' + COL.a + '"></span>accelerazione di ogni corpo (verso reale). Con il cursore del tempo i corpi si spostano di ½at² partendo da fermi.' })];
- var UI = U.struttura(el, 'Funi e carrucole: equazioni di Newton + vincoli', sx, [['cacc', 'Accelerazione di un corpo'], ['cten', 'Tensione di una fune']], nuova);
- var esito = U.esitoFn('b3', st, opts);
- function disegna(S, R, cop) {
-  var dpr = g.devicePixelRatio || 1, W = cv.clientWidth || 600, H = cv.clientHeight || 400; cv.width = W * dpr; cv.height = H * dpr;
-  var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
-  var sc = Math.min(W, H) * 0.06, sp = function (a) { return cop ? 0 : Math.max(-2.5, Math.min(2.5, a * st.t * st.t / 2)) * sc; }; // spostamento disegnato (m → px), limitato
-  var fr = function (x, y, dy, col, txt) { if (Math.abs(dy) > 1) U.freccia(c, x, y, x, y + dy, col, 2.2, txt); };
-  var fa = function (a) { return Math.max(-70, Math.min(70, a * 9)); }; // lunghezza delle frecce di accelerazione
-  var p = st.par, id = st.id;
-  if (id === 'atwood') {
-   var px = W / 2, py = H * 0.15, r = 26; ruota(c, px, py, r); linea(c, px, 0, px, py);
-   var y1 = H * 0.55 + sp(R.acc.m1), y2 = H * 0.55 - sp(R.acc.m1);
-   linea(c, px - r, py, px - r, y1 - 18); linea(c, px + r, py, px + r, y2 - 18);
-   blocco(c, px - r, y1, 44, 36, COL.x, 'm₁'); blocco(c, px + r, y2, 44, 36, COL.ok, 'm₂');
-   if (!cop) { fr(px - r - 40, y1, fa(R.acc.m1), COL.a, 'a'); fr(px + r + 40, y2, -fa(R.acc.m1), COL.a, 'a'); }
-  } else if (id === 'tavolo' || id === 'mobile') {
-   var ty = H * 0.38, bx = W * 0.62, rr = 18;
-   c.fillStyle = 'rgba(255,255,255,0.12)'; c.fillRect(W * 0.08, ty, bx - W * 0.08, 8); ruota(c, bx + rr, ty, rr);
-   var x3 = W * 0.33 + sp(id === 'tavolo' ? R.acc.m1 : R.acc.m3);
-   blocco(c, x3, ty - 18, 54, 36, id === 'tavolo' ? COL.x : COL.ex, id === 'tavolo' ? 'm₁' : 'm₃'); linea(c, x3 + 27, ty - 18, bx + rr, ty - 18 + 0);
-   linea(c, bx + rr, ty - rr, bx + rr, ty - 18);
-   if (id === 'tavolo') {
-    var yb = ty + 100 + sp(R.acc.m2); linea(c, bx + 2 * rr, ty, bx + 2 * rr, yb - 18); blocco(c, bx + 2 * rr, yb, 44, 36, COL.ok, 'm₂');
-    if (!cop) { U.freccia(c, x3, ty - 50, x3 + fa(R.acc.m1), ty - 50, COL.a, 2.2, 'a'); fr(bx + 2 * rr + 40, yb, fa(R.acc.m2), COL.a, 'a'); }
-   } else {
-    var yp = ty + 80 + sp(R.acc.m3), pr = 16, pxm = bx + 2 * rr; linea(c, pxm, ty, pxm, yp); ruota(c, pxm, yp, pr);
-    var ya = yp + 70 + sp(R.acc.m1) - sp(R.acc.m3), yc = yp + 70 + sp(R.acc.m2) - sp(R.acc.m3);
-    linea(c, pxm - pr, yp, pxm - pr, ya - 16); linea(c, pxm + pr, yp, pxm + pr, yc - 16);
-    blocco(c, pxm - pr - 6, ya, 36, 32, COL.x, 'm₁'); blocco(c, pxm + pr + 6, yc, 36, 32, COL.ok, 'm₂');
-    if (!cop) { U.freccia(c, x3, ty - 50, x3 + fa(R.acc.m3), ty - 50, COL.a, 2.2, 'a₃'); fr(pxm - pr - 40, ya, fa(R.acc.m1), COL.a, 'a₁'); fr(pxm + pr + 42, yc, fa(R.acc.m2), COL.a, 'a₂'); }
-   }
-  } else if (id === 'inclinato') {
-   var th = p.th * RAD, x0 = W * 0.12, y0 = H * 0.85, Lp = Math.min(W * 0.55, (H * 0.7) / Math.max(Math.sin(th), 0.2)), xt = x0 + Lp * Math.cos(th), yt = y0 - Lp * Math.sin(th);
-   c.fillStyle = 'rgba(255,255,255,0.1)'; c.beginPath(); c.moveTo(x0, y0); c.lineTo(xt, yt); c.lineTo(xt, y0); c.closePath(); c.fill();
-   ruota(c, xt + 12, yt - 12, 14);
-   var d = Lp * 0.5 + sp(R.acc.m1), bxp = x0 + d * Math.cos(th), byp = y0 - d * Math.sin(th);
-   c.save(); c.translate(bxp, byp); c.rotate(-th); blocco(c, 0, -16, 46, 32, COL.x, 'm₁'); c.restore();
-   var nx = -Math.sin(th), ny = -Math.cos(th); linea(c, bxp + 16 * nx + 23 * Math.cos(th), byp + 16 * ny - 23 * Math.sin(th), xt + 12 + 14 * nx, yt - 12 + 14 * ny);
-   var yh = yt + 90 + sp(R.acc.m2); linea(c, xt + 26, yt - 12, xt + 26, yh - 16); blocco(c, xt + 26, yh, 40, 32, COL.ok, 'm₂');
-   if (!cop) { var la = fa(R.acc.m1); U.freccia(c, bxp - 30 * Math.sin(th), byp - 30 * Math.cos(th) - 20, bxp - 30 * Math.sin(th) + la * Math.cos(th), byp - 30 * Math.cos(th) - 20 - la * Math.sin(th), COL.a, 2.2, 'a'); fr(xt + 70, yh, fa(R.acc.m2), COL.a, 'a'); }
-  }
- }
- function upd() {
-  var cop = !!(st.ex && !st.esito);
-  if (st.ex) { if (st.id !== st.ex.sistema) { st.id = st.ex.sistema; sel.value = st.id; } st.par = JSON.parse(JSON.stringify(st.ex.par)); cursori(); }
-  var ta = an.tempo(cop); if (ta !== null) { st.t = ta; cT.set(ta); }
-  var S = SISTEMI[st.id], R = S.risolvi(st.par);
-  disegna(S, R, cop);
-  UI.kv.innerHTML = U.kvHtml([['sistema', S.nome], ['equazioni', R.eq.join(' · ')]].concat(Object.keys(R.acc).map(function (k) { return ['a(' + NOMI[k] + ')', f3(R.acc[k]) + ' m/s² (positiva ' + S.verso[k] + ')']; }))
-   .concat(Object.keys(R.ten).map(function (k) { return ['tensione ' + NOMI[k], f3(R.ten[k]) + ' N']; })));
-  if (st.anim) return;
-  UI.dati.classList.toggle('veil', cop);
-  U.pannelloDomanda(UI.qbox, st, st.ex, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; upd(); });
- }
- function nuova(tp) { nuovaDomanda(st, genCarrucole(tp), upd); }
- cursori(); upd();
- g.addEventListener && g.addEventListener('resize', function () { if (el.isConnected) upd(); });
-}
-
-function toolFrenata(el, opts) {
- var st = U.nuovoStato(); st.legge = 'quadratica'; st.par = { m: 1000, c: 0.8, F: 3000, v0: 0 };
- var cvv = h('canvas', { class: 'basso' }), cvx = h('canvas', { class: 'basso' });
- var sel = U.selettore([['lineare', 'resistenza −r·v'], ['quadratica', 'resistenza −k·v²']], st.legge, function (v) { st.legge = v; st.par.c = v === 'lineare' ? 100 : 0.8; st.ex = null; cursori(); upd(); });
- var boxC = h('div', {});
- function cursori() {
-  boxC.innerHTML = ''; var lin = st.legge === 'lineare';
-  [['m', 'massa m', 50, 2000, 50, 'kg'], ['c', lin ? 'r' : 'k', lin ? 5 : 0.05, lin ? 400 : 5, lin ? 5 : 0.05, lin ? 'kg/s' : 'kg/m'], ['F', 'forza motrice F', 0, 8000, 100, 'N'], ['v0', 'velocità iniziale', 0, 80, 1, 'm/s']]
-   .forEach(function (q) { boxC.appendChild(U.cursore(q[1], q[2], q[3], q[4], st.par[q[0]], q[5], function (v) { st.par[q[0]] = v; st.ex = null; upd(); })); });
- }
- var sx = [h('div', { class: 'riga' }, [h('label', { text: 'legge' }), sel]), boxC, h('div', { class: 'nt', text: 'v(t)' }), cvv, h('div', { class: 'nt', text: 'x(t)' }), cvx,
-  h('div', { class: 'nt', html: '<span class="leg" style="background:' + COL.v + '"></span>v(t) · <span class="leg" style="background:' + COL.ex + '"></span>velocità limite · <span class="leg" style="background:' + COL.x + '"></span>x(t). m dv/dt = F − r v oppure F − k v².' })];
- var UI = U.struttura(el, 'Forza motrice e forza frenante: v(t), x(t), velocità limite', sx, [['flim', 'Velocità limite'], ['fmeta', 'Tempo per dimezzare v'], ['fspazio', 'Spazio di frenata']], nuova);
- var esito = U.esitoFn('b3', st, opts);
- function upd() {
-  var cop = !!(st.ex && !st.esito);
-  if (st.ex) { st.legge = st.ex.legge; sel.value = st.legge; st.par = JSON.parse(JSON.stringify(st.ex.par)); cursori(); }
-  var p = st.par;
-  if (p.F === 0 && p.v0 === 0) p.v0 = 10;
-  var L = frenata(st.legge, p), V = U.campiona(L.v, 0, L.T, 300), X = U.campiona(L.x, 0, L.T, 300);
-  U.grafico(cvv, cop ? [] : [{ x: V.x, y: V.y, col: COL.v }], { xlab: 't (s)', ylab: 'v (m/s)', xmin: 0, xmax: L.T, ymin: 0, ymax: Math.max(p.v0, L.vlim) * 1.1 || 1, oriz: cop || !L.vlim ? [] : [{ y: L.vlim, col: COL.ex, et: 'v limite' }] });
-  U.grafico(cvx, cop ? [] : [{ x: X.x, y: X.y, col: COL.x }], { xlab: 't (s)', ylab: 'x (m)', xmin: 0, xmax: L.T });
-  var lin = st.legge === 'lineare', riga = [['equazione', 'm dv/dt = ' + (p.F ? f3(p.F) + ' − ' : '−') + f3(p.c) + (lin ? '·v' : '·v²')], ['velocità limite', L.vlim ? f3(L.vlim) + ' m/s (' + (lin ? 'F/r' : '√(F/k)') + ')' : '0: senza motore il corpo si ferma (asintoticamente)']];
-  if (!p.F) riga.push(lin ? ['spazio totale', f3(p.m * p.v0 / p.c) + ' m = mv₀/r'] : ['spazio totale', 'infinito (cresce come ln t)'], ['v dimezzata dopo', lin ? f3(p.m / p.c * Math.LN2) + ' s = (m/r) ln 2' : f3(p.m / (p.c * p.v0)) + ' s = m/(kv₀)']);
-  else riga.push(['tempo caratteristico', lin ? f3(p.m / p.c) + ' s = m/r' : f3(p.m / (p.c * L.vlim)) + ' s = m/(kU)']);
-  riga.push(['in t = ' + f3(L.T / 2) + ' s', 'v = ' + f3(L.v(L.T / 2)) + ' m/s, x = ' + f3(L.x(L.T / 2)) + ' m']);
-  UI.kv.innerHTML = U.kvHtml(riga);
-  if (st.anim) return;
-  UI.dati.classList.toggle('veil', cop);
-  U.pannelloDomanda(UI.qbox, st, st.ex, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; upd(); });
- }
- function nuova(tp) { nuovaDomanda(st, genFrenata(tp), upd); }
- cursori(); upd();
- g.addEventListener && g.addEventListener('resize', function () { if (el.isConnected) upd(); });
-}
-
-function toolTreno(el, opts) {
- var st = U.nuovoStato(); st.par = { n: 10, mv: 46, ML: 70, a: 0.5, q: 0.5 };
- var cv = h('canvas', { class: 'basso' });
- var c = {
-  n: U.cursore('vagoni', 1, 12, 1, st.par.n, '', function (v) { st.par.n = v; st.ex = null; upd(); }), mv: U.cursore('massa vagone', 10, 80, 1, st.par.mv, 't', function (v) { st.par.mv = v; st.ex = null; upd(); }),
-  ML: U.cursore('massa locomotiva', 20, 150, 1, st.par.ML, 't', function (v) { st.par.ML = v; st.ex = null; upd(); }), a: U.cursore('accelerazione', 0.1, 1.5, 0.05, st.par.a, 'm/s²', function (v) { st.par.a = v; st.ex = null; upd(); }),
-  q: U.cursore('quota della testa', 0, 1, 0.05, st.par.q, '', function (v) { st.par.q = v; st.ex = null; upd(); })
- };
- var sx = [cv, c.n, c.mv, c.ML, c.a, c.q, h('div', { class: 'nt', html: 'Barre: forza su ogni giunto, dalla testa (sinistra) alla coda. <span class="leg" style="background:' + COL.ok + '"></span>trazione · <span class="leg" style="background:' + COL.no + '"></span>compressione. Con quota 0,5 è il Frecciarossa della scheda (es. 3).' })];
- var UI = U.struttura(el, 'Treno con due locomotive: forze sui giunti', sx, [['tgiunto', 'Forza su un giunto']], nuova);
- var esito = U.esitoFn('b3', st, opts);
- function upd() {
-  var cop = !!(st.ex && !st.esito);
-  if (st.ex) { st.par = JSON.parse(JSON.stringify(st.ex.par)); }
-  ['n', 'mv', 'ML', 'a', 'q'].forEach(function (k) { c[k].set(st.par[k]); });
-  var p = st.par, R = giunti({ n: p.n, mv: p.mv * 1000, ML: p.ML * 1000, a: p.a, q: p.q }), T = R.T.map(function (x) { return x / 1000; });
-  var dpr = g.devicePixelRatio || 1, W = cv.clientWidth || 600, H = cv.clientHeight || 300; cv.width = W * dpr; cv.height = H * dpr;
-  var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-  var nb = p.n + 2, wb = (W - 40) / nb, yT = H * 0.18;
-  for (var i = 0; i < nb; i++) { var loco = i === 0 || i === nb - 1; ctx.fillStyle = loco ? 'rgba(255,107,154,0.8)' : 'rgba(77,212,255,0.6)'; ctx.fillRect(20 + i * wb + 3, yT - 14, wb - 6, 28); }
-  var mx = Math.max.apply(null, T.map(Math.abs).concat([1])), y0 = H * 0.62, hs = H * 0.3 / mx;
-  ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.moveTo(20, y0); ctx.lineTo(W - 20, y0); ctx.stroke();
-  T.forEach(function (x, k) {
-   var xc = 20 + (k + 1) * wb; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(xc, yT, 3, 0, 2 * PI); ctx.fill();
-   if (cop && st.ex && k + 1 === st.ex.k) { ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillText('?', xc - 3, y0 - 6); return; }
-   if (cop) return;
-   ctx.fillStyle = x >= 0 ? COL.ok : COL.no; ctx.fillRect(xc - wb * 0.3, x >= 0 ? y0 - x * hs : y0, wb * 0.6, Math.abs(x) * hs);
-   ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.font = '11px system-ui,sans-serif'; var tx = N.fmt(x, 3); ctx.fillText(tx, xc - ctx.measureText(tx).width / 2, x >= 0 ? y0 - x * hs - 4 : y0 + Math.abs(x) * hs + 12);
-  });
-  UI.kv.innerHTML = U.kvHtml([['massa totale', f3(R.M / 1000) + ' t'], ['forza totale', f3(R.Ftot / 1000) + ' kN = M a'], ['testa / coda', f3(R.Ft / 1000) + ' kN / ' + f3(R.Fc / 1000) + ' kN'],
-   ['giunti (kN, + trazione)', T.map(function (x, k) { return (k + 1) + ': ' + f3(x); }).join(' · ')], ['regola', 'giunto k: (massa dietro)·a − F_coda. Con forze uguali le masse delle locomotive si semplificano']]);
-  if (st.anim) return;
-  UI.dati.classList.toggle('veil', cop);
-  U.pannelloDomanda(UI.qbox, st, st.ex, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; upd(); });
- }
- function nuova(tp) { nuovaDomanda(st, genTreno(tp), upd); }
- upd();
- g.addEventListener && g.addEventListener('resize', function () { if (el.isConnected) upd(); });
-}
-
 /* ================= registrazione ================= */
 var TOOLS = [
- { id: 'carrucole', title: 'Funi e carrucole: equazioni + vincoli', units: ['c4-5', 'c4-3'] },
- { id: 'frenata', title: 'Forza frenante −rv o −kv²', units: ['c4-6', 'c4-2'] },
- { id: 'treno', title: 'Treno: forze sui giunti', units: ['c4-4', 'c4-5'] },
+ { id: 'carrucole', title: 'Funi e carrucole: equazioni + vincoli', units: ['c4-5', 'c4-3'], largo: true, desc: 'Due o tre corpi legati da funi senza massa: tira i blocchi per cambiare le masse e guarda l’equazione di ognuno.' },
+ { id: 'frenata', title: 'Forza frenante −rv o −kv²', units: ['c4-6', 'c4-2'], largo: true, desc: 'Motore contro aria o acqua: la resistenza cresce con la velocità finché pareggia la spinta.' },
+ { id: 'treno', title: 'Treno: forze sui giunti', units: ['c4-4', 'c4-5'], largo: true, desc: 'Ogni giunto tira o spinge le carrozze che restano: scegli il giunto e guarda che cosa c’è dietro.' },
  { id: 'cacc', title: 'Accelerazione in un sistema di carrucole', units: ['c4-5'], nascosto: true },
  { id: 'cten', title: 'Tensione di una fune', units: ['c4-3'], nascosto: true },
  { id: 'flim', title: 'Velocità limite', units: ['c4-6'], nascosto: true },
@@ -304,15 +152,9 @@ var TOOLS = [
  { id: 'fspazio', title: 'Spazio di frenata', units: ['c4-6'], nascosto: true },
  { id: 'tgiunto', title: 'Forza su un giunto', units: ['c4-4'], nascosto: true }
 ];
-var FN = { carrucole: toolCarrucole, frenata: toolFrenata, treno: toolTreno };
 g.AtlasFisB3 = {
- version: '1.0', tools: TOOLS,
- mount: function (el, opts) {
-  opts = opts || {}; el.innerHTML = '';
-  var fn = FN[opts.tool];
-  if (fn) { var a = h('div', {}); el.appendChild(a); fn(a, opts); return; }
-  ['carrucole', 'frenata', 'treno'].forEach(function (k, i) { var d = h('div', { style: i ? 'margin-top:16px' : '' }); el.appendChild(d); FN[k](d, opts); });
- },
+ version: '2.0', tools: TOOLS,
+ mount: function (el, opts) { g.FisLab.apri(el, opts, 3, TOOLS); },
  _core: { gauss: gauss, SISTEMI: SISTEMI, genCarrucole: genCarrucole, frenata: frenata, genFrenata: genFrenata, giunti: giunti, genTreno: genTreno, TOOLS: TOOLS }
 };
 if (typeof module !== 'undefined') module.exports = g.AtlasFisB3;

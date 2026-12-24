@@ -159,6 +159,14 @@ F.barre = function (S, a, b, w, righe, o) {
  });
  return y - b;
 };
+/* equazione di Newton di un corpo in due righe lunghe uguali: sopra le forze a favore, sotto quelle contrarie più m·a (a righe).
+ * o = {titolo, col, testo (l'equazione), dx, colDx, sopra: [{n, v, c, righe, dopo}], sotto, max, h, unita: 'N'}; restituisce l'altezza occupata */
+F.bilancio = function (S, a, b, w, o) {
+ var x = S.x, l = L(), d = S.dim(13), y = b, hh = o.h || 13, mx = o.max || 1e-12, u = o.unita || 'N', X = a, V = []; if (o.titolo) { S.scrivi(o.titolo, a, y + d * 0.9, { d: 14, p: 800, c: o.col }); if (o.testo) S.scrivi(o.testo, a + S.largo(o.titolo, { d: 14, p: 800 }) + 11, y + d * 0.9, { d: 14, p: 600 }); if (o.dx) S.scrivi(o.dx, a + w, y + d * 0.9, { a: 'right', d: 13, p: 700, c: o.colDx || '#c3ccec' }); y += d * 1.35; }
+ [o.sopra, o.sotto].forEach(function (R) { var X = a; R.forEach(function (z) { var lw = z.v / mx * w; if (V.every(function (q) { return q.n !== z.n; })) V.push(z); if (lw < 0.4) return; x.fillStyle = z.righe ? '#ffffff' : z.c; x.fillRect(X, y, lw, hh); if (z.righe) { x.save(); x.beginPath(); x.rect(X, y, lw, hh); x.clip(); x.strokeStyle = 'rgba(8,12,28,.55)'; x.lineWidth = 2; x.beginPath(); for (var e = X - hh; e < X + lw; e += 7) { x.moveTo(e, y + hh); x.lineTo(e + hh, y); } x.stroke(); x.restore(); } S.riga(X, y, X, y + hh, '#0b1020', 1.4); X += lw; }); y += hh + 2; });
+ y += d * 0.95; V.forEach(function (z) { var t = z.n + ' ' + l.num(z.v) + ' ' + u + (z.dopo || ''), lw = S.largo(t, { d: 13, p: 600 }); if (X > a && X + 14 + lw > a + w) { X = a; y += d * 1.35; } x.fillStyle = z.righe ? '#ffffff' : z.c; x.fillRect(X, y - d * 0.72, 10, 10); if (z.righe) S.riga(X, y - d * 0.72 + 10, X + 10, y - d * 0.72, '#0b1020', 2); S.scrivi(t, X + 14, y, { d: 13, p: 600 }); X += lw + 26; });
+ return y - b;
+};
 /* punti a intervalli di tempo uguali fino all'istante t; pos(t) → [X, Y]; o = {col, r, linea: false per i soli punti, da} */
 F.traccia = function (S, pos, t, dt, o) {
  o = o || {}; var x = S.x, da = o.da || 0, i, n; if (!(dt > 0) || (t - da) / dt > 400) return; x.save(); x.strokeStyle = o.col || 'rgba(255,255,255,.5)'; x.fillStyle = o.col || 'rgba(255,255,255,.7)';
