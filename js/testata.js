@@ -14,8 +14,12 @@ TT.adatta = function () {
  var h = el('testata'), b = h.firstElementChild, k = 0, c = [];
  h.className = '';
  while (k < 4 && b.scrollWidth > b.clientWidth + 1) { c.push('si-' + (++k)); h.className = c.join(' '); }
- D.documentElement.style.setProperty('--testata', g.getComputedStyle(h).position === 'sticky' ? h.offsetHeight + 'px' : '0px');
+ var S = D.documentElement.style; S.setProperty('--testata', g.getComputedStyle(h).position === 'sticky' ? h.offsetHeight + 'px' : '0px');
+ S.setProperty('--piede', el('bnav').offsetHeight + 'px'); S.setProperty('--striscia', striscia() + 'px');
 };
+/* telefono: in basso stanno fermi il menu (--piede) e, quando va un timer o una prova, la striscia con il tempo (--striscia) */
+function striscia() { return Math.max.apply(null, ['si-timer', 'si-prova'].map(function (i) { var e = el(i); return !e.hidden && g.getComputedStyle(e).position === 'fixed' ? e.offsetHeight : 0; })); }
+TT.sotto = function () { return el('bnav').offsetHeight + striscia(); };
 g.addEventListener('resize', TT.adatta);
 g.addEventListener('load', TT.adatta);
 if (g.ResizeObserver) { var misura = new g.ResizeObserver(TT.adatta); misura.observe(el('nav')); misura.observe(el('si-aa')); }      // scritte più larghe per i caratteri o la spaziatura scelti nel browser

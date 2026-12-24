@@ -18,6 +18,11 @@ C.norm = function (s) {
  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .replace(/[\u2010-\u2015]/g, '-').replace(/[·•]/g, ' ').replace(/\s+/g, ' ').trim();
 };
+/* nomi delle lettere greche scritte in s: chi cerca "omega" non ha ω sulla tastiera */
+var GRECHE = { α: 'alfa alpha', β: 'beta', γ: 'gamma', δ: 'delta', ε: 'epsilon', η: 'eta', θ: 'theta teta', λ: 'lambda', μ: 'mu', ν: 'nu', π: 'pi', ρ: 'rho', σ: 'sigma', τ: 'tau', φ: 'phi', χ: 'chi', ψ: 'psi', ω: 'omega' };
+C.greche = function (s) {
+ s = String(s || '').normalize('NFKD').toLowerCase().replace(/ς/g, 'σ'); return Object.keys(GRECHE).filter(function (x) { return s.indexOf(x) >= 0; }).map(function (x) { return GRECHE[x]; }).join(' ');
+};
 /* codice compatto di un'etichetta: "Q2.15" -> "q2.15", "P1.1 c" -> "p1.1c" */
 var compatto = function (s) { return C.norm(s).replace(/\s+/g, ''); };
 var CODICE = /^(q|p|d)\s*\d+\.\d+(\s*[a-z])?$/;
@@ -98,7 +103,7 @@ C.tutto = function (SITO, opz) {
    }); });
   });
   var F = (opz.formule || {})[m.id];
-  if (F) F.formule.forEach(function (f) { metti('for', 'formule/' + m.id + '/' + f.id, senzaTag(f.t), mb + ', Blocco ' + f.b, m.id, f.b, [senzaTag(f.t), f.id, senzaTag(f.f), senzaTag(f.cond), senzaTag(f.nota)]); });
+  if (F) F.formule.forEach(function (f) { metti('for', 'formule/' + m.id + '/' + f.id, senzaTag(f.t), mb + ', Blocco ' + f.b, m.id, f.b, [senzaTag(f.t), f.id, senzaTag(f.f), senzaTag(f.cond), senzaTag(f.nota), C.greche(senzaTag(f.f) + senzaTag(f.cond) + senzaTag(f.nota))]); });
  });
  L.forEach(function (r) { (r.tit + r.txt).split(' ').forEach(function (w) { if (w.length > 3 && /^[a-z]+$/.test(w)) W[w] = (W[w] || 0) + 1; }); });
  var rad = {}; Object.keys(W).forEach(function (w) { var k = radice(w); (rad[k] = rad[k] || []).push(w); });
