@@ -692,6 +692,8 @@ function montaLab(main, V) {
 function larghezza(el, largo) {                            // classList e non className: molti laboratori mettono la loro classe su el
  var h = el.offsetHeight; if (largo !== false) el.classList.add('si-ampio');
  if (largo === undefined && el.offsetHeight > h - 60) el.classList.remove('si-ampio');
+ // titolo, menu e argomenti allineati ai bordi del laboratorio
+ ['.crumb', '.si-lab', '.si-dopo'].forEach(function (s) { var e = document.querySelector('#main>' + s); if (e) e.classList.toggle('si-ampio', el.classList.contains('si-ampio')); });
 }
 /* alcuni moduli hanno un menu loro per cambiare strumento: titolo, menu e indirizzo della pagina lo seguono (prima che il modulo si ridisegni) */
 document.getElementById('main').addEventListener('click', function (e) {

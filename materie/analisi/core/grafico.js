@@ -1,4 +1,4 @@
-/* Analisi · grafici interattivi (AnGraf): piano cartesiano su canvas con spostamento (trascina), zoom (rotella, due dita, pulsanti)
+/* Analisi · grafici interattivi (AnGraf): piano cartesiano su canvas con spostamento (trascina, frecce), zoom (rotella, due dita, pulsanti, + e −)
  * e grafici di funzione che reggono oscillazioni fitte e salti.
  * var G = AnGraf.crea({ vista: [xmin, xmax, ymin, ymax], classe: 'medio', disegna: function (G) { ... } });  G.nodo → da inserire; G.aggiorna().
  * Dentro disegna: G.funzione(f, {col, larg, tratt, da, a}), G.punto(x, y, {col, et, vuoto, r}), G.vert(x, {col, et, tratt}), G.oriz(y, ...),
@@ -37,15 +37,15 @@ function tratti(f, a, b, n, ymin, ymax) {
 }
 function passo(r) { var p = Math.pow(10, Math.floor(Math.log10(r / 5))), m = r / 5 / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
 function crea(o) {
- var h = U.h, cv = h('canvas', { class: o.classe || 'medio', style: 'cursor:grab;touch-action:pan-y' }), V = o.vista.slice(), base = V.slice(), G = { V: V, cv: cv }, ctx, W, H, dpr, mosso = false;
+ var h = U.h, cv = h('canvas', { class: o.classe || 'medio', style: 'cursor:grab;touch-action:pan-y' }), V = o.vista.slice(), base = V.slice(), G = { V: V, cv: cv }, ctx, W, H, dpr;
  var L = 6, R = 6, T = 6, B = 6;
  function bottone(t, titolo, fn) { return h('button', { class: 'eb', text: t, title: titolo, 'aria-label': titolo, onclick: fn }); }
- var barra = h('div', { class: 'riga' }, [bottone('+', 'ingrandisci', function () { zoom(0.6); }), bottone('−', 'rimpicciolisci', function () { zoom(1 / 0.6); }), bottone('↔', 'allarga in orizzontale', function () { zoom(1 / 0.6, 1); }), bottone('↕', 'allarga in verticale', function () { zoom(1, 1 / 0.6); }), bottone('↺ vista', 'torna alla vista iniziale', function () { G.vista(base); }), h('span', { class: 'nt', style: 'margin:0', text: 'trascina per spostarti' })]);
+ var barra = h('div', { class: 'riga' }, [bottone('+', 'ingrandisci', function () { zoom(0.6); }), bottone('−', 'rimpicciolisci', function () { zoom(1 / 0.6); }), bottone('↔', 'allarga in orizzontale', function () { zoom(1 / 0.6, 1); }), bottone('↕', 'allarga in verticale', function () { zoom(1, 1 / 0.6); }), bottone('↺ vista', 'torna alla vista iniziale', function () { G.vista(base); }), h('span', { class: 'nt', style: 'margin:0', text: 'trascina per spostarti, oppure frecce' })]);
  G.nodo = h('div', {}, [cv, barra]);
  function lim(k, v) { return Math.max(1e-7, Math.min(1e7, v)) * k; }
- function zoom(kx, ky, cx, cy) { if (ky === undefined) ky = kx; cx = cx === undefined ? (V[0] + V[1]) / 2 : cx; cy = cy === undefined ? (V[2] + V[3]) / 2 : cy; var rx = lim(1, (V[1] - V[0]) * kx) / (V[1] - V[0]), ry = lim(1, (V[3] - V[2]) * ky) / (V[3] - V[2]); mosso = true; V[0] = cx - (cx - V[0]) * rx; V[1] = cx + (V[1] - cx) * rx; V[2] = cy - (cy - V[2]) * ry; V[3] = cy + (V[3] - cy) * ry; G.aggiorna(); }
- G.zoom = zoom; G.vista = function (v) { base = v.slice(); for (var i = 0; i < 4; i++) V[i] = v[i]; mosso = false; G.aggiorna(); };
- G.setBase = function (v) { base = v.slice(); for (var i = 0; i < 4; i++) V[i] = v[i]; mosso = false; };
+ function zoom(kx, ky, cx, cy) { if (ky === undefined) ky = kx; cx = cx === undefined ? (V[0] + V[1]) / 2 : cx; cy = cy === undefined ? (V[2] + V[3]) / 2 : cy; var rx = lim(1, (V[1] - V[0]) * kx) / (V[1] - V[0]), ry = lim(1, (V[3] - V[2]) * ky) / (V[3] - V[2]); V[0] = cx - (cx - V[0]) * rx; V[1] = cx + (V[1] - cx) * rx; V[2] = cy - (cy - V[2]) * ry; V[3] = cy + (V[3] - cy) * ry; G.aggiorna(); }
+ G.zoom = zoom; G.vista = function (v) { base = v.slice(); for (var i = 0; i < 4; i++) V[i] = v[i]; G.aggiorna(); };
+ G.setBase = function (v) { base = v.slice(); for (var i = 0; i < 4; i++) V[i] = v[i]; };
  G.px = function (x) { return L + (x - V[0]) / (V[1] - V[0]) * (W - L - R); }; G.py = function (y) { return T + (V[3] - y) / (V[3] - V[2]) * (H - T - B); };
  G.ix = function (p) { return V[0] + (p - L) / (W - L - R) * (V[1] - V[0]); }; G.iy = function (p) { return V[3] - (p - T) / (H - T - B) * (V[3] - V[2]); };
  function cl(p) { return Math.max(-1e4, Math.min(1e4, p)); }
@@ -64,7 +64,7 @@ function crea(o) {
  G.fasciaY = function (a, b, col) { var A = Math.max(T, G.py(b)), C = Math.min(H - B, G.py(a)); if (C > A) { ctx.fillStyle = col || COL.banda; ctx.fillRect(L, A, W - L - R, C - A); } };
  function griglia() {
   var sx = passo(V[1] - V[0]), sy = passo(V[3] - V[2]), k, y0 = Math.max(T + 12, Math.min(H - B - 4, G.py(0) + 14)), x0 = Math.max(4, Math.min(W - 48, G.px(0) + 4));
-  ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.font = '11px system-ui,sans-serif';
+  ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.font = '12px system-ui,sans-serif';
   for (k = Math.ceil(V[0] / sx); k * sx <= V[1]; k++) { ctx.beginPath(); ctx.moveTo(G.px(k * sx), T); ctx.lineTo(G.px(k * sx), H - B); ctx.stroke(); }
   for (k = Math.ceil(V[2] / sy); k * sy <= V[3]; k++) { ctx.beginPath(); ctx.moveTo(L, G.py(k * sy)); ctx.lineTo(W - R, G.py(k * sy)); ctx.stroke(); }
   ctx.strokeStyle = COL.gr; ctx.beginPath(); if (V[2] < 0 && V[3] > 0) { ctx.moveTo(L, G.py(0)); ctx.lineTo(W - R, G.py(0)); } if (V[0] < 0 && V[1] > 0) { ctx.moveTo(G.px(0), T); ctx.lineTo(G.px(0), H - B); } ctx.stroke();
@@ -86,8 +86,14 @@ function crea(o) {
   dita[e.pointerId] = p; var A = dita[K[0]], C = dita[K[1]], d = Math.hypot(A[0] - C[0], A[1] - C[1]); if (ult) { var k = ult / Math.max(d, 1); zoom(k, k, G.ix((A[0] + C[0]) / 2), G.iy((A[1] + C[1]) / 2)); } ult = d;
  };
  cv.onpointerup = cv.onpointercancel = function (e) { delete dita[e.pointerId]; ult = null; cv.style.cursor = 'grab'; };
- cv.addEventListener('wheel', function (e) { if (!e.ctrlKey && !mosso && document.activeElement !== cv) { /* la rotella ingrandisce solo dopo un clic sul grafico: la pagina deve poter scorrere */ return; } e.preventDefault(); var p = pos(e), k = Math.exp(e.deltaY * 0.0015); zoom(k, k, G.ix(p[0]), G.iy(p[1])); }, { passive: false });
- cv.tabIndex = 0; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', o.titolo || 'grafico');
+ cv.addEventListener('wheel', function (e) { if (!e.ctrlKey && !(g.DISEGNI ? g.DISEGNI.rotella(cv) : document.activeElement === cv)) return; /* solo dopo un clic sul grafico: la pagina deve poter scorrere */ e.preventDefault(); var p = pos(e), k = Math.exp(e.deltaY * 0.0015); zoom(k, k, G.ix(p[0]), G.iy(p[1])); }, { passive: false });
+ cv.setAttribute('aria-label', o.titolo || 'grafico');
+ if (g.DISEGNI) g.DISEGNI.tasti(cv, {
+  tasti: 'frecce = spostano il grafico (Maiusc = di più) · + − = zoom · 0 = vista iniziale',
+  frecce: function (dx, dy, tanto) { var k = tanto ? 0.5 : 0.1, a = -dx * k * (V[1] - V[0]), b = -dy * k * (V[3] - V[2]); V[0] += a; V[1] += a; V[2] += b; V[3] += b; G.aggiorna(); },
+  zoom: function (f) { zoom(1 / f); }, iniziale: function () { G.vista(base); },
+  dillo: function () { return 'x da ' + N.fmt(V[0], 3) + ' a ' + N.fmt(V[1], 3) + ', y da ' + N.fmt(V[2], 3) + ' a ' + N.fmt(V[3], 3); }
+ });
  if (g.addEventListener) g.addEventListener('resize', function () { if (cv.isConnected) G.aggiorna(); });
  return G;
 }

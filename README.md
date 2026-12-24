@@ -17,6 +17,7 @@ js/core/ripasso.js          RIPASSO: logica del ripasso a intervalli (funzioni p
 js/core/cerca.js            CERCA: ricerca in tutto il sito (funzioni pure, testate)
 js/core/aspetto.js          ASPETTO: le scelte del pannello Aa
 js/core/accesso.js          ACCESSO: nomi per i lettori di schermo, esiti letti ad alta voce, selezione che resta al suo posto
+js/core/disegni.js          DISEGNI: usare i disegni dei laboratori senza mouse
 js/app.js                   le pagine del sito
 js/testata.js, tastiera.js  testata, suggerimenti e pannello Aa; tasti rapidi
 js/formulario.js            pagina Formule
@@ -51,6 +52,7 @@ La correttezza viene prima di tutto: ogni risposta è calcolata dal codice o ver
 ## Accessibilità
 Obiettivo: WCAG 2.2, livelli A e AA. Tutto si usa da tastiera, ogni comando ha un nome, testi mai sotto 13 px, contrasto almeno 4,5 : 1, comandi alti almeno 32 px con il mouse e 44 px con il dito.
 - `js/core/accesso.js` fa da rete di sicurezza per tutti i laboratori; quello che un laboratorio dichiara da sé vince sempre.
+- Disegni senza mouse (`js/core/disegni.js`, test `tests/disegni_test.js`): gli stessi tasti dappertutto. Frecce = spostano la mira o il punto scelto, oppure girano la figura (Maiusc = passo grande); P = punto o pezzo successivo; Invio = clic, oppure prende e lascia; + − = zoom; 0 = vista iniziale; Esc = lascia. L'elenco dei tasti compare in basso quando si entra nel disegno con Tab. La rotella ingrandisce solo dopo un clic sul disegno, altrimenti scorre la pagina.
 - Prima di pubblicare una modifica all'interfaccia o a un laboratorio (serve Playwright; axe-core con `npm install --prefix /tmp/axe axe-core`):
 ```
 export NODE_PATH=/opt/node22/lib/node_modules

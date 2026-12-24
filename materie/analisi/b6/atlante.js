@@ -243,7 +243,7 @@ function toolTaylor(el, opts) {
 
 function toolOrdine(el, opts) {
  var st = U.nuovoStato(); st.nu = LIMITI[0][0]; st.de = LIMITI[0][1]; st.p = 1; st.q = 1; st.err = '';
- var sel = U.selettore(LIMITI.map(function (L, i) { return [i, '(' + L[0] + ') / (' + L[1] + ')']; }), 0, function (v) { st.ex = null; carica(LIMITI[+v][0], LIMITI[+v][1]); }); sel.style.maxWidth = '100%';
+ var sel = U.selettore(LIMITI.map(function (L, i) { return [i, '(' + L[0] + ') / (' + L[1] + ')']; }), 0, function (v) { st.ex = null; carica(LIMITI[+v][0], LIMITI[+v][1]); }); sel.style.maxWidth = '100%'; sel.setAttribute('aria-label', 'limite');
  var a = h('input', { type: 'text', value: st.nu, style: 'width:100%;max-width:320px', 'aria-label': 'numeratore' }), b = h('input', { type: 'text', value: st.de, style: 'width:100%;max-width:320px', 'aria-label': 'denominatore' }), er = h('div', { class: 'err' });
  function prova() { var A = C.formula(a.value), B = C.formula(b.value); if (A.errore || B.errore) { er.textContent = A.errore || B.errore; return; } try { conO(A.albero, 2); conO(B.albero, 2); } catch (e) { er.textContent = 'Non riesco: ' + e.message; return; } er.textContent = ''; st.ex = null; st.nu = a.value; st.de = b.value; st.p = st.q = 1; cp.set(1); cq.set(1); upd(); }
  a.onkeydown = b.onkeydown = function (ev) { if (ev.key === 'Enter') prova(); };
@@ -275,7 +275,7 @@ function toolOrdine(el, opts) {
 
 function toolPalestra(el, opts) {
  var st = U.nuovoStato(); st.mio = null;
- var fi = h('input', { type: 'text', value: 'e^x·cos x', style: 'width:100%;max-width:300px', 'aria-label': 'funzione' }), xi = h('input', { type: 'text', value: '0', style: 'width:80px', 'aria-label': 'centro x₀' }), er = h('div', { class: 'err' }), ni = U.selettore([1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return [n, 'ordine ' + n]; }), 4, function () { calcola(); });
+ var fi = h('input', { type: 'text', value: 'e^x·cos x', style: 'width:100%;max-width:300px', 'aria-label': 'funzione' }), xi = h('input', { type: 'text', value: '0', style: 'width:80px', 'aria-label': 'centro x₀' }), er = h('div', { class: 'err' }), ni = U.selettore([1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return [n, 'ordine ' + n]; }), 4, function () { calcola(); }); ni.setAttribute('aria-label', 'ordine del polinomio');
  function calcola() {
   var q = C.formula(fi.value), x0 = C.numero(xi.value), n = +ni.value; if (q.errore) { er.textContent = q.errore; return; } if (x0 === null || !isFinite(x0)) { er.textContent = 'Il centro deve essere un numero (anche π/4 o 1/2).'; return; }
   var c = jet(q.albero, x0, n + 1), S = null; if (x0 === 0) try { S = C.sviluppo(q.albero, n + 1); } catch (e) { S = null; }

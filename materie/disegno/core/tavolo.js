@@ -180,6 +180,12 @@ function stile() { U.stile(); if (!document.getElementById('dis-css')) { var s =
 var ICO = { v: '<line x1="1" y1="4" x2="33" y2="4" stroke="currentColor" stroke-width="3"/>', n: '<line x1="1" y1="4" x2="33" y2="4" stroke="currentColor" stroke-width="1.6" stroke-dasharray="6 3"/>', a: '<line x1="1" y1="4" x2="33" y2="4" stroke="currentColor" stroke-width="1.4" stroke-dasharray="11 3 2 3"/>' };
 var NOMEL = { v: 'In vista', n: 'Nascosta', a: 'Asse' }, ROSSO = '#d6336c', VERDE = '#12854a', ARANCIO = '#e8590c', BLU = '#1c62d1';
 
+/* posizione a parole di un punto del foglio, per chi muove la mira da tastiera: "vista di fronte: 20 da sinistra, 15 dal basso" */
+function leggiPunto(q, dim, pos, viste) {
+ var n = g.DISEGNI.num, c, v = (viste || ['A', 'B', 'C']).filter(function (k) { c = F.campo(dim, k, pos[k]); return q[0] > c[0] - 6 && q[0] < c[2] + 6 && q[1] > c[1] - 6 && q[1] < c[3] + 6; })[0];
+ if (!v) return 'fuori dalle viste'; c = F.campo(dim, v, pos[v]); return S.VISTE[v].nome + ': ' + n(q[0] - c[0]) + ' da sinistra, ' + n(q[1] - c[1]) + ' dal basso';
+}
+
 /* monta(el, { pezzi(liv) → elenco, onEsito(ok), sezione? }) */
 function monta(el, opz) {
  stile(); var h = U.h, st = { liv: 1, manca: opz.sez ? 'A' : 'C', p: null, dis: [], att: null, R: null, t: 'v', f: 'l', ini: null, cur: null, prec: null, somma: 0, esito: null, sol: false, primo: true, aiuto: false, assi: true, punti: { ok: 0, tot: 0 } };
@@ -206,13 +212,21 @@ function monta(el, opz) {
 
  /* foglio */
  var svg = null, base = '', geo = null;
+ /* da tastiera: la mira di js/core/disegni.js fa clic sulla griglia; per cancellare e tratteggiare serve un passo più fitto */
+ if (g.DISEGNI) g.DISEGNI.mira(carta, {
+  nome: 'Foglio da disegno', passo: function () { return st.f === 'x' || st.f === 'h' ? 2.5 : 5; }, grande: 20, origine: function () { return geo.pos[st.manca]; },
+  limiti: function () { var o = geo.pos[st.manca], c = geo.campo; return [c[0] - o[0], c[1] - o[1], c[2] - o[0], c[3] - o[1]]; }, da: function () { return st.manca === 'C' ? [-st.p.dim[1], 0] : [0, 0]; },
+  punti: function () { var L = []; st.dis.forEach(function (e) { if (e.k === 'l') [e.a, e.b].forEach(function (a) { if (!L.some(function (q) { return q[0] === a[0] && q[1] === a[1]; })) L.push([a[0], a[1], 'estremo di una linea']); }); else if (e.k === 'c') L.push([e.c[0], e.c[1], 'centro di un arco']); }); return L; },
+  dillo: function (p) { var n = g.DISEGNI.num; return st.manca === 'A' ? 'x ' + n(p[0]) + ', z ' + n(p[1]) : st.manca === 'B' ? 'x ' + n(p[0]) + ', y ' + n(p[1]) : 'y ' + n(-p[0]) + ', z ' + n(p[1]); },
+  tasti: function () { return 'frecce = spostano la mira (Maiusc = 20 mm) · Invio = clic · P = estremi già disegnati · R retta, C cerchio, O arco, G gomma' + (opz.sez ? ', T tratteggio' : '') + ' · 1, 2, 3 tipo di linea · Esc = stacca la linea · Ctrl + Z annulla'; }
+ });
  function aggiorna() {
   var viste = ['A', 'B', 'C']; geo = foglio(st.p, viste, st.manca); var b = geo.box, c = F.campo(st.p.dim, st.manca, geo.pos[st.manca]), s = '<rect x="-500" y="-500" width="1200" height="1200" fill="#f6f4ec"/>', x, y, M = 12;
   geo.campo = [c[0] - 10, c[1] - 10, c[2] + 10, c[3] + 10];
   for (x = Math.ceil((b[0] - M) / 5) * 5; x <= b[2] + M; x += 5) s += '<line x1="' + x + '" x2="' + x + '" y1="' + (-b[3] - M) + '" y2="' + (-b[1] + M) + '" stroke="#9db4c8" stroke-opacity="' + (x % 10 ? 0.22 : 0.42) + '" stroke-width="0.15"/>';
   for (y = Math.ceil((b[1] - M) / 5) * 5; y <= b[3] + M; y += 5) s += '<line y1="' + (-y) + '" y2="' + (-y) + '" x1="' + (b[0] - M) + '" x2="' + (b[2] + M) + '" stroke="#9db4c8" stroke-opacity="' + (y % 10 ? 0.22 : 0.42) + '" stroke-width="0.15"/>';
   s += '<rect x="' + geo.campo[0] + '" y="' + (-geo.campo[3]) + '" width="' + (geo.campo[2] - geo.campo[0]) + '" height="' + (geo.campo[3] - geo.campo[1]) + '" fill="#1c62d1" fill-opacity="0.05" stroke="#1c62d1" stroke-opacity="0.35" stroke-width="0.25" stroke-dasharray="2 1.5"/>';
-  viste.forEach(function (v) { var q = F.campo(st.p.dim, v, geo.pos[v]); s += '<text x="' + (v === st.manca ? geo.campo[0] + 1.5 : q[0]) + '" y="' + (v === st.manca ? -geo.campo[1] - 1.5 : -q[1] + 7.5) + '" font-size="3.6" font-family="system-ui,sans-serif" fill="' + (v === st.manca ? BLU : '#66708a') + '">' + (v === st.manca ? 'disegna qui' + (opz.sez ? ' la sezione A–A' : '') : S.VISTE[v].nome) + '</text>'; });
+  viste.forEach(function (v) { var q = F.campo(st.p.dim, v, geo.pos[v]); s += '<text x="' + (v === st.manca ? geo.campo[0] + 1.5 : q[0]) + '" y="' + (v === st.manca ? -geo.campo[1] - 1.5 : -q[1] + 7.5) + '" font-size="3.6" font-family="system-ui,sans-serif" fill="' + (v === st.manca ? BLU : '#5a6480') + '">' + (v === st.manca ? 'disegna qui' + (opz.sez ? ' la sezione A–A' : '') : S.VISTE[v].nome) + '</text>'; });
   base = s + geo.svg; disegna(); if (tre && box3.style.display !== 'none') tre.solido(st.p.solido);
  }
  function disegna() {
@@ -316,6 +330,6 @@ function monta(el, opz) {
  faiBarra(); elenco(); nuovo(P.trova(selP.value)); return { stato: st, root: root, nuovo: nuovo, verifica: verifica };
 }
 
-g.DisTavolo = { confronta: confronta, commenti: commenti, soluzione: soluzione, adatto: adatto, adattoSez: adattoSez, sezione: sezione, maschera: maschera, riempi: riempi, righeCampo: righeCampo, confrontaSezione: confrontaSezione, traccia: traccia, segno: segno, foglio: foglio, stampa: stampa, stile: stile, monta: monta };
+g.DisTavolo = { confronta: confronta, commenti: commenti, soluzione: soluzione, adatto: adatto, adattoSez: adattoSez, sezione: sezione, maschera: maschera, riempi: riempi, righeCampo: righeCampo, confrontaSezione: confrontaSezione, traccia: traccia, segno: segno, foglio: foglio, stampa: stampa, stile: stile, leggiPunto: leggiPunto, monta: monta };
 if (typeof module !== 'undefined') module.exports = g.DisTavolo;
 })(typeof window !== 'undefined' ? window : globalThis);

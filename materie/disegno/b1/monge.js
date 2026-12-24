@@ -76,8 +76,8 @@ function sfondo(b, opz) {
  opz = opz || {}; var s = opz.nudo ? '' : '<rect x="' + (b[0] - 60) + '" y="' + (-b[3] - 60) + '" width="' + (b[2] - b[0] + 120) + '" height="' + (b[3] - b[1] + 120) + '" fill="#f6f4ec"/>', x, y;
  if (!opz.nudo) { for (x = Math.ceil(b[0] / 5) * 5; x <= b[2]; x += 5) s += '<line x1="' + x + '" x2="' + x + '" y1="' + (-b[3]) + '" y2="' + (-b[1]) + '" stroke="#9db4c8" stroke-opacity="' + (x % 10 ? 0.22 : 0.42) + '" stroke-width="0.15"/>'; for (y = Math.ceil(b[1] / 5) * 5; y <= b[3]; y += 5) s += '<line y1="' + (-y) + '" y2="' + (-y) + '" x1="' + b[0] + '" x2="' + b[2] + '" stroke="#9db4c8" stroke-opacity="' + (y % 10 ? 0.22 : 0.42) + '" stroke-width="0.15"/>'; }
  if (opz.libero) return s; s += seg([b[0], 0], [b[2], 0], F.INCH, 0.5) + seg([0, b[1]], [0, b[3]], F.INCH, 0.5);
- s += scritta([b[0] + 1, b[3] - 5], 'π_2', '#66708a', 5) + scritta([b[0] + 1, b[1] + 2.5], 'π_1', '#66708a', 5) + scritta([b[2] - 1, b[3] - 5], 'π_3', '#66708a', 5, 'end') + scritta([b[0] + 1, 1.3], 'LT', '#66708a', 3.4);
- if (opz.assi !== false) s += scritta([b[0] + 1, -4.3], 'x', '#66708a', 3.6) + scritta([b[2] - 1, -4.3], 'y', '#66708a', 3.6, 'end') + scritta([1.2, b[3] - 4], 'z', '#66708a', 3.6) + scritta([-1.2, b[1] + 1.5], 'y', '#66708a', 3.6, 'end'); return s;
+ s += scritta([b[0] + 1, b[3] - 5], 'π_2', '#5a6480', 5) + scritta([b[0] + 1, b[1] + 2.5], 'π_1', '#5a6480', 5) + scritta([b[2] - 1, b[3] - 5], 'π_3', '#5a6480', 5, 'end') + scritta([b[0] + 1, 1.3], 'LT', '#5a6480', 3.4);
+ if (opz.assi !== false) s += scritta([b[0] + 1, -4.3], 'x', '#5a6480', 3.6) + scritta([b[2] - 1, -4.3], 'y', '#5a6480', 3.6, 'end') + scritta([1.2, b[3] - 4], 'z', '#5a6480', 3.6) + scritta([-1.2, b[1] + 1.5], 'y', '#5a6480', 3.6, 'end'); return s;
 }
 /* linee di richiamo di un punto fra le tre proiezioni (arco con centro O fra π1 e π3) */
 function richiami(P, col, w) {
@@ -88,7 +88,10 @@ function richiami(P, col, w) {
 function nome(P, i, t, col, dx) { var q = pr(P, i); return scritta([q[0] + (dx === undefined ? 1.6 : dx), q[1] + (i === 1 ? -4.4 : 1.8)], t + '_' + i, col || COL[i], 4); }
 function ombraDi(poli, ps, ang, col) { return campitura(poli, ps || 3, ang).map(function (l) { return seg(l[0], l[1], col || F.INCH, 0.25); }).join(''); }
 
-/* foglio cliccabile: o = { box, giu(p), muovi(p, premuto), su(p), via() }, p in mm del foglio */
+/* posizione sul foglio letta come proiezione: in alto a sinistra π₂ (x, z), sotto π₁ (x, y), a destra π₃ (y, z) */
+function suiPiani(p) { var a = g.DISEGNI.num(Math.abs(p[0])), b = g.DISEGNI.num(Math.abs(p[1])); return p[0] <= 0 ? (p[1] >= 0 ? 'π₂: x ' + a + ', z ' + b : 'π₁: x ' + a + ', y ' + b) : p[1] >= 0 ? 'π₃: y ' + a + ', z ' + b : 'fuori dai tre piani'; }
+/* foglio cliccabile: o = { box, giu(p), muovi(p, premuto), su(p), via() }, p in mm del foglio. Da tastiera c'è la mira di js/core/disegni.js:
+ * mira = le sue opzioni (passo di 5 mm se manca), oppure false con altrove = i comandi che fanno la stessa cosa */
 function foglio(o) {
  var box = h('div', { class: 'carta' + (o.fermo ? '' : ' dis-att') }), svg = null, premuto = false;
  function dove(e) { var m = svg.getScreenCTM(); if (!m) return null; var q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); return [q.x, -q.y]; }
@@ -99,6 +102,8 @@ function foglio(o) {
   svg.addEventListener('pointercancel', function () { premuto = false; if (o.via) o.via(); });
   svg.addEventListener('pointerleave', function () { if (!premuto && o.via) o.via(); });
  }
+ if (!o.fermo && g.DISEGNI && o.mira !== false) { var q = o.mira || {}; q.nome = o.nome; if (!q.dillo) q.dillo = suiPiani; g.DISEGNI.mira(box, q); }
+ if (o.altrove) box.setAttribute('data-altrove', o.altrove);
  return { el: box, disegna: function (corpo, b) {
   b = b || o.box; if (!svg) { box.innerHTML = F.svg(corpo, b, 2); svg = box.firstChild; svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', o.nome || 'Foglio con le proiezioni'); if (o.fermo) svg.style.touchAction = 'auto'; collega(); }
   else { svg.setAttribute('viewBox', /viewBox="([^"]*)"/.exec(F.svg('', b, 2))[1]); svg.innerHTML = corpo; }
@@ -147,6 +152,8 @@ function scena(cv, dati, m) {
  cv.addEventListener('pointerdown', function (e) { presa = [e.clientX, e.clientY, st.az, st.el]; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* dito già alzato */ } });
  cv.addEventListener('pointermove', function (e) { if (!presa) return; st.az = Math.max(-0.3, Math.min(1.5, presa[2] + (e.clientX - presa[0]) * 0.009)); st.el = Math.max(-0.2, Math.min(1.45, presa[3] + (e.clientY - presa[1]) * 0.009)); if (!att) { att = true; g.requestAnimationFrame(function () { att = false; disegna(); }); } });
  function lascia() { presa = null; } cv.addEventListener('pointerup', lascia); cv.addEventListener('pointercancel', lascia);
+ if (g.DISEGNI) g.DISEGNI.tasti(cv, { tasti: 'frecce = girano la figura (Maiusc = di più) · 0 = vista iniziale', iniziale: function () { st.az = 0.55; st.el = 0.42; disegna(); },
+  frecce: function (dx, dy, grande) { var k = grande ? 0.5 : 0.15; st.az = Math.max(-0.3, Math.min(1.5, st.az + dx * k)); st.el = Math.max(-0.2, Math.min(1.45, st.el - dy * k)); disegna(); } });
  function rid() { if (!cv.isConnected) { g.removeEventListener('resize', rid); return; } disegna(); } g.addEventListener('resize', rid);
  return { disegna: disegna, apri: function (k) { st.k = k; disegna(); }, stato: st };
 }

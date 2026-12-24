@@ -246,7 +246,7 @@ function toolSucc(el, opts) {
 
 function toolPalestra(el, opts) {
  var st = U.nuovoStato(); st.mio = null;
- var fi = h('input', { type: 'text', value: '(1 − cos(3x))/(x·sen x)', style: 'width:100%;max-width:340px', 'aria-label': 'funzione' }), er = h('div', { class: 'err' }), xi = h('input', { type: 'text', value: '1', style: 'width:70px', 'aria-label': 'x₀' }), ps = U.selettore([['0', 'x → 0'], ['0+', 'x → 0⁺'], ['0-', 'x → 0⁻'], ['+inf', 'x → +∞'], ['-inf', 'x → −∞'], ['x0', 'x → x₀']], '0', function (v) { xi.style.display = v === 'x0' ? '' : 'none'; }); xi.style.display = 'none';
+ var fi = h('input', { type: 'text', value: '(1 − cos(3x))/(x·sen x)', style: 'width:100%;max-width:340px', 'aria-label': 'funzione' }), er = h('div', { class: 'err' }), xi = h('input', { type: 'text', value: '1', style: 'width:70px', 'aria-label': 'x₀' }), ps = U.selettore([['0', 'x → 0'], ['0+', 'x → 0⁺'], ['0-', 'x → 0⁻'], ['+inf', 'x → +∞'], ['-inf', 'x → −∞'], ['x0', 'x → x₀']], '0', function (v) { xi.style.display = v === 'x0' ? '' : 'none'; }); ps.setAttribute('aria-label', 'dove tende x'); xi.style.display = 'none';
  function calcola() {
   var q = C.formula(fi.value); if (q.errore) { er.textContent = q.errore; return; } var x0 = 0, a = ps.value, p = a; if (a === 'x0') { x0 = C.numero(xi.value); if (x0 === null || !isFinite(x0)) { er.textContent = 'Scrivi il punto x₀ (un numero).'; return; } var r = C.formula(xi.value), z = r.albero && C.razionale(r.albero); p = z || null; a = '0'; }
   er.textContent = ''; st.ex = null; st.mio = { f: q.f, a: a, x0: x0, scritto: fi.value, lim: p === null ? null : C.limiteEsatto(q.albero, p) }; vista(); upd();

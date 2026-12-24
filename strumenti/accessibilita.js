@@ -7,7 +7,8 @@
  *   --rapporto <file>  scrive anche il dettaglio pagina per pagina (JSON)
  *   --nomi             elenca i campi dei laboratori senza una scritta accanto: hanno un nome generico, meglio dargli un aria-label
  * Regole WCAG 2.2 A e AA con axe-core, se c'è (npm install --prefix /tmp/axe axe-core), più i controlli del sito: comandi e disegni con
- * un nome, comandi abbastanza grandi, testi mai sotto 13 px, niente che esce di lato, un solo titolo principale, nessun errore.
+ * un nome, comandi abbastanza grandi, testi mai sotto 13 px, niente che esce di lato, un solo titolo principale, nessun errore; nei laboratori,
+ * niente che si possa fare solo col mouse (js/core/disegni.js: data-premi, mira, tasti, data-altrove) e disegni che rispondono ai tasti che dichiarano.
  * Esce con codice 1 se trova qualcosa. L'interfaccia (tastiera, ricerca, "Indietro") si prova con strumenti/interfaccia.js. */
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n), v = process.argv[i + 1]; return i < 0 ? d : v && !v.startsWith('--') ? v : true; };
@@ -54,12 +55,24 @@ const esamina = async tel => {
   if (r.height < min - 1 || r.width < 24) dire('comando troppo piccolo', Math.round(r.width) + '×' + Math.round(r.height) + ' ' + e.outerHTML.replace(/\s+/g, ' ').slice(0, 110));
  });
  const w = D.createTreeWalker(D.body, 4); while (w.nextNode()) { const n = w.currentNode, e = n.parentElement; if (!n.nodeValue.trim() || !e || e.closest('svg,script,style,sub,sup,noscript,[hidden]') || !vis(e)) continue; const f = parseFloat(getComputedStyle(e).fontSize); if (f < 12.99) dire('testo sotto 13 px', f + 'px «' + n.nodeValue.trim().slice(0, 40) + '» in ' + e.tagName + '.' + e.className); }
+ /* parti che ascoltano il mouse senza essere raggiungibili con Tab e senza tasti (chi ascolta che cosa: lo segna lo script messo prima della pagina) */
+ const ascolta = (e, L) => L.some(t => (e.siAscolta && e.siAscolta[t]) || e['on' + t]);
+ D.querySelectorAll('[id^=atlas] *').forEach(e => {
+  if (!ascolta(e, ['click', 'pointerdown', 'mousedown', 'touchstart']) || !vis(e) || e.closest('button,a[href],input,select,textarea,label,summary,[data-premi],[data-altrove]')) return;
+  let k = e, tab = false, tasti = false; for (; k && !/^atlas/.test(k.id || ''); k = k.parentElement) { if (k.hasAttribute('tabindex') && k.tabIndex >= 0) tab = true; if (ascolta(k, ['keydown', 'keyup'])) tasti = true; }
+  if (!tab || !tasti) dire('solo col mouse', e);
+ });
+ D.querySelectorAll('[id^=atlas] [role=application][data-tasti]').forEach(e => {
+  if (!vis(e)) return; e.focus({ preventScroll: true }); if (!/frecce|←/.test(e.getAttribute('data-tasti'))) return; const k = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }); e.dispatchEvent(k); if (!k.defaultPrevented) dire('disegno che non risponde alle frecce', e);
+ });
  if (D.documentElement.scrollWidth - innerWidth > 1) dire('esce di lato', (D.documentElement.scrollWidth - innerWidth) + ' px');
  if (D.querySelectorAll('h1').length !== 1) dire('titolo principale', D.querySelectorAll('h1').length + ' h1');
  return guai;
 };
 (async () => {
- const apri = async () => { const b = await chromium.launch(), c = await b.newContext(tel ? { viewport: { width: largo, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: largo, height: 768 } }); if (testo !== 100) await c.addInitScript(x => localStorage.setItem('sito_uni_aspetto', JSON.stringify({ testo: x })), testo); const p = await c.newPage(); p.guai = []; p.on('pageerror', e => p.guai.push(e.message)); p.on('console', m => m.type() === 'error' && p.guai.push(m.text())); await p.goto(URLB); if (AXE) await p.addScriptTag({ content: AXE }); return { b, p }; };
+ const apri = async () => { const b = await chromium.launch(), c = await b.newContext(tel ? { viewport: { width: largo, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: largo, height: 768 } }); if (testo !== 100) await c.addInitScript(x => localStorage.setItem('sito_uni_aspetto', JSON.stringify({ testo: x })), testo);
+  await c.addInitScript(() => { const f = EventTarget.prototype.addEventListener; EventTarget.prototype.addEventListener = function (t) { if (this instanceof Element) (this.siAscolta = this.siAscolta || {})[t] = 1; return f.apply(this, arguments); }; });
+  const p = await c.newPage(); p.guai = []; p.on('pageerror', e => p.guai.push(e.message)); p.on('console', m => m.type() === 'error' && p.guai.push(m.text())); await p.goto(URLB); if (AXE) await p.addScriptTag({ content: AXE }); return { b, p }; };
  const uno = await apri(), coda = (await uno.p.evaluate(elenco)).filter(x => !filtro || filtro.test(x[0])), out = [], tot = coda.length + (filtro ? 0 : STATI.length);
  if (!filtro) STATI.forEach(s => coda.push([s[0], 0, s]));
  const lavora = async ({ b, p }) => {
