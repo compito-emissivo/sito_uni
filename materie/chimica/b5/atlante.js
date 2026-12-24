@@ -73,6 +73,8 @@ var QTYPES = [
  { id: 'cpcv', title: 'Cv e Cp', units: ['d15-5'] },
  { id: 'espans', title: 'Espansione reversibile e irreversibile', units: ['d16-3'] },
  { id: 'dhdu', title: 'ΔH e ΔU', units: ['d15-6'] },
+ { id: 'formaz', title: 'Entalpie di formazione', units: ['d15-7'] },
+ { id: 'kirch', title: 'ΔH a un’altra temperatura', units: ['d15-9'] },
  { id: 'hess', title: 'Legge di Hess', units: ['d15-8'] }
 ];
 function domanda(tipo) {
@@ -153,7 +155,7 @@ var TOOLS = [
  { id: 'raoult', title: 'Raoult e distillazione', desc: 'Due liquidi in un recipiente chiuso: chi finisce nel vapore, che cosa cambia se le molecole si attirano di più, e una colonna di distillazione da montare piatto per piatto.', units: ['d14-2', 'd14-3'], largo: true, m: lab('raoult') },
  { id: 'primo', title: 'Gas nel cilindro: calore, lavoro, energia interna', desc: 'Il primo principio con le mani: q e w da trascinare, cv contro cp, un’espansione fatta togliendo i pesi uno alla volta, una reazione con il pistone libero o bloccato.', units: ['d15-4', 'd15-2', 'd15-6', 'd15-5', 'd16-3'], largo: true, m: lab('primo') },
  { id: 'calore', title: 'Calorimetro', units: ['d15-3', 'd15-7', 'd15-6'], largo: true, m: lab('calore') },
- { id: 'entalpie', title: 'Legge di Hess ed entalpie di formazione', units: ['d15-8', 'd15-7', 'd15-9'], largo: true, m: lab('entalpie') },
+ { id: 'entalpie', title: 'Legge di Hess ed entalpie di formazione', desc: 'Le reazioni date sono carte da invertire, moltiplicare e sommare; il percorso compare sui livelli di entalpia. Poi le entalpie di formazione e ΔH a un’altra temperatura.', units: ['d15-8', 'd15-7', 'd15-9'], largo: true, m: lab('entalpie') },
  { id: 'gibbs', title: 'Avviene da sola? ΔG = ΔH − TΔS', units: ['d16-5', 'd16-7', 'd16-6', 'd16-2'], largo: true, m: lab('gibbs') },
  { id: 'compito', title: 'Compito con correzione (problemi P5.x)', desc: 'I problemi del Blocco 5: scrivi i risultati e il sito li confronta con quelli calcolati.', units: ['d15-7', 'd15-8', 'd14-2', 'd15-6', 'd14-5', 'd14-7', 'd14-6', 'd16-5', 'd16-4', 'd14-4'] }
 ];
@@ -162,7 +164,7 @@ var CSS = '.b5t{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}';
 function mount(el, opts) {
  opts = opts || {}; el.innerHTML = '';
  var n = 0, P = g.ProblemiB5 || [], prob = P.filter(function (p) { return p.tool === opts.tool; })[0], D = g.document;
- var mappa = { colcong: 'colligative', colvh: 'colligative', colosm: 'colligative', colvap: 'colligative', raoultq: 'raoult', raoultdev: 'raoult', gcasi: 'gibbs', gcalc: 'gibbs', segni: 'primo', dhdu: 'primo', cpcv: 'primo', espans: 'primo', hess: 'entalpie' }, id = prob ? 'compito' : mappa[opts.tool] || opts.tool;
+ var mappa = { colcong: 'colligative', colvh: 'colligative', colosm: 'colligative', colvap: 'colligative', raoultq: 'raoult', raoultdev: 'raoult', gcasi: 'gibbs', gcalc: 'gibbs', segni: 'primo', dhdu: 'primo', cpcv: 'primo', espans: 'primo', hess: 'entalpie', formaz: 'entalpie', kirch: 'entalpie' }, id = prob ? 'compito' : mappa[opts.tool] || opts.tool;
  var uno = TOOLS.filter(function (t) { return t.id === id; })[0], nav = D.createElement('div'), area = D.createElement('div'), css = D.createElement('style'); css.textContent = CSS; nav.className = 'b5t'; el.appendChild(css); if (!uno) el.appendChild(nav); el.appendChild(area);
  function rep(t) { return function (ok, sotto) { if (typeof opts.onResult === 'function') opts.onResult('atlas-b5-' + (sotto || t.id) + '-' + (++n), ok); }; }
  function apri(t) {
