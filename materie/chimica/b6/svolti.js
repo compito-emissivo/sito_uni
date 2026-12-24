@@ -448,7 +448,7 @@ function grafico(gr) {
 }
 function mount(el, opts) {
  opts = opts || {};
- if (g.AtlasB6 && !document.getElementById('b6css')) g.AtlasB6.mount(document.createElement('div'), {});   // carica lo stile condiviso
+ if (g.AtlasB6) g.AtlasB6.stile();   // stile condiviso
  el.innerHTML = ''; el.classList.add('b6');
  var cnt = 0, cur = opts.tool && TOOLS.some(function (t) { return t.id === opts.tool; }) ? opts.tool : TOOLS[0].id, nav = h('div', { class: 'sub' }), body = h('div');
  el.appendChild(h('h2', { text: 'Esercizi d’esame svolti (Blocco 6)' }));
