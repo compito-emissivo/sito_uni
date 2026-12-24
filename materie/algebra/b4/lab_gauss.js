@@ -23,7 +23,7 @@ function scriviMossa(mv, piana) {
  if (mv.op === 'scala') return R(mv.i) + ' ← ' + (C.sgn(mv.k) < 0 ? '−' : '') + coef(mv.k, piana) + R(mv.i);
  return R(mv.i) + ' ← ' + R(mv.i) + (C.sgn(mv.k) < 0 ? ' − ' : ' + ') + coef(mv.k, piana) + R(mv.j);
 }
-function etichetta(mv) { return mv.op === 'scala' ? '× ' + (mv.k.d === UNO && C.sgn(mv.k) > 0 ? fq(mv.k) : '(' + fraz(mv.k) + ')') : (C.sgn(mv.k) < 0 ? '−' : '') + coef(mv.k) + R(mv.j); }
+function etichetta(mv) { return mv.op === 'scambia' ? '' : mv.op === 'scala' ? '× ' + (mv.k.d === UNO && C.sgn(mv.k) > 0 ? fq(mv.k) : '(' + fraz(mv.k) + ')') : (C.sgn(mv.k) < 0 ? '−' : '') + coef(mv.k) + R(mv.j); }
 function nulla(r, n) { return r.slice(0, n).every(C.isZ); }
 function equazione(r, n) { return nulla(r, n) ? '0 = ' + fq(r[n]) : B.equazione(r.slice(0, n), r[n], nomi(n)); }
 /* "il 2", "l'1", "l'8" */
@@ -73,6 +73,8 @@ function geometria(M, M1, mv, n) {
 }
 
 /* ---------------------------------------------------------------- soluzioni */
+/* W = x0 + span(base); per i sistemi impossibili base è vuota */
+function risolvi(M, n) { var s = K.soluzioni(M, n); return s.base ? s : { tipo: 'nessuna', x0: null, base: [] }; }
 /* "W = (2, 0, 0) + t(1, 2, 1)" in HTML */
 function scriviW(s, n) { if (s.tipo === 'nessuna') return 'W = ∅'; if (s.tipo === 'unica') return 'W = {' + fvh(s.x0) + '}'; return 'W = ' + (C.isNull(s.x0) ? '' : fvh(s.x0) + ' + ') + s.base.map(function (v, i) { return PAR[i] + fvh(v); }).join(' + '); }
 function nomeW(s, n) { return K.nomeInsieme(s.tipo === 'nessuna' ? -1 : s.base.length, n); }
@@ -94,7 +96,7 @@ function ricetta(M0, n) {
   E.push({ t: t, r: rigaDopo(M1, mv) + (geo ? '<div class="alg-geo">' + geo + '</div>' : ''), mv: mv, prima: M, M: M1, chiedi: chiedi, w: {} }); col = q.col; M = M1;
  }
  if (!su) E.push(passoConta(M, n));
- var k = conta(M, n); if (k.male >= 0) return E; var s0 = K.soluzioni(M0, n), lib = k.libere;
+ var k = conta(M, n); if (k.male >= 0) return E; var s0 = risolvi(M0, n), lib = k.libere;
  if (!lib.length) E.push({ t: 'Ogni riga dà il valore di un’incognita: scrivi la soluzione.', r: k.piv.map(function (c, i) { return N[c] + ' = ' + fraz(M[i][n]); }).join(', ') + ': la sola soluzione è <b>' + fvh(s0.x0) + '</b>.', chiedi: { forma: 'vettore', att: s0.x0, etichetta: '(' + N.join(', ') + ')', coord: N }, M: M, w: { W: 1 } });
  else {
   E.push({ t: 'Ricava le incognite con il pivot e dai un nome alle libere.', r: k.piv.map(function (c, i) { return N[c] + ' = ' + B.comb([[M[i][n], '']].concat(lib.map(function (f) { return [C.neg(M[i][f]), N[f]]; }))); }).concat(lib.map(function (f, i) { return N[f] + ' = ' + PAR[i]; })).join(', ') + ' &nbsp;(' + (lib.length > 1 ? 'libere' : 'libera') + ')', M: M, w: {} });
@@ -129,7 +131,7 @@ function centroW(s, n) {
 }
 /* mezzo lato dello spazio che fa vedere le soluzioni e i piani */
 function grandezza(M, n) {
- var s = K.soluzioni(M, n), c = centroW(s, n), m = Math.max.apply(null, c.map(Math.abs)) * 1.3; M.forEach(function (r) { var a = lun(num(r.slice(0, n))); if (a > 0) m = Math.max(m, Math.abs(C.toNum(r[n])) / a * 1.12); }); return S3.semilato(Math.max(n === 2 ? 4 : 3, Math.min(m, 400)));
+ var s = risolvi(M, n), c = centroW(s, n), m = Math.max.apply(null, c.map(Math.abs)) * 1.3; M.forEach(function (r) { var a = lun(num(r.slice(0, n))); if (a > 0) m = Math.max(m, Math.abs(C.toNum(r[n])) / a * 1.12); }); return S3.semilato(Math.max(n === 2 ? 4 : 3, Math.min(m, 400)));
 }
 /* d = {righe: [[numeri]], ids, n, E, c: centro dei piani, prova: {r, s}, asse: {p, v}, s: soluzioni, w: {W, p, W0, t}} → oggetti per AlgSpazio o AlgPiano */
 function figura(d) {
@@ -149,6 +151,7 @@ function figura(d) {
   if (!G.length) O.push({ t: 'punto', p: x0, c: BIANCO, r: 8, forte: true, s: fv(s.x0) });
   else if (G.length === 1) O.push({ t: 'retta', p: x0, v: G[0], c: BIANCO, sp: 5, s: 'W' });
   else if (G.length === 2) O.push(tre ? { t: 'piano', n: S3.vet(G[0], G[1]), d: S3.sca(S3.vet(G[0], G[1]), x0), c: BIANCO, s: 'W', centro: c, r: lato * 0.72, alfa: 0.3 } : { t: 'tutto', c: BIANCO, alfa: 0.14 });
+  else O.push({ t: 'scritta', p: zero, c: BIANCO, s: 'W = tutto lo spazio' });
  }
  if (w.p && G.length) { O.push({ t: 'vettore', v: x0, c: ORO, s: 'p' }); }
  if (w.t !== undefined && G.length) { var q = x0.map(function (x, j) { return x + w.t * G[0][j]; }); O.push({ t: 'vettore', a: x0, v: G[0].map(function (x) { return x * w.t; }), c: VERDE, s: 'tv', meta: true }, { t: 'punto', p: q, c: BIANCO, s: 'p + tv', forte: true }); }
@@ -184,7 +187,7 @@ function ridotta(M, n) { return C.rref(M, n).R; }
 function domanda(tipo) {
  var e, d = { tipo: tipo, foglio: true }, s, i, j, c, k, r, r1, w;
  if (tipo === 'esito' || tipo === 'unica' || tipo === 'liberi' || tipo === 'particolare' || tipo === 'omogeneo') {
-  e = K.genGauss(tipo); d.M = e.M; d.n = e.n; d.tool = e.tool; s = K.soluzioni(e.M, e.n); w = scalini(e.M, e.n); var k0 = conta(w, e.n), N = nomi(e.n);
+  e = K.genGauss(tipo); d.M = e.M; d.n = e.n; d.tool = e.tool; s = risolvi(e.M, e.n); w = scalini(e.M, e.n); var k0 = conta(w, e.n), N = nomi(e.n);
   if (tipo === 'esito') { d.testo = 'Quante soluzioni ha questo sistema? Puoi usare la matrice come foglio di brutta: la figura compare dopo la risposta.'; d.opz = ['nessuna', 'una sola', 'infinite']; d.ok = e.ok; }
   if (tipo === 'unica') { d.testo = 'Il sistema ha una sola soluzione: trovala con Gauss.'; d.forma = 'vettore'; d.att = s.x0; d.etichetta = '(' + N.join(', ') + ')'; d.coord = N; }
   if (tipo === 'liberi') { d.testo = 'Il sistema ha soluzioni. Quante sono le variabili libere?'; d.forma = 'numero'; d.att = C.Q(s.base.length); d.etichetta = 'variabili libere'; }
@@ -221,7 +224,7 @@ var SFIDE = [
  { nome: 'Niente frazioni', testo: 'Porta la matrice alla <b>ridotta senza far mai comparire una frazione</b>.', tool: 'gsol', sis: '2 3 | 8\n1 1 | 3', max: 6, aiuto: 'Con il pivot 2 servirebbe λ = −1/2. In quale riga c’è già un 1 pronto a fare da pivot?', spiega: 'Con R_1 ↔ R_2 il pivot è 1 e i λ sono interi.', vai: [mo('scambia', 1, 2), mo('somma', 2, 1, -2), mo('somma', 1, 2, -1)], prova: function (s) { return [K.forma(s.M, s.n).ridotta && !s.storia.some(function (x) { return frazioni(x.M); }), s.storia.some(function (x) { return frazioni(x.M); }) ? 'È comparsa una frazione: ricomincia.' : 'Non è ancora la ridotta.']; } },
  { nome: 'Senza rovinare lo zero', testo: 'Con <b>una sola mossa</b> annulla il coefficiente di y in R_3, senza far tornare la x.', tool: 'gsol', sis: '1 2 1 | 4\n0 1 -1 | 1\n0 3 2 | 8', max: 1, aiuto: 'Se usi R_1 rientra anche la sua x. Quale riga ha già 0 nella colonna x?', spiega: 'R_3 ← R_3 − 3R_2: R_2 ha 0 nella colonna x, quindi quello zero non si tocca.', vai: [mo('somma', 3, 2, -3)], prova: function (s) { return [C.isZ(s.M[2][0]) && C.isZ(s.M[2][1]), C.isZ(s.M[2][0]) ? 'Il coefficiente di y in R_3 è ' + fq(s.M[2][1]) + '.' : 'In R_3 è tornata la x.']; } },
  { nome: 'Smascheralo', testo: 'Questo sistema è impossibile: fai comparire la riga <b>0 = c</b> in 2 mosse al massimo.', tool: 'gesito', sis: '1 2 -1 | 1\n1 0 1 | 2\n2 2 0 | 5', max: 2, aiuto: 'Confronta R_3 con la somma di R_1 e R_2.', spiega: 'R_3 − R_1 − R_2 dà 0 = 2: a due a due i piani si tagliano, ma le tre rette comuni sono parallele.', vai: [mo('somma', 3, 1, -1), mo('somma', 3, 2, -1)], prova: function (s) { return [K.forma(s.M, s.n).contraddizioni > 0, 'Nessuna riga dice ancora 0 = c.']; } },
- { nome: 'Rendilo possibile', testo: 'I tre piani formano un prisma. Sposta il piano di R_3 (trascinalo, o cambia il suo termine noto) finché il sistema <b>ha soluzioni</b>.', tool: 'gesito', sis: '1 1 1 | 3\n1 -1 1 | 1\n2 0 2 | 7', max: 0, muovi: 2, aiuto: 'I coefficienti di R_3 sono la somma di quelli di R_1 e R_2: e i termini noti?', spiega: 'Serve il termine noto 3 + 1 = 4: R_3 diventa R_1 + R_2 e i tre piani passano per la stessa retta.', metti: 4, prova: function (s) { return [K.soluzioni(s.M, s.n).tipo !== 'nessuna', 'I tre piani non hanno ancora punti in comune.']; } }
+ { nome: 'Rendilo possibile', testo: 'I tre piani formano un prisma. Sposta il piano di R_3 (trascinalo, o cambia il suo termine noto) finché il sistema <b>ha soluzioni</b>.', tool: 'gesito', sis: '1 1 1 | 3\n1 -1 1 | 1\n2 0 2 | 7', max: 0, muovi: 2, aiuto: 'I coefficienti di R_3 sono la somma di quelli di R_1 e R_2: e i termini noti?', spiega: 'Serve il termine noto 3 + 1 = 4: R_3 diventa R_1 + R_2 e i tre piani passano per la stessa retta.', metti: 4, prova: function (s) { return [risolvi(s.M, s.n).tipo !== 'nessuna', 'I tre piani non hanno ancora punti in comune.']; } }
 ];
 
 /* ================================================================ interfaccia */
@@ -237,7 +240,9 @@ function mount(el, esito, dati) {
 
  /* ----- figura: spazio con 3 incognite, piano con 2, niente da 4 in su ----- */
  function riserva() { return 100 + (palco.offsetHeight || 170) + (tag.offsetHeight || 30); }
- var S = { 3: S3.vista({ nome: 'I piani del sistema', file: 'gauss_3d', E: 5, oggetti: oggetti, maniglie: maniglie, descrivi: descrivi, legenda: legenda, riserva: riserva, quota: 0.36 }), 2: P2.vista({ nome: 'Le rette del sistema', file: 'gauss_2d', E: 5, oggetti: oggetti, maniglie: maniglie, descrivi: descrivi, legenda: legenda, riserva: riserva, quota: 0.36 }) };
+ var S = { 3: S3.vista(scena('I piani del sistema', 'gauss_3d', 3)), 2: P2.vista(scena('Le rette del sistema', 'gauss_2d', 2)) };
+ /* le due figure esistono sempre: quella che non serve resta nascosta e vuota */
+ function scena(nome, file, n) { function se(f, no) { return function () { return st.n === n ? f() : no; }; } return { nome: nome, file: file, E: 5, oggetti: se(oggetti, []), maniglie: se(maniglie, []), descrivi: se(descrivi, ''), legenda: se(legenda, []), riserva: riserva, quota: 0.36 }; }
  fig.appendChild(S[3].el); fig.appendChild(S[2].el);
  function ora() { return S[st.n]; }
  function righe() { // righe in numeri, con quella che si sta muovendo a metà strada
@@ -246,7 +251,7 @@ function mount(el, esito, dati) {
  function mostraW() { if (coperta()) return {}; if (st.modo === 'Guidato') return st.w; if (st.modo === 'sfida') return { W: 1 }; return st.par ? { W: 1, p: 1, W0: 1, t: st.t === null ? undefined : st.t } : { W: 1 }; }
  function coperta() { return st.modo === 'prevedi' && !(st.d && st.d.chiusa); }
  function oggetti() {
-  if (coperta() || !st.M) return []; var q = righe(), s = K.soluzioni(st.M0, st.n), d = { righe: q.F, ids: q.ids, n: st.n, E: ora().E, c: centroW(s, st.n), s: s, w: mostraW() }, m = st.mossa;
+  if (coperta() || !st.M) return []; var q = righe(), s = risolvi(st.M0, st.n), d = { righe: q.F, ids: q.ids, n: st.n, E: ora().E, c: centroW(s, st.n), s: s, w: mostraW() }, m = st.mossa;
   if (st.prova && !st.anim && m.op === 'somma' && m.k && m.i !== m.j && st.M[m.i] && st.M[m.j]) { var F = q.F, k = C.toNum(m.k); d.prova = { r: F[m.i].map(function (x, c) { return x + k * F[m.j][c]; }), s: scriviMossa(m, true).split('← ')[1] }; d.asse = comune(F[m.i], F[m.j], st.n); }
   if (st.anim && st.anim.mv.op === 'somma') d.asse = comune(num(st.anim.da[st.anim.mv.i]), num(st.anim.da[st.anim.mv.j]), st.n); return figura(d);
  }
@@ -254,8 +259,8 @@ function mount(el, esito, dati) {
   if (st.modo !== 'sfida' || !st.sf || st.sf.muovi === undefined || st.anim) return []; var i = st.sf.muovi, r = st.M[i], a = num(r.slice(0, st.n)), q = S3.sca(a, a), p = [0, 0, 0]; p = S3.som(p, S3.per(a, 0));
   return [{ id: 'd', nome: 'piano di R' + (i + 1), su: { p: p, v: a }, t: C.toNum(r[st.n]) / q, passo: 1 / q, da: -12 / q, a: 12 / q, valore: function () { return 'termine noto ' + fq(st.M[i][st.n]); }, metti: function (t) { termine(i, C.q(Math.round(t * q))); } }];
  }
- function legenda() { if (coperta() || !st.M) return []; var A = st.anim, M = st.M, R0 = !ora().S.stretta ? [] : M.map(function (r, i) { return nulla(r, st.n) ? null : [RIGA[st.ids[i]], st.n === 3 ? 'piano' : 'retta', R(i) + ': ' + (A && A.mv.i === i && A.mv.op !== 'scambia' ? '…' : equazione(r, st.n))]; }), w = mostraW(), s = K.soluzioni(st.M0, st.n); if (w.W && s.tipo !== 'nessuna') R0.push([BIANCO, s.base.length === 0 ? 'punto' : s.base.length === 1 ? 'retta' : 'piano', scriviW(s, st.n)]); return R0; }
- function descrivi() { if (coperta()) return 'figura coperta fino alla risposta.'; if (!st.M) return ''; var s = K.soluzioni(st.M0, st.n), t = st.M.map(function (r, i) { return 'R' + (i + 1) + ': ' + equazione(r, st.n); }).join('; '); return t + (mostraW().W ? '; soluzioni: ' + (s.tipo === 'nessuna' ? 'nessuna' : nomeW(s, st.n) + ', ' + K.descriviSol(s, st.n)) : '') + '.'; }
+ function legenda() { if (coperta() || !st.M) return []; var A = st.anim, M = st.M, R0 = !ora().S.stretta ? [] : M.map(function (r, i) { return nulla(r, st.n) ? null : [RIGA[st.ids[i]], st.n === 3 ? 'piano' : 'retta', R(i) + ': ' + (A && A.mv.i === i && A.mv.op !== 'scambia' ? '…' : equazione(r, st.n))]; }), w = mostraW(), s = risolvi(st.M0, st.n); if (w.W && s.tipo !== 'nessuna') R0.push([BIANCO, s.base.length === 0 ? 'punto' : s.base.length === 1 ? 'retta' : 'piano', scriviW(s, st.n)]); return R0; }
+ function descrivi() { if (coperta()) return 'figura coperta fino alla risposta.'; if (!st.M) return ''; var s = risolvi(st.M0, st.n), t = st.M.map(function (r, i) { return 'R' + (i + 1) + ': ' + equazione(r, st.n); }).join('; '); return t + (mostraW().W ? '; soluzioni: ' + (s.tipo === 'nessuna' ? 'nessuna' : nomeW(s, st.n) + ', ' + K.descriviSol(s, st.n)) : '') + '.'; }
 
  /* ----- la matrice ----- */
  function classe(i, j) {
@@ -271,7 +276,7 @@ function mount(el, esito, dati) {
  function libera() { return st.modo === 'esplora' || st.modo === 'sfida' && !(st.sf && st.sf.max === 0) || st.modo === 'prevedi' && !!(st.d && st.d.foglio); }
  function clic(i, c) {
   tav.finisci(); var q = proponi(st.M, st.n, i, c); if (!q.mv) { avviso(q.perche); return; }
-  if (st.modo === 'esplora') { st.mossa = q.mv; prova(); avviso(''); } else { st.mossa = { op: q.mv.op, i: q.mv.i, j: q.mv.j === undefined ? st.mossa.j : q.mv.j, k: st.mossa.k }; prova(); avviso(q.mv.op === 'somma' ? 'Quale λ annulla ' + fq(st.M[i][c]) + '?' : 'Quale λ porta ' + fq(st.M[i][c]) + ' a 1?'); }
+  if (st.modo === 'esplora') { st.mossa = completa(q.mv); prova(); avviso(''); } else { var k0 = st.mossa.k; st.mossa = completa(q.mv); st.mossa.k = k0; prova(); avviso(q.mv.op === 'somma' ? 'Quale λ annulla ' + fq(st.M[i][c]) + '?' : 'Quale λ porta ' + fq(st.M[i][c]) + ' a 1?'); }
  }
  /* fa una mossa: i numeri giusti ci sono subito, la figura e la matrice li raggiungono in un paio di secondi */
  function fai(mv, o) {
@@ -285,7 +290,9 @@ function mount(el, esito, dati) {
  function daCapo() { tav.finisci(); st.M = st.M0; st.ids = seq(st.M.length); st.storia = []; st.ultima = null; st.prova = false; tavolo(); aggiorna(); }
  /* termine noto cambiato a mano nella sfida: è un altro sistema */
  function termine(i, x) { if (C.eq(st.M[i][st.n], x)) return; var M = st.M.map(function (r) { return r.slice(); }); M[i][st.n] = x; st.M = st.M0 = M; st.storia = []; tavolo(); aggiorna(); if (PS && PS.termine) PS.termine.metti(x); }
- function carica(M, n) { if (tav) tav.finisci(); st.M0 = st.M = M; st.n = n; st.ids = seq(M.length); st.storia = []; st.ultima = null; st.anim = null; st.prova = false; st.par = false; st.t = null; st.mossa = { op: 'somma', i: M.length > 1 ? 1 : 0, j: 0, k: C.Q(-1) }; var q = prossima(M, n); if (q && st.modo === 'esplora') st.mossa = { op: q.mv.op, i: q.mv.i, j: q.mv.j === undefined ? (q.mv.i ? 0 : M.length > 1 ? 1 : 0) : q.mv.j, k: q.mv.k || C.Q(-1) }; tavolo(); }
+ function carica(M, n) { if (tav) tav.finisci(); st.M0 = st.M = M; st.n = n; st.ids = seq(M.length); st.storia = []; st.ultima = null; st.anim = null; st.prova = false; st.par = false; st.t = null; st.mossa = { op: 'somma', i: M.length > 1 ? 1 : 0, j: 0, k: C.Q(-1) }; var q = prossima(M, n); if (q && st.modo === 'esplora') st.mossa = completa(q.mv); tavolo(); }
+ /* mossa con tutti i campi, anche quelli che non usa: servono ai comandi */
+ function completa(m) { return { op: m.op, i: m.i, j: m.j === undefined ? (m.i ? 0 : st.M.length > 1 ? 1 : 0) : m.j, k: m.k || C.Q(-1) }; }
 
  /* ----- il costruttore della mossa ----- */
  var avv = h('p', { class: 'fbk', style: 'margin:4px 0 0;min-height:1.4em', 'data-annuncia': '' }), CM = null;
@@ -296,7 +303,7 @@ function mount(el, esito, dati) {
   var op = L.scelta({ nome: 'Mossa', opzioni: [['somma', 'R_i ← R_i + λR_j'], ['scala', 'R_i ← λR_i'], ['scambia', 'R_i ↔ R_j']], val: st.mossa.op, onch: function (v) { st.mossa.op = v; if (!st.mossa.k) st.mossa.k = C.ONE; prova(); } });
   var ri = L.scelta({ nome: 'Cambia la riga', opzioni: righeO, val: st.mossa.i, onch: function (v) { var m = st.mossa; if (+v === m.j) m.j = m.i; m.i = +v; prova(); } }), rj = L.scelta({ nome: 'con la riga', opzioni: righeO, val: st.mossa.j, onch: function (v) { var m = st.mossa; if (+v === m.i) m.i = m.j; m.j = +v; prova(); } });
   var la = B.numero({ nome: 'λ', val: st.mossa.k || C.ONE, onch: function (x) { st.mossa.k = x; prova(); } }), cu = L.cursore({ nome: 'Fai scorrere λ', min: -6, max: 6, passo: 0.5, val: C.toNum(st.mossa.k || C.ONE), testo: function (x) { return fq(C.q(Math.round(x * 2), 2)); }, onch: function (x) { st.mossa.k = C.q(Math.round(x * 2), 2); prova(); } });
-  var bF = L.pulsante('Fai la mossa', function () { var m = st.mossa; fai(m.op === 'scala' ? { op: 'scala', i: m.i, k: m.k } : m.op === 'scambia' ? { op: 'scambia', i: m.i, j: m.j } : { op: 'somma', i: m.i, j: m.j, k: m.k }); }, { classe: 'pri' }), bS = L.pulsante('Suggerisci', function () { tav.finisci(); var q = prossima(st.M, st.n); if (!q) { avviso(conta(st.M, st.n).male >= 0 ? 'C’è una riga 0 = c: il sistema è impossibile, non serve andare avanti.' : 'La matrice è già ridotta.'); return; } st.mossa = { op: q.mv.op, i: q.mv.i, j: q.mv.j === undefined ? st.mossa.j : q.mv.j, k: q.mv.k || st.mossa.k }; if (st.mossa.i === st.mossa.j) st.mossa.j = st.mossa.i ? 0 : 1; prova(); avviso('Gauss farebbe ' + scriviMossa(q.mv) + '.'); }), bI = L.pulsante('Annulla', indietro), bC = L.pulsante('Da capo', daCapo);
+  var bF = L.pulsante('Fai la mossa', function () { var m = st.mossa; fai(m.op === 'scala' ? { op: 'scala', i: m.i, k: m.k } : m.op === 'scambia' ? { op: 'scambia', i: m.i, j: m.j } : { op: 'somma', i: m.i, j: m.j, k: m.k }); }, { classe: 'pri' }), bS = L.pulsante('Suggerisci', function () { tav.finisci(); var q = prossima(st.M, st.n); if (!q) { avviso(conta(st.M, st.n).male >= 0 ? 'C’è una riga 0 = c: il sistema è impossibile, non serve andare avanti.' : 'La matrice è già ridotta.'); return; } st.mossa = completa(q.mv); prova(); avviso('Gauss farebbe ' + scriviMossa(q.mv) + '.'); }), bI = L.pulsante('Annulla', indietro), bC = L.pulsante('Da capo', daCapo);
   var el = L.gruppo('Fai una mossa', [aiuti ? h('p', { class: 'lb-nt', style: 'margin:0 0 4px', text: 'Clicca un numero della matrice: preparo la mossa che lo annulla.' }) : null, op.el, h('div', { class: 'lb-riga', style: 'gap:4px 16px' }, [ri.el, rj.el]), la.el, aiuti ? cu.el : null, ann, prv, h('div', { class: 'lb-riga' }, [bF, aiuti ? bS : null, bI, bC]), max, avv]);
   function mostra() {
    var m = st.mossa, due = st.M.length > 1; op.metti(m.op); ri.metti(m.i); rj.metti(m.j); if (m.k) { la.metti(m.k); cu.metti(Math.max(-6, Math.min(6, C.toNum(m.k)))); } rj.el.style.display = m.op === 'scala' || !due ? 'none' : ''; la.el.style.display = m.op === 'scambia' ? 'none' : ''; cu.el.style.display = m.op === 'somma' && st.n < 4 ? '' : 'none'; tav.segna(m.op === 'scala' ? { su: m.i } : { su: m.i, da: m.j });
@@ -350,7 +357,7 @@ function mount(el, esito, dati) {
   segni(); var q = riserva(); if (q !== alta && ora()) { alta = q; ora().misura(); } if (CM) CM.mostra(); if (!corre && st.modo === 'esplora') { soluzioni(); passaggi(); } ridisegna();
  }
  function soluzioni() {
-  var s = K.soluzioni(st.M0, st.n), n = st.n, D = [['insieme', scriviW(s, n)], ['che cos’è', nomeW(s, n)]]; info.innerHTML = ''; if (s.base.length && !C.isNull(s.x0)) D.push(['particolare p', fvh(s.x0)], ['generatori di W₀', s.base.map(function (v) { return fvh(intero(v)); }).join(', ')]);
+  var s = risolvi(st.M0, st.n), n = st.n, D = [['insieme', scriviW(s, n)], ['che cos’è', nomeW(s, n)]]; info.innerHTML = ''; if (s.base.length && !C.isNull(s.x0)) D.push(['particolare p', fvh(s.x0)], ['generatori di W₀', s.base.map(function (v) { return fvh(intero(v)); }).join(', ')]);
   info.appendChild(h('div', { html: B.dati(D) + '<p class="lb-nt">Le mosse cambiano le equazioni, non W: ' + (st.storia.length ? 'dopo ' + (st.storia.length === 1 ? 'una mossa' : st.storia.length + ' mosse') + ' è sempre lo stesso insieme.' : 'provane una e controlla.') + '</p>' }));
   if (s.base.length && n < 4) { info.appendChild(L.interruttore({ nome: C.isNull(s.x0) ? 'Fai vedere i generatori' : 'Fai vedere W = p + W₀', val: st.par, onch: function (v) { st.par = v; if (!v) st.t = null; soluzioni(); ridisegna(); if (v) inquadra(); } }).el); if (st.par && s.base.length === 1) info.appendChild(L.cursore({ nome: 't in p + tv', min: -3, max: 3, passo: 0.25, val: st.t === null ? 0 : st.t, dec: 2, onch: function (x) { st.t = x; ridisegna(); } }).el); }
  }
@@ -360,7 +367,7 @@ function mount(el, esito, dati) {
   vuoto.textContent = coperta() ? 'La figura compare dopo la risposta.' : 'Con ' + st.n + ' incognite le equazioni non si possono disegnare: contano la matrice, i pivot e le variabili libere.'; tav.segna(st.modo === 'prevedi' && st.d && st.d.segna || {}); aggiorna();
  }
  function inquadra(subito) {
-  if (st.n > 3 || !st.M0) return; var n = st.n, E = grandezza(st.M0, n), s = K.soluzioni(st.M0, n), V0 = ora(), w = mostraW(); if ((w.p || w.W0) && s.tipo !== 'nessuna') { var m = 0; s.base.concat([s.x0]).forEach(function (v) { m = Math.max(m, Math.max.apply(null, num(v).map(Math.abs))); }); E = Math.max(E, S3.semilato(m * 1.15)); }
+  if (st.n > 3 || !st.M0) return; var n = st.n, E = grandezza(st.M0, n), s = risolvi(st.M0, n), V0 = ora(), w = mostraW(); if ((w.p || w.W0) && s.tipo !== 'nessuna') { var m = 0; s.base.concat([s.x0]).forEach(function (v) { m = Math.max(m, Math.max.apply(null, num(v).map(Math.abs))); }); E = Math.max(E, S3.semilato(m * 1.15)); }
   V0.spazio(E, null, subito); if (n === 2) return; var N = st.M0.map(function (r) { return num(r.slice(0, 3)); }).filter(function (a) { return lun(a) > 0; }), D = s.base.length === 1 ? [num(s.base[0])] : [], c = centroW(s, 3), P = [c]; if (D.length) N.push(D[0]);
   st.M0.forEach(function (r) { var a = num(r.slice(0, 3)); if (!lun(a)) return; var T0 = S3._core.telaio(a, C.toNum(r[3]), c), l = E * 0.8; [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (z) { P.push(S3.som(T0.c, S3.som(S3.per(T0.h, z[0] * l), S3.per(T0.g, z[1] * l)))); }); }); V0.inquadra(D, N, P, subito);
  }
@@ -379,6 +386,6 @@ function mount(el, esito, dati) {
 }
 
 g.ALGLAB = g.ALGLAB || {};
-g.ALGLAB.gauss = { mount: mount, _core: { nomi: nomi, scriviMossa: scriviMossa, equazione: equazione, pivot: pivot, annulla: annulla, proponi: proponi, prossima: prossima, conta: conta, geometria: geometria, ricetta: ricetta, scriviW: scriviW, centroW: centroW, grandezza: grandezza, figura: figura, comune: comune, SISTEMI: SISTEMI, sistema: sistema, leggi: leggi, domanda: domanda, TIPI: TIPI, SFIDE: SFIDE, scalini: scalini, ridotta: ridotta, perche: perche, frazioni: frazioni, RIGA: RIGA } };
+g.ALGLAB.gauss = { mount: mount, _core: { nomi: nomi, scriviMossa: scriviMossa, etichetta: etichetta, equazione: equazione, pivot: pivot, annulla: annulla, proponi: proponi, prossima: prossima, conta: conta, geometria: geometria, ricetta: ricetta, scriviW: scriviW, centroW: centroW, grandezza: grandezza, figura: figura, comune: comune, SISTEMI: SISTEMI, sistema: sistema, leggi: leggi, domanda: domanda, TIPI: TIPI, SFIDE: SFIDE, scalini: scalini, ridotta: ridotta, perche: perche, frazioni: frazioni, RIGA: RIGA } };
 if (typeof module !== 'undefined') module.exports = g.ALGLAB.gauss;
 })(typeof window !== 'undefined' ? window : globalThis);
