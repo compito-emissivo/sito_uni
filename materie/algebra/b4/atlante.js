@@ -944,10 +944,11 @@ function toolParametro(el, opts) {
 }
 
 var TOOLS = [
- { id: 'gauss', title: 'Gauss passo passo (mosse sulle righe, forma ridotta, soluzioni W = p + W₀)', units: ['d4s-2', 'd4s-1', 'd4s-3', 'd5-1', 'd5-2', 'd6-4', 'd6-5'] },
+ { id: 'gauss', title: 'Gauss passo per passo', desc: 'Le righe della matrice si muovono e le equazioni, rette o piani, girano intorno alle soluzioni. Tutti i sistemi delle schede e del compitino, una mossa alla volta.', largo: true, units: ['d4s-2', 'd4s-1', 'd4s-3', 'd5-1', 'd5-2', 'd6-4', 'd6-5'] },
  { id: 'parametro', title: 'Sistemi con parametro k (cursore: una, nessuna o infinite soluzioni)', units: ['d4s-1', 'd4s-3', 'd5-2'] },
  { id: 'trasforma', title: 'Matrice come trasformazione (griglia, cerchio, nucleo, punti fissi in R² e R³)', units: ['d5-5', 'd5-4', 'd6-1', 'd6-2', 'd6-3'] },
  // nascosti: servono a rimettere "da rivedere" l'argomento giusto quando una domanda è sbagliata
+ { id: 'gforma', title: 'Forma a scalini ridotta', units: ['d5-2'], nascosto: true },
  { id: 'gesito', title: 'Esito di un sistema', units: ['d4s-3'], nascosto: true },
  { id: 'gsol', title: 'Risolvere con Gauss', units: ['d4s-2'], nascosto: true },
  { id: 'gpart', title: 'Soluzione particolare', units: ['d6-5'], nascosto: true },
@@ -959,18 +960,20 @@ var TOOLS = [
  { id: 'tnucleo', title: 'Nucleo', units: ['d6-4'], nascosto: true },
  { id: 'tfissi', title: 'Punti fissi', units: ['d6-2'], nascosto: true }
 ];
+var nEsiti = 0;
 g.AtlasAlgB4 = {
  version: '1.0', tools: TOOLS,
  mount: function (el, opts) {
   opts = opts || {}; el.innerHTML = '';
   var a = h('div', {}), b = h('div', { style: 'margin-top:16px' });
-  if (opts.tool === 'gauss') { el.appendChild(a); toolGauss(a, opts); return; }
+  function esito(t, ok) { if (typeof opts.onResult === 'function') opts.onResult('atlas-b4-' + t + '-' + (++nEsiti), ok); }
+  if (opts.tool === 'gauss') { el.appendChild(a); g.ALGLAB.gauss.mount(a, esito, opts.dati); return; }
   if (opts.tool === 'trasforma') { el.appendChild(a); toolTrasforma(a, opts); return; }
   if (opts.tool === 'parametro') { el.appendChild(a); toolParametro(a, opts); return; }
   var c = h('div', { style: 'margin-top:16px' });
-  el.appendChild(a); el.appendChild(c); el.appendChild(b); toolGauss(a, opts); toolParametro(c, opts); toolTrasforma(b, opts);
+  el.appendChild(a); el.appendChild(c); el.appendChild(b); g.ALGLAB.gauss.mount(a, esito, opts.dati); toolParametro(c, opts); toolTrasforma(b, opts);
  },
- _core: { parseSistema: parseSistema, testoSistema: testoSistema, applica: applica, strMossa: strMossa, forma: forma, soluzioni: soluzioni, stessoInsieme: stessoInsieme, suggerita: suggerita, descriviSol: descriviSol,
+ _core: { parseSistema: parseSistema, testoSistema: testoSistema, applica: applica, strMossa: strMossa, forma: forma, soluzioni: soluzioni, stessoInsieme: stessoInsieme, suggerita: suggerita, descriviSol: descriviSol, nomeInsieme: nomeInsieme,
   genSistema: genSistema, genGauss: genGauss, verificaSoluzione: verificaSoluzione, verificaUguale: verificaUguale, verificaGeneratore: verificaGeneratore, verificaNumero: verificaNumero,
   parseVoce: parseVoce, leggiMatrice: leggiMatrice, analizza: analizza, nucleoF: nucleoF, mvF: mvF, interp: interp, genTrasf: genTrasf, descriviSottospazio: descriviSottospazio, NOMI: NOMI, PRESET2: PRESET2, PRESET3: PRESET3, ESEMPI: ESEMPI, TOOLS: TOOLS,
   parsePoly: parsePoly, pstr: pstr, peval: peval, pmul: pmul, padd: padd, psub: psub, pdivmod: pdivmod, pgcd: pgcd, detP: detP, parseSistemaK: parseSistemaK, testoSistemaK: testoSistemaK,

@@ -1,7 +1,7 @@
 /* AlgBanco: comandi e scritte comuni ai laboratori di algebra, sopra la base js/lab/lab.js. Numeri sempre esatti (AlgCore).
  *  AlgBanco.vettore({nome, colore, val, onch})   campo con una casella per coordinata (frazioni e decimali, frecce ↑ ↓ = ±1, si può incollare "(1, 2, 3)")
  *  AlgBanco.numero, AlgBanco.piano, AlgBanco.matrice({nome, val, barra, onch})   gli altri campi
- *  AlgBanco.rispondi({testo, forma, att, spiega, onEsito, altra})   risposta libera corretta nella sostanza; forma: numero, radicale, vettore, direzione, piano, retta, matrice, base
+ *  AlgBanco.rispondi({testo, forma, att, spiega, onEsito, altra})   risposta libera corretta nella sostanza; forma: numero, radicale, vettore, direzione, soluzione, piano, retta, matrice, base
  *  AlgBanco.passi({elenco: [{t, r, chiedi}], onPasso(k, avanti)})   la ricetta passo per passo: si può provare a scrivere ogni risultato prima di vederlo
  *  AlgBanco.quiz({tipi, genera(tipo), onEsito(domanda, ok), mostra(domanda), svela()})   "Prevedi": domande a caso, sempre con lo stesso aspetto
  *  AlgBanco.fq, fv, fraz, mat, comb, lin   numeri, vettori, frazioni in colonna, matrici e combinazioni scritte bene
@@ -44,14 +44,15 @@ function mat(M, o) {
 function colonna(v, o) { return mat(v.map(function (x) { return [x]; }), o); }
 
 /* ---------------------------------------------------------------- lettura e correzione delle risposte */
-var ESEMPI = { numero: 'un numero, anche frazione: −3/4', radicale: 'un numero, anche con radici: 2√3/3', vettore: 'numeri o frazioni: −3/4', direzione: 'numeri o frazioni: −3/4', piano: 'un’equazione come 2x − y + 3z = 4', retta: 'due equazioni come x − 3y = −5', matrice: 'numeri o frazioni in tutte le caselle', base: 'numeri o frazioni in tutte le caselle' };
-/* att: numero → Q; radicale → {sq, segno}; vettore → [Q]; direzione → [Q] (va bene ogni multiplo); piano → {n, d}; retta → {P, v}; matrice → [[Q]]; base → [[Q]] (stesso sottospazio e vettori indipendenti)
+var ESEMPI = { numero: 'un numero, anche frazione: −3/4', radicale: 'un numero, anche con radici: 2√3/3', vettore: 'numeri o frazioni: −3/4', direzione: 'numeri o frazioni: −3/4', piano: 'un’equazione come 2x − y + 3z = 4', retta: 'due equazioni come x − 3y = −5', matrice: 'numeri o frazioni in tutte le caselle', base: 'numeri o frazioni in tutte le caselle', soluzione: 'numeri o frazioni: −3/4' };
+/* att: numero → Q; radicale → {sq, segno}; vettore → [Q]; direzione → [Q] (va bene ogni multiplo); piano → {n, d}; retta → {P, v}; matrice → [[Q]]; base → [[Q]] (stesso sottospazio e vettori indipendenti); soluzione → righe [a | b] (va bene ogni soluzione del sistema)
  * t: testo, elenco di testi (vettore, retta) o tabella di testi (matrice, base) → {ok} oppure {msg} se non si capisce */
 function verifica(forma, t, att) {
  var x, no = { msg: 'Scrivi ' + ESEMPI[forma] + '.' };
  if (forma === 'numero') { x = C.parseQ(t); return x ? { ok: C.eq(x, att), letto: x } : no; }
  if (forma === 'radicale') { x = C.parseRadicale(t); if (!x) return no; var s = att.segno === undefined ? (C.isZ(att.sq) ? 0 : 1) : att.segno; return { ok: C.eq(x.sq, att.sq) && x.s === s, letto: x }; }
  if (forma === 'vettore') { x = typeof t === 'string' ? C.parseVettore(t, att.length) : leggiFila(t); if (!x || x.length !== att.length) return no; return { ok: C.veq(x, att), letto: x }; }
+ if (forma === 'soluzione') { var nn = att[0].length - 1; x = typeof t === 'string' ? C.parseVettore(t, nn) : leggiFila(t); if (!x || x.length !== nn) return no; return { ok: att.every(function (r) { return C.eq(C.dot(r.slice(0, nn), x), r[nn]); }), letto: x }; }
  if (forma === 'direzione') { x = typeof t === 'string' ? C.parseVettore(t, att.length) : leggiFila(t); if (!x || x.length !== att.length) return no; if (C.isNull(x)) return { ok: false, letto: x, perche: 'il vettore nullo non dà una direzione' }; return { ok: C.proporzionali(x, att), letto: x }; }
  if (forma === 'piano') { x = C.parsePiano(t); return x ? { ok: C.stessoPiano(x, att), letto: x } : no; }
  if (forma === 'retta') {
@@ -117,7 +118,7 @@ function riga(o) {
 function piano(o) {
  return riga({ nome: o.nome, colore: o.colore, aria: 'equazione di ' + o.nome.replace(/_/g, ' '), testo: o.val ? C.strPiano(o.val) : '', segnaposto: '2x − y + 3z = 4', leggi: function (t) { var p = C.parsePiano(t); if (p && !p.n.concat([p.d]).every(corto)) return { err: LUNGO }; return p ? { val: p } : { err: 'Scrivi un’equazione come 2x − y + 3z = 4 (almeno un coefficiente diverso da 0).' }; }, onch: function (p) { if (o.onch) o.onch(p); } });
 }
-/* tabella di caselle: o = {nome, val: [[Q]], barra: colonna dei termini noti, testa: ['x', 'y', 'z', ''], onch(M), risposta: caselle vuote, righe, colonne} */
+/* tabella di caselle: o = {nome, val: [[Q]], barra: colonna dei termini noti, testa: ['x', 'y', 'z', ''], onch(M), incolla(testo) → true se l'ha usato, risposta: caselle vuote, righe, colonne} */
 function matrice(o) {
  stile(); var box = h('div', { class: 'alg-ca' }), er = h('p', { class: 'er' }), M, T, testo = o.nome ? h('div', { class: 'alg-eti', html: o.nome }) : null; if (testo) box.appendChild(testo); var posto = h('div', { style: 'overflow-x:auto' }); box.appendChild(posto); box.appendChild(er);
  function cambia() { if (o.risposta) return; var x = T.map(function (r) { return r.map(function (c) { return c.val(); }); }); if (x.some(function (r) { return r.some(function (q) { return !q; }); })) return; er.textContent = ''; M = x; if (o.onch) o.onch(x); }
@@ -126,6 +127,7 @@ function matrice(o) {
   for (var i = 0; i < m; i++) { var tr = h('tr'); T.push([]); for (var j = 0; j < n; j++) (function (i, j) {
    var c = casella('riga ' + (i + 1) + ', ' + (o.barra === j ? 'termine noto' : 'colonna ' + (j + 1)), A ? A[i][j] : null, cambia, { vuota: o.risposta, senzaFrecce: true, ultimo: function () { return M[i][j]; }, sbagliata: function (lungo) { if (!o.risposta) er.textContent = lungo ? LUNGO : 'Scrivi numeri o frazioni: −3/4.'; }, sistemata: function () { er.textContent = ''; } });
    c.el.addEventListener('keydown', function (e) { var k = { ArrowUp: [-1, 0], ArrowDown: [1, 0], Enter: [1, 0] }[e.key]; if (!k) return; if (e.key === 'Enter' && o.invio) { e.preventDefault(); o.invio(); return; } var a = T[i + k[0]]; if (a) { e.preventDefault(); a[j].el.focus(); a[j].el.select(); } });
+   if (o.incolla) c.el.addEventListener('paste', function (e) { var t = (e.clipboardData || g.clipboardData).getData('text'); if (/[\s|;,]/.test(t.trim()) && o.incolla(t)) e.preventDefault(); });
    T[i].push(c); tr.appendChild(h('td', { class: o.barra === j ? 'br' : '' }, [c.el]));
   })(i, j); tb.appendChild(tr); }
   tab.appendChild(tb); posto.appendChild(tab); er.textContent = '';
@@ -137,7 +139,7 @@ function matrice(o) {
 /* ---------------------------------------------------------------- risposta libera */
 /* campi per scrivere una risposta della forma data: {el, val(), attivo, fuoco} */
 function campiRisposta(o, invio) {
- if (o.forma === 'vettore' || o.forma === 'direzione') { var v = vettore({ nome: o.etichetta || 'risposta', n: o.att.length, risposta: true, aria: 'la tua risposta' }); v.tasto(invio); return v; }
+ if (o.forma === 'vettore' || o.forma === 'direzione' || o.forma === 'soluzione') { var v = vettore({ nome: o.etichetta || 'risposta', n: o.forma === 'soluzione' ? o.att[0].length - 1 : o.att.length, coord: o.coord, risposta: true, aria: 'la tua risposta' }); v.tasto(invio); return v; }
  if (o.forma === 'matrice' || o.forma === 'base') return matrice({ nome: L.esc(o.etichetta || ''), righe: o.righe || o.att.length, colonne: o.colonne || o.att[0].length, risposta: true, invio: null, aria: 'la tua risposta' });
  var N = o.forma === 'retta' ? 2 : 1, I = [], box = h('div', { class: 'alg-ca' }), i;
  for (i = 0; i < N; i++) { var e = h('input', { type: 'text', class: N > 1 || o.forma === 'piano' ? 'lungo' : '', style: N > 1 || o.forma === 'piano' ? null : 'width:130px', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': (o.etichetta || 'la tua risposta') + (N > 1 ? ', equazione ' + (i + 1) : ''), placeholder: 'es. ' + { numero: '−3/4', radicale: '2√3/3', piano: '2x − y + 3z = 4', retta: 'x − 3y = −5' }[o.forma] }); e.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); invio(); } }); I.push(e); box.appendChild(h('div', { class: 'r', style: i ? 'margin-top:5px' : null }, [h('span', { class: 'nm', html: i ? '' : L.esc(o.etichetta || 'Risposta') + (o.forma === 'numero' || o.forma === 'radicale' ? ' =' : '') }), e, o.forma === 'radicale' && !i ? L.pulsante('√', function () { inserisci(I[0], '√'); }, { aria: 'inserisci il simbolo di radice' }) : null])); }
@@ -195,7 +197,7 @@ function quiz(o) {
  }
  function esito(d, ok) { if (d.chiusa) return; d.chiusa = true; punti.tot++; if (ok) punti.ok++; conto.textContent = 'In questa sessione: ' + punti.ok + ' giuste su ' + punti.tot; if (o.onEsito) o.onEsito(d, ok); if (o.svela) o.svela(d, ok); }
  function domanda(d) {
-  if (!d.opz) return rispondi({ testo: d.testo, forma: d.forma, att: d.att, sol: d.sol, etichetta: d.etichetta, righe: d.righe, colonne: d.colonne, spiega: d.spiega, onEsito: function (ok) { esito(d, ok); }, altra: nuova });
+  if (!d.opz) return rispondi({ testo: d.testo, forma: d.forma, att: d.att, sol: d.sol, etichetta: d.etichetta, coord: d.coord, righe: d.righe, colonne: d.colonne, spiega: d.spiega, onEsito: function (ok) { esito(d, ok); }, altra: nuova });
   return L.domanda({ testo: d.testo, opzioni: d.opz.map(function (t, i) { return [i, t]; }), giusta: d.ok, spiega: d.poi ? function (s) { return s === d.ok ? d.poi.prima || '' : d.spiega || ''; } : d.spiega, altra: d.poi ? null : nuova, dopo: function (ok, s) {
    if (d.poi && ok) { box.appendChild(rispondi({ testo: d.poi.testo, forma: d.poi.forma, att: d.poi.att, sol: d.poi.sol, etichetta: d.poi.etichetta, spiega: d.spiega, onEsito: function (ok2) { esito(d, ok2); }, altra: nuova })); return; }
    esito(d, ok, s); if (d.poi) box.appendChild(h('div', { class: 'lb-riga' }, [L.pulsante('Un’altra domanda →', nuova, { classe: 'pri' })]));

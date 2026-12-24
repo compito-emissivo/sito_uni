@@ -10,6 +10,7 @@
  *   {t:'piano', n, d, c, s, centro, r, alfa}   lastra quadrata con i quadretti da una unità, centrata nel punto del piano più vicino a "centro"
  *   {t:'poligono', v: [vertici], c, alfa, s}   {t:'angolo', o, u, w, r, c, s}   {t:'retto', o, u, w, l, c}   {t:'giro', o, u, w, r, c, s}
  *   {t:'scritta', p, s, c}
+ * AlgSpazio.taglio(A, B): il tratto in cui due oggetti 'piano' si tagliano, [a, b].
  * Maniglie: {id, nome, p, metti(p), passo: 1, lim, alto: false}, oppure con su: {p, v} (sta su una retta: metti(t)). Si trascinano sul piano
  *   orizzontale alla loro altezza; il pomello ↕ e i tasti Pag↑ Pag↓ cambiano l'altezza. fine(id): lo spostamento è finito.
  * Viste: V.vai(camera), V.guarda(direzione) toglie la prospettiva e mostra le misure vere, V.intera() torna alla vista di partenza. */
@@ -100,6 +101,12 @@ function arco(o, u, w, r, n) {
  var a = ver(u), b = ver(w), co = limita(sca(a, b), -1, 1), th = Math.acos(co), e = dif(b, per(a, co)); e = lun(e) < 1e-7 ? perpendicolare(a) : ver(e);
  n = n || Math.max(4, Math.ceil(th / 0.13)); var P = [], i; for (i = 0; i <= n; i++) { var f = th * i / n; P.push(som(o, som(per(a, r * Math.cos(f)), per(e, r * Math.sin(f))))); }
  return { punti: P, th: th, e: e, a: a, n: vet(a, e), a_th: function (f) { return som(o, som(per(a, r * Math.cos(f)), per(e, r * Math.sin(f)))); } };
+}
+/* tratto comune a due lastre (oggetti 'piano' con centro e r): [a, b], oppure null se sono parallele o non si toccano */
+function taglio(P, Q) {
+ var v = vet(P.n, Q.n), q = sca(v, v); if (q < 1e-12 * sca(P.n, P.n) * sca(Q.n, Q.n)) return null; var p = per(som(per(vet(Q.n, v), P.d), per(vet(v, P.n), Q.d)), 1 / q), t0 = -Infinity, t1 = Infinity;
+ [P, Q].forEach(function (o) { var T = telaio(o.n, o.d, o.centro || [0, 0, 0]), m = dif(p, T.c); [T.h, T.g].forEach(function (e) { var a = sca(v, e), b = sca(m, e); if (Math.abs(a) < 1e-12) { if (Math.abs(b) > o.r) t1 = -Infinity; return; } var x = (-o.r - b) / a, y = (o.r - b) / a; t0 = Math.max(t0, Math.min(x, y)); t1 = Math.min(t1, Math.max(x, y)); }); });
+ return t0 < t1 ? [som(p, per(v, t0)), som(p, per(v, t1))] : null;
 }
 /* quadretti: 1, 2, 5, 10... in modo da non averne troppi */
 function quadretto(E) { var p = 1, L0 = [1, 2, 5, 10, 20, 50, 100, 200, 500], i; for (i = 0; i < L0.length; i++) { p = L0[i]; if (E / p <= 8.01) break; } return p; }
@@ -323,9 +330,33 @@ var CSS = '.alg-leg{list-style:none;margin:0;padding:0;font-size:.92rem;line-hei
 function stile() { var D = g.document; if (D && !D.getElementById('algspaziocss')) { var s = D.createElement('style'); s.id = 'algspaziocss'; s.textContent = CSS; D.head.appendChild(s); } }
 function fermo() { return !!(g.ASPETTO && g.ASPETTO.fermo && g.ASPETTO.fermo()) || L.quieto(); }
 
+/* ---------------------------------------------------------------- comune allo spazio e al piano (core/piano.js) */
+/* V.anima(dur, fn(f), fine, chiave): fn riceve f da 0 a 1, subito 1 se si è chiesto meno movimento; un'animazione nuova sostituisce quella con la stessa chiave.
+ * V.passo(dt) manda avanti le animazioni e dice se ce ne sono ancora */
+function motore(V, scena, altro) {
+ var A = []; function via(a) { A = A.filter(function (b) { return b !== a; }); }
+ V.anima = function (dur, fn, fine, chiave) {
+  if (chiave) V.togli(chiave); var S = scena();
+  if (fermo() || !dur || !S.canvas.isConnected) { fn(1); if (fine) fine(); S.ridisegna(); return; }
+  fn(0); A.push({ t: 0, dur: dur, fn: fn, fine: fine, chiave: chiave }); S.avvia();
+ };
+ V.togli = function (chiave) { A = A.filter(function (a) { return a.chiave !== chiave; }); };
+ V.finisci = function () { var B = A; A = []; B.forEach(function (a) { a.fn(1); if (a.fine) a.fine(); }); if (!altro || !altro()) scena().ferma(false); };
+ V.passo = function (dt) { if (dt) A.slice().forEach(function (a) { a.t += dt; var f = Math.min(1, a.t / a.dur); a.fn(f < 1 ? f * f * (3 - 2 * f) : 1); if (f >= 1) { via(a); if (a.fine) a.fine(); } }); return A.length > 0; };
+}
+/* legenda: sopra la figura sul computer, sotto sul telefono */
+function faiLegenda(V, o, scena) {
+ var chiave = ''; V.leg = L.h('ul', { class: 'alg-leg' });
+ return function () {
+  if (!o.legenda) return; var S = scena(), R = (o.legenda(V) || []).filter(Boolean), k = JSON.stringify(R) + S.stretta; if (k === chiave) return; chiave = k; V.leg.innerHTML = '';
+  R.forEach(function (r) { var i = L.h('i', { 'aria-hidden': 'true', class: { piano: 'pn', punto: 'pt', tratto: 'tr' }[r[1]] }); if (r[1] === 'punto') i.style.background = r[0]; else i.style.borderColor = r[0]; if (r[1] === 'piano') i.style.background = r[0] + '55'; V.leg.appendChild(L.h('li', {}, [i, L.h('span', { html: r[2] })])); });
+  if (S.stretta) { if (V.leg.parentNode === S.el || !V.leg.parentNode) { if (S.el.parentNode) S.el.parentNode.insertBefore(V.leg, S.el.nextSibling); } } else if (V.leg.parentNode !== S.el) S.el.appendChild(V.leg);
+ };
+}
+
 function vista(o) {
  stile();
- var V = { E: o.E || 5, C: o.centro || [0, 0, 0], attiva: null, st: { yaw: BASE.yaw, pitch: BASE.pitch, zoom: 1, q: BASE.q } }, casa = {}, S, cam, anime = [], posti = {}, legKey = '', M3 = [], gira = false, bGira;
+ var V = { E: o.E || 5, C: o.centro || [0, 0, 0], attiva: null, st: { yaw: BASE.yaw, pitch: BASE.pitch, zoom: 1, q: BASE.q } }, casa = {}, S, cam, posti = {}, M3 = [], gira = false, bGira;
  ['yaw', 'pitch', 'zoom'].forEach(function (k) { if (o.camera && o.camera[k] !== undefined) V.st[k] = o.camera[k]; casa[k] = V.st[k]; }); V.st.c = V.C.slice(); var solita = { yaw: casa.yaw, pitch: casa.pitch };
  var ED = V.E; // semilato mostrato davvero: segue V.E con un'animazione
  function aggiorna() { cam = V.cam = camera(V.st, S.W, S.H, ED); }
@@ -386,18 +417,11 @@ function vista(o) {
  }
 
  /* ----- movimenti della camera e animazioni: partono solo dopo un comando ----- */
+ motore(V, function () { return S; }, function () { return gira; });
  function passo(dt) {
   if (gira) { V.st.yaw += dt * 0.28; if (V.st.q < BASE.q) V.st.q = Math.min(BASE.q, V.st.q + dt * 0.4); }
-  anime.slice().forEach(function (a) { a.t += dt; var f = Math.min(1, a.t / a.dur); a.fn(f < 1 ? f * f * (3 - 2 * f) : 1); if (f >= 1) { anime.splice(anime.indexOf(a), 1); if (a.fine) a.fine(); } });
-  if (!anime.length && !gira) S.ferma(false);
+  if (!V.passo(dt) && !gira) S.ferma(false);
  }
- /* fn(f) con f da 0 a 1; subito alla fine se si è chiesto meno movimento. chiave: un'animazione nuova sostituisce quella con la stessa chiave */
- V.anima = function (dur, fn, fine, chiave) {
-  if (chiave) anime = anime.filter(function (a) { return a.chiave !== chiave; });
-  if (fermo() || !dur || !S.canvas.isConnected) { fn(1); if (fine) fine(); S.ridisegna(); return; }
-  fn(0); anime.push({ t: 0, dur: dur, fn: fn, fine: fine, chiave: chiave }); S.avvia();
- };
- V.finisci = function () { var A = anime; anime = []; A.forEach(function (a) { a.fn(1); if (a.fine) a.fine(); }); if (!gira) S.ferma(false); };
  V.vai = function (m, dur) {
   var a = { yaw: V.st.yaw, pitch: V.st.pitch, zoom: V.st.zoom, q: V.st.q, c: V.st.c.slice() }, b = { yaw: m.yaw === undefined ? a.yaw : m.yaw, pitch: m.pitch === undefined ? a.pitch : m.pitch, zoom: m.zoom || a.zoom, q: m.q === undefined ? BASE.q : m.q, c: m.c || V.C.slice() };
   b.yaw = a.yaw + Math.atan2(Math.sin(b.yaw - a.yaw), Math.cos(b.yaw - a.yaw)); if (gira) V.gira(false);
@@ -411,16 +435,10 @@ function vista(o) {
  V.inquadra = function (dir, nor, punti, subito) { var b = migliore(dir || [], nor || [], solita), q = centra(b, punti || [], V.E, S.W, S.H, V.sotto); casa.yaw = b.yaw; casa.pitch = b.pitch; casa.zoom = q.zoom; casa.c = q.c; V.intera(subito ? 0 : 0.7); };
  /* mezzo lato e centro dello spazio mostrato */
  V.spazio = function (E, C, subito) { var a = ED, c0 = V.C, c1 = C || [0, 0, 0]; if (E === V.E && c0.join() === c1.join()) return; V.E = E; V.C = c1; var s0 = V.st.c.slice(); V.anima(subito ? 0 : 0.6, function (f) { ED = a * Math.pow(E / a, f); V.st.c = tra(s0, c1, f); }, null, 'spazio'); };
- V.gira = function (si) { gira = si; if (bGira) { bGira.classList.toggle('on', si); bGira.setAttribute('aria-pressed', String(si)); } if (si) S.avvia(); else if (!anime.length) S.ferma(false); };
- function ruota(dx, dy) { anime = anime.filter(function (a) { return a.chiave !== 'camera'; }); if (gira) V.gira(false); V.st.yaw -= dx; V.st.pitch = limita(V.st.pitch + dy, -1.35, 1.5533); if (V.st.q < BASE.q) V.st.q = Math.min(BASE.q, V.st.q + 0.02); }
+ V.gira = function (si) { gira = si; if (bGira) { bGira.classList.toggle('on', si); bGira.setAttribute('aria-pressed', String(si)); } if (si) S.avvia(); else if (!V.passo(0)) S.ferma(false); };
+ function ruota(dx, dy) { V.togli('camera'); if (gira) V.gira(false); V.st.yaw -= dx; V.st.pitch = limita(V.st.pitch + dy, -1.35, 1.5533); if (V.st.q < BASE.q) V.st.q = Math.min(BASE.q, V.st.q + 0.02); }
 
- /* ----- legenda: sopra la figura sul computer, sotto sul telefono ----- */
- V.leg = L.h('ul', { class: 'alg-leg' });
- function legenda() {
-  if (!o.legenda) return; var R = (o.legenda(V) || []).filter(Boolean), k = JSON.stringify(R) + S.stretta; if (k === legKey) return; legKey = k; V.leg.innerHTML = '';
-  R.forEach(function (r) { var i = L.h('i', { 'aria-hidden': 'true', class: { piano: 'pn', punto: 'pt', tratto: 'tr' }[r[1]] }); if (r[1] === 'punto') i.style.background = r[0]; else i.style.borderColor = r[0]; if (r[1] === 'piano') i.style.background = r[0] + '55'; V.leg.appendChild(L.h('li', {}, [i, L.h('span', { html: r[2] })])); });
-  if (S.stretta) { if (V.leg.parentNode === S.el || !V.leg.parentNode) { if (S.el.parentNode) S.el.parentNode.insertBefore(V.leg, S.el.nextSibling); } } else if (V.leg.parentNode !== S.el) S.el.appendChild(V.leg);
- }
+ var legenda = faiLegenda(V, o, function () { return S; });
 
  S = V.S = L.scena({ nome: o.nome || 'Spazio con gli assi x, y, z', file: o.file || 'spazio', larga: o.larga || [860, 540], stretta: o.stretta || [380, 340], soglia: 560, riserva: o.riserva, quota: o.quota,
   disegna: disegna, passo: passo, descrivi: o.descrivi ? function () { return o.descrivi(V); } : null, maniglie: maniglie, sorvola: function () { if (S.sopra && S.sopra !== V.attiva && M3.some(function (m) { return m.id === S.sopra; })) V.attiva = S.sopra; },
@@ -443,7 +461,8 @@ function vista(o) {
  return V;
 }
 
-g.AlgSpazio = { vista: vista, quadretto: quadretto, semilato: semilato, ASSI: ASSI, som: som, dif: dif, per: per, sca: sca, vet: vet, lun: lun, ver: ver, tra: tra, scriviNum: scriviNum,
+g.AlgSpazio = { vista: vista, quadretto: quadretto, semilato: semilato, ASSI: ASSI, som: som, dif: dif, per: per, sca: sca, vet: vet, lun: lun, ver: ver, tra: tra, taglio: taglio, scriviNum: scriviNum,
+ _comune: { stile: stile, fermo: fermo, motore: motore, faiLegenda: faiLegenda, rgb: rgb, mista: mista, css: css, limita: limita },
  _core: { camera: camera, ordina: ordina, tagliaPoligono: tagliaPoligono, componi: componi, nellaSfera: nellaSfera, telaio: telaio, arco: arco, involucro: involucro, disponi: disponi, trascinaPunto: trascinaPunto, trascinaSuRetta: trascinaSuRetta, assiFrecce: assiFrecce, versoDi: versoDi, migliore: migliore, centra: centra, arrotonda: arrotonda, BASE: BASE } };
 if (typeof module !== 'undefined') module.exports = g.AlgSpazio;
 })(typeof window !== 'undefined' ? window : globalThis);
