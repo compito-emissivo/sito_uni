@@ -16,15 +16,6 @@ function min(s) { return s.charAt(0).toLowerCase() + s.slice(1); } function num(
 /* ================= figure ================= */
 function disegno(R) { var s = ''; R.fini.forEach(function (l) { s += l.k === 'l' ? F.linea(l.a, l.b, 'f', [0, 0]) : F.curva({ p: l.p, tipo: 'f' }, [0, 0]); }); return s + F.vista(R, [0, 0]); }
 function palline(N, senza) { return N.map(function (n) { var a = Math.atan2(n.p[1] - n.c[1], n.p[0] - n.c[0]), q = [n.c[0] + 4.6 * Math.cos(a), n.c[1] + 4.6 * Math.sin(a)]; return F.linea(n.p, q, 'f', [0, 0]) + '<circle cx="' + n.p[0] + '" cy="' + (-n.p[1]) + '" r="0.9" fill="#1b2233"/><circle cx="' + n.c[0] + '" cy="' + (-n.c[1]) + '" r="4.6" fill="#fff" stroke="#1b2233" stroke-width="0.3"/><text x="' + n.c[0] + '" y="' + (-n.c[1] + 1.8) + '" font-size="5" text-anchor="middle" font-family="system-ui,sans-serif" fill="#1b2233">' + n.n + '</text>'; }).join(''); }
-/* carta con ingrandimento: un clic o Invio ingrandisce, un altro torna intero; da tastiera le frecce spostano la parte ingrandita */
-function lente(el, html) {
- el.innerHTML = html; var s = el.querySelector('svg'), v0 = s.getAttribute('viewBox'), b = v0.split(/[ ,]+/).map(Number), z = null; s.style.width = '100%'; s.style.display = 'block'; s.style.maxHeight = '70vh'; vedi(null);
- function vedi(p) { z = p && [0, 1].map(function (i) { return Math.max(b[i], Math.min(b[i] + b[i + 2], p[i])); }); s.setAttribute('viewBox', z ? [z[0] - b[2] / 6, z[1] - b[3] / 6, b[2] / 3, b[3] / 3].join(' ') : v0); s.style.cursor = z ? 'zoom-out' : 'zoom-in'; }
- s.addEventListener('click', function (e) { var m = s.getScreenCTM(); if (z || !m) return vedi(null); var p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); vedi([p.x, p.y]); });
- function cambia() { vedi(z ? null : [b[0] + b[2] / 2, b[1] + b[3] / 2]); }
- if (g.DISEGNI) g.DISEGNI.tasti(s, { nome: 'Disegno del gruppo', tasti: function () { return z ? 'frecce = spostano · Invio o 0 = disegno intero' : 'Invio = ingrandisce'; }, dillo: function () { return z ? 'ingrandito 3 volte' : 'disegno intero'; }, altri: { Enter: cambia, ' ': cambia },
-  frecce: function (dx, dy, tanto) { if (!z) return false; var k = tanto ? 5 : 15; vedi([z[0] + dx * b[2] / k, z[1] - dy * b[3] / k]); }, zoom: function (f) { if (f > 1 === !!z) return false; cambia(); }, iniziale: function () { if (!z) return false; vedi(null); } });
-}
 function selInsieme(v, f) { return U.selettore(D.elenco.map(function (I) { return [I.id, I.nome]; }), v, f); }
 function griglia(a, b2) { return h('div', { class: 'fis dis' }, [h('div', { class: 'grid' }, [h('div', { class: 'pan' }, a), h('div', { class: 'pan' }, b2)])]); }
 function punti(st) { return h('span', { class: 'nt', style: 'margin-left:8px', text: st.punti.tot ? 'Giuste ' + st.punti.ok + ' su ' + st.punti.tot : '' }); }
@@ -43,7 +34,7 @@ function toolMontaggio(el, opts) {
  function prova(p) {
   if (corre) return; var r = D.mossa(I, mont, p.id); msg = h('div', { class: 'fbk ' + (r.ok ? 'si' : 'no'), text: r.ok ? '✅ ' + p.nome + (p.q > 1 ? ' (' + p.q + ' pezzi)' : '') + ': al suo posto' : '❌ ' + r.perche });
   if (!r.ok) { err++; muovi(p.id, 1, 0.75, function () { muovi(p.id, 0.75, 1, upd); }); upd(); return; }
-  muovi(p.id, 1, 0, function () { mont.push(p.id); if (mont.length === I.pezzi.length) { esito(err === 0); lente(fo, F.svg(disegno(D.sezione(I)), D.box(I), 6)); fo.style.display = ''; } upd(); }); upd();
+  muovi(p.id, 1, 0, function () { mont.push(p.id); if (mont.length === I.pezzi.length) { esito(err === 0); fo.innerHTML = F.svg(disegno(D.sezione(I)), D.box(I), 6); fo.style.display = ''; } upd(); }); upd();
  }
  function upd() {
   q.innerHTML = ''; var fin = mont.length === I.pezzi.length; q.appendChild(h('div', { style: 'margin:8px 0', text: I.scopo + ' (' + I.come + ')' }));
@@ -103,7 +94,7 @@ function genErrore(rnd, id, k) { // k = indice del caso; oltre la fine = nessun 
 function toolErrore(el, opts) {
  T.stile(); var st = U.nuovoStato(), esito = esitoDi('errore', st, opts), fo = h('div', { class: 'carta' }), q = h('div', {}), fo2 = h('div', { class: 'carta', style: 'margin-top:10px;display:none' }), ult = '';
  el.appendChild(griglia([h('h3', { text: 'Che cosa non va in questo complessivo?' }), fo, h('div', { class: 'nt', text: 'Clicca sul disegno per ingrandire un punto, clicca di nuovo per tornare. Il gioco sopra le linguette è disegnato più grande del vero.' }), fo2], [q]));
- function nuova() { var e; do { e = genErrore(); } while (e.I.id + (e.c ? e.c[2] : '') === ult); ult = e.I.id + (e.c ? e.c[2] : ''); st.ex = e; st.esito = null; st.scelta = undefined; lente(fo, F.svg(disegno(D.conErrore(e.I, e.c)), D.box(e.I), 6)); fo2.style.display = 'none'; upd(); }
+ function nuova() { var e; do { e = genErrore(); } while (e.I.id + (e.c ? e.c[2] : '') === ult); ult = e.I.id + (e.c ? e.c[2] : ''); st.ex = e; st.esito = null; st.scelta = undefined; fo.innerHTML = F.svg(disegno(D.conErrore(e.I, e.c)), D.box(e.I), 6); fo2.style.display = 'none'; upd(); }
  function upd() {
   var e = st.ex; q.innerHTML = ''; q.appendChild(h('div', { style: 'margin-bottom:8px', text: e.I.nome + '. ' + e.I.scopo }));
   e.opz.forEach(function (k, i) { var b = h('button', { class: 'eb', style: 'display:block;width:100%;text-align:left;margin:4px 0' + (st.esito ? (i === e.ok ? ';border-color:var(--ok)' : i === st.scelta ? ';border-color:var(--rv)' : '') : ''), text: D.FRASI[k], onclick: function () { if (st.esito) return; st.scelta = i; st.esito = { ok: i === e.ok }; esito(i === e.ok); if (e.c) { lente(fo2, F.svg(disegno(D.sezione(e.I)), D.box(e.I), 6)); fo2.insertAdjacentHTML('afterbegin', '<div style="color:#1b2233;font-size:14px;padding:8px 12px 0">Disegno corretto</div>'); fo2.style.display = ''; } upd(); } }); q.appendChild(b); });
@@ -117,7 +108,7 @@ function toolErrore(el, opts) {
 function toolDistinta(el, opts) {
  T.stile(); var st = U.nuovoStato(), esito = esitoDi('distinta', st, opts), I, N, ris, ver, primo, nomi, fo = h('div', { class: 'carta' }), q = h('div', {});
  el.appendChild(griglia([h('h3', { text: 'Numeri di posizione' }), fo, h('div', { class: 'nt', text: 'Clicca per ingrandire. Quantità: conta anche i pezzi che la sezione non mostra, come quelli nella metà tolta.' })], [h('div', { class: 'riga' }, [h('label', { text: 'Gruppo', style: 'min-width:0' }), selInsieme('puleggia', metti)]), q]));
- function metti(id) { I = D.trova(id); var R = D.sezione(I); N = D.numeri(I, R); var cam = U.mescola(I.pezzi.map(function (_, i) { return i + 1; })); N.forEach(function (n, i) { n.n = cam[i]; }); N.sort(function (a, b) { return a.n - b.n; }); ris = {}; ver = false; primo = true; var altri = ['Copiglia', 'Ghiera', 'Molla', 'Cuscinetto']; nomi = U.mescola(I.pezzi.map(function (p) { return p.nome; }).concat(altri.slice(0, 2))); lente(fo, F.svg(disegno(R) + palline(N), [D.box(I)[0] - 6, D.box(I)[1] - 19, D.box(I)[2] + 6, D.box(I)[3] + 19], 3)); upd(); }
+ function metti(id) { I = D.trova(id); var R = D.sezione(I); N = D.numeri(I, R); var cam = U.mescola(I.pezzi.map(function (_, i) { return i + 1; })); N.forEach(function (n, i) { n.n = cam[i]; }); N.sort(function (a, b) { return a.n - b.n; }); ris = {}; ver = false; primo = true; var altri = ['Copiglia', 'Ghiera', 'Molla', 'Cuscinetto']; nomi = U.mescola(I.pezzi.map(function (p) { return p.nome; }).concat(altri.slice(0, 2))); fo.innerHTML = F.svg(disegno(R) + palline(N), [D.box(I)[0] - 6, D.box(I)[1] - 19, D.box(I)[2] + 6, D.box(I)[3] + 19], 3); upd(); }
  function giusto(n) { var p = D.pezzo(I, n.id), r = ris[n.n] || {}; return { nome: r.nome === p.nome, q: +r.q === p.q, p: p }; }
  function upd() {
   q.innerHTML = ''; q.appendChild(h('div', { style: 'margin:8px 0', text: I.scopo })); var t = h('table', { style: 'border-collapse:collapse;width:100%' }); t.appendChild(h('tr', {}, ['Pos.', 'Denominazione', 'Q.tà'].map(function (x) { return h('th', { style: 'text-align:left;padding:4px' + (x === 'Denominazione' ? ';width:100%' : ''), text: x }); })));
@@ -133,7 +124,7 @@ function toolDistinta(el, opts) {
 function toolParticolare(el, opts) {
  T.stile(); var st = U.nuovoStato(), esito = esitoDi('particolare', st, opts), fo = h('div', { class: 'carta' }), q = h('div', {}), ult = -1;
  el.appendChild(griglia([h('h3', { text: 'Il gruppo montato' }), fo, h('div', { class: 'nt', text: 'Clicca per ingrandire.' })], [q]));
- function nuova() { var k; do { k = Math.floor(Math.random() * D.PARTI.length); } while (k === ult); ult = k; var P = D.PARTI[k], I = D.trova(P[0]), o = U.mescola([0, 1, 2, 3]); st.ex = { P: P, I: I, o: o, ok: o.indexOf(0), R: o.map(function (i) { return D.particolare(I, P[1], i ? P[2][i - 1][0] : undefined); }) }; st.esito = null; st.scelta = undefined; lente(fo, F.svg(disegno(D.sezione(I)), D.box(I), 6)); upd(); }
+ function nuova() { var k; do { k = Math.floor(Math.random() * D.PARTI.length); } while (k === ult); ult = k; var P = D.PARTI[k], I = D.trova(P[0]), o = U.mescola([0, 1, 2, 3]); st.ex = { P: P, I: I, o: o, ok: o.indexOf(0), R: o.map(function (i) { return D.particolare(I, P[1], i ? P[2][i - 1][0] : undefined); }) }; st.esito = null; st.scelta = undefined; fo.innerHTML = F.svg(disegno(D.sezione(I)), D.box(I), 6); upd(); }
  function upd() {
   var e = st.ex, p = D.pezzo(e.I, e.P[1]); q.innerHTML = ''; q.appendChild(h('div', { style: 'font-size:16px;margin-bottom:8px', text: 'Devi fare il disegno di particolare: ' + min(p.nome) + '. Quale permette il montaggio del gruppo?' }));
   var gr = h('div', { style: 'display:grid;gap:8px' }), B = e.R.reduce(function (a, R) { return [Math.min(a[0], R.box[0]), Math.min(a[1], R.box[1]), Math.max(a[2], R.box[2]), Math.max(a[3], R.box[3])]; }, [1e9, 1e9, -1e9, -1e9]);

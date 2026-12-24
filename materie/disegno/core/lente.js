@@ -2,12 +2,13 @@
  *  metti(box, opz) → { zoom(f, q), sposta(dx, dy), casa(), mostra(q), ingr(), scala() }
  *  tutte(el)       mette la lente su ogni foglio (.carta) del laboratorio, anche su quelli che compaiono dopo. Restano fuori le figure piccole, quelle dentro
  *                  un pulsante e quelle con data-lente="no". Un foglio dove si disegna o si trascina qualcosa vuole la classe dis-att (mirino)
- *                  o data-lente="mano": lì, quando è ingrandito, si sposta col pulsante
+ *                  o data-lente="mano": lì, quando è ingrandito, si sposta col pulsante. data-lente="clic" = opz.clic
  *  box è il contenitore e resta lo stesso; il laboratorio può riscrivere l'SVG che c'è dentro quando vuole: la lente rimette l'ingrandimento e torna al
  *  foglio intero quando cambia il formato (un altro esercizio). I clic del laboratorio funzionano ancora se passa da getScreenCTM.
  *  Comandi: pulsanti − + e foglio intero, tasti + − 0, rotella dopo un clic sul disegno, due dita, tasto centrale o pulsante "sposta" per trascinare.
  *  opz: { max (12), centro() → punto verso cui ingrandiscono pulsanti e tasti, cambia(ingrandimento),
- *         libero: true → figura senza clic: quando è ingrandita si sposta trascinando o con le frecce, nome → descrizione se il contenitore non ne ha una }
+ *         libero: true → figura senza clic: quando è ingrandita si sposta trascinando o con le frecce, nome → descrizione se il contenitore non ne ha una,
+ *         clic: true → figura da guardare soltanto: un clic ingrandisce quel punto, un altro torna al foglio intero }
  * I punti sono nelle unità del disegno con y verso il basso, come nell'SVG. Le scritte del foglio con class="dis-nm" restano sempre alte 13 px;
  * le altre crescono con il disegno, ma sullo schermo non scendono sotto 12 px (leggibili). */
 (function (g) {
@@ -25,8 +26,19 @@ function leggibili(s) {
   if (k > 1) t.setAttribute('transform', (t._tr + ' translate(' + x + ' ' + y + ') scale(' + k + ') translate(' + -x + ' ' + -y + ')').trim()); else if (t._tr) t.setAttribute('transform', t._tr); else t.removeAttribute('transform');
  });
 }
+/* quanto disegno coprirebbe un riquadro dello schermo r = [x0, y0, x1, y1]: si guardano linee, archi e scritte, non lo sfondo né i quadretti */
+function coperto(s, L) {
+ var R = s.getBoundingClientRect(), o = L.map(function () { return 0; });
+ function cade(q, i, peso) { var r = L[i]; if (q.x > r[0] && q.x < r[2] && q.y > r[1] && q.y < r[3]) o[i] += peso; }
+ [].forEach.call(s.querySelectorAll('line,path,circle,ellipse,text,polygon,polyline,rect'), function (e) {
+  if (parseFloat(e.getAttribute('stroke-opacity')) < 0.5 || e.closest('defs')) return; var b = e.getBoundingClientRect(); if (b.width > R.width * 0.9 && b.height > R.height * 0.9 && e.tagName === 'rect') return;
+  var vicini = L.map(function (r, i) { return i; }).filter(function (i) { var r = L[i]; return b.right > r[0] && b.left < r[2] && b.bottom > r[1] && b.top < r[3]; }); if (!vicini.length) return;
+  if (e.tagName === 'text') { vicini.forEach(function (i) { o[i] += 12; }); return; } var m = e.getScreenCTM(), n, l, k; if (!m || !e.getTotalLength) return; l = e.getTotalLength(); n = Math.min(400, Math.ceil(l * Math.hypot(m.a, m.b) / 4)) || 1;
+  for (k = 0; k <= n; k++) { var q = e.getPointAtLength(l * k / n).matrixTransform(m); vicini.forEach(function (i) { cade(q, i, 1); }); }
+ }); return o;
+}
 function metti(box, opz) {
- opz = opz || {}; box._lente = true; var T = g.DisPezzo3D, base = null, v = null, z = 1, mio = '', max = opz.max || 12, mano = false, dita = {}, presa = null, trascinato = false, B = {}, barra = null, giro = null;
+ opz = opz || {}; box._lente = true; var T = g.DisPezzo3D, base = null, v = null, z = 1, mio = '', max = opz.max || 12, mano = false, dita = {}, presa = null, trascinato = false, B = {}, barra = null, giro = null, dove = 0, tPosto = null;
  function svg() { return box.querySelector('svg'); }
  function scala() { var s = svg(), m = s && s.getScreenCTM(); return m ? Math.hypot(m.a, m.b) : 1; }
  function punto(x, y) { var m = svg().getScreenCTM().inverse(); return [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]; }
@@ -37,7 +49,7 @@ function metti(box, opz) {
  function misura() { var s = svg(), k = Math.round(1e4 / scala()) / 1e4; if (!s || !(k > 0) || !isFinite(k)) return; box.style.setProperty('--px', k); leggibili(s); }
  /* il laboratorio ha riscritto il disegno */
  function guarda() {
-  var s = svg(), t = s && s.getAttribute('viewBox'), a = t && t.split(/[\s,]+/).map(Number); if (!a || a.length !== 4 || !(a[2] > 0)) return; attrezza(); if (v && t === mio) return misura();
+  var s = svg(), t = s && s.getAttribute('viewBox'), a = t && t.split(/[\s,]+/).map(Number); if (!a || a.length !== 4 || !(a[2] > 0)) return; attrezza(); if (barra) posto(); if (v && t === mio) return misura();
   if (!base || a.some(function (x, i) { return Math.abs(x - base[i]) > 1e-6; })) { base = a; v = a.slice(); z = 1; mano = false; } fatto();
  }
  function zoom(f, q, centra) {
@@ -55,10 +67,18 @@ function metti(box, opz) {
  function attrezza() {
   if (opz.barra === false || !box.parentNode) return; if (barra) { if (box.parentNode !== giro) avvolgi(); return; } giro = D.createElement('div'); giro.className = 'd3'; barra = D.createElement('div'); barra.className = 'd3-b';
   if (!opz.libero) bott('mano', 'Trascinando si sposta il foglio invece di disegnare', function () { mano = !mano; aggiorna(); }); bott('casa', 'Foglio intero (0)', casa); bott('meno', 'Rimpicciolisci (−)', function () { zoom(1 / 1.5); }); bott('piu', 'Ingrandisci (+)', function () { zoom(1.5); });
-  avvolgi(); aggiorna();
+  avvolgi(); aggiorna(); posto();
+ }
+ /* i pulsanti stanno nell'angolo dove coprono meno disegno: di solito in basso a destra */
+ function posto() {
+  clearTimeout(tPosto); tPosto = setTimeout(function () {
+   if (z > 1.01 || !box.isConnected || !svg()) return; var r = box.getBoundingClientRect(), k = barra.offsetHeight + 10, l = barra.offsetWidth + 10, A = [[1, 1], [1, 0], [0, 1], [0, 0]]; if (r.width < 10) return;
+   var c = coperto(svg(), A.map(function (a) { return [a[0] ? r.right - l : r.left, a[1] ? r.bottom - k : r.top, a[0] ? r.right : r.left + l, a[1] ? r.bottom : r.top + k]; })), m = Math.min.apply(null, c), i = c[dove] <= m + 1 ? dove : c.indexOf(m);
+   if (i !== dove) { dove = i; barra.classList.toggle('vi', !A[i][0]); barra.classList.toggle('su', !A[i][1]); }
+  }, 150);
  }
  function avvolgi() { box.parentNode.insertBefore(giro, box); giro.appendChild(box); giro.appendChild(barra); } // anche quando il laboratorio ha spostato il foglio altrove
- function aggiorna() { if (barra) pulsanti(); box.style.cursor = (mano || opz.libero) && z > 1.01 ? 'grab' : ''; box.classList.toggle('dis-zz', z > 1.01); box.classList.toggle('dis-fer', !!opz.libero && z < 1.01); }
+ function aggiorna() { if (barra) pulsanti(); box.style.cursor = opz.clic ? (z > 1.01 ? 'zoom-out' : 'zoom-in') : (mano || opz.libero) && z > 1.01 ? 'grab' : ''; box.classList.toggle('dis-zz', z > 1.01); box.classList.toggle('dis-fer', !!opz.libero && z < 1.01); }
  function pulsanti() { // a foglio intero resta solo il +, così copre meno disegno possibile
   var via = z < 1.01 && (D.activeElement === B.meno || D.activeElement === B.casa); ['meno', 'casa'].forEach(function (k) { B[k].disabled = z < 1.01; B[k].style.display = z < 1.01 ? 'none' : ''; }); if (via) B.piu.focus({ preventScroll: true }); B.piu.disabled = z > max - 0.01; if (B.mano) { B.mano.style.display = z < 1.01 ? 'none' : ''; B.mano.setAttribute('aria-pressed', mano); }
  }
@@ -80,13 +100,15 @@ function metti(box, opz) {
  function su(e) { if (!e.isTrusted) return; delete dita[e.pointerId]; if (!presa) return; mia(e); if (!Object.keys(dita).length) presa = null; }
  box.addEventListener('pointerup', su, true); box.addEventListener('pointercancel', su, true);
  box.addEventListener('click', function (e) { if (e.isTrusted && trascinato) { trascinato = false; mia(e); } }, true);
+ if (opz.clic) box.addEventListener('click', function (e) { if (e.isTrusted && !trascinato) lentina(punto(e.clientX, e.clientY)); });
+ function lentina(q) { if (z > 1.01) casa(); else zoom(2.6, q); dillo(); }
  box.addEventListener('wheel', function (e) { if (!base || (g.DISEGNI ? !g.DISEGNI.rotella(box) && !box.contains(D.activeElement) : D.activeElement !== box)) return; e.preventDefault(); zoom(Math.exp(-lim(e.deltaY * (e.deltaMode ? 24 : 1), -240, 240) * 0.0016), punto(e.clientX, e.clientY)); }, { passive: false });
  box.addEventListener('keydown', function (e) {
   if (!base || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return; var k = e.key, d = opz.libero && z > 1.01 && { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
-  if (k === '+' || k === '=') zoom(1.4); else if (k === '-' || k === '−' || k === '_') zoom(1 / 1.4); else if (k === '0') casa(); else if (d) sposta(d[0] * v[2] * (e.shiftKey ? 0.5 : 0.1), d[1] * v[3] * (e.shiftKey ? 0.5 : 0.1)); else return;
+  if (k === '+' || k === '=') zoom(1.4); else if (k === '-' || k === '−' || k === '_') zoom(1 / 1.4); else if (k === '0') casa(); else if (opz.clic && k === 'Enter' && e.target === box) lentina(); else if (d) sposta(d[0] * v[2] * (e.shiftKey ? 0.5 : 0.1), d[1] * v[3] * (e.shiftKey ? 0.5 : 0.1)); else return;
   e.preventDefault(); e.stopPropagation(); if (!d) dillo();
  });
- if (!box.hasAttribute('tabindex')) { box.tabIndex = 0; box.setAttribute('role', 'application'); if (opz.nome) box.setAttribute('aria-label', opz.nome); box.setAttribute('data-tasti', '+ e − = ingrandiscono il disegno · frecce = lo spostano quando è ingrandito · 0 = foglio intero'); }
+ if (!box.hasAttribute('tabindex')) { box.tabIndex = 0; box.setAttribute('role', 'application'); if (opz.nome) box.setAttribute('aria-label', opz.nome); box.setAttribute('data-tasti', (opz.clic ? 'Invio, ' : '') + '+ e − = ingrandiscono il disegno · frecce = lo spostano quando è ingrandito · 0 = foglio intero'); }
  T.stile(); new g.MutationObserver(guarda).observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ['viewBox'] }); if (g.ResizeObserver) new g.ResizeObserver(misura).observe(box); guarda();
  return { zoom: zoom, sposta: sposta, casa: casa, mostra: mostra, scala: scala, ingr: function () { return z; } };
 }
@@ -95,7 +117,7 @@ function tutte(el) {
  function cerca() {
   [].forEach.call(el.querySelectorAll('.carta'), function (b) {
    var s = b.querySelector('svg'), r; if (b._lente || !s || b.closest('button,label,[data-premi],[data-lente="no"]')) return; r = b.getBoundingClientRect(); if (r.width < 280 || r.height < 170) return;
-   metti(b, { libero: !b.classList.contains('dis-att') && b.getAttribute('data-lente') !== 'mano', nome: b.getAttribute('aria-label') || s.getAttribute('aria-label') || 'Disegno' });
+   metti(b, { libero: !b.classList.contains('dis-att') && b.getAttribute('data-lente') !== 'mano', clic: b.getAttribute('data-lente') === 'clic', nome: b.getAttribute('aria-label') || s.getAttribute('aria-label') || 'Disegno' });
   });
  }
  new g.MutationObserver(cerca).observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] }); if (g.ResizeObserver) new g.ResizeObserver(cerca).observe(el); cerca();
