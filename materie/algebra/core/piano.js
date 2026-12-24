@@ -133,8 +133,8 @@ function vista(o) {
   var O0 = cam.px([0, 0]), q = quadretto(cam.k, 26), R = V.R, i, j; if (cam.k * q < 34) q = quadretto(cam.k, 2 * cam.k * q); x.save(); x.lineCap = 'butt';
   [0, 1].forEach(function (a) {
    var c = rgb(Z.ASSI[a]), u = a ? S.y1 : S.x0, w = a ? S.y0 : S.x1, f = O0[1 - a], dentro = a ? f > S.x0 && f < S.x1 : f > S.y0 && f < S.y1; if (dentro) { x.strokeStyle = css(c, 0.8); x.lineWidth = 1.7; x.beginPath(); if (a) { x.moveTo(f, u); x.lineTo(f, w + 10); } else { x.moveTo(u, f); x.lineTo(w - 10, f); } x.stroke(); punta(x, a ? [f, w + 3] : [w - 3, f], a ? [0, -1] : [1, 0], 11, css(c, 0.9)); }
-   if (o.numeri !== false) for (i = Math.ceil(R[a] / q), j = R[a + 2] / q; i <= j; i++) { if (!i) continue; var p = cam.px(a ? [0, i * q] : [i * q, 0]), t = Z.scriviNum(i * q), X = a ? limita(p[0] - 9, S.x0 + 24, S.x1 - 6) : p[0], Y = a ? p[1] : limita(p[1] + 13, S.y0 + 12, S.y1 - 9); if (a ? p[1] < S.y0 + 26 || p[1] > S.y1 - 8 : p[0] > S.x1 - 30 || p[0] < S.x0 + 10) continue; S.scrivi(t, X, Y, { d: 12, a: a ? 'right' : 'center', b: 'middle', c: css(mista(c, FONDO, 0.2)) }); }
-   if (dentro) S.scrivi(nomi[a], a ? f + 13 : w - 14, a ? w + 14 : f - 14, { d: 16, p: 700, a: 'center', b: 'middle', c: css(mista(c, BIANCO, 0.25)) });
+   if (o.numeri !== false) for (i = Math.ceil(R[a] / q), j = R[a + 2] / q; i <= j; i++) { if (!i) continue; var p = cam.px(a ? [0, i * q] : [i * q, 0]), t = Z.scriviNum(i * q), X = a ? limita(p[0] - 9, S.x0 + 24, S.x1 - 6) : p[0], Y = a ? p[1] : limita(p[1] + 13, S.y0 + 12, S.y1 - 9); if (a ? p[1] < S.y0 + 26 || p[1] > S.y1 - 8 : p[0] > S.x1 - 30 || p[0] < S.x0 + 10) continue; Q.cifra(S, t, X, Y, { a: a ? 'right' : 'center', c: css(c) }); }
+   if (dentro) Q.cifra(S, nomi[a], a ? f + 13 : w - 14, a ? w + 14 : f - 14, { d: 16, p: 700, c: css(mista(c, BIANCO, 0.25)) });
   }); x.restore();
  }
  function posMan(m) { return m.su ? som(m.su.p, per(m.su.v, m.t)) : m.p; }
@@ -157,7 +157,7 @@ function vista(o) {
  V.spazio = function (E, C, subito) { var a = ED, c1 = C || [0, 0]; if (E === V.E && V.C.join() === c1.join() && V.st.zoom === 1) return; V.E = E; V.C = c1; var c0 = V.st.c.slice(), z = V.st.zoom; V.togli('camera'); V.anima(subito ? 0 : 0.6, function (f) { ED = a * Math.pow(E / a, f); V.st.zoom = z + (1 - z) * f; V.st.c = tra(c0, c1, f); }, null, 'spazio'); };
  function zoom(f) { V.togli('camera'); V.st.zoom = limita(V.st.zoom * f, 0.15, 12); }
 
- S = V.S = L.scena({ nome: o.nome || 'Piano con gli assi x e y', file: o.file || 'piano', larga: o.larga || [860, 540], stretta: o.stretta || [380, 340], soglia: 560, riserva: o.riserva, quota: o.quota,
+ S = V.S = L.scena({ nome: o.nome || 'Piano con gli assi x e y', file: o.file || 'piano', larga: o.larga || [860, 540], stretta: o.stretta || [380, 340], soglia: 560, get riserva() { return Q.quota(o.riserva); }, quota: o.quota,
   disegna: disegna, passo: function (dt) { if (!V.passo(dt)) S.ferma(false); }, descrivi: o.descrivi ? function () { return o.descrivi(V); } : null, maniglie: maniglie,
   trascina: function (dx, dy) { V.togli('camera'); V.st.c = [V.st.c[0] - dx / cam.k, V.st.c[1] + dy / cam.k]; }, frecce: function (dx, dy, grande) { V.togli('camera'); var k = (grande ? 90 : 36) / cam.k; V.st.c = [V.st.c[0] + dx * k, V.st.c[1] - dy * k]; }, zoom: zoom, iniziale: function () { V.intera(); },
   tasti: (o.maniglie ? 'P sceglie il punto da muovere, le frecce lo spostano (Maiusc = passo doppio), Esc lo lascia; senza punto scelto le frecce spostano il piano' : 'le frecce spostano il piano') + ', + e − ingrandiscono, 0 rimette la vista iniziale' });
@@ -165,7 +165,7 @@ function vista(o) {
  if (o.clic) { var giu = null; S.canvas.addEventListener('pointerdown', function (e) { giu = e.button ? null : [e.clientX, e.clientY, S.scelta]; }); S.canvas.addEventListener('pointerup', function (e) { if (giu && !giu[2] && Math.hypot(e.clientX - giu[0], e.clientY - giu[1]) < 5) { aggiorna(); var p = S.pos(e); o.clic(cam.inv(p[0], p[1])); } giu = null; }); }
  function bot(t, fn, a, pc) { var b = L.pulsante(t, fn, { aria: a, titolo: a, classe: pc ? 'alg-pc' : '' }); S.barra.insertBefore(b, S.spazio); return b; }
  if (o.viste !== false) { bot('Centra', function () { V.intera(); }, 'Centra: vista iniziale'); bot('−', function () { zoom(1 / 1.25); S.ridisegna(); }, 'Rimpicciolisci'); bot('+', function () { zoom(1.25); S.ridisegna(); }, 'Ingrandisci'); }
- V.barra = function (t, fn, a) { return bot(t, fn, a); }; V.ridisegna = S.ridisegna; V.px = function (p) { aggiorna(); return cam.px(p); };
+ V.barra = function (t, fn, a) { return bot(t, fn, a); }; V.misura = function () { S.pronta = false; S.ridisegna(); }; V.ridisegna = S.ridisegna; V.px = function (p) { aggiorna(); return cam.px(p); };
  return V;
 }
 

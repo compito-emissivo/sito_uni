@@ -344,6 +344,10 @@ function motore(V, scena, altro) {
  V.finisci = function () { var B = A; A = []; B.forEach(function (a) { a.fn(1); if (a.fine) a.fine(); }); if (!altro || !altro()) scena().ferma(false); };
  V.passo = function (dt) { if (dt) A.slice().forEach(function (a) { a.t += dt; var f = Math.min(1, a.t / a.dur); a.fn(f < 1 ? f * f * (3 - 2 * f) : 1); if (f >= 1) { via(a); if (a.fine) a.fine(); } }); return A.length > 0; };
 }
+/* riserva = altezza da lasciare libera sotto la figura: un numero, o una funzione se cambia (V.misura() la rilegge) */
+function quota(r) { return typeof r === 'function' ? r() : r; }
+/* numero o lettera di un asse, con il contorno scuro che lo stacca da quello che ha sotto. a = {d: grandezza (12), p: peso, a: 'center' | 'right', c: colore} */
+function cifra(S, t, X, Y, a) { var x = S.x, d = S.dim(a.d || 12); x.save(); x.font = (a.p || 500) + ' ' + d + 'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'; x.textAlign = a.a || 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 3.8; x.strokeStyle = 'rgba(9,14,32,.85)'; x.strokeText(t, X, Y); x.fillStyle = a.c; x.fillText(t, X, Y); x.restore(); }
 /* legenda: sopra la figura sul computer, sotto sul telefono */
 function faiLegenda(V, o, scena) {
  var chiave = ''; V.leg = L.h('ul', { class: 'alg-leg' });
@@ -368,7 +372,7 @@ function vista(o) {
   ordina(P.pol, P.seg, P.pun, cam.lato, ED * 1e-7).forEach(function (e) { PENNELLO[e.tipo](x, A, e); });
   x.restore(); if (A.assi && o.numeri !== false) numeri();
   var AS = []; P.assi.forEach(function (a) { var p = cam.px(a.a), q = cam.px(a.da), l = Math.hypot(p[0] - q[0], p[1] - q[1]); if (l < 2) return; var X = p[0] + (p[0] - q[0]) / l * 13, Y = p[1] + (p[1] - q[1]) / l * 13, u = AS.filter(function (b) { return Math.hypot(b.X - X, b.Y - Y) < 15; })[0]; if (u) { u.s += ', ' + a.s; u.X += 8; } else AS.push({ s: a.s, X: X, Y: Y, c: a.c }); });
-  AS.forEach(function (a) { S.scrivi(a.s, a.X, a.Y, { d: 16, p: 700, a: 'center', b: 'middle', c: css(mista(a.c, [255, 255, 255], 0.25)) }); });
+  AS.forEach(function (a) { cifra(S, a.s, a.X, a.Y, { d: 16, p: 700, c: css(mista(a.c, [255, 255, 255], 0.25)) }); });
   M3 = o.maniglie ? (o.maniglie(V) || []).filter(Boolean) : []; var occ = [], ost = P.ost.map(cam.px);
   P.pun.forEach(function (p) { if (p.tipo === 'sfera') { var q = cam.px(p.p); occ.push([q[0] - 8, q[1] - 8, 16, 16]); if (p.forte) { x.save(); x.strokeStyle = css(mista(p.c, [255, 255, 255], 0.3), 0.85); x.lineWidth = 1.8; x.beginPath(); x.arc(q[0], q[1], p.r * q[3] + 5, 0, 7); x.stroke(); x.restore(); } } });
   M3.forEach(function (m) { var q = cam.px(posMan(m)); if (V.attiva === m.id && haAltezza(m)) { var y = q[1] - 40; occ.push([q[0] - 12, y - 12, 24, 34]); } });
@@ -387,7 +391,7 @@ function vista(o) {
  function numeri() {
   var q = quadretto(ED), n = Math.floor(ED / q + 1e-9), i, j; if (cam.k * q < 26) q *= 2;
   for (i = 0; i < 3; i++) { var a = [0, 0, 0], b = [0, 0, 0]; a[i] = 1; var p0 = cam.px([0, 0, 0]), p1 = cam.px(per(a, ED)), l = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]); if (l < 60) continue; var nx = -(p1[1] - p0[1]) / l, ny = (p1[0] - p0[0]) / l; if (ny < 0 || (Math.abs(ny) < 0.2 && nx > 0)) { nx = -nx; ny = -ny; }
-   for (j = -n; j <= n; j++) { if (!j || Math.abs(j * q) > ED + 1e-9) continue; b[i] = j * q; var p = cam.px(b), f = nebbia({ E: ED }, p[2]); S.riga(p[0] - nx * 3, p[1] - ny * 3, p[0] + nx * 3, p[1] + ny * 3, css(rgb(ASSI[i]), 0.8 - f * 0.7), 1.2); S.scrivi(String(j * q).replace('-', '−'), p[0] + nx * 12, p[1] + ny * 12, { d: 12, a: 'center', b: 'middle', c: css(mista(rgb(ASSI[i]), FONDO, 0.12 + f * 0.45)) }); } }
+   for (j = -n; j <= n; j++) { if (!j || Math.abs(j * q) > ED + 1e-9) continue; b[i] = j * q; var p = cam.px(b), f = nebbia({ E: ED }, p[2]); S.riga(p[0] - nx * 3, p[1] - ny * 3, p[0] + nx * 3, p[1] + ny * 3, css(rgb(ASSI[i]), 0.9 - f * 0.5), 1.3); cifra(S, String(j * q).replace('-', '−'), p[0] + nx * 12, p[1] + ny * 12, { c: css(mista(rgb(ASSI[i]), FONDO, f * 0.25)) }); } }
  }
 
  /* ----- maniglie ----- */
@@ -440,7 +444,7 @@ function vista(o) {
 
  var legenda = faiLegenda(V, o, function () { return S; });
 
- S = V.S = L.scena({ nome: o.nome || 'Spazio con gli assi x, y, z', file: o.file || 'spazio', larga: o.larga || [860, 540], stretta: o.stretta || [380, 340], soglia: 560, riserva: o.riserva, quota: o.quota,
+ S = V.S = L.scena({ nome: o.nome || 'Spazio con gli assi x, y, z', file: o.file || 'spazio', larga: o.larga || [860, 540], stretta: o.stretta || [380, 340], soglia: 560, get riserva() { return quota(o.riserva); }, quota: o.quota,
   disegna: disegna, passo: passo, descrivi: o.descrivi ? function () { return o.descrivi(V); } : null, maniglie: maniglie, sorvola: function () { if (S.sopra && S.sopra !== V.attiva && M3.some(function (m) { return m.id === S.sopra; })) V.attiva = S.sopra; },
   trascina: function (dx, dy) { ruota(dx * 0.009, dy * 0.008); }, frecce: function (dx, dy, grande) { ruota(dx * (grande ? 0.35 : 0.1), dy * (grande ? 0.3 : 0.08)); }, zoom: function (f) { V.st.zoom = limita(V.st.zoom * f, 0.4, 5); }, iniziale: function () { V.intera(); },
   tasti: (o.maniglie ? 'P sceglie il punto da muovere, frecce e Pag↑ Pag↓ lo spostano (Maiusc = passo doppio), Esc lo lascia; senza punto scelto le frecce girano la vista' : 'frecce girano la vista') + ', + e − ingrandiscono, 0 rimette la vista iniziale' });
@@ -457,12 +461,12 @@ function vista(o) {
   bGira = bot('↻', function () { V.gira(!gira); }, 'Gira piano la figura'); bGira.setAttribute('aria-pressed', 'false');
  }
  V.barra = function (t, fn, a) { return bot(t, fn, a); };
- V.ridisegna = S.ridisegna; V.px = function (p) { aggiorna(); return cam.px(p); };
+ V.misura = function () { S.pronta = false; S.ridisegna(); }; V.ridisegna = S.ridisegna; V.px = function (p) { aggiorna(); return cam.px(p); };
  return V;
 }
 
 g.AlgSpazio = { vista: vista, quadretto: quadretto, semilato: semilato, ASSI: ASSI, som: som, dif: dif, per: per, sca: sca, vet: vet, lun: lun, ver: ver, tra: tra, taglio: taglio, scriviNum: scriviNum,
- _comune: { stile: stile, fermo: fermo, motore: motore, faiLegenda: faiLegenda, rgb: rgb, mista: mista, css: css, limita: limita },
+ _comune: { stile: stile, fermo: fermo, motore: motore, faiLegenda: faiLegenda, cifra: cifra, quota: quota, rgb: rgb, mista: mista, css: css, limita: limita },
  _core: { camera: camera, ordina: ordina, tagliaPoligono: tagliaPoligono, componi: componi, nellaSfera: nellaSfera, telaio: telaio, arco: arco, involucro: involucro, disponi: disponi, trascinaPunto: trascinaPunto, trascinaSuRetta: trascinaSuRetta, assiFrecce: assiFrecce, versoDi: versoDi, migliore: migliore, centra: centra, arrotonda: arrotonda, BASE: BASE } };
 if (typeof module !== 'undefined') module.exports = g.AlgSpazio;
 })(typeof window !== 'undefined' ? window : globalThis);

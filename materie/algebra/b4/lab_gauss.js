@@ -237,7 +237,7 @@ function mount(el, esito, dati) {
 
  /* ----- figura: spazio con 3 incognite, piano con 2, niente da 4 in su ----- */
  function riserva() { return 100 + (palco.offsetHeight || 170) + (tag.offsetHeight || 30); }
- var S = { 3: S3.vista({ nome: 'I piani del sistema', file: 'gauss_3d', E: 5, oggetti: oggetti, maniglie: maniglie, descrivi: descrivi, legenda: legenda, get riserva() { return riserva(); } }), 2: P2.vista({ nome: 'Le rette del sistema', file: 'gauss_2d', E: 5, oggetti: oggetti, maniglie: maniglie, descrivi: descrivi, legenda: legenda, get riserva() { return riserva(); } }) };
+ var S = { 3: S3.vista({ nome: 'I piani del sistema', file: 'gauss_3d', E: 5, oggetti: oggetti, maniglie: maniglie, descrivi: descrivi, legenda: legenda, riserva: riserva, quota: 0.36 }), 2: P2.vista({ nome: 'Le rette del sistema', file: 'gauss_2d', E: 5, oggetti: oggetti, maniglie: maniglie, descrivi: descrivi, legenda: legenda, riserva: riserva, quota: 0.36 }) };
  fig.appendChild(S[3].el); fig.appendChild(S[2].el);
  function ora() { return S[st.n]; }
  function righe() { // righe in numeri, con quella che si sta muovendo a metà strada
@@ -346,8 +346,8 @@ function mount(el, esito, dati) {
   tag.innerHTML = ''; if (st.modo === 'prevedi' && st.d && !st.d.chiusa) return; var f = K.forma(st.M, st.n), k = conta(st.M, st.n), N = nomi(st.n); function li(t, c) { tag.appendChild(h('li', { class: c, html: t })); }
   li((f.scalini ? '✓ ' : '') + (f.scalini ? 'a scalini' : 'non ancora a scalini'), f.scalini ? 'si' : ''); if (f.scalini) { li(f.ridotta ? '✓ ridotta' : 'non ancora ridotta', f.ridotta ? 'si' : ''); if (k.male >= 0) li('0 = ' + fq(st.M[k.male][st.n]) + ': impossibile', 'no'); else { li('pivot: ' + (k.piv.map(function (c) { return N[c]; }).join(', ') || 'nessuno')); li('libere: ' + (k.libere.map(function (c) { return N[c]; }).join(', ') || 'nessuna')); } }
  }
- function aggiorna(corre) {
-  segni(); if (CM) CM.mostra(); if (!corre && st.modo === 'esplora') { soluzioni(); passaggi(); } ridisegna();
+ var alta = 0; function aggiorna(corre) {
+  segni(); var q = riserva(); if (q !== alta && ora()) { alta = q; ora().misura(); } if (CM) CM.mostra(); if (!corre && st.modo === 'esplora') { soluzioni(); passaggi(); } ridisegna();
  }
  function soluzioni() {
   var s = K.soluzioni(st.M0, st.n), n = st.n, D = [['insieme', scriviW(s, n)], ['che cos’è', nomeW(s, n)]]; info.innerHTML = ''; if (s.base.length && !C.isNull(s.x0)) D.push(['particolare p', fvh(s.x0)], ['generatori di W₀', s.base.map(function (v) { return fvh(intero(v)); }).join(', ')]);
