@@ -99,7 +99,7 @@ function figSimboli(f, sol) {
 
 /* ================= interfacce ================= */
 function toolQuota(el, opts) {
- T.stile(); var st = { liv: 1, m: null, q: [], s1: null, s2: null, p: null, esito: null, sol: false, primo: true, zoom: (g.innerWidth || 1200) < 700 ? 'A' : 'T', punti: { ok: 0, tot: 0 }, n: 0 }, fo = h('div', { class: 'carta' }), msg = h('div', { class: 'nt', style: 'min-height:2.9em', 'data-annuncia': '' }), com = h('div', {}), elenco = h('div', {}), zo = h('div', { class: 'barra' }), sel = h('select', { onchange: function () { apri(Q.prepara(trova(sel.value))); } }), cv = h('canvas', { class: 'tred' }), b3 = h('div', { style: 'display:none' }, [cv]), tre = null, svg = null;
+ T.stile(); var st = { liv: 1, m: null, q: [], s1: null, s2: null, p: null, esito: null, sol: false, primo: true, zoom: (g.innerWidth || 1200) < 700 ? 'A' : 'T', punti: { ok: 0, tot: 0 }, n: 0 }, fo = h('div', { class: 'carta', 'data-lente': 'mano' }), msg = h('div', { class: 'nt', style: 'min-height:2.9em', 'data-annuncia': '' }), com = h('div', {}), elenco = h('div', {}), zo = h('div', { class: 'barra' }), sel = h('select', { onchange: function () { apri(Q.prepara(trova(sel.value))); } }), cv = h('canvas', { class: 'tred' }), b3 = h('div', { style: 'display:none' }, [cv]), tre = null, svg = null;
  function lista(attuale) { sel.innerHTML = ''; LISTA[st.liv].forEach(function (id) { sel.appendChild(h('option', { value: id, text: trova(id).nome })); }); if (attuale && LISTA[st.liv].indexOf(attuale.id) < 0) sel.appendChild(h('option', { value: attuale.id, text: attuale.nome })); if (attuale) sel.value = attuale.id; }
  function apri(m) { st.m = m; st.q = []; st.s1 = st.s2 = null; st.esito = null; st.sol = false; st.primo = true; if (st.zoom !== 'T' && !Q.vista(m, st.zoom)) st.zoom = 'A'; if (m.viste.length < 2) st.zoom = 'T'; else if ((g.innerWidth || 1200) < 700 && st.zoom === 'T') st.zoom = 'A'; lista(m.p); com.innerHTML = ''; b3.style.display = 'none'; upd(); }
  function box() { var tutte = st.zoom === 'T'; return Q.ingombro(st.m, st.sol ? st.m.soluzione : st.q, tutte ? null : st.zoom, tutte && st.m.viste.length < 2 ? 40 : 34); }
@@ -213,7 +213,7 @@ var TOOLS = [
 var FN = { quota: toolQuota, errori: toolErrori, catene: toolCatene, simboli: toolSimboli };
 g.AtlasDisB7 = {
  version: '1.0', tools: TOOLS,
- mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolQuota)(a, opts); },
+ mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolQuota)(a, opts); g.DisBanco.sistema(a); },
  _core: { LISTA: LISTA, trova: trova, nuovoPezzo: nuovoPezzo, guasta: guasta, soloErrore: soloErrore, ERR: ERR, schema: schema, percorso: percorso, genCatena: genCatena, giochi: giochi, genSimboli: genSimboli, figSimboli: figSimboli, SIMB: SIMB, SCH: SCH }
 };
 if (typeof module !== 'undefined') module.exports = g.AtlasDisB7;

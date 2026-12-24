@@ -214,7 +214,7 @@ var TOOLS = [
  { id: 'dleg', title: 'Leggere una designazione', units: ['d7-3'], nascosto: true }, { id: 'dscr', title: 'Scrivere una designazione', units: ['d7-3'], nascosto: true }, { id: 'dgas', title: 'Sigle del gas', units: ['d7-4'], nascosto: true }
 ];
 var FN = { disegna: toolDisegna, elica: toolElica, profilo: toolProfilo, foro: toolForo, designa: toolDesigna };
-g.AtlasDisB9 = { version: '1.0', tools: TOOLS, mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolDisegna)(a, opts); },
+g.AtlasDisB9 = { version: '1.0', tools: TOOLS, mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolDisegna)(a, opts); g.DisBanco.sistema(a); },
  _core: { avanzamento: avanzamento, elica: elica, posDado: posDado, genElica: genElica, profilo: profilo, PROFILI: PROFILI, genProfilo: genProfilo, foro: foro, lavora: lavora, DUR: DUR, figForo: figForo, genForo: genForo, leggi: leggi, descrivi: descrivi, genDesigna: genDesigna, pollici: pollici, ESEMPI: ESEMPI, SCELTE: SCELTE, TOOLS: TOOLS } };
 if (typeof module !== 'undefined') module.exports = g.AtlasDisB9;
 })(typeof window !== 'undefined' ? window : globalThis);

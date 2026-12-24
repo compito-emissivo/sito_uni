@@ -11,7 +11,7 @@
 'use strict';
 var req = typeof require !== 'undefined' ? require : null;
 var S = g.DisSolidi || req('../core/solidi.js'), P = g.DisPezzi || req('../core/pezzi.js'), F = g.DisFoglio || req('../core/foglio.js'), T = g.DisTavolo || req('../core/tavolo.js'), A = g.DisAssono || req('./assono.js'), U = g.FisUI || req('../../fisica/core/ui.js'), N = g.FisNum || req('../../fisica/core/num.js');
-var h = U.h, PI = Math.PI, VERDE = '#12854a', ROSSO = '#d6336c', BLU = '#1c62d1', ARANCIO = '#e8590c', GRIGIO = '#8a92a6', NASSI = ['X', 'Y', 'Z'], PR = A.PROI, CON = ['iso', 'cav'], NOMI = { iso: 'isometrica', cav: 'cavaliera' };
+var h = U.h, PI = Math.PI, VERDE = '#0f7040', ROSSO = '#c2255c', BLU = '#1c62d1', ARANCIO = '#e8590c', GRIGIO = '#8a92a6', NASSI = ['X', 'Y', 'Z'], PR = A.PROI, CON = ['iso', 'cav'], NOMI = { iso: 'isometrica', cav: 'cavaliera' };
 function n1(x) { return N.fmt(Math.round(x * 100) / 100, 4); }
 function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
 function cr(a, b) { return a[0] * b[1] - a[1] * b[0]; }
@@ -259,7 +259,7 @@ var cubo = null;
 function figCubo(V) {
  if (!cubo) cubo = S.scatola(0, 0, 0, 40, 40, 40); var R = S.vista(cubo, V, { soloVisibili: true, senzaAssi: true }), s = F.vista(R, [0, 0]);
  [0, 1, 2].forEach(function (i) { var c = [20, 20, 20], d = V.l[i] > 0 ? 0 : 40; if (Math.abs(V.l[i]) < 0.02) return; c[i] = d; s += segno({ r: V.r, u: V.u }, { k: 'e', t: 'v', i: i, c: A.pr(V, c), r: 20 }, BLU, 0.35); });
- var O = [0, 0]; [[62, 0, 0], [40, 62, 0], [0, 0, 62]].forEach(function (X, i) { var a = X.map(function (x) { return Math.min(x, 40); }), b = A.pr(V, X), z = A.pr(V, a); s += F.linea(z, b, 'f', O, ARANCIO, 0.5) + '<text x="' + (b[0] + (b[0] - z[0]) * 0.22) + '" y="' + (-b[1] - (b[1] - z[1]) * 0.22 + 1.6) + '" text-anchor="middle" font-size="5" font-weight="700" font-family="system-ui,sans-serif" fill="' + ARANCIO + '">' + NASSI[i] + '</text>'; });
+ var O = [0, 0]; [[62, 0, 0], [40, 62, 0], [0, 0, 62]].forEach(function (X, i) { var a = X.map(function (x) { return Math.min(x, 40); }), b = A.pr(V, X), z = A.pr(V, a); s += F.linea(z, b, 'f', O, ARANCIO, 0.5) + '<text x="' + (b[0] + (b[0] - z[0]) * 0.22) + '" y="' + (-b[1] - (b[1] - z[1]) * 0.22 + 1.6) + '" text-anchor="middle" font-size="5" font-weight="700" font-family="system-ui,sans-serif" fill="#b84300">' + NASSI[i] + '</text>'; });
  return F.svg(s, [-22, -52, 82, 76], 2, 'style="display:block;width:100%;max-height:52vh"');
 }
 function toolAssi(el, opts) {
@@ -360,7 +360,7 @@ var TOOLS = [
 var FN = { disegna: toolDisegna, riconosci: toolRiconosci, assi: toolAssi, ovale: toolOvale, tavole: toolTavole };
 g.AtlasDisB4 = {
  version: '1.0', tools: TOOLS,
- mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolDisegna)(a, opts); },
+ mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolDisegna)(a, opts); g.DisBanco.sistema(a); },
  _core: { puntoEl: puntoEl, contorno: contorno, tagliano: tagliano, cassa: cassa, forti: forti, aggancia: aggancia, lungo: lungo, accorcia: accorcia, attesa: attesa, confronta: confronta, commenti: commenti, daMettere: daMettere, cerchi: cerchi, adatto: adatto, ELENCO: ELENCO, delLivello: delLivello, firma: firma, varianti: varianti, genRic: genRic, SIS: SIS, misura: misura, terne: terne, classe: classe, daAngoli: daAngoli, genAssi: genAssi, FACCE: FACCE, ruota: ruota, passiOvale: passiOvale, scarto: scarto, genOvale: genOvale, TAVOLE: TAVOLE, pezzoTav: pezzoTav, consegna: consegna, numeriTav: numeriTav }
 };
 if (typeof module !== 'undefined') module.exports = g.AtlasDisB4;

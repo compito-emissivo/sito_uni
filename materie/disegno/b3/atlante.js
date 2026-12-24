@@ -10,7 +10,7 @@
 'use strict';
 var req = typeof require !== 'undefined' ? require : null;
 var S = g.DisSolidi || req('../core/solidi.js'), F = g.DisFoglio || req('../core/foglio.js'), T = g.DisTavolo || req('../core/tavolo.js'), C = g.DisCasi || req('./casi.js'), U = g.FisUI || req('../../fisica/core/ui.js'), N = g.FisNum || req('../../fisica/core/num.js');
-var h = U.h, PI = Math.PI, VERDE = '#12854a', ROSSO = '#d6336c', BLU = '#1c62d1', ARANCIO = '#e8590c', VISTE = ['A', 'B', 'C'];
+var h = U.h, PI = Math.PI, VERDE = '#0f7040', ROSSO = '#c2255c', BLU = '#1c62d1', ARANCIO = '#e8590c', VISTE = ['A', 'B', 'C'];
 function n1(x) { return N.fmt(Math.round(x * 100) / 100, 4); }
 
 /* ================= viste senza e con la curva ================= */
@@ -268,7 +268,7 @@ var TOOLS = [
 var FN = { passo: toolPasso, curva: toolCurva, nascosto: toolNascosto, cilindri: toolCilindri, numeri: toolNumeri, tavole: toolTavole };
 g.AtlasDisB3 = {
  version: '1.0', tools: TOOLS,
- mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolPasso)(a, opts); },
+ mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolPasso)(a, opts); g.DisBanco.sistema(a); },
  _core: { perTavolo: perTavolo, parti: parti, iniziale: iniziale, combacia: combacia, proposte: proposte, elementi: elementi, gruppi: gruppi, misti: misti, curveCil: curveCil, freccia: freccia, semplice: semplice, SEMPL: SEMPL, genCil: genCil, puntoPiano: puntoPiano, sferaMin: sferaMin, matitaMax: matitaMax, genNum: genNum, TAVOLE: TAVOLE, consegna: consegna, foglioTav: foglioTav }
 };
 if (typeof module !== 'undefined') module.exports = g.AtlasDisB3;

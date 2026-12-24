@@ -23,6 +23,7 @@ var m = RP.mazzo(carte, S, 10, { oggi: oggi, rnd: zero }).map(function (c) { ret
 t('ordine: scadute (vecchie prima), nuove, future, sicure', m[0] === 'A' && m[1] === 'B' && m.slice(2, 4).sort().join() === 'E,F' && m[4] === 'C' && m[5] === 'D', m.join());
 t('mazzo limitato a n', RP.mazzo(carte, S, 3, { oggi: oggi, rnd: zero }).length === 3);
 t('solo da rivedere: scadute e future, niente nuove o sicure', RP.mazzo(carte, S, 10, { oggi: oggi, soloDaRivedere: true }).map(function (c) { return c.key; }).join() === 'A,B,C');
+t('solo quelle in scadenza ("Una alla volta" di Oggi): niente future, nuove o sicure', RP.mazzo(carte, S, 1e4, { oggi: oggi, soloScadute: true }).map(function (c) { return c.key; }).join() === 'A,B' && RP.conta(carte, S, oggi).scadute === 2);
 t('carte doppie contate una volta', RP.mazzo(carte.concat(carte), S, 99, { oggi: oggi }).length === 6);
 var c = RP.conta(carte, S, oggi);
 t('conteggi', c.scadute === 2 && c.nuove === 2 && c.future === 1 && c.sicure === 1 && c.tot === 6, JSON.stringify(c));

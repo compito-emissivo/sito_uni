@@ -30,6 +30,7 @@ function scena(c, stretta) {
  S.dim = function (q) { return Math.max(q || 14, 12); }; S.largo = function (t, a) { return String(t).length * S.dim((a || {}).d) * 0.52; };
  S.scrivi = function (t, a, b) { num(a, b); t = String(t); S.scritte.push(t); if (BRUTTO.test(t.replace('∞', ''))) err.push('scritta «' + t + '»'); };
  S.tondo = function (a, b, w, h, r) { num(a, b, w, h, r); }; S.riga = function (a, b, e, f) { num(a, b, e, f); }; S.freccia = function (a, b, e, f) { num(a, b, e, f); }; S.presa = function (a, b) { num(a, b); }; S.fondo = function () {};
+ S.paragrafo = function (t, a, b) { S.scrivi(t, a, b); return 1; };
  S.ridisegna = S.descrivi = S.avvia = S.ferma = S.tocca = function () {}; return S;
 }
 function g_() { return global.Lab; }
