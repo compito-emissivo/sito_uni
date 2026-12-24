@@ -82,7 +82,7 @@ function grafico(o) {
   function daPx(p) { var q = Math.max(0, Math.min(1, (p - mL) / w)); return X.log ? X.min * Math.pow(X.max / X.min, q) : X.min + (X.max - X.min) * q; }
   R = { px: px, py: py, daPx: daPx, mL: mL, w: w, mT: mT, hh: hh };
   x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H); x.lineCap = 'round'; x.lineJoin = 'round';
-  (o.fasce || []).forEach(function (f) { var a = px(Math.max(f.x0, X.min)), b = px(Math.min(f.x1, X.max)); if (b <= a) return; x.fillStyle = f.colore || 'rgba(159,180,255,.12)'; x.fillRect(a, mT, b - a, hh); if (f.nome) { fonte(400, F * 0.96); x.fillStyle = C.mu; if (lar(f.nome) < b - a - 6) { x.textAlign = 'center'; txt(f.nome, (a + b) / 2, mT + F * 1.15); } } });
+  (o.fasce || []).forEach(function (f) { var a = px(Math.max(f.x0, X.min)), b = px(Math.min(f.x1, X.max)); if (b <= a) return; x.fillStyle = f.colore || 'rgba(159,180,255,.12)'; x.fillRect(a, mT, b - a, hh); });
   x.lineWidth = 1; x.strokeStyle = C.griglia; x.fillStyle = C.mu; fonte(); x.textAlign = 'right'; x.textBaseline = 'middle';
   ty.v.forEach(function (v, j) { var p = Math.round(py(v)) + 0.5; x.beginPath(); x.moveTo(mL, p); x.lineTo(mL + w, p); x.stroke(); x.fillText(ty.t[j], mL - 7, p); });
   x.textAlign = 'center'; x.textBaseline = 'alphabetic'; var ult = -99;
@@ -105,6 +105,8 @@ function grafico(o) {
    x.stroke(); x.restore();
   });
   x.restore();
+  // nomi delle fasce, sopra le linee e lontani dalle rette verticali
+  (o.fasce || []).forEach(function (f) { if (!f.nome) return; var a = px(Math.max(f.x0, X.min)), b = px(Math.min(f.x1, X.max)); fonte(400, F * 0.96); x.setLineDash([]); var lw = lar(f.nome), pr = (o.segni || []).reduce(function (m, q) { return q.x !== undefined && q.nome && Math.abs(px(q.x) - a) < 4 ? lar(q.nome) + 12 : m; }, 0); if (lw > b - a - pr - 6) return; var c = Math.max((a + b) / 2, a + pr + lw / 2); x.fillStyle = 'rgba(11,16,32,.72)'; x.fillRect(c - lw / 2 - 4, mT + 2, lw + 8, F * 1.35); x.fillStyle = C.mu; x.textAlign = 'center'; txt(f.nome, c, mT + F * 1.15); });
   // nomi in fondo alle linee, solo se non si toccano
   if (o.etichette !== false) { var E = []; S.forEach(function (s) { if (!s.breve) return; var fx = s.punti && s.punti.length ? Math.min(X.max, s.punti[s.punti.length - 1][0]) : X.max, v = valore(s, fx); if (isFinite(v) && v >= y0 && v <= y1 && px(fx) > mL + 10) E.push({ s: s, x: px(fx), y: py(v) }); }); E.sort(function (a, b) { return a.y - b.y; }); fonte(600); x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillStyle = C.tx; E.forEach(function (e, j) { if ((j && e.y - E[j - 1].y < F) || (j < E.length - 1 && E[j + 1].y - e.y < F)) return; txt(e.s.breve, e.x + 7, e.y); }); x.textBaseline = 'alphabetic'; }
   (o.punti || []).forEach(function (p) {

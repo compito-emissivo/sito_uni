@@ -32,6 +32,12 @@ function num(x, cifre) {
 }
 /* decimali fissi, con la virgola e il segno meno vero */
 function dec(x, n) { if (x === null || x === undefined || !isFinite(x)) return '–'; var s = x.toFixed(n); if (parseFloat(s) === 0) s = (0).toFixed(n); return s.replace('.', ',').replace('-', '−'); }
+/* come si scrive in un compito: al massimo d decimali (2) e niente zeri in fondo. conSegno mette il + davanti, parentesi racchiude i negativi: "3·(−601,2)" */
+function corto(x, d) { var s = dec(x, d === undefined ? 2 : d); return s.indexOf(',') < 0 ? s : s.replace(/0+$/, '').replace(/,$/, ''); }
+function conSegno(x, d) { return (x > 0 ? '+' : '') + corto(x, d); }
+function parentesi(x, d) { return x < 0 ? '(' + corto(x, d) + ')' : corto(x, d); }
+/* ordine a caso (Fisher-Yates), senza toccare l'elenco di partenza */
+function rimescola(l, rnd) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor((rnd || Math.random)() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
 /* "1,2·10⁻⁵", "1.2e-5", "1,2*10^-5", "10^-3", "−0,5", "3/4" → numero (NaN se non si capisce) */
 function leggiNumero(s) {
  if (typeof s === 'number') return s;
@@ -97,7 +103,7 @@ var CSS =
  '.lb-campo{display:flex;align-items:center;gap:8px;font-size:.95rem;margin:4px 0}.lb-campo label{flex:none;max-width:45%}.lb-campo select{flex:1;min-width:0;max-width:100%}' +
  '.lb-seg{border:0;padding:0;margin:8px 0;min-width:0}.lb-seg legend{font-size:.95rem;padding:0;margin-bottom:4px;color:var(--tx)}.lb-seg div{display:flex;flex-wrap:wrap;gap:6px}.lb-seg.riga{display:inline-block;margin:2px 0;vertical-align:middle}.lb-seg.riga legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.lb-seg.riga div{gap:0}.lb-seg.riga .lb-b{border-radius:0;margin-left:-1px;font-size:.9rem;padding:5px 11px}.lb-seg.riga .lb-b:first-child{border-radius:9px 0 0 9px;margin-left:0}.lb-seg.riga .lb-b:last-child{border-radius:0 9px 9px 0}.lb-seg.riga .lb-b.on{position:relative;z-index:1}' +
  '.lb-int{display:flex;align-items:center;gap:9px;margin:6px 0;cursor:pointer;font-size:.95rem;line-height:1.25;color:var(--tx)}.lb-int input{-webkit-appearance:none;appearance:none;width:40px;min-width:40px;height:22px;border-radius:11px;background:#2b3663;border:1px solid #7f90cc;position:relative;flex:none;margin:0;padding:0;cursor:pointer;transition:background .15s}.lb-int input::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#dfe6ff;transition:transform .15s}.lb-int input:checked{background:var(--ac);border-color:#c9d5ff}.lb-int input:checked::after{transform:translateX(18px);background:#fff}.lb-int input:focus-visible{outline:2px solid #fff;outline-offset:2px}.lb-int input:disabled{opacity:.45;cursor:default}@media(prefers-reduced-motion:reduce){.lb-int input,.lb-int input::after{transition:none}}@media(forced-colors:active){.lb-int input{-webkit-appearance:auto;appearance:auto}.lb-int input::after{display:none}}.lb-coppia{display:flex;flex-wrap:wrap;gap:0 18px}' +
- '.lb-lett{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:7px;margin:8px 0 0}.lb-lett div{background:#121a33;border:1px solid var(--bd);border-radius:10px;padding:6px 8px;min-width:0}.lb-lett dt{color:var(--mu);font-size:.82rem;line-height:1.55;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb-lett dd{margin:1px 0 0;font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lb-lett small{font-weight:400;color:var(--mu);font-size:.82rem;margin-left:3px}' +
+ '.lb-lett{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:7px;margin:8px 0 0}.lb-lett div{background:#121a33;border:1px solid var(--bd);border-radius:10px;padding:6px 8px;min-width:0}.lb-lett dt{color:var(--mu);font-size:.82rem;line-height:1.45;overflow-wrap:anywhere}.lb-lett dd{margin:1px 0 0;font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.lb-lett small{font-weight:400;color:var(--mu);font-size:.82rem;margin-left:3px}' +
  '.lb-lett .cop dd{color:var(--mu)}.lb-lett .ok{border-color:var(--ok)}.lb-lett .rv{border-color:var(--rv)}' +
  '.lb-q{background:#16204a;border:1px solid #4f6bff;border-radius:12px;padding:12px}.lb-q .dom{font-size:1.05rem;font-weight:600;margin:0 0 10px;line-height:1.4}.lb-q .op{display:flex;flex-direction:column;gap:7px}.lb-op{text-align:left;border:1px solid var(--bd2);background:#222b4d;color:var(--tx);border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer;min-height:42px}.lb-op:hover:not(:disabled){border-color:var(--hd)}.lb-op:disabled{cursor:default;opacity:.75}.lb-op.si{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok);opacity:1}.lb-op.no{border-color:var(--rv);box-shadow:inset 0 0 0 1px var(--rv);opacity:1}' +
  '.lb .fbk{margin:10px 0 0;line-height:1.45;color:var(--tx)}.lb .fbk:empty{margin:0}.lb .fbk b.e{display:block;font-size:1.02rem;margin-bottom:3px}.lb .fbk.si b.e{color:var(--ok)}.lb .fbk.no b.e{color:var(--rv)}' +
@@ -123,7 +129,7 @@ function cursore(o) {
  if (log) { r.min = 0; r.max = N; r.step = 1; } else { r.min = o.min; r.max = o.max; r.step = o.passo || 'any'; }
  function aPos(x) { return log ? Math.round(N * (Math.log(x) - Math.log(o.min)) / (Math.log(o.max) - Math.log(o.min))) : x; }
  function daPos(p) { if (!log) return +p; var x = Math.exp(Math.log(o.min) + (Math.log(o.max) - Math.log(o.min)) * p / N); return parseFloat(x.toPrecision(o.cifre || 3)); }
- function testo(x) { return o.testo ? o.testo(x) : o.dec !== undefined ? dec(x, o.dec) : num(x, o.cifre || 3); }
+ function testo(x) { return o.testo ? o.testo(x) : o.corto !== undefined ? corto(x, o.corto) : o.dec !== undefined ? dec(x, o.dec) : num(x, o.cifre || 3); }
  function mostra(daCampo) {
   r.value = aPos(v); var a = +r.min, b = +r.max; r.style.setProperty('--p', (b > a ? limita((r.value - a) / (b - a), 0, 1) * 100 : 0) + '%'); r.setAttribute('aria-valuetext', testo(v) + (o.unita ? ' ' + o.unita : ''));
   if (cam) { if (!daCampo) cam.value = testo(v); } else out.textContent = testo(v) + (o.unita ? ' ' + o.unita : '');
@@ -274,14 +280,15 @@ function guida(B, o) {
 /* ---------------------------------------------------------------- scena */
 /* o = {nome (che cos'è), larga: [W, H], stretta: [W, H] per il telefono, soglia: 560, disegna(S), passo(dt, S), descrivi(S) → testo,
  *      maniglie(S) → [{id, nome, x, y, r | dentro(px, py), cursore, muovi(x, y, dx, dy), passo(dirx, diry, grande), valore() → testo}],
- *      trascina(dx, dy), frecce(dx, dy, grande), zoom(f), iniziale(), animata: true, daCapo(), riserva: px liberi da lasciare sotto, quota: parte dello schermo occupata sul telefono (0,44)} */
+ *      trascina(dx, dy), frecce(dx, dy, grande), zoom(f), iniziale(), animata: true, daCapo(), riserva: px liberi da lasciare sotto, quota: parte dello schermo occupata sul telefono (0,44),
+ *      altrove: 'come si fa senza mouse' quello che sulla figura si fa con un clic} */
 function scena(o) {
  stile();
  var cv = h('canvas', { class: 'lb-cv' }), barra = h('div', { class: 'lb-barra' }), el = h('div', { class: 'lb-scena' }, [cv, barra]), x = cv.getContext('2d');
  var S = { el: el, canvas: cv, barra: barra, x: x, W: o.larga[0], H: o.larga[1], k: 1, ox: 0, oy: 0, stretta: false, viva: false, velocita: 1, scelta: null, sopra: null, t: 0, COL: COL, fermata: false };
- var dpr = 1, richiesta = 0, prec = 0, visibile = true, presa = null, tasti = !!(o.maniglie || o.frecce || o.trascina), bPlay = null, ultimaDescr = 0, tDescr = null;
+ var dpr = 1, richiesta = 0, prec = 0, visibile = true, presa = null, tasti = !!(o.maniglie || o.frecce || o.trascina), bPlay = null, bV = null, bDa = null, ultimaDescr = 0, tDescr = null;
  if (tasti) { cv.tabIndex = 0; cv.setAttribute('role', 'application'); cv.setAttribute('data-tasti', o.tasti || (o.maniglie ? 'P sceglie che cosa muovere, frecce per muoverlo (Maiusc = passo grande), Esc per lasciarlo' : 'frecce per girare la figura') + (o.zoom ? ', + e − ingrandiscono, 0 rimette com’era' : '') + (o.animata ? ', spazio avvia o ferma' : '')); } else cv.setAttribute('role', 'img');
- cv.setAttribute('aria-label', o.nome || 'Figura del laboratorio');
+ cv.setAttribute('aria-label', o.nome || 'Figura del laboratorio'); if (o.altrove) cv.setAttribute('data-altrove', o.altrove);
 
  function altezzaMax(w) {
   var pieno = !!el.closest('.lb-pieno'), H = g.innerHeight || 700;
@@ -353,7 +360,7 @@ function scena(o) {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   var M = manici(), i = -1, dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], fatto = true;
   M.forEach(function (m, j) { if (m.id === S.scelta) i = j; });
-  if (dir) { if (i < 0 && M.length === 1 && !o.frecce) { S.scelta = M[0].id; i = 0; } if (i >= 0) { M[i].passo(dir[0], dir[1], e.shiftKey); dillo(manici()[i] || M[i]); } else if (o.frecce) o.frecce(dir[0], dir[1], e.shiftKey, S); else fatto = false; }
+  if (dir) { if (i < 0 && M.length && !o.frecce) { S.scelta = M[0].id; i = 0; } if (i >= 0) { M[i].passo(dir[0], dir[1], e.shiftKey); dillo(manici()[i] || M[i]); } else if (o.frecce) o.frecce(dir[0], dir[1], e.shiftKey, S); else fatto = false; }
   else if ((e.key === 'p' || e.key === 'P') && M.length) { S.scelta = M[(i + 1) % M.length].id; dillo(M[(i + 1) % M.length]); }
   else if (e.key === 'Escape' && S.scelta) S.scelta = null;
   else if (e.key === ' ' && o.animata) { if (S.viva) S.ferma(); else S.avvia(); }
@@ -394,16 +401,18 @@ function scena(o) {
 
  /* ----- comandi della scena */
  function segnaPlay() { if (!bPlay) return; bPlay.textContent = S.viva ? '⏸ Ferma' : '▶ ' + (S.partita ? 'Riprendi' : 'Avvia'); bPlay.classList.toggle('pri', !S.viva); }
- S.avvia = function () { S.fermata = false; S.partita = true; if (S.viva) return; S.viva = true; prec = 0; segnaPlay(); chiedi(); };
+ S.avvia = function () { if (S.bloccata) return; S.fermata = false; S.partita = true; if (S.viva) return; S.viva = true; prec = 0; segnaPlay(); chiedi(); };
  S.ferma = function (mano) { S.viva = false; if (mano !== false) S.fermata = true; segnaPlay(); ridisegna(); };
  /* da chiamare quando l'utente usa un comando: l'animazione parte da sola solo così (mai all'apertura, mai se l'ha fermata lui) */
  S.tocca = function () { if (o.animata && !S.viva && !S.fermata && !quieto()) S.avvia(); else ridisegna(); };
  S.ridisegna = ridisegna; S.dipingi = dipingi; S.descrivi = descrivi; S.pos = pos;
  if (o.animata) {
   bPlay = pulsante('▶ Avvia', function () { if (S.viva) S.ferma(); else S.avvia(); }, { classe: 'pri' }); barra.appendChild(bPlay);
-  var vel = [[0.25, '¼×'], [1, '1×'], [3, '3×']], bV = pulsante('1×', function () { var i = vel.map(function (v) { return v[0]; }).indexOf(S.velocita); i = (i + 1) % 3; S.velocita = vel[i][0]; bV.textContent = vel[i][1]; bV.setAttribute('aria-label', 'Velocità ' + vel[i][1] + ', premi per cambiare'); }, { aria: 'Velocità 1×, premi per cambiare', titolo: 'Velocità' }); barra.appendChild(bV);
+  var vel = [[0.25, '¼×'], [1, '1×'], [3, '3×']]; bV = pulsante('1×', function () { var i = vel.map(function (v) { return v[0]; }).indexOf(S.velocita); i = (i + 1) % 3; S.velocita = vel[i][0]; bV.textContent = vel[i][1]; bV.setAttribute('aria-label', 'Velocità ' + vel[i][1] + ', premi per cambiare'); }, { aria: 'Velocità 1×, premi per cambiare', titolo: 'Velocità' }); barra.appendChild(bV);
  }
- if (o.daCapo) barra.appendChild(pulsante('↺ Da capo', function () { o.daCapo(S); ridisegna(); }));
+ if (o.daCapo) { bDa = pulsante('↺ Da capo', function () { o.daCapo(S); ridisegna(); }); barra.appendChild(bDa); }
+ /* laboratori dove solo alcuni esperimenti si muovono: S.animabile(false) toglie ▶, velocità e «da capo» finché non serve */
+ S.animabile = function (si) { S.bloccata = !si; [bPlay, bV, bDa].forEach(function (b) { if (b) b.hidden = !si; }); if (!si && S.viva) S.ferma(false); };
  S.spazio = h('span', { class: 'sp' }); barra.appendChild(S.spazio);
  barra.appendChild(pulsante('📷', function () { salva(); }, { aria: 'Salva la figura come immagine', titolo: 'Salva la figura come immagine' }));
  function salva() {
@@ -450,7 +459,7 @@ if (D && g.MutationObserver) {
  D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && aperto && !D.fullscreenElement && !e.defaultPrevented) pieno(aperto.el, aperto.bt, false); });
 }
 
-g.Lab = { COL: COL, SERIE: SERIE, TRATTI: TRATTI, h: h, esc: esc, stile: stile, nuovoId: nuovoId, annuncia: annuncia, quieto: quieto, num: num, dec: dec, leggiNumero: leggiNumero, limita: limita, mescola: mescola, passoComodo: passoComodo, pezzi: pezzi,
+g.Lab = { COL: COL, SERIE: SERIE, TRATTI: TRATTI, h: h, esc: esc, stile: stile, nuovoId: nuovoId, annuncia: annuncia, quieto: quieto, num: num, dec: dec, corto: corto, conSegno: conSegno, parentesi: parentesi, rimescola: rimescola, leggiNumero: leggiNumero, limita: limita, mescola: mescola, passoComodo: passoComodo, pezzi: pezzi,
  pulsante: pulsante, cursore: cursore, menu: menu, scelta: scelta, interruttore: interruttore, gruppo: gruppo, letture: letture, banco: banco, domanda: domanda, domandaNumero: domandaNumero, sfide: sfide, guida: guida, passi: passi, scena: scena,
  _core: { num: num, dec: dec, leggiNumero: leggiNumero, passoComodo: passoComodo, pezzi: pezzi, limita: limita, esponente: esponente } };
 if (typeof module !== 'undefined') module.exports = g.Lab;

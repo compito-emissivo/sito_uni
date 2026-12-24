@@ -6,7 +6,7 @@
  * B5LAB.entalpie = {mount(el, esito(ok, sotto), dati), _core}: parte senza DOM provata in tests/lab_hess_b5_test.js. */
 (function (g) {
 'use strict';
-var L = g.Lab || (typeof require !== 'undefined' ? require('../../../js/lab/lab.js') : {}), num = L.num, dec = L.dec, TS = 298.15;
+var L = g.Lab || (typeof require !== 'undefined' ? require('../../../js/lab/lab.js') : {}), num = L.num, dec = L.dec, kj = L.corto, segno = L.conSegno, par = L.parentesi, rimescola = L.rimescola, TS = 298.15;
 
 /* una reazione è {specie: coefficiente}, negativo per i reagenti */
 var CO2 = { 'C': -1, 'O₂': -1, 'CO₂': 1 }, H2O = { 'H₂': -1, 'O₂': -0.5, 'H₂O(l)': 1 };
@@ -64,11 +64,6 @@ function percorso(p, K) {
 function dHform(f, vapore) { var a = 0, b = 0; f.s.forEach(function (x) { var h = x[2] * Math.abs(x[1]); if (vapore === true && x[0] === 'H₂O(l)') h += VAP * Math.abs(x[1]); if (vapore === false && x[0] === 'H₂O(g)') h -= VAP * Math.abs(x[1]); if (x[1] < 0) a += h; else b += h; }); return { reag: a, prod: b, dH: b - a }; }
 function mappa(f) { var o = {}; f.s.forEach(function (x) { o[x[0]] = x[1]; }); return o; }
 function kirch(x, T) { var a = 0, b = 0; if (x.s) x.s.forEach(function (q) { if (q[1] < 0) a -= q[1] * q[2]; else b += q[1] * q[2]; }); else { a = x.Cr; b = x.Cr + x.dCp; } return { Cr: a, Cp: b, dCp: b - a, dH: x.dH + (T - TS) * (b - a) / 1000 }; }
-/* numeri come si scrivono in un compito: al massimo due decimali, senza zeri inutili */
-function kj(v, d) { var s = dec(v, d == null ? 2 : d); if (s.indexOf(',') >= 0) s = s.replace(/0+$/, '').replace(/,$/, ''); return s === '−0' ? '0' : s; }
-function segno(v, d) { return (v > 0 ? '+' : '') + kj(v, d); }
-function par(v, d) { return v < 0 ? '(' + kj(v, d) + ')' : kj(v, d); }
-function rimescola(l, rnd) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
 function metodoSomma(p, K) {
  var c = combina(p, K), P = ['Scrivi la reazione che vuoi: ' + scritta(p.ob) + '. Guarda ogni sostanza che compare in una sola delle reazioni date: decide se quella va invertita e per quanto moltiplicarla.'];
  p.r.forEach(function (q, i) { P.push(K[i] ? '(' + (i + 1) + ')' + (K[i] < 0 ? ' invertita' : '') + (Math.abs(K[i]) !== 1 ? ' per ' + (coef(K[i]) || '1').trim() : '') + ': ' + scritta(scala(q[0], K[i])) + ', ΔH = ' + (K[i] === 1 ? '' : (K[i] === -1 ? '−' : kj(K[i]) + '·') + par(q[1]) + ' = ') + segno(K[i] * q[1]) + ' ' + p.u + '.' : '(' + (i + 1) + ') non serve.'); });
