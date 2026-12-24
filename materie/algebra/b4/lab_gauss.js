@@ -234,7 +234,7 @@ var SFIDE = [
 ];
 
 /* ================================================================ interfaccia */
-var CSS = '.alg-geo{color:var(--mu);font-size:.95rem}.alg-pal{margin:0 0 8px}.alg-tag{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:2px 0 6px;min-height:26px;padding:0;list-style:none}.alg-tag li{border:1px solid var(--bd2);border-radius:999px;padding:1px 10px;font-size:.88rem;color:var(--mu)}.alg-tag li.si{border-color:var(--ok);color:#c9f7df}.alg-tag li.no{border-color:var(--rv);color:#ffc48f}.alg-ann{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0}.alg-prv{margin:6px 0;overflow-x:auto}.alg-sto{list-style:none;margin:0;padding:0}.alg-sto li{padding:6px 0;border-top:1px solid var(--bd);overflow-x:auto}.alg-sto li:first-child{border-top:0}.alg-vuoto{color:var(--mu);text-align:center;padding:14px 10px;margin:0}';
+var CSS = '.alg-geo{color:var(--mu);font-size:.95rem}.alg-ann{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0}.alg-prv{margin:6px 0;overflow-x:auto}.alg-sto{list-style:none;margin:0;padding:0}.alg-sto li{padding:6px 0;border-top:1px solid var(--bd);overflow-x:auto}.alg-sto li:first-child{border-top:0}';
 function stile() { var D = g.document; if (D && !D.getElementById('algausscss')) { var s = D.createElement('style'); s.id = 'algausscss'; s.textContent = CSS; D.head.appendChild(s); } }
 
 function mount(el, esito, dati) {

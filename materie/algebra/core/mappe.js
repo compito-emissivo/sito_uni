@@ -185,8 +185,8 @@ function riconosci(A) {
   if (ug(a, opp(d)) && ug(b, c) && ro) { u = nucleo([[men(a, ro), b], [c, men(d, ro)]])[0]; return R('riflessione', 'riflessione rispetto ' + con('a', nomeRetta(u)) + (ug(q, N1) ? '' : ' e omotetia di fattore ' + scrivi(ro)), (ug(q, N1) ? 'i punti ' + con('di', nomeRetta(u)) + ' restano fermi, ' : 'sulla stessa retta i punti si moltiplicano per ' + scrivi(ro) + ', ') + 'nella direzione perpendicolare si cambia segno', { asse: u }); }
   if (rg === 1) {
    u = zero(a) && zero(c) ? col(A, 1) : col(A, 0); w = zero(a) && zero(b) ? A[1] : A[0]; var ker = nucleo(A)[0], F = piu(q, piu(per(b, b), per(d, d))); T = angolo(dot(w, u), men(per(w[0], u[1]), per(w[1], u[0])), per(dot(u, u), dot(w, w)));
-   if (simmetrica(A)) return R('proiezione', 'proiezione ortogonale ' + con('su', nomeRetta(u)) + volte(piu(a, d)), 'ogni punto scende ' + con('su', nomeRetta(u)) + ' lungo la perpendicolare', { asse: u });
-   if (ug(F, N1) && T.esatto) { if (Math.abs(T.g) > 90) T.g += T.g > 0 ? -180 : 180; if (T.g) return R('proiezione', 'proiezione ortogonale ' + con('su', nomeRetta(w)) + ' seguita dalla rotazione di ' + Math.abs(T.g) + '°' + verso(T), 'prima i punti scendono ' + con('su', nomeRetta(w)) + ', poi questa retta gira ' + con('su', nomeRetta(u)), { asse: u, prima: w, angolo: T }); }
+   if (simmetrica(A)) return R('proiezione', 'proiezione ortogonale ' + con('su', nomeRetta(u)) + volte(piu(a, d)), 'ogni punto va ' + con('su', nomeRetta(u)) + ' lungo la perpendicolare', { asse: u });
+   if (ug(F, N1) && T.esatto) { if (Math.abs(T.g) > 90) T.g += T.g > 0 ? -180 : 180; if (T.g) return R('proiezione', 'proiezione ortogonale ' + con('su', nomeRetta(w)) + ' seguita dalla rotazione di ' + Math.abs(T.g) + '°' + verso(T), 'prima i punti vanno ' + con('su', nomeRetta(w)) + ', poi questa retta gira ' + con('su', nomeRetta(u)), { asse: u, prima: w, angolo: T }); }
    return R('schiaccia', 'schiaccia il piano ' + con('su', nomeRetta(u)), 'le colonne stanno tutte e due ' + con('su', nomeRetta(u)) + ': i punti di ogni retta parallela ' + con('a', nomeRetta(ker)) + ' finiscono insieme', { asse: u });
   }
   if (diagonale(A)) {
@@ -204,7 +204,7 @@ function riconosci(A) {
   if (dir) return R('rotazione', intorno, (da ? 'si gira ' + da + '; ' : '') + (perm || con('il', nomeRetta(as)) + ' resta ferm' + (/^asse/.test(nomeRetta(as)) ? 'o' : 'a') + ', le distanze non cambiano'), { asse: as, angolo: gr });
   return R('rotoriflessione', intorno + ' e riflessione rispetto al piano perpendicolare', (da ? 'si gira ' + da + '; ' : '') + 'le distanze non cambiano, resta ferma solo l’origine', { asse: as, angolo: gr });
  }
- if (rg < 3 && simmetrica(A)) { k = per(tr, N(C.q(1, rg))); if (uguali(mm(A, A), A.map(function (r) { return perK(k, r); }))) return R('proiezione', 'proiezione ortogonale ' + con('su', nomeIm) + volte(k), 'ogni punto scende ' + con('su', nomeIm) + ' lungo la perpendicolare'); }
+ if (rg < 3 && simmetrica(A)) { k = per(tr, N(C.q(1, rg))); if (uguali(mm(A, A), A.map(function (r) { return perK(k, r); }))) return R('proiezione', 'proiezione ortogonale ' + con('su', nomeIm) + volte(k), 'ogni punto va ' + con('su', nomeIm) + ' lungo la perpendicolare'); }
  if (rg < 3) return R('schiaccia', 'schiaccia lo spazio ' + con('su', nomeIm), 'le colonne stanno tutte ' + con('su', nomeIm));
  if (diagonale(A)) return R('dilatazione', 'moltiplica ' + D.map(function (x, i) { return x + ' per ' + scrivi(A[i][i]); }).join(', '), 'gli assi restano al loro posto, ognuno con il suo fattore');
  return R('altra', 'nessun nome particolare', 'le tre colonne non stanno su un piano: ' + spazio + ' si deforma ma non si schiaccia');
@@ -283,7 +283,7 @@ function inDueTempi(F1, F2) { var a = percorso(F1), b = percorso(F2), T = mmF(F2
 /* ---------------------------------------------------------------- figure da trasformare */
 var COLONNE = ['#ff9a3c', '#4ad2ff', '#c79bff'];
 /* lettera F nel primo quadrante: si vede subito se è girata, specchiata o schiacciata */
-var EFFE = [[0.6, 0.5], [1.15, 0.5], [1.15, 1.55], [2.05, 1.55], [2.05, 2.05], [1.15, 2.05], [1.15, 2.8], [2.4, 2.8], [2.4, 3.3], [0.6, 3.3]];
+var EFFE = [[0.25, 0.25], [0.65, 0.25], [0.65, 1.05], [1.25, 1.05], [1.25, 1.42], [0.65, 1.42], [0.65, 1.87], [1.5, 1.87], [1.5, 2.25], [0.25, 2.25]];
 function tondo(n) { var P = [], i; for (i = 0; i < n; i++) P.push([Math.cos(2 * PI * i / n), Math.sin(2 * PI * i / n)]); return P; }
 function colF(F, j) { return F.map(function (r) { return r[j]; }); }
 /* oggetti per AlgPiano della figura "che" trasformata con F: griglia, quadrato, effe, cerchio, retta (y = 1) */

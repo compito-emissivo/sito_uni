@@ -225,11 +225,11 @@ var SFIDE = [
 function sistemaSfida(s, h) { return K.parseSistemaK(typeof s.sis === 'function' ? s.sis(String(h)) : s.sis); }
 
 /* ================================================================ interfaccia */
-var CSS = '.alg-alto{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 30px;margin:0 0 6px}.alg-alto .alg-pal{margin:0;flex:0 1 auto;min-width:0}.alg-esi{margin:0;flex:0 1 310px;min-height:4.6em;line-height:1.45;display:flex;flex-direction:column;justify-content:center}.alg-esi b{color:var(--tx)}.alg-esi .pos{color:var(--mu);font-size:.95rem}.alg-es{display:inline-grid;place-items:center;min-width:1.2em;font-weight:700}.lb table.alg-casi th,.lb table.alg-casi td{text-align:left}.alg-casi th[scope=row]{white-space:nowrap}.alg-figk{display:flex;flex-direction:column}.alg-figk>.alg-leg{order:3}.alg-figk>.alg-cmk{order:2}' +
+var CSS = '.alg-es{display:inline-grid;place-items:center;min-width:1.2em;font-weight:700}.lb table.alg-casi th,.lb table.alg-casi td{text-align:left}.alg-casi th[scope=row]{white-space:nowrap}' +
  '.alg-k{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:start;margin:2px 0 0}.alg-k .cor{position:relative;padding-top:5px}.alg-k .alg-ca{margin:3px 0}.alg-k .alg-ca input{width:72px}.alg-k .alg-ca .r{flex-wrap:nowrap}.alg-k .ply{margin-top:3px}' +
  '.alg-fas{position:relative;height:42px;margin:0 10px}.alg-fas .li{position:absolute;left:0;right:0;top:10px;height:4px;border-radius:2px;background:var(--bd2)}.alg-fas .tk{position:absolute;top:23px;transform:translateX(-50%);font-size:.85rem;color:var(--mu);font-variant-numeric:tabular-nums}.alg-fas .tk::before{content:"";position:absolute;left:50%;top:-8px;height:6px;border-left:1.5px solid var(--mu)}.alg-fas .sp{position:absolute;top:0;width:24px;height:24px;margin-left:-12px;border-radius:50%;border:2.5px solid;background:#101836;display:grid;place-items:center;font-size:.95rem;font-weight:700;box-sizing:border-box;z-index:1}' +
  '.alg-chi{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 0}.alg-gr{display:grid;gap:4px;justify-content:start}.alg-mn3{display:flex;flex-wrap:wrap;gap:0 16px}.alg-mn3 .lb-campo{flex:none}.alg-mn3 .lb-campo label{max-width:none}.alg-gr input{width:74px;padding:5px 4px;min-height:36px;text-align:center;font-size:1rem}' +
- '@media(max-width:700px){.alg-k{grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}.alg-k .cor{grid-column:1/-1;grid-row:2}.alg-fas{margin:0 13px}.alg-gr input{width:60px;min-height:44px}.alg-esi{flex:1 1 100%;min-height:3em;text-align:center}}';
+ '@media(max-width:700px){.alg-k{grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}.alg-k .cor{grid-column:1/-1;grid-row:2}.alg-fas{margin:0 13px}.alg-gr input{width:60px;min-height:44px}}';
 function stile() { var D = g.document; if (D && !D.getElementById('algparcss')) { var s = D.createElement('style'); s.id = 'algparcss'; s.textContent = CSS; D.head.appendChild(s); } }
 
 function mount(el, esito, dati) {
@@ -243,7 +243,7 @@ function mount(el, esito, dati) {
  function riserva() { return 66 + (alto.offsetHeight || 180) + (sotto.offsetHeight || 125); }
  var S = { 3: S3.vista(scena('I piani del sistema con parametro', 'parametro_3d', 3)), 2: P2.vista(scena('Le rette del sistema con parametro', 'parametro_2d', 2)) };
  function scena(nome, file, n) { function se(f, no) { return function () { return st.n === n ? f() : no; }; } return { nome: nome, file: file, E: 5, oggetti: se(oggetti, []), descrivi: se(descrivi, ''), legenda: se(legenda, []), riserva: riserva, quota: 0.36 }; }
- [S[3].el, S[2].el, vuoto, sotto].forEach(function (e) { fig.appendChild(e); });
+ [S[3].el, S[2].el, vuoto, sotto, S[3].leg, S[2].leg].forEach(function (e) { fig.appendChild(e); });
  function ora() { return S[st.n]; }
  function coperta() { return st.modo === 'prevedi' && !(st.d && st.d.chiusa); }
  /* la matrice trasformata vale solo se le mosse fatte si potevano fare per questo k; se no si guarda il sistema di partenza */

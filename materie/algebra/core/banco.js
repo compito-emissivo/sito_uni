@@ -74,8 +74,8 @@ var CSS =
  '.lb table.alg-mat,table.alg-mat{display:inline-table;width:auto;max-width:none;border-collapse:separate;border-spacing:0;vertical-align:middle;margin:3px 2px;border-left:2px solid var(--mu);border-right:2px solid var(--mu);border-radius:9px;font-variant-numeric:tabular-nums;overflow:visible}.alg-mat td{border:0;padding:2px 9px;text-align:center;min-width:30px;background:transparent}.alg-mat td.br{border-left:1.5px solid var(--bd2);padding-left:13px}.alg-mat td.piv{background:rgba(255,210,74,.2);color:#ffe28a;font-weight:700;border-radius:7px}.alg-mat td.zero{color:var(--mu)}.alg-mat td.nuovo{background:rgba(60,207,142,.18);border-radius:7px}.alg-mat td.err{background:rgba(255,154,60,.2);border-radius:7px}' +
  '.alg-ed td{padding:3px}.alg-ed td.br{padding-left:11px}.alg-ed input{width:50px;min-height:36px;padding:4px 2px;text-align:center;font-size:1rem;font-variant-numeric:tabular-nums}.alg-ed input[aria-invalid=true]{border-color:var(--rv);box-shadow:0 0 0 1px var(--rv)}.alg-ed th{border:0;background:transparent;color:var(--mu);font-weight:600;font-size:.88rem;padding:0 4px;text-align:center}' +
  '.alg-ps{counter-reset:p;list-style:none;margin:4px 0 0;padding:0}.alg-ps>li{counter-increment:p;position:relative;padding:5px 0 7px 34px;color:var(--mu);line-height:1.45}.alg-ps>li::before{content:counter(p);position:absolute;left:0;top:5px;width:23px;height:23px;border-radius:50%;border:1.5px solid var(--bd2);display:grid;place-items:center;font-size:.86rem;font-weight:700;color:var(--mu)}.alg-ps>li::after{content:"";position:absolute;left:11px;top:32px;bottom:-3px;border-left:2px solid var(--bd)}.alg-ps>li:last-child::after{display:none}.alg-ps>li.fatto,.alg-ps>li.ora{color:var(--tx)}.alg-ps>li.fatto::before{background:#234d3d;border-color:var(--ok);color:#c9f7df}.alg-ps>li.ora::before{background:var(--ac);border-color:#c9d5ff;color:#fff}.alg-ps .t{font-weight:600}.alg-ps .ris{margin:2px 0 0}.alg-ps .ris .cal{overflow-x:auto;padding:2px 0}.alg-ps>li.ultimo .ris{background:#16204a;border-radius:9px;padding:5px 9px;margin-left:-9px}' +
- '.alg-cg{margin:8px 0 2px}.alg-cg .fbk{margin:6px 0 0}.alg-eti{font-weight:600;margin:0 0 2px}.alg-pt{color:var(--mu);font-size:.9rem;margin:0 0 6px}' +
- '@media(max-width:700px){.alg-ca input,.alg-ed input{min-height:44px;font-size:1rem}.alg-ca input{width:58px}.alg-ed input{width:46px}.alg-ed td{padding:2px}}';
+ '.alg-pc2{scroll-margin:90px 0 26px}.alg-cg{margin:8px 0 2px}.alg-cg .fbk{margin:6px 0 0}.alg-eti{font-weight:600;margin:0 0 2px}.alg-pt{color:var(--mu);font-size:.9rem;margin:0 0 6px}' +
+ '@media(max-width:700px){.alg-pc2{scroll-margin:46vh 0 84px}.alg-ca input,.alg-ed input{min-height:44px;font-size:1rem}.alg-ca input{width:58px}.alg-ed input{width:46px}.alg-ed td{padding:2px}}';
 function stile() { if (D && !D.getElementById('algbancocss')) { var s = D.createElement('style'); s.id = 'algbancocss'; s.textContent = CSS; D.head.appendChild(s); } }
 function h(t, a, k) { return L.h(t, a, k); }
 var conta = 0;
@@ -168,7 +168,8 @@ function rispondi(o) {
 /* o = {elenco: [{t: che cosa si fa, r: risultato (HTML o funzione), chiedi: {forma, att, etichetta}, nota}], onPasso(k, avanti): k passi già mostrati, chiusa: HTML in fondo, da: passi già aperti} */
 function passi(o) {
  stile(); var k = o.da || 0, N = o.elenco.length, lista = h('ol', { class: 'alg-ps' }), sotto = h('div'), bI = L.pulsante('◀ Indietro', function () { vai(k - 1); }), bA = L.pulsante('Avanti ▶', function () { vai(k + 1); }, { classe: 'pri' }), bT = L.pulsante('Tutti', function () { vai(N); }), dove = h('span', { class: 'lb-um' }), voce = h('div', { 'data-annuncia': '', class: 'fbk', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0' });
- function vai(n, muto) { n = Math.max(0, Math.min(N, n)); var av = n > k; k = n; mostra(); if (!muto && o.onPasso) o.onPasso(k, av); if (!muto && av) voce.textContent = 'Passo ' + k + ': ' + lista.children[k - 1].textContent; }
+ function vai(n, muto) { n = Math.max(0, Math.min(N, n)); var av = n > k; k = n; mostra(); if (!muto && o.onPasso) o.onPasso(k, av); if (!muto && comandi.isConnected && comandi.scrollIntoView) comandi.scrollIntoView({ block: 'nearest', behavior: L.quieto() ? 'auto' : 'smooth' }); // i pulsanti restano a portata anche quando l'elenco si allunga
+  if (!muto && av) voce.textContent = 'Passo ' + k + ': ' + lista.children[k - 1].textContent; }
  function mostra() {
   lista.innerHTML = '';
   o.elenco.forEach(function (p, i) {
@@ -184,8 +185,8 @@ function passi(o) {
   function prova() { var v = verifica(c.forma, cam.val(), c.att); es.className = 'fbk ' + (v.ok ? 'si' : 'no'); es.innerHTML = ''; es.appendChild(h('b', { class: 'e', text: v.msg || (v.ok ? '✅ Giusto' : 'Non ancora: ' + (c.aiuto || 'ricontrolla i conti, oppure premi Avanti per vedere il passaggio.')) })); if (v.ok) setTimeout(function () { if (lista.contains(es)) vai(k + 1); }, 650); }
   return h('div', { class: 'alg-cg' }, [cam.el, h('div', { class: 'lb-riga', style: 'margin:3px 0' }, [L.pulsante('Verifica', prova)]), es]);
  }
- mostra();
- return { el: h('div', {}, [lista, h('div', { class: 'lb-riga' }, [bI, bA, bT, dove]), sotto, voce]), vai: vai, ora: function () { return k; } };
+ mostra(); var comandi = h('div', { class: 'lb-riga alg-pc2' }, [bI, bA, bT, dove]);
+ return { el: h('div', {}, [lista, comandi, sotto, voce]), vai: vai, ora: function () { return k; } };
 }
 
 /* ---------------------------------------------------------------- domande a caso ("Prevedi") */
@@ -210,8 +211,17 @@ function quiz(o) {
 
 /* elenco di numeri esatti con il loro nome: [[nome HTML, valore HTML]] */
 function dati(R) { return '<dl class="alg-dl">' + R.filter(Boolean).map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>'; }
+/* altezza da lasciare libera attorno alla figura (o.riserva di AlgPiano e AlgSpazio): la striscia sopra, i comandi sotto e, sul computer, quello che sta in cima
+ * alla pagina: così figura e comandi si vedono tutti senza scorrere. A schermo intero la striscia l'ha già contata Lab. b = Lab.banco */
+function riserva(b, sopra, sotto) {
+ var testa = b.el.querySelector('.lb-testa'), y = 0; if (b.el.closest('.lb-pieno')) return 22 + sotto.offsetHeight;
+ if (g.innerWidth >= 860) y = b.el.getBoundingClientRect().top + g.pageYOffset + (testa ? testa.offsetHeight + 8 : 0) - (parseFloat(getComputedStyle(b.el).getPropertyValue('--lb-top')) || 8); return 16 + sopra.offsetHeight + sotto.offsetHeight + Math.max(0, Math.min(150, y));
+}
+/* striscia sopra la figura (.alg-alto: matrice a sinistra, che cosa vuol dire a destra), etichette (.alg-tag), figura con i comandi attaccati (.alg-figk, .alg-cmk), avviso al posto della figura (.alg-vuoto) */
+CSS += '.alg-alto{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 30px;margin:0 0 6px}.alg-pal{margin:0 0 8px}.alg-alto .alg-pal{margin:0;flex:0 1 auto;min-width:0}.alg-esi{margin:0;flex:0 1 310px;min-height:4.6em;line-height:1.45;display:flex;flex-direction:column;justify-content:center}.alg-esi b{color:var(--tx)}.alg-esi .pos{color:var(--mu);font-size:.95rem}.alg-vuoto{color:var(--mu);text-align:center;padding:14px 10px;margin:0}.alg-figk{display:flex;flex-direction:column}.alg-figk>.alg-leg{order:3}.alg-figk>.alg-cmk{order:2}' +
+ '.alg-tag{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:2px 0 6px;min-height:26px;padding:0;list-style:none}.alg-tag li{border:1px solid var(--bd2);border-radius:999px;padding:1px 10px;font-size:.88rem;color:var(--mu)}.alg-tag li.si{border-color:var(--ok);color:#c9f7df}.alg-tag li.no{border-color:var(--rv);color:#ffc48f}@media(max-width:859px) and (min-height:560px){.alg-figk{display:contents}}@media(max-width:700px){.alg-esi{flex:1 1 100%;min-height:3em;text-align:center}}';
 CSS += '.alg-lett .lb-lett dd,.alg-lett .lb-lett dt{white-space:normal;overflow:visible}.alg-lett .lb-lett dd,.alg-dl dd,.alg-dl dt,.alg-ps .cal{overflow-wrap:anywhere;min-width:0}.alg-lett .lb-lett{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.alg-dl{margin:0}.alg-dl>div{display:flex;gap:4px 12px;flex-wrap:wrap;justify-content:space-between;padding:5px 0;border-top:1px solid var(--bd)}.alg-dl>div:first-child{border-top:0}.alg-dl dt{color:var(--mu);font-size:.93rem}.alg-dl dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}';
 
-g.AlgBanco = { COL: COL, fq: fq, fv: fv, fraz: fraz, sopra: sopra, radice: radice, fvh: fvh, misura: misura, corto: corto, nome: nome, comb: comb, lin: lin, esteso: esteso, par: par, equazione: equazione, mat: mat, colonna: colonna, meno: meno, verifica: verifica, vettore: vettore, numero: numero, riga: riga, piano: piano, matrice: matrice, rispondi: rispondi, passi: passi, quiz: quiz, dati: dati, stile: stile };
+g.AlgBanco = { COL: COL, fq: fq, fv: fv, fraz: fraz, sopra: sopra, radice: radice, fvh: fvh, misura: misura, corto: corto, nome: nome, comb: comb, lin: lin, esteso: esteso, par: par, equazione: equazione, mat: mat, colonna: colonna, meno: meno, verifica: verifica, vettore: vettore, numero: numero, riga: riga, piano: piano, matrice: matrice, rispondi: rispondi, passi: passi, quiz: quiz, dati: dati, riserva: riserva, stile: stile };
 if (typeof module !== 'undefined') module.exports = g.AlgBanco;
 })(typeof window !== 'undefined' ? window : globalThis);

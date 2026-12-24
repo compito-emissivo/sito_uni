@@ -352,7 +352,7 @@ function centra(b, punti, E, W, H, giu) {
 }
 
 /* ---------------------------------------------------------------- vista */
-var CSS = '.alg-leg{list-style:none;margin:0;padding:0;font-size:.92rem;line-height:1.35;color:var(--tx)}.alg-leg li{display:flex;align-items:baseline;gap:8px;margin:0 0 3px}.alg-leg i{flex:none;width:18px;height:0;border-top:4px solid;border-radius:2px;transform:translateY(-4px)}.alg-leg i.pn{height:12px;border:1.5px solid;border-radius:3px;transform:translateY(1px)}.alg-leg i.pt{width:11px;height:11px;border:0;border-radius:50%;margin:0 3.5px;transform:translateY(1px)}.alg-leg i.tr{border-top-style:dashed}.lb-scena>.alg-leg{position:absolute;left:12px;top:10px;max-width:56%;pointer-events:none;text-shadow:0 0 4px #0b1020,0 0 8px #0b1020}.lb-sx>.alg-leg,.lb-corpo>.alg-leg{margin:8px 2px 0}@media(min-width:860px){.lb-scena.alg-sc{position:relative}}@media(max-width:700px){.lb-barra .alg-pc{display:none}}';
+var CSS = '.alg-leg{list-style:none;margin:0;padding:0;font-size:.92rem;line-height:1.35;color:var(--tx)}.alg-leg li{display:flex;align-items:baseline;gap:8px;margin:0 0 3px}.alg-leg i{flex:none;width:18px;height:0;border-top:4px solid;border-radius:2px;transform:translateY(-4px)}.alg-leg i.pn{height:12px;border:1.5px solid;border-radius:3px;transform:translateY(1px)}.alg-leg i.pt{width:11px;height:11px;border:0;border-radius:50%;margin:0 3.5px;transform:translateY(1px)}.alg-leg i.tr{width:22px;height:3px;border:0;border-radius:0;background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 9px)}.alg-leg{display:flex;flex-wrap:wrap;gap:0 18px;margin:8px 2px 0}.lb-scena>.alg-leg{display:block;margin:0;position:absolute;left:7px;top:7px;max-width:56%;padding:5px 10px 3px 7px;border-radius:9px;background:rgba(11,17,38,.72);pointer-events:none}.alg-leg:empty{display:none!important}@media(min-width:860px){.lb-scena.alg-sc{position:relative}}@media(max-width:700px){.lb-barra .alg-pc{display:none}}';
 function stile() { var D = g.document; if (D && !D.getElementById('algspaziocss')) { var s = D.createElement('style'); s.id = 'algspaziocss'; s.textContent = CSS; D.head.appendChild(s); } }
 function fermo() { return !!(g.ASPETTO && g.ASPETTO.fermo && g.ASPETTO.fermo()) || L.quieto(); }
 
@@ -379,7 +379,7 @@ function faiLegenda(V, o, scena) {
  var chiave = ''; V.leg = L.h('ul', { class: 'alg-leg' });
  return function () {
   if (!o.legenda) return; var S = scena(), R = (o.legenda(V) || []).filter(Boolean), k = JSON.stringify(R) + S.stretta; if (k === chiave) return; chiave = k; V.leg.innerHTML = '';
-  R.forEach(function (r) { var i = L.h('i', { 'aria-hidden': 'true', class: { piano: 'pn', punto: 'pt', tratto: 'tr' }[r[1]] }); if (r[1] === 'punto') i.style.background = r[0]; else i.style.borderColor = r[0]; if (r[1] === 'piano') i.style.background = r[0] + '55'; V.leg.appendChild(L.h('li', {}, [i, L.h('span', { html: r[2] })])); });
+  R.forEach(function (r) { var i = L.h('i', { 'aria-hidden': 'true', class: { piano: 'pn', punto: 'pt', tratto: 'tr' }[r[1]] }); if (r[1] === 'punto') i.style.background = r[0]; else i.style.borderColor = i.style.color = r[0]; if (r[1] === 'piano') i.style.background = r[0] + '55'; V.leg.appendChild(L.h('li', {}, [i, L.h('span', { html: r[2] })])); });
   if (S.stretta) { if (V.leg.parentNode === S.el || !V.leg.parentNode) { if (S.el.parentNode) S.el.parentNode.insertBefore(V.leg, S.el.nextSibling); } } else if (V.leg.parentNode !== S.el) S.el.appendChild(V.leg);
  };
 }
