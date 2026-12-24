@@ -324,7 +324,7 @@ function mountPila(el, rep) {
 }
 
 var TOOLS = [
- { id: 'equilibrio', title: 'Laboratorio dell’equilibrio (Q contro K, Le Châtelier)', units: ['d17-3', 'd17-1', 'd17-2'], m: mountEquilibrio },
+ { id: 'equilibrio', title: 'Laboratorio dell’equilibrio (Q contro K, Le Châtelier)', desc: 'Molecole in un recipiente con pistone: disturba il sistema e guarda Q tornare uguale a K. Con i dati dei compiti.', units: ['d17-3', 'd17-1', 'd17-2'], m: function (el, rep, dati) { g.B6LAB.equilibrio.mount(el, rep, dati); } },
  { id: 'ph', title: 'Laboratorio del pH', units: ['d18-3', 'd18-2', 'd18-4'], m: mountPH },
  { id: 'kps', title: 'Solubilità e Kps', units: ['d19-2', 'd19-1', 'd19-3'], m: mountKps },
  { id: 'pila', title: 'Costruisci una pila (Nernst e scarica)', units: ['d20-4', 'd20-1', 'd20-2', 'd20-3'], m: mountPila }
@@ -338,14 +338,14 @@ function mount(el, opts) {
   TOOLS.forEach(function (t) { nav.appendChild(h('button', { class: 'pill' + (t.id === id ? ' on' : ''), text: t.title, onclick: function () { apri(t.id); } })); });
   body.innerHTML = ''; var t = TOOLS.filter(function (x) { return x.id === id; })[0];
   cont[id] = cont[id] || 0;
-  t.m(body, function (ok) { if (typeof opts.onResult === 'function') opts.onResult('atlas-b6-' + id + '-' + (++cont[id]), ok); });
+  t.m(body, function (ok) { if (typeof opts.onResult === 'function') opts.onResult('atlas-b6-' + id + '-' + (++cont[id]), ok); }, id === opts.tool ? opts.dati : undefined);
  }
  apri(cur);
 }
 
 g.AtlasB6 = {
  version: '1.0',
- tools: TOOLS.map(function (t) { return { id: t.id, title: t.title, units: t.units }; }),
+ tools: TOOLS.map(function (t) { return { id: t.id, title: t.title, units: t.units, desc: t.desc }; }),
  mount: mount,
  _core: { C: C, REAZIONI: REAZIONI, ACIDI: ACIDI, BASI: BASI, SALI: SALI, COPPIE: COPPIE, rxDi: rxDi, espressioneK: espressioneK, disturbo: disturbo, versoDopo: versoDopo, casoPH: casoPH, zonaPH: zonaPH, classeSolubilita: classeSolubilita, semicella: semicella }
 };
