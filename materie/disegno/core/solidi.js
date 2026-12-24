@@ -61,7 +61,7 @@ function prisma(poli, asse, h0, h1, opz) {
  poli.forEach(function (p, i) { var q = poli[(i + 1) % n], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy), s = area > 0 ? 1 : -1, N = add(mul(s * dy / l, F.e1), mul(-s * dx / l, F.e2)); sup.push(piano(N, dot(N, P(p, 0)))); });
  sup.push(piano(F.e3, dot(F.e3, P([0, 0], h1)))); sup.push(piano(mul(-1, F.e3), -dot(F.e3, P([0, 0], h0))));
  var pts = []; poli.forEach(function (p) { pts.push(P(p, h0), P(p, h1)); });
- return Object.assign({ tipo: 'prim', sup: sup, box: boxDi(pts), dentro: function (X) {
+ return Object.assign({ tipo: 'prim', sup: sup, vert: pts, box: boxDi(pts), dentro: function (X) {
   var w = sub(X, F.o), h = dot(w, F.e3); if (h <= h0 || h >= h1) return false;
   var a = dot(w, F.e1), b = dot(w, F.e2), c = false;
   for (var i = 0, j = n - 1; i < n; j = i++) { var p = poli[i], q = poli[j]; if ((p[1] > b) !== (q[1] > b) && a < (q[0] - p[0]) * (b - p[1]) / (q[1] - p[1]) + p[0]) c = !c; }
@@ -406,6 +406,6 @@ function ingombro(R) { var b = [Infinity, Infinity, -Infinity, -Infinity]; funct
  R.linee.forEach(function (s) { p(s.a); p(s.b); }); R.archi.forEach(function (c) { for (var i = 0; i <= 24; i++) { var t = c.a0 + (c.a1 - c.a0) * i / 24; p([c.c[0] + c.r * Math.cos(t), c.c[1] + c.r * Math.sin(t)]); } }); R.curve.forEach(function (c) { c.p.forEach(p); }); return b; }
 
 g.DisSolidi = { scatola: scatola, prisma: prisma, cilindro: cilindro, cono: cono, sfera: sfera, semispazio: semispazio, unione: unione, meno: meno, inter: inter, vista: vista, taglia: taglia, VISTE: VISTE, isometrica: isometrica, inZona: inZona, intervalli: intervalli, superfici: superfici,
- _radici: radici, _vec: { dot: dot, sub: sub, add: add, mul: mul, mad: mad, cross: cross, len: len, unit: unit, base: base }, _geo: { unisci: unisci, togli: togli, distSeg: distSeg, incroci: incroci, normale: normale, fondiLinee: fondiLinee, fondiArchi: fondiArchi } };
+ _radici: radici, _vec: { dot: dot, sub: sub, add: add, mul: mul, mad: mad, cross: cross, len: len, unit: unit, base: base }, _geo: { unisci: unisci, togli: togli, distSeg: distSeg, incroci: incroci, contorni: contorni, normale: normale, fondiLinee: fondiLinee, fondiArchi: fondiArchi } };
 if (typeof module !== 'undefined') module.exports = g.DisSolidi;
 })(typeof window !== 'undefined' ? window : globalThis);
