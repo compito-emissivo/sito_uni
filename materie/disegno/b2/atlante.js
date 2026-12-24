@@ -364,7 +364,7 @@ var TOOLS = [
 var FN = { taglia: toolTaglia, costruisci: toolCostruisci, puntosup: toolPunto, unavista: toolVista, inclinati: toolInclinati, tavole: function (el) { D.tavole(el, TAVOLE, testi); } };
 g.AtlasDisB2 = {
  version: '1.0', tools: TOOLS,
- mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolTaglia)(a, opts); },
+ mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolTaglia)(a, opts); g.DisBanco.sistema(a); },
  _core: { CAT: CAT, solido: solido, tagliato: tagliato, sezione: sezione, corda: corda, curva: curva, semi2: semi2, raggio: raggio, angGen: angGen, genTaglio: genTaglio, genCurva: genCurva, scarto: scarto, genPunto: genPunto, chiede: chiede, genVista: genVista, semicorda: semicorda, suVera: suVera, ellisseVera: ellisseVera, inclinato: inclinato, INC: INC, genInclinato: genInclinato, firma: firma, trePosizioni: trePosizioni, TAVOLE: TAVOLE, TD: TD, P5: P5, P7: P7, TOOLS: TOOLS }
 };
 if (typeof module !== 'undefined') module.exports = g.AtlasDisB2;
