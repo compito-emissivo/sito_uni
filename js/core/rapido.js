@@ -36,7 +36,7 @@ function mescola(a, rnd) {
  return a;
 }
 
-/* Mazzo di al più n carte. opts: { oggi, rnd, soloDaRivedere } */
+/* Mazzo di al più n carte. opts: { oggi, rnd, soloDaRivedere, soloScadute } */
 RP.mazzo = function (carte, S, n, opts) {
  opts = opts || {};
  var oggi = opts.oggi, rnd = opts.rnd || Math.random, G = [[], [], [], []], visti = {};
@@ -45,7 +45,7 @@ RP.mazzo = function (carte, S, n, opts) {
  G[0].sort(function (a, b) { return due(a).localeCompare(due(b)); });
  G[2].sort(function (a, b) { return due(a).localeCompare(due(b)); });
  mescola(G[1], rnd); mescola(G[3], rnd);
- var tutte = opts.soloDaRivedere ? G[0].concat(G[2]) : G[0].concat(G[1], G[2], G[3]);
+ var tutte = opts.soloScadute ? G[0] : opts.soloDaRivedere ? G[0].concat(G[2]) : G[0].concat(G[1], G[2], G[3]);
  return tutte.slice(0, n);
 };
 

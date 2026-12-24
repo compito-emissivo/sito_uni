@@ -140,6 +140,12 @@ details.arg>summary .row,details.voce>summary .row{padding:10px 0}
 details.arg>summary:hover b,details.voce>summary:hover b{color:var(--hd)}
 .apri{margin-left:auto;font-size:.9375rem;color:var(--hd);white-space:nowrap;border:1px solid var(--bd2);border-radius:8px;padding:5px 12px;background:#222b4d}
 .apri i{display:inline-block;font-style:normal;transition:transform .15s}
+/* riga di un elenco: di che cosa parla la domanda (una riga, due sul telefono), stato a destra; aperta, il testo c'è già sotto */
+.si-ant{display:block;margin-top:1px;font-size:.9375rem;color:#c3cdee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}details[open]>summary .si-ant{display:none}
+.si-st{display:flex;flex-wrap:wrap;gap:4px 6px}.si-st .tag{white-space:nowrap}.tag i{font-style:normal}.si-val{display:flex;gap:8px}
+/* testo di un problema: un punto per riga, in risalto quello da svolgere */
+.si-grd{border-top:1px solid var(--bd)}.si-ap .si-gr{margin:0;padding:8px 0;display:inline-block}.si-cal{margin-top:8px;border-top:1px solid var(--bd);padding:0}
+.si-tx{white-space:pre-line}.si-pu{margin-top:5px;padding:1px 0 1px 11px;border-left:3px solid transparent}.si-qui{border-left-color:var(--s);background:rgba(255,210,74,.08);font-weight:600}.si-tx~.pg{margin-top:6px}
 details[open]>summary .apri i{transform:rotate(90deg)}
 .dentro{margin:0 0 12px 10px;border-left:3px solid var(--bd2);padding-left:12px}
 .val{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0}.si-pross{margin-left:auto}.si-gr{margin:14px 0 2px;font-size:1rem;color:var(--hd)}details.voce:last-of-type>.dentro .si-pross{display:none}
@@ -150,8 +156,12 @@ details[open]>summary .apri i{transform:rotate(90deg)}
 @media (max-width:700px){
  h1.tit{font-size:1.3125rem}
  .tabs a{flex:1;text-align:center;padding:10px 4px 6px;font-size:.9375rem}.tabs a small,.tabs a>span{display:none}
- .apri{padding:6px 10px}
  .dentro{margin-left:2px;padding-left:8px}
+ /* elenchi compatti: la riga intera si tocca, a destra basta la freccia; lo stato sta sotto */
+ summary .lab,.si-arg .lab{min-width:0}summary .row{align-items:flex-start}summary .apri{flex:none;border:0;background:none;padding:0 6px;font-size:1.25rem;line-height:1.35}.apri>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .si-ant{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.si-st{order:3;flex-basis:100%}.si-nuova{display:none}.si-arg{flex-direction:column;align-items:stretch}.si-arg .si-st{order:0}
+ summary .si-breve:has(.tag.ok),summary .si-breve:has(.si-nuova){order:0;flex-basis:auto}summary .si-breve .tag.ok{padding:1px 7px;margin-top:2px}summary .si-breve .tag.ok>span,.si-come{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .si-tit+.mu{margin-top:8px}
 }
 /* spiegazione dopo un quiz e risposta svolta delle domande aperte */
 .spiega{border-left:3px solid var(--ac);background:var(--card);border-radius:0 8px 8px 0;padding:9px 12px;margin-top:8px;font-size:.875rem;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
