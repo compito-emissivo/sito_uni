@@ -1,11 +1,11 @@
-/* Fisica · Blocco 4 · Laboratori: (1) piano inclinato con attrito statico e dinamico e una forza parallela al piano;
+/* Fisica · Blocco 4 · Calcoli e domande dei laboratori (figure e comandi stanno nei file lab_*.js, su core/lab.js): (1) piano inclinato con attrito statico e dinamico e una forza parallela al piano;
  * (2) curva sopraelevata con attrito: velocità minima e massima, attrito richiesto in funzione di v (anche l'imbuto della
  * scheda es. 16); (3) due corpi sovrapposti con attrito tra loro e forza su quello sopra o su quello sotto (scheda es. 3);
  * (4) perlina su una guida circolare che ruota attorno al diametro verticale (compito dell'11/06/2026): equilibri e stabilità;
  * (5) metodo di Eulero per la caduta con resistenza lineare o quadratica, confrontato con la soluzione esatta.
  * Calcoli in forma chiusa; i test (tests/atlante_fisica_b4_test.js) li ricontrollano con sistemi di equazioni, integrazione
  * numerica e simulazioni scritte a parte.
- * Domande "prevedi e verifica": i dati restano coperti finché non rispondi; esiti con opts.onResult('atlas-b4-<tool>-<n>', ok). */
+ * Domande "Prevedi": gen… dà testo, opzioni, parametri della figura e strumento (anche nascosto) a cui va l'esito 'atlas-b4-<tool>-<n>'. */
 (function (g) {
 'use strict';
 var N = g.FisNum || (typeof require !== 'undefined' ? require('../core/num.js') : null);
@@ -181,198 +181,13 @@ function errore(legge, c, dt, T) { var Eu = eulero(legge, c, dt, T); return Math
 function quattro(fn) { return function (tipo) { var e; for (var i = 0; i < 30; i++) { e = fn(tipo); if (e.opz && e.opz.length >= 4) return e; } return e; }; }
 genPiano = quattro(genPiano); genCurva = quattro(genCurva); genSlitte = quattro(genSlitte); genAnello = quattro(genAnello); genEulero = quattro(genEulero);
 
-/* ================= interfaccia ================= */
-var h = U.h, COL = U.COL, ROSSO = '#ff4d4d';
-function nuovaDomanda(st, e, upd) { st.ex = e; st.esito = null; st.scelta = undefined; st.ultimaRisposta = ''; upd(); }
-function tela(cv) { var dpr = g.devicePixelRatio || 1, W = cv.clientWidth || 600, H = cv.clientHeight || 360; cv.width = W * dpr; cv.height = H * dpr; var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); return { c: c, W: W, H: H }; }
-function testo(c, s, x, y, col) { c.fillStyle = col || 'rgba(255,255,255,0.8)'; c.font = '12px system-ui,sans-serif'; var p = U.dentro(c, s, x, y); U.scrivi(c, s, p[0], p[1]); }
-function cursoriDa(box, st, lista, upd) {
- box.innerHTML = ''; var r = {};
- lista.forEach(function (q) { r[q[0]] = U.cursore(q[1], q[2], q[3], q[4], st.par[q[0]], q[5], function (v) { st.par[q[0]] = v; st.ex = null; upd(); }); box.appendChild(r[q[0]]); });
- return r;
-}
-function finale(UI, st, cop, esito, nuova, upd) {
- if (st.anim) return;
- UI.dati.classList.toggle('veil', cop);
- U.pannelloDomanda(UI.qbox, st, st.ex, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; upd(); });
-}
-
-function toolPiano(el, opts) {
- var st = U.nuovoStato(); st.par = { th: 32, ms: 0.5, md: 0.4, m: 2, F: 0 };
- var cv = h('canvas', { class: 'medio' }), box = h('div', {});
- var L = [['th', 'inclinazione θ', 0, 80, 1, '°'], ['ms', 'μs', 0, 1.5, 0.01, ''], ['md', 'μd', 0, 1.5, 0.01, ''], ['m', 'massa', 0.5, 10, 0.5, 'kg'], ['F', 'forza lungo il piano (+ in su)', -100, 150, 0.5, 'N']];
- /* lungo il piano (disegnato lungo 5 m) il blocco parte da fermo al 55 % e si ferma vicino a un'estremità */
- var LP = 5, an = U.animazione(st, function () { var a = piano(st.par).a; return Math.abs(a) < 1e-9 ? 0 : Math.sqrt(2 * LP * (a > 0 ? 0.36 : 0.47) / Math.abs(a)); }, function () { upd(); });
- var sx = [box, an, cv, h('div', { class: 'nt', html: 'Il blocco parte fermo; ▶ Avvia lo lascia andare (piano lungo 5 m; se l\'attrito statico basta, resta lì e non c\'è niente da animare). <span class="leg" style="background:' + COL.x + '"></span>peso · <span class="leg" style="background:' + COL.v + '"></span>normale · <span class="leg" style="background:' + COL.no + '"></span>attrito · <span class="leg" style="background:' + COL.ok + '"></span>forza applicata · <span class="leg" style="background:' + COL.a + '"></span>accelerazione. Se μd > μs il cursore lo permette, ma di solito μd < μs.' })];
- var UI = U.struttura(el, 'Piano inclinato con attrito', sx, [['pangolo', 'Angolo limite'], ['pacc', 'Accelerazione in discesa'], ['pattrito', 'Attrito su un corpo fermo'], ['pforza', 'Forza per salire a v costante']], nuova);
- var esito = U.esitoFn('b4', st, opts);
- function disegna(R, cop, ta) {
-  var T = tela(cv), c = T.c, W = T.W, H = T.H, qb = 0.55 + (ta ? 0.5 * R.a * ta * ta / LP : 0), th = st.par.th * RAD, x0 = W * 0.08, y0 = H * 0.9, Lp = Math.min(W * 0.84, H * 0.8 / Math.max(Math.sin(th), 0.05));
-  var xt = x0 + Lp * Math.cos(th), yt = y0 - Lp * Math.sin(th);
-  c.fillStyle = 'rgba(255,255,255,0.1)'; c.beginPath(); c.moveTo(x0, y0); c.lineTo(xt, yt); c.lineTo(xt, y0); c.closePath(); c.fill();
-  var bx = x0 + Lp * qb * Math.cos(th), by = y0 - Lp * qb * Math.sin(th), nx = -Math.sin(th), ny = -Math.cos(th), ux = Math.cos(th), uy = -Math.sin(th);
-  var cx = bx + 18 * nx, cy = by + 18 * ny;
-  c.save(); c.translate(bx, by); c.rotate(-th); c.fillStyle = COL.ex; c.fillRect(-26, -36, 52, 36); c.restore();
-  testo(c, 'θ = ' + f3(st.par.th) + '°', x0 + 40, y0 - 8);
-  if (cop) return;
-  if (ta !== null) testo(c, 'v = ' + f3(Math.abs(R.a) * ta) + ' m/s, percorsi ' + f3(0.5 * Math.abs(R.a) * ta * ta) + ' m', 12, 18, '#fff');
-  var Fm = Math.max(st.par.m * GR, Math.abs(st.par.F), 1), sc = Math.min(W, H) * 0.32 / Fm;
-  U.freccia(c, cx, cy, cx, cy + st.par.m * GR * sc, COL.x, 2.2, 'P');
-  U.freccia(c, cx, cy, cx + nx * R.N * sc, cy + ny * R.N * sc, COL.v, 2.2, 'N');
-  if (Math.abs(R.attrito) > 1e-9) U.freccia(c, bx, by, bx + ux * R.attrito * sc, by + uy * R.attrito * sc, COL.no, 2.6, 'f');
-  if (Math.abs(st.par.F) > 1e-9) U.freccia(c, cx + 30 * ux, cy + 30 * uy, cx + 30 * ux + ux * st.par.F * sc, cy + 30 * uy + uy * st.par.F * sc, COL.ok, 2.2, 'F');
-  if (!R.fermo) U.freccia(c, cx + 40 * nx, cy + 40 * ny, cx + 40 * nx + ux * R.a * 9, cy + 40 * ny + uy * R.a * 9, COL.a, 2.2, 'a');
- }
- function upd() {
-  var cop = !!(st.ex && !st.esito);
-  if (st.ex) { st.par = JSON.parse(JSON.stringify(st.ex.par)); cursoriDa(box, st, L, upd); }
-  var R = piano(st.par), ta = an.tempo(cop);
-  disegna(R, cop, ta);
-  UI.kv.innerHTML = U.kvHtml([['normale', f3(R.N) + ' N = mg cos θ'], ['peso lungo il piano', f3(R.Gpar) + ' N (verso il basso)'], ['attrito statico massimo', f3(R.fsMax) + ' N = μs N'],
-   ['stato', R.fermo ? 'fermo: l\'attrito statico vale ' + f3(Math.abs(R.attrito)) + ' N ' + (R.attrito > 0 ? 'verso l\'alto' : R.attrito < 0 ? 'verso il basso' : '') : 'si muove ' + (R.a > 0 ? 'in su' : 'in giù') + ': attrito dinamico ' + f3(Math.abs(R.attrito)) + ' N'],
-   ['accelerazione', f3(R.a) + ' m/s² (+ in su)'], ['angolo limite', f3(Math.atan(st.par.ms) / RAD) + '° = arctan μs']]);
-  finale(UI, st, cop, esito, nuova, upd);
- }
- function nuova(tp) { nuovaDomanda(st, genPiano(tp), upd); }
- cursoriDa(box, st, L, upd); upd();
- g.addEventListener && g.addEventListener('resize', function () { if (el.isConnected) upd(); });
-}
-
-function toolCurva(el, opts) {
- var st = U.nuovoStato(); st.par = { th: 15, ms: 0.5, R: 80, v: 20 };
- var cv = h('canvas', { class: 'basso' }), cg = h('canvas', { class: 'basso' }), box = h('div', {});
- var L = [['th', 'sopraelevazione θ', 0, 70, 1, '°'], ['ms', 'μs', 0, 1.5, 0.01, ''], ['R', 'raggio', 10, 400, 5, 'm'], ['v', 'velocità', 0, 80, 0.5, 'm/s']];
- var sx = [box, cv, h('div', { class: 'nt', text: 'Attrito richiesto / normale in funzione di v: l\'auto tiene dove la curva sta tra −μs e +μs.' }), cg,
-  h('div', { class: 'nt', html: 'Sezione della strada, centro della curva a sinistra. <span class="leg" style="background:' + COL.x + '"></span>peso · <span class="leg" style="background:' + COL.v + '"></span>normale · <span class="leg" style="background:' + COL.no + '"></span>attrito richiesto. L\'imbuto della scheda (es. 16) è la stessa cosa, con θ = 90° − α.' })];
- var UI = U.struttura(el, 'Curva sopraelevata con attrito', sx, [['cmax', 'Velocità massima'], ['cideale', 'Velocità senza attrito'], ['cmin', 'Velocità minima']], nuova);
- var esito = U.esitoFn('b4', st, opts);
- function disegna(C, cop) {
-  var T = tela(cv), c = T.c, W = T.W, H = T.H, th = st.par.th * RAD, xc = W * 0.55, yc = H * 0.62, Lr = Math.min(W, H) * 0.55;
-  var ux = Math.cos(th), uy = Math.sin(th); // direzione del piano verso l'esterno (destra, in su)
-  c.strokeStyle = 'rgba(255,255,255,0.6)'; c.lineWidth = 3; c.beginPath(); c.moveTo(xc - ux * Lr, yc + uy * Lr); c.lineTo(xc + ux * Lr, yc - uy * Lr); c.stroke();
-  c.save(); c.translate(xc, yc); c.rotate(-th); c.fillStyle = COL.ex; c.fillRect(-24, -22, 48, 22); c.restore();
-  U.freccia(c, W * 0.2, H * 0.1, W * 0.06, H * 0.1, 'rgba(255,255,255,0.6)', 1.5, ''); testo(c, 'centro', W * 0.06, H * 0.1 - 8);
-  if (cop) return;
-  var sc = Math.min(W, H) * 0.3 / Math.max(GR, C.N, Math.abs(C.f), 1), px = xc - Math.sin(th) * 11, py = yc - Math.cos(th) * 11;
-  U.freccia(c, px, py, px, py + GR * sc, COL.x, 2.2, 'P');
-  U.freccia(c, px, py, px - Math.sin(th) * C.N * sc, py - Math.cos(th) * C.N * sc, COL.v, 2.2, 'N');
-  var qx = xc + Math.sin(th) * 10, qy = yc + Math.cos(th) * 10; if (Math.abs(C.f) > 1e-9) U.freccia(c, qx, qy, qx - ux * Math.max(Math.abs(C.f) * sc, 14) * Math.sign(C.f), qy + uy * Math.max(Math.abs(C.f) * sc, 14) * Math.sign(C.f), C.tiene ? COL.no : ROSSO, 2.6, C.tiene ? 'f' : 'f (non basta)');
- }
- function upd() {
-  var cop = !!(st.ex && !st.esito);
-  if (st.ex) { st.par = JSON.parse(JSON.stringify(st.ex.par)); cursoriDa(box, st, L, upd); }
-  var p = st.par, C = curva(p), vtop = Math.max(80, isFinite(C.vmax) ? C.vmax * 1.3 : 0, p.v * 1.2);
-  disegna(C, cop);
-  var S = U.campiona(function (v) { return curva({ th: p.th, ms: p.ms, R: p.R, v: v }).rapporto; }, 0, vtop, 300);
-  U.grafico(cg, cop ? [] : [{ x: S.x, y: S.y, col: COL.no }], { xlab: 'v (m/s)', ylab: 'f/N', xmin: 0, xmax: vtop, ymin: -Math.max(1, p.ms * 1.5), ymax: Math.max(1, p.ms * 1.5),
-   oriz: cop ? [] : [{ y: p.ms, col: COL.ok, et: '+μs' }, { y: -p.ms, col: COL.ok, et: '−μs' }], punti: cop ? [] : [{ x: p.v, y: C.rapporto, col: '#fff', et: 'v attuale' }] });
-  UI.kv.innerHTML = U.kvHtml([['velocità senza attrito', f3(C.videale) + ' m/s = √(gR tan θ)'], ['velocità minima', C.vmin > 0 ? f3(C.vmin) + ' m/s' : '0 (tan θ ≤ μs: da ferma non scivola)'],
-   ['velocità massima', isFinite(C.vmax) ? f3(C.vmax) + ' m/s' : 'nessun limite (μs tan θ ≥ 1)'], ['a v attuale', 'N/m = ' + f3(C.N) + ' m/s², attrito/m = ' + f3(C.f) + ' m/s² ' + (C.f >= 0 ? '(verso l\'interno)' : '(verso l\'esterno)') + (C.tiene ? ': tiene' : ': slitta')]]);
-  finale(UI, st, cop, esito, nuova, upd);
- }
- function nuova(tp) { nuovaDomanda(st, genCurva(tp), upd); }
- cursoriDa(box, st, L, upd); upd();
- g.addEventListener && g.addEventListener('resize', function () { if (el.isConnected) upd(); });
-}
-
-function toolSlitte(el, opts) {
- var st = U.nuovoStato(); st.par = { m: 1, M: 3, mu: 0.4, dove: 'sopra', F: 8 };
- var cv = h('canvas', { class: 'basso' }), cg = h('canvas', { class: 'basso' }), box = h('div', {});
- var sel = U.selettore([['sopra', 'forza sul corpo di sopra'], ['sotto', 'forza sul carrello di sotto']], st.par.dove, function (v) { st.par.dove = v; st.ex = null; upd(); });
- var L = [['m', 'massa di sopra m', 0.5, 10, 0.5, 'kg'], ['M', 'massa del carrello M', 0.5, 10, 0.5, 'kg'], ['mu', 'μ tra i due', 0.05, 1, 0.05, ''], ['F', 'forza F', 0, 400, 0.5, 'N']];
- /* 60 px per metro; finisce quando il corpo di sopra arriva al bordo del carrello, al massimo dopo 3 s */
- var an = U.animazione(st, function () { var S = slitte(st.par), d = S.aSopra - S.aSotto, W = cv.clientWidth || 600, bordo = (d > 0 ? 0.24 : 0.15) * W / 60; return st.par.F > 0 ? Math.min(3, Math.abs(d) > 1e-9 ? Math.sqrt(2 * bordo / Math.abs(d)) : 3) : 0; }, function () { upd(); });
- var sx = [h('div', { class: 'riga' }, [h('label', { text: 'dove agisce F' }), sel]), box, an, cv, h('div', { class: 'nt', text: 'Accelerazioni in funzione di F: finché F è sotto la soglia vanno insieme.' }), cg,
-  h('div', { class: 'nt', html: 'Pavimento liscio; nell\'animazione la visuale segue il carrello e scorre il pavimento. <span class="leg" style="background:' + COL.ok + '"></span>corpo di sopra · <span class="leg" style="background:' + COL.x + '"></span>carrello. Scheda es. 3: F = kt sulla scatola, quindi il grafico in F è anche un grafico nel tempo.' })];
- var UI = U.struttura(el, 'Due corpi sovrapposti con attrito', sx, [['ssoglia', 'Forza di soglia'], ['sacc', 'Accelerazione mentre strisciano']], nuova);
- var esito = U.esitoFn('b4', st, opts);
- function upd() {
-  var cop = !!(st.ex && !st.esito);
-  if (st.ex) { st.par = JSON.parse(JSON.stringify(st.ex.par)); sel.value = st.par.dove; cursoriDa(box, st, L, upd); }
-  var p = st.par, S = slitte(p), T = tela(cv), c = T.c, W = T.W, H = T.H;
-  var yb = H * 0.75, wM = W * 0.5, hM = 30, wm = W * 0.22, xM = W * 0.2, ta = an.tempo(cop), rel = ta ? 30 * (S.aSopra - S.aSotto) * ta * ta : 0, xm = xM + wM * 0.3 + rel;
-  if (ta !== null) { U.terreno(c, W, yb + 4, 60, 30 * S.aSotto * ta * ta); testo(c, 'sopra ' + f3(S.aSopra * ta) + ' m/s · carrello ' + f3(S.aSotto * ta) + ' m/s' + (S.insieme ? ' (insieme)' : ' (strisciano)'), 12, 18, '#fff'); }
-  c.fillStyle = 'rgba(255,255,255,0.15)'; c.fillRect(0, yb, W, 4);
-  c.fillStyle = COL.x; c.fillRect(xM, yb - hM, wM, hM); c.fillStyle = COL.ok; c.fillRect(xm, yb - hM - 28, wm, 28);
-  var yF = p.dove === 'sopra' ? yb - hM - 14 : yb - hM / 2, xF = p.dove === 'sopra' ? xm + wm : xM + wM;
-  U.freccia(c, xF, yF, xF + 30 + Math.min(80, p.F), yF, '#fff', 2.4, 'F');
-  if (!cop) { U.freccia(c, xm + wm / 2, yb - hM - 40, xm + wm / 2 + Math.min(110, S.aSopra * 14), yb - hM - 40, COL.a, 2.2, 'a'); U.freccia(c, xM + 20, yb + 18, xM + 20 + Math.min(110, S.aSotto * 14), yb + 18, COL.a, 2.2, 'a'); }
-  var Fmax = Math.max(S.soglia * 2.5, p.F * 1.2, 1), A = U.campiona(function (F) { return slitte({ m: p.m, M: p.M, mu: p.mu, dove: p.dove, F: F }).aSopra; }, 0, Fmax, 300), B = U.campiona(function (F) { return slitte({ m: p.m, M: p.M, mu: p.mu, dove: p.dove, F: F }).aSotto; }, 0, Fmax, 300);
-  U.grafico(cg, cop ? [] : [{ x: A.x, y: A.y, col: COL.ok }, { x: B.x, y: B.y, col: COL.x, tratt: true }], { xlab: 'F (N)', ylab: 'a (m/s²)', xmin: 0, xmax: Fmax, vert: cop ? [] : [{ x: S.soglia, col: COL.ex, et: 'soglia' }, { x: p.F, col: '#fff', et: 'F' }] });
-  UI.kv.innerHTML = U.kvHtml([['soglia', f3(S.soglia) + ' N ' + (p.dove === 'sotto' ? '= μg(m + M)' : '= μmg(m + M)/M')], ['stato', S.insieme ? 'insieme: attrito statico ' + f3(S.attrito) + ' N' : 'strisciano: attrito dinamico ' + f3(S.attrito) + ' N'],
-   ['a (sopra)', f3(S.aSopra) + ' m/s²'], ['a (carrello)', f3(S.aSotto) + ' m/s²']]);
-  finale(UI, st, cop, esito, nuova, upd);
- }
- function nuova(tp) { nuovaDomanda(st, genSlitte(tp), upd); }
- cursoriDa(box, st, L, upd); upd();
- g.addEventListener && g.addEventListener('resize', function () { if (el.isConnected) upd(); });
-}
-
-function toolAnello(el, opts) {
- var st = U.nuovoStato(); st.par = { R: 0.5, w: 6 };
- var cv = h('canvas', { class: 'basso' }), cg = h('canvas', { class: 'basso' }), box = h('div', {});
- var L = [['R', 'raggio della guida', 0.1, 2, 0.05, 'm'], ['w', 'ω', 0, 40, 0.1, 'rad/s']];
- /* perlina lasciata ferma (rispetto alla guida) a 10° dal basso: θ″ = f_t/(mR), senza attrito */
- var TH0 = 10, moto = null, chiave = '';
- function traccia() { var k = JSON.stringify(st.par); if (k !== chiave) { chiave = k; var A = anello(st.par), T = 3 * 2 * PI * Math.sqrt(st.par.R / GR), S = N.rk4(function (t, y) { return [y[1], A.ft(y[0]) / st.par.R]; }, [TH0 * RAD, 0], 0, T, 3000); moto = { T: T, f: U.interpola(S.t, S.y) }; } return moto; }
- var an = U.animazione(st, function () { return traccia().T; }, function () { upd(); });
- var sx = [box, an, cv, h('div', { class: 'nt', text: '▶ Avvia lascia la perlina ferma sulla guida a 10° dal basso (senza attrito): sotto ω critica oscilla attorno al fondo, sopra se ne va e oscilla attorno all\'equilibrio laterale.' }), h('div', { class: 'nt', text: 'Forza tangente per unità di massa nel riferimento rotante, in funzione di θ (dal basso): gli zeri sono gli equilibri.' }), cg,
-  h('div', { class: 'nt', html: '<span class="leg" style="background:' + COL.ok + '"></span>equilibrio stabile · <span class="leg" style="background:' + COL.no + '"></span>instabile. Stabile dove la forza passa da positiva a negativa (richiama). Compito dell\'11/06/2026.' })];
- var UI = U.struttura(el, 'Perlina su una guida circolare che ruota', sx, [['acrit', 'ω critica'], ['aeq', 'Angolo dell\'equilibrio laterale']], nuova);
- var esito = U.esitoFn('b4', st, opts);
- function upd() {
-  var cop = !!(st.ex && !st.esito);
-  if (st.ex) { st.par = JSON.parse(JSON.stringify(st.ex.par)); cursoriDa(box, st, L, upd); }
-  var A = anello(st.par), T = tela(cv), c = T.c, W = T.W, H = T.H, r = Math.min(W, H) * 0.38, xc = W / 2, yc = H / 2;
-  c.strokeStyle = 'rgba(255,255,255,0.35)'; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(xc, 4); c.lineTo(xc, H - 4); c.stroke(); c.setLineDash([]);
-  c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 2; c.beginPath(); c.arc(xc, yc, r, 0, 2 * PI); c.stroke();
-  if (!cop) A.eq.forEach(function (q) { c.fillStyle = q.stabile ? COL.ok : COL.no; c.beginPath(); c.arc(xc + r * Math.sin(q.th), yc + r * Math.cos(q.th), 7, 0, 2 * PI); c.fill(); });
-  testo(c, 'ω = ' + f3(st.par.w) + ' rad/s', 8, 16);
-  var ta = an.tempo(cop), thp = null; if (ta !== null) { thp = traccia().f(ta)[0]; c.fillStyle = '#fff'; c.beginPath(); c.arc(xc + r * Math.sin(thp), yc + r * Math.cos(thp), 6, 0, 2 * PI); c.fill(); thp = Math.atan2(Math.sin(thp), Math.cos(thp)); testo(c, 'θ = ' + f3(thp / RAD) + '°', 8, 34, '#fff'); }
-  var S = U.campiona(A.ft, -PI, PI, 400);
-  U.grafico(cg, cop ? [] : [{ x: S.x.map(function (x) { return x / RAD; }), y: S.y, col: COL.v }], { xlab: 'θ (°)', ylab: 'f_{t}/m (m/s²)', xmin: -180, xmax: 180,
-   punti: cop ? [] : A.eq.map(function (q) { var d = q.th / RAD; return { x: d > 180 - 1e-9 ? 180 : d, y: 0, col: q.stabile ? COL.ok : COL.no }; }).concat(thp === null ? [] : [{ x: thp / RAD, y: A.ft(thp), col: '#fff' }]) });
-  UI.kv.innerHTML = U.kvHtml([['ω critica', f3(A.w0) + ' rad/s = √(g/R)'], ['equilibri', A.eq.map(function (q) { return f3(q.th / RAD) + '° ' + (q.stabile ? '(stabile)' : '(instabile)'); }).join(' · ')], ['forza tangente', 'f_t = −m sin θ (g − ω²R cos θ)']]);
-  finale(UI, st, cop, esito, nuova, upd);
- }
- function nuova(tp) { nuovaDomanda(st, genAnello(tp), upd); }
- cursoriDa(box, st, L, upd); upd();
- g.addEventListener && g.addEventListener('resize', function () { if (el.isConnected) upd(); });
-}
-
-function toolEulero(el, opts) {
- var st = U.nuovoStato(); st.par = { legge: 'lineare', c: 0.5, dt: 0.5 };
- var cg = h('canvas', { class: 'medio' }), box = h('div', {});
- var sel = U.selettore([['lineare', 'dv/dt = g − c·v'], ['quadratica', 'dv/dt = g − c·v²']], st.par.legge, function (v) { st.par.legge = v; st.par.c = v === 'lineare' ? 0.5 : 0.05; st.ex = null; cursoriDa(box, st, lista(), upd); upd(); });
- function lista() { var lin = st.par.legge === 'lineare'; return [['c', lin ? 'c = b/m' : 'c = k/m', lin ? 0.1 : 0.01, lin ? 3 : 0.3, 0.01, lin ? '1/s' : '1/m'], ['dt', 'passo Δt', 0.01, 1.5, 0.01, 's']]; }
- var sx = [h('div', { class: 'riga' }, [h('label', { text: 'legge' }), sel]), box, cg,
-  h('div', { class: 'nt', html: 'Caduta da ferma. <span class="leg" style="background:' + COL.v + '"></span>soluzione esatta · <span class="leg" style="background:' + ROSSO + '"></span>Eulero, v(n+1) = v(n) + a(v(n))·Δt. Con passi grandi Eulero sbaglia molto, e può anche oscillare.' })];
- var UI = U.struttura(el, 'Metodo di Eulero: caduta con resistenza', sx, [['eupassi', 'Due passi di Eulero'], ['euerr', 'Errore e passo']], nuova);
- var esito = U.esitoFn('b4', st, opts);
- function upd() {
-  var cop = !!(st.ex && !st.esito);
-  if (st.ex) { st.par = JSON.parse(JSON.stringify(st.ex.par)); sel.value = st.par.legge; cursoriDa(box, st, lista(), upd); }
-  var p = st.par, E = esatta(p.legge, p.c), T = Math.max(4 * E.tau, 4 * p.dt), Eu = eulero(p.legge, p.c, p.dt, T), S = U.campiona(E.v, 0, T, 300);
-  var ymax = Math.max(E.vt * 1.15, Math.max.apply(null, Eu.v.filter(isFinite).concat([0])) * 1.05);
-  U.grafico(cg, cop ? [] : [{ x: S.x, y: S.y, col: COL.v }, { x: Eu.t, y: Eu.v.map(function (v) { return Math.min(v, ymax * 3); }), col: ROSSO, tratt: true }], { xlab: 't (s)', ylab: 'v (m/s)', xmin: 0, xmax: T, ymin: Math.min(0, Math.min.apply(null, Eu.v.filter(isFinite))), ymax: ymax,
-   oriz: cop ? [] : [{ y: E.vt, col: COL.ex, et: 'v limite' }], punti: cop ? [] : Eu.t.slice(0, 60).map(function (t, i) { return { x: t, y: Eu.v[i], col: ROSSO }; }) });
-  var k = Eu.t.length - 1;
-  UI.kv.innerHTML = U.kvHtml([['velocità limite', f3(E.vt) + ' m/s'], ['tempo caratteristico', f3(E.tau) + ' s'], ['passi', String(k)], ['v(' + f3(Eu.t[k]) + ' s)', 'Eulero ' + f3(Eu.v[k]) + ' m/s · esatta ' + f3(E.v(Eu.t[k])) + ' m/s'],
-   ['errore con Δt e con Δt/2', f3(errore(p.legge, p.c, p.dt, Eu.t[k])) + ' · ' + f3(errore(p.legge, p.c, p.dt / 2, Eu.t[k])) + ' m/s']]);
-  finale(UI, st, cop, esito, nuova, upd);
- }
- function nuova(tp) { nuovaDomanda(st, genEulero(tp), upd); }
- cursoriDa(box, st, lista(), upd); upd();
- g.addEventListener && g.addEventListener('resize', function () { if (el.isConnected) upd(); });
-}
-
 /* ================= registrazione ================= */
 var TOOLS = [
- { id: 'piano', title: 'Piano inclinato con attrito', units: ['c5-1'] },
- { id: 'curva', title: 'Curva sopraelevata con attrito', units: ['c5-4'] },
- { id: 'slitte', title: 'Due corpi sovrapposti con attrito', units: ['c5-2'] },
- { id: 'anello', title: 'Perlina sulla guida rotante', units: ['c5-5'] },
- { id: 'eulero', title: 'Metodo di Eulero', units: ['c5-6', 'c5-3'] },
+ { id: 'piano', title: 'Piano inclinato con attrito', units: ['c5-1'], largo: true, desc: 'Gira il piano, tira o lancia il blocco: attrito statico e dinamico, forze, energia e tempi di salita e discesa.' },
+ { id: 'curva', title: 'Curva sopraelevata con attrito', units: ['c5-4'], largo: true, desc: 'Alza la curva e cambia velocità: attrito che serve, velocità minima, ideale e massima, vista di lato e dall’alto.' },
+ { id: 'slitte', title: 'Due corpi sovrapposti con attrito', units: ['c5-2'], largo: true, desc: 'Tira la scatola o il carrello: fino a quale forza vanno insieme e che cosa succede quando strisciano.' },
+ { id: 'anello', title: 'Perlina sulla guida rotante', units: ['c5-5'], largo: true, desc: 'Fai girare l’anello e lascia la perlina dove vuoi: equilibri stabili e instabili al variare di ω.' },
+ { id: 'eulero', title: 'Metodo di Eulero', units: ['c5-6', 'c5-3'], largo: true, desc: 'Costruisci la soluzione a passi, tangente dopo tangente, e guarda quanto sbaglia al variare di Δt.' },
  { id: 'pangolo', title: 'Angolo limite', units: ['c5-1'], nascosto: true },
  { id: 'pacc', title: 'Accelerazione in discesa con attrito', units: ['c5-1'], nascosto: true },
  { id: 'pattrito', title: 'Attrito su un corpo fermo', units: ['c5-1'], nascosto: true },
@@ -387,15 +202,9 @@ var TOOLS = [
  { id: 'eupassi', title: 'Passi del metodo di Eulero', units: ['c5-6'], nascosto: true },
  { id: 'euerr', title: 'Errore del metodo di Eulero', units: ['c5-6'], nascosto: true }
 ];
-var FN = { piano: toolPiano, curva: toolCurva, slitte: toolSlitte, anello: toolAnello, eulero: toolEulero };
 g.AtlasFisB4 = {
- version: '1.0', tools: TOOLS,
- mount: function (el, opts) {
-  opts = opts || {}; el.innerHTML = '';
-  var fn = FN[opts.tool];
-  if (fn) { var a = h('div', {}); el.appendChild(a); fn(a, opts); return; }
-  Object.keys(FN).forEach(function (k, i) { var d = h('div', { style: i ? 'margin-top:16px' : '' }); el.appendChild(d); FN[k](d, opts); });
- },
+ version: '2.0', tools: TOOLS,
+ mount: function (el, opts) { g.FisLab.apri(el, opts, 4, TOOLS); },
  _core: { piano: piano, genPiano: genPiano, curva: curva, genCurva: genCurva, slitte: slitte, genSlitte: genSlitte, anello: anello, genAnello: genAnello, esatta: esatta, eulero: eulero, errore: errore, genEulero: genEulero, TOOLS: TOOLS }
 };
 if (typeof module !== 'undefined') module.exports = g.AtlasFisB4;

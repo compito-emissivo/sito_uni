@@ -83,7 +83,7 @@ function mount(el, rep, dati) {
      muovi: function (x, y, dx, dy) { if (p.pot === 'doppia') A.imposta('a', F._core.alPasso(p.a + dx / m.kx, { min: 0.2, max: 1.5 })); A.imposta('U0', F._core.alPasso(p.U0 + dy / m.ky, { min: 0.5, max: 10 })); },
      passo: function (dx, dy, gr) { if (dx && p.pot === 'doppia') A.imposta('a', F._core.alPasso(p.a + dx * 0.05 * (gr ? 4 : 1), { passo: 0.05, min: 0.2, max: 1.5 })); if (dy) A.imposta('U0', F._core.alPasso(p.U0 + dy * 0.1 * (gr ? 5 : 1), { passo: 0.1, min: 0.5, max: 10 })); }, valore: function () { return 'U₀ = ' + n3(p.U0) + ' J, a = ' + n3(p.a) + ' m'; } }];
    if (z.bx !== undefined && st.M.I) H.unshift({ id: 'corpo', par: 'E', nome: 'corpo', x: z.bx, y: z.by, r: z.rb + 7, segno: 0, inizio: tieni, fine: molla,
-    muovi: function (x) { posa(m.x(x)); }, passo: function (dx, dy, gr) { posa(stato(p, st.M, st.t).x + dx * 0.02 * (gr ? 5 : 1)); }, valore: function () { return 'x = ' + n3(stato(p, st.M, st.t).x) + ' m, lasciato fermo'; } });
+    muovi: function (x) { posa(m.x(x)); }, passo: function (dx, dy, gr) { posa(stato(p, st.M, st.t).x + dx * 0.02 * (gr ? 5 : 1)); }, valore: function () { var q = st.M.I ? stato(p, st.M, st.t) : null; return q ? 'x = ' + n3(q.x) + ' m, lasciato fermo' : 'energia troppo bassa: non può stare da nessuna parte'; } });
    function posa(x) { var Pt = st.M.Pt, q; x = F.lim(x, Pt.da * (p.pot === 'doppia' ? 0.92 : 1), Pt.a * 0.95); if (Pt.U(x) > z.top * 0.95) return; q = fermoIn(p, x); if (q.E > 20) return; A.metti(q); }
    return H;
   },
