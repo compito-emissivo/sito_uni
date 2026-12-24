@@ -86,8 +86,8 @@ var TRATTI = { '45': { ang: 45, passo: 3 }, '135': { ang: 135, passo: 3 }, '45f'
 
 /* ================= interfacce ================= */
 function toolTavolo(el, opts) {
- el.appendChild(h('div', { class: 'nt', style: 'margin:0 0 10px', text: 'Il pezzo è dato dall\'alto, con la traccia A–A, e da sinistra. Disegna la sezione al posto della vista di fronte: contorni e spigoli in vista dietro il piano, assi, poi ▨ Tratteggio dentro le zone tagliate. Un quadretto = 5 mm.' }));
- var n = 0; return T.monta(el, { sez: true, onEsito: function (ok) { if (opts.onResult) opts.onResult('atlas-b6-tavolo-' + (++n), ok); } });
+ el.appendChild(h('div', { class: 'nt', style: 'margin:0 0 10px', text: 'Disegna la sezione A–A al posto della vista di fronte: contorni, spigoli in vista dietro il piano, assi, poi ▨ Tratteggio dentro le zone tagliate. Un quadretto = 5 mm.' }));
+ var n = 0; return T.monta(el, { sez: true, dati: opts.dati, onEsito: function (ok) { if (opts.onResult) opts.onResult('atlas-b6-tavolo-' + (++n), ok); } });
 }
 function pezzoSez(ok, liv) { for (var i = 0; i < 120; i++) { var p = Math.random() < 0.5 ? U.pick(P.sezioni) : P.casualeSez(U.rnd(1, 9999), liv || U.rnd(1, 3)); if (ok(p)) return p; } return P.sezioni[3]; }
 function toolPiano(el, opts) {
@@ -186,7 +186,7 @@ function toolProva(el, opts) {
 }
 
 var TOOLS = [
- { id: 'tavolo', title: 'Tavolo da disegno: la sezione', units: ['d5-10', 'd5-16', 'd5-12', 'd5-11'] },
+ { id: 'tavolo', title: 'Tavolo da disegno: la sezione', units: ['d5-10', 'd5-16', 'd5-12', 'd5-11'], largo: true, desc: 'Disegna la sezione A–A e tratteggia: il sito controlla linee, assi e zone tagliate' },
  { id: 'piano', title: 'Sposta il piano di taglio', units: ['d5-9'] },
  { id: 'giusta', title: 'Qual è la sezione giusta?', units: ['d5-10', 'd5-15'] },
  { id: 'insieme', title: 'Tratteggia il complessivo', units: ['d5-15', 'd5-16'] },

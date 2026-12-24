@@ -163,6 +163,6 @@ function foto(sol, o) {
  M.dipingi(Q, p.corpi, occhio(o.az, o.el, k, p.c)); M.colora(Q, d); for (i = 0; i < d.length; i += 4) { if (!d[i + 3]) d[i] = d[i + 1] = d[i + 2] = 255; else for (var j = 0; j < 3; j++) d[i + j] = 255 - (255 - d[i + j]) * 0.5; d[i + 3] = 255; } x.putImageData(im, 0, 0);
  sopra(x, Q, p, W, H, function (X) { var e = V.sub(X, p.c); return [W / 2 + k * V.dot(e, v.r), H / 2 - k * V.dot(e, v.u)]; }, { carta: true, nascosti: o.nascosti, esatto: true }); return cv.toDataURL('image/png');
 }
-g.DisPezzo3D = { gira: gira, foto: foto, parole: parole, GIRI: GIRI, NOMI: NOMI, _entra: entra, _prepara: prepara, _occhio: occhio };
+g.DisPezzo3D = { gira: gira, foto: foto, parole: parole, GIRI: GIRI, NOMI: NOMI, ICO: ICO, stile: stile, _entra: entra, _prepara: prepara, _occhio: occhio };
 if (typeof module !== 'undefined') module.exports = g.DisPezzo3D;
 })(typeof window !== 'undefined' ? window : globalThis);

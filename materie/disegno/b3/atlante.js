@@ -1,5 +1,6 @@
-/* Disegno tecnico · laboratori del Blocco 3 (slide 3, Esercitazioni 3 e 4). Cinque strumenti:
+/* Disegno tecnico · laboratori del Blocco 3 (slide 3, Esercitazioni 3 e 4). Sei strumenti:
  *  passo    – compenetrazioni passo passo: si sceglie il metodo, si muove il piano (o la sfera, o la generatrice) e si cliccano i punti
+ *  curva    – la stessa curva disegnata da soli sul Tavolo da disegno, punto per punto: il sito misura quanto ci si allontana da quella vera
  *  nascosto – la curva è già disegnata: decidere quali linee sono in vista e quali nascoste
  *  cilindri – due cilindri con misure variabili: forma della curva, freccia, rappresentazione semplificata
  *  numeri   – un punto della curva con i conti: piano ausiliario, sfera limite, matita
@@ -96,6 +97,19 @@ function toolPasso(el, opts) {
   dx.appendChild(h('div', { class: 'nt', text: st.curva ? 'In verde la curva calcolata: grossa dove si vede, a tratti dove è nascosta.' : tot < 3 ? 'Dopo almeno 3 passi puoi raccordare i punti e vedere la curva.' : 'Passi fatti: ' + tot + '. Più punti servono dove la curva gira di più.' })); if (st.punti.tot) dx.appendChild(h('div', { class: 'nt', text: 'Giusti al primo colpo: ' + st.punti.ok + ' su ' + st.punti.tot }));
  }
  apri(C.trova('cilindri'));
+}
+
+/* ================= la curva disegnata da soli ================= */
+var LIVELLO = { prismi: 1, prismacil: 1, cilindri: 1, conopiccolo: 2, conocil: 2, sghembi: 2, matita: 2, dado: 2, raccordo: 2, piramide: 3, semicono: 3, sfera: 3 };
+/* caso delle compenetrazioni nel formato del Tavolo da disegno; si può chiedere ogni vista in cui la curva non coincide con altre linee */
+function perTavolo(c, liv) {
+ var V = VISTE.filter(function (v) { var q = parti(c, v).curva; return q.curve.length || (v === c.chiave && q.linee.length); });
+ return { id: c.id, nome: c.nome, liv: liv || LIVELLO[c.id], dim: c.dim, solido: c.solido, chiave: V.indexOf(c.chiave) < 0 ? V[0] : c.chiave, viste: V, dati: c.dati, fonte: c.fonte, vista: function (v) { return C.vista(c, v); }, parti: function (v) { return parti(c, v); } };
+}
+function toolCurva(el, opts) {
+ el.appendChild(h('div', { class: 'nt', style: 'margin:0 0 10px', text: 'Trova i punti della curva con i piani ausiliari e i richiami, poi falla passare con ∿ Curva: 1 mm di scarto va bene. Le rette si fanno con ╱ Retta.' }));
+ var n = 0, casi = { livelli: [[1, '1 · prismi e cilindri'], [2, '2 · coni e assi sghembi'], [3, '3 · prove e tavole vere']], elenco: C.CASI.map(function (c) { return perTavolo(c); }), caso: function (l) { return perTavolo(C.genera(l), l); } };
+ return T.monta(el, { casi: casi, dati: opts.dati, onEsito: function (ok) { if (opts.onResult) opts.onResult('atlas-b3-curva-' + (++n), ok); } });
 }
 
 /* ================= in vista o nascosta ================= */
@@ -243,6 +257,7 @@ function toolTavole(el) {
 /* ================= registrazione ================= */
 var TOOLS = [
  { id: 'passo', title: 'Compenetrazioni passo passo', units: ['d3-8', 'd3-2', 'd3-5'] },
+ { id: 'curva', title: 'Disegna tu la curva', units: ['d3-8', 'd3-4', 'd3-2'], largo: true, desc: 'La stessa curva sul Tavolo da disegno: trovi i punti, la tracci e il sito ti dice di quanti millimetri sbagli' },
  { id: 'nascosto', title: 'In vista o nascosta?', units: ['d3-4', 'd3-1'] },
  { id: 'cilindri', title: 'Due cilindri: che curva viene?', units: ['d3-4', 'd3-7'] },
  { id: 'numeri', title: 'Un punto con i numeri', units: ['d3-8', 'd3-3', 'd3-5'] },
@@ -250,11 +265,11 @@ var TOOLS = [
  { id: 'cquante', title: 'Quante curve', units: ['d3-4'], nascosto: true }, { id: 'cfreccia', title: 'Rientro della curva', units: ['d3-4'], nascosto: true }, { id: 'csemplice', title: 'Disegno semplificato', units: ['d3-7'], nascosto: true }, { id: 'cdisegno', title: 'Disegno giusto', units: ['d3-4'], nascosto: true },
  { id: 'npiano', title: 'Punto con il piano', units: ['d3-8'], nascosto: true }, { id: 'nsfera', title: 'Sfera limite', units: ['d3-5'], nascosto: true }, { id: 'nmatita', title: 'Matita', units: ['d3-3'], nascosto: true }
 ];
-var FN = { passo: toolPasso, nascosto: toolNascosto, cilindri: toolCilindri, numeri: toolNumeri, tavole: toolTavole };
+var FN = { passo: toolPasso, curva: toolCurva, nascosto: toolNascosto, cilindri: toolCilindri, numeri: toolNumeri, tavole: toolTavole };
 g.AtlasDisB3 = {
  version: '1.0', tools: TOOLS,
  mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolPasso)(a, opts); },
- _core: { parti: parti, iniziale: iniziale, combacia: combacia, proposte: proposte, elementi: elementi, gruppi: gruppi, misti: misti, curveCil: curveCil, freccia: freccia, semplice: semplice, SEMPL: SEMPL, genCil: genCil, puntoPiano: puntoPiano, sferaMin: sferaMin, matitaMax: matitaMax, genNum: genNum, TAVOLE: TAVOLE, consegna: consegna, foglioTav: foglioTav }
+ _core: { perTavolo: perTavolo, parti: parti, iniziale: iniziale, combacia: combacia, proposte: proposte, elementi: elementi, gruppi: gruppi, misti: misti, curveCil: curveCil, freccia: freccia, semplice: semplice, SEMPL: SEMPL, genCil: genCil, puntoPiano: puntoPiano, sferaMin: sferaMin, matitaMax: matitaMax, genNum: genNum, TAVOLE: TAVOLE, consegna: consegna, foglioTav: foglioTav }
 };
 if (typeof module !== 'undefined') module.exports = g.AtlasDisB3;
 })(typeof window !== 'undefined' ? window : globalThis);

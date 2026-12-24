@@ -99,8 +99,8 @@ function correggiLinee(scelte) { return GRUPPI.map(function (q) { return { id: q
 
 /* ================= interfacce ================= */
 function toolTavolo(el, opts) {
- el.appendChild(h('div', { class: 'nt', style: 'margin:0 0 10px', text: 'Due viste sono date: disegna la terza nel campo azzurro. Le linee di richiamo ti portano da una vista all\'altra; il tipo di linea si sceglie sopra il foglio. Un quadretto = 5 mm.' }));
- var n = 0; return T.monta(el, { onEsito: function (ok) { if (opts.onResult) opts.onResult('atlas-b5-tavolo-' + (++n), ok); } });
+ el.appendChild(h('div', { class: 'nt', style: 'margin:0 0 10px', text: 'Due viste sono date: disegna la terza nel campo azzurro. Le linee tratteggiate ti portano da una vista all\'altra. Un quadretto = 5 mm.' }));
+ var n = 0; return T.monta(el, { dati: opts.dati, onEsito: function (ok) { if (opts.onResult) opts.onResult('atlas-b5-tavolo-' + (++n), ok); } });
 }
 function opzioniFigure(q, st, figure, ok, onEsito, upd) { // quattro disegni cliccabili
  var gr = h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px' }), lato = Math.max.apply(null, figure.map(function (f) { return Math.max(f.box[2], f.box[3]); }));
@@ -209,7 +209,7 @@ function toolFoglio(el, opts) {
 
 /* ================= registrazione ================= */
 var TOOLS = [
- { id: 'tavolo', title: 'Tavolo da disegno: la vista che manca', units: ['d5-5', 'd5-3'] },
+ { id: 'tavolo', title: 'Tavolo da disegno: la vista che manca', units: ['d5-5', 'd5-3'], largo: true, desc: 'Date due viste, disegna la terza con riga, compasso e linee di richiamo: il sito la confronta con il pezzo' },
  { id: 'riconosci', title: 'Riconosci la vista lungo la freccia', units: ['d5-5'] },
  { id: 'disponi', title: 'Metti le viste al loro posto', units: ['d5-5'] },
  { id: 'errore', title: 'Caccia all\'errore', units: ['d5-3', 'd5-5'] },
