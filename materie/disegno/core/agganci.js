@@ -1,5 +1,6 @@
 /* Disegno tecnico · agganci (DisAgganci): i punti notevoli di un disegno a cui si attacca il puntatore, calcolati dalle linee e non letti dai pixel.
- *  punti(nuovi, altri) → [{ p: [x, y], tipo }]: estremi, centri, quarti di cerchio e incroci degli elementi nuovi tra loro e con gli altri
+ *  punti(nuovi, altri) → [{ p: [x, y], tipo, fine }]: estremi, centri, quarti di cerchio e incroci degli elementi nuovi tra loro e con gli altri;
+ *    fine = incrocio trovato con una linea di costruzione (t: 'f'), cioè un punto cercato apposta
  *  vicino(L, q, r) → il punto più vicino a q entro r, oppure null
  *  piede(E, q, r) → il punto più vicino a q sopra una linea qualsiasi (per prendere un punto a piacere di una curva), oppure null
  * Elementi: { k: 'l', a, b } segmento, { k: 'c', c, r, a0, a1 } arco, { k: 's', L } spezzata fitta (curva). Prove in tests/curve_disegno_test.js. */
@@ -35,15 +36,15 @@ function incroci(e, f) {
 }
 function punti(nuovi, altri) {
  var o = [], G = {};
- function metti(p, tipo) { // un punto solo per posto: vince il nome più utile
-  var i = Math.round(p[0] * 20), j = Math.round(p[1] * 20); for (var a = i - 1; a <= i + 1; a++) for (var b = j - 1; b <= j + 1; b++) { var q = G[a + ',' + b]; if (q && Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) < 0.05) { if (PRIMA[tipo] < PRIMA[q.tipo]) { q.tipo = tipo; q.p = p; } return; } }
-  o.push(G[i + ',' + j] = { p: p, tipo: tipo });
+ function metti(p, tipo, fine) { // un punto solo per posto: vince il nome più utile; fine = c'è di mezzo una linea di costruzione
+  var i = Math.round(p[0] * 20), j = Math.round(p[1] * 20); for (var a = i - 1; a <= i + 1; a++) for (var b = j - 1; b <= j + 1; b++) { var q = G[a + ',' + b]; if (q && Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) < 0.05) { if (PRIMA[tipo] < PRIMA[q.tipo]) { q.tipo = tipo; q.p = p; } if (fine) q.fine = true; return; } }
+  o.push(G[i + ',' + j] = { p: p, tipo: tipo, fine: !!fine });
  }
  nuovi.forEach(function (e, i) {
   if (e.k === 'l') { metti(e.a, 'estremo'); metti(e.b, 'estremo'); }
   else if (e.k === 'c') { metti(e.c, 'centro'); if (e.a1 - e.a0 < T2 - 1e-3) { metti(pa(e, e.a0), 'estremo'); metti(pa(e, e.a1), 'estremo'); } [0, 1, 2, 3].forEach(function (k) { if (su(e, k * Math.PI / 2)) metti(pa(e, k * Math.PI / 2), 'quarto'); }); }
   else if (e.L.length) { metti(e.L[0], 'estremo'); metti(e.L[e.L.length - 1], 'estremo'); }
-  for (var j = 0; j < i; j++) incroci(e, nuovi[j]).forEach(function (p) { metti(p, 'incrocio'); }); (altri || []).forEach(function (f) { incroci(e, f).forEach(function (p) { metti(p, 'incrocio'); }); });
+  for (var j = 0; j < i; j++) incroci(e, nuovi[j]).forEach(function (p) { metti(p, 'incrocio', e.t === 'f' || nuovi[j].t === 'f'); }); (altri || []).forEach(function (f) { incroci(e, f).forEach(function (p) { metti(p, 'incrocio', e.t === 'f'); }); });
  });
  return o;
 }

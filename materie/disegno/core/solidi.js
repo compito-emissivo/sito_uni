@@ -300,6 +300,8 @@ function vista(pezzi, v, opz) {
  var tr = opz.sezione ? tagli(corpi, V, opz) : { tratteggi: [], zone: [], bordi: [] };
  tr.bordi.forEach(function (b) { L.push(b); });
  var R = { linee: fondiLinee(L), archi: fondiArchi(C), curve: fondiCurve(K), tratteggi: tr.tratteggi, zone: tr.zone, vista: V };
+ // curva simmetrica guardata di taglio: va e torna sulla stessa linea, se ne tiene metà
+ R.curve.forEach(function (c) { var n = c.p.length; if (n > 4 && c.p.every(function (q, i) { var z = c.p[n - 1 - i]; return Math.hypot(q[0] - z[0], q[1] - z[1]) < 0.02; })) c.p = c.p.slice(0, (n >> 1) + 1); });
  // una curva dello spazio può proiettarsi esattamente sopra un cerchio o una riga già disegnati: è la stessa linea, non se ne aggiunge un'altra
  R.curve = R.curve.filter(function (c) { return !c.p.every(function (p) { return R.archi.some(function (a) { return (a.tipo === 'v' || a.tipo === c.tipo) && sullArco(p, a); }) || R.linee.some(function (l) { return (l.tipo === 'v' || l.tipo === c.tipo) && distSeg(p, l.a, l.b) < 0.01; }); }); });
  R.assi = opz.senzaAssi ? [] : assi(pezzi, V); R.box = ingombro(R); return R;

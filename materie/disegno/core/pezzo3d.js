@@ -15,7 +15,7 @@
 'use strict';
 var S = g.DisSolidi, F = g.DisFoglio, M = g.DisMaglia, V = S._vec, PI = Math.PI, D = g.document;
 var GIRI = { A: [0, 0], B: [0, PI / 2], C: [PI / 2, 0], D: [-PI / 2, 0], E: [0, -PI / 2], F: [PI, 0] }, NOMI = { A: 'di fronte', B: 'dall\'alto', C: 'da sinistra', D: 'da destra', E: 'dal basso', F: 'da dietro' };
-var CSS = '.d3{position:relative;min-width:0}.d3 canvas{touch-action:none;outline-offset:-3px;border-radius:10px}.d3-b{position:absolute;right:6px;bottom:6px;display:flex;gap:4px;align-items:center}.d3-b.vi{right:auto;left:6px}' +
+var CSS = 'svg .dis-nm{font-size:calc(var(--px,.27)*13px)}.d3{position:relative;min-width:0}.d3 canvas{touch-action:none;outline-offset:-3px;border-radius:10px}.d3-b{position:absolute;right:6px;bottom:6px;display:flex;gap:4px;align-items:center}.d3-b.vi{right:auto;left:6px}' +
  '.d3-b button{min-width:34px;min-height:34px;padding:0 6px;margin:0;border:1px solid var(--bd2,#3a4775);border-radius:9px;background:rgba(18,26,51,.86);color:var(--tx,#e8ecf8);font:600 15px/1 system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}' +
  '.d3-b button:hover{background:#2b3970}.d3-b button[aria-pressed=true]{background:#3355dd;border-color:#8fb0ff;color:#fff}.d3-b button:disabled{opacity:.45;cursor:default}.d3-b svg{width:18px;height:18px;display:block}' +
  '@media(pointer:coarse){.d3-b button{min-width:44px;min-height:44px}}@media(max-width:700px){.d3 canvas{max-height:46vh}}@media print{.d3-b{display:none}}'; // sul telefono resta sempre un po' di pagina attorno, per scorrere

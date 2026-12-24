@@ -5,7 +5,7 @@
  *  Comandi: pulsanti − + e foglio intero, tasti + − 0, rotella dopo un clic sul disegno, due dita, tasto centrale o pulsante "sposta" per trascinare.
  *  opz: { max (12), centro() → punto verso cui ingrandiscono pulsanti e tasti, cambia(ingrandimento),
  *         libero: true → figura senza clic: quando è ingrandita si sposta trascinando o con le frecce, nome → descrizione se il contenitore non ne ha una }
- * I punti sono nelle unità del disegno con y verso il basso, come nell'SVG. */
+ * I punti sono nelle unità del disegno con y verso il basso, come nell'SVG. Le scritte del foglio con class="dis-nm" restano sempre alte 13 px. */
 (function (g) {
 'use strict';
 var D = g.document;
@@ -17,10 +17,12 @@ function metti(box, opz) {
  function punto(x, y) { var m = svg().getScreenCTM().inverse(); return [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]; }
  function scrivi() { var s = svg(); if (!s || !v) return; mio = v.map(function (x) { return Math.round(x * 1e4) / 1e4; }).join(' '); if (s.getAttribute('viewBox') !== mio) s.setAttribute('viewBox', mio); }
  function dentro() { for (var i = 0; i < 2; i++) { v[i + 2] = base[i + 2] / z; v[i] = lim(v[i], base[i], base[i] + base[i + 2] - v[i + 2]); } }
- function fatto() { dentro(); scrivi(); aggiorna(); if (opz.cambia) opz.cambia(z); }
+ function fatto() { dentro(); scrivi(); aggiorna(); misura(); if (opz.cambia) opz.cambia(z); }
+ /* --px = quante unità del disegno vale un pixel dello schermo: serve alle scritte che non cambiano grandezza */
+ function misura() { var k = Math.round(1e4 / scala()) / 1e4; if (k > 0 && isFinite(k)) box.style.setProperty('--px', k); }
  /* il laboratorio ha riscritto il disegno */
  function guarda() {
-  var s = svg(), t = s && s.getAttribute('viewBox'), a = t && t.split(/[\s,]+/).map(Number); if (!a || a.length !== 4 || !(a[2] > 0)) return; attrezza(); if (v && t === mio) return;
+  var s = svg(), t = s && s.getAttribute('viewBox'), a = t && t.split(/[\s,]+/).map(Number); if (!a || a.length !== 4 || !(a[2] > 0)) return; attrezza(); if (v && t === mio) return misura();
   if (!base || a.some(function (x, i) { return Math.abs(x - base[i]) > 1e-6; })) { base = a; v = a.slice(); z = 1; mano = false; } fatto();
  }
  function zoom(f, q, centra) {
@@ -36,7 +38,7 @@ function metti(box, opz) {
  /* ----- pulsanti, gli stessi del pezzo in 3D ----- */
  function bott(k, nome, fai) { var b = D.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', nome); b.title = nome; b.innerHTML = T.ICO[k]; b.addEventListener('click', function (e) { e.stopPropagation(); fai(); }); B[k] = b; barra.appendChild(b); }
  function attrezza() {
-  if (barra || opz.barra === false || !box.parentNode) return; T.stile(); var q = D.createElement('div'); q.className = 'd3'; barra = D.createElement('div'); barra.className = 'd3-b';
+  if (barra || opz.barra === false || !box.parentNode) return; var q = D.createElement('div'); q.className = 'd3'; barra = D.createElement('div'); barra.className = 'd3-b';
   if (!opz.libero) bott('mano', 'Trascinando si sposta il foglio invece di disegnare', function () { mano = !mano; aggiorna(); }); bott('casa', 'Foglio intero (0)', casa); bott('meno', 'Rimpicciolisci (−)', function () { zoom(1 / 1.5); }); bott('piu', 'Ingrandisci (+)', function () { zoom(1.5); });
   box.parentNode.insertBefore(q, box); q.appendChild(box); q.appendChild(barra); aggiorna();
  }
@@ -65,7 +67,7 @@ function metti(box, opz) {
   e.preventDefault(); e.stopPropagation(); if (!d) dillo();
  });
  if (!box.hasAttribute('tabindex')) { box.tabIndex = 0; box.setAttribute('role', 'application'); if (opz.nome) box.setAttribute('aria-label', opz.nome); box.setAttribute('data-tasti', '+ e − = ingrandiscono il disegno · frecce = lo spostano quando è ingrandito · 0 = foglio intero'); }
- new g.MutationObserver(guarda).observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ['viewBox'] }); guarda();
+ T.stile(); new g.MutationObserver(guarda).observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ['viewBox'] }); if (g.ResizeObserver) new g.ResizeObserver(misura).observe(box); guarda();
  return { zoom: zoom, sposta: sposta, casa: casa, mostra: mostra, scala: scala, ingr: function () { return z; } };
 }
 g.DisLente = { metti: metti };

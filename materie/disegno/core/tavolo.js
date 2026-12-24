@@ -200,21 +200,21 @@ function traccia(p, o) {
  if (Z[0][0] === null) { s += L([x0, Z[0][2]], [-2, Z[0][2]], 'v', o); fr(x0, Z[0][2], true); } else { s += L([x0 + 1.5, Z[0][2]], [x0 + 5, Z[0][2]], 'v', o); fr(x0 + 1.5, Z[0][2], true); } // semisezione: il tratto grosso si ferma prima dell'asse (p. 85)
  s += L([W + 2, fine[2]], [x1, fine[2]], 'v', o); fr(x1, fine[2]); return { svg: s };
 }
-/* stampa: tavola in scala 1:1 con lo spazio vuoto, soluzione sulla seconda pagina */
-function stampa(p, viste, manca, data) {
+/* stampa: tavola in scala 1:1 con lo spazio vuoto, soluzione sulla seconda pagina; resto = parte già disegnata della vista da completare con la curva */
+function stampa(p, viste, manca, data, resto) {
  var X = foglio(p, viste, manca, { data: data }), B = foglio(p, viste, null), m = 12, w = X.box[2] - X.box[0] + 2 * m, h = X.box[3] - X.box[1] + 2 * m, c = F.campo(p.dim, manca, X.pos[manca]), mm = 'style="width:' + w + 'mm;height:' + h + 'mm"', cosa = p.sez ? 'sezione A–A (al posto della vista di fronte)' : S.VISTE[manca].nome;
- var spazio = '<text x="' + (c[0]) + '" y="' + (-c[3] - 3) + '" font-size="4" fill="#555">' + 'disegna qui</text>';
+ var spazio = '<text x="' + (c[0]) + '" y="' + (-c[3] - 3) + '" font-size="4" fill="#555">' + (resto ? 'completa qui' : 'disegna qui') + '</text>' + (resto ? F.vista(resto, X.pos[manca]) : '');
  var win = g.open('', '_blank'); if (!win) return false;
  win.document.write('<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Tavola – ' + U.esc(p.nome) + '</title><style>@page{size:A4 landscape;margin:10mm}body{font:4mm/1.4 system-ui,sans-serif;color:#111;margin:0}section{break-after:page}section:last-child{break-after:auto}h1{font-size:5mm;margin:0 0 2mm}li{list-style:"☐ "}@media print{button{display:none}}</style></head><body><button onclick="print()">Stampa</button>' +
-  '<section><h1>' + U.esc(p.nome) + ' – scala 1:1</h1><div>Disegna la ' + cosa + ' con il metodo del primo diedro, ' + (p.sez ? 'tratteggio e assi compresi, senza linee nascoste' : 'linee nascoste e assi compresi') + '. Stampa al 100 % (senza "adatta alla pagina").</div>' + F.svg(X.svg + spazio, X.box, m, mm) + '</section><section><h1>Soluzione – ' + U.esc(p.nome) + '</h1>' + F.svg(B.svg, B.box, m, mm) +
-  '<ul><li>La vista è allineata alle altre (stesse altezze, larghezze, profondità)</li><li>Contorni e spigoli in vista con la linea grossa</li>' + (p.sez ? '<li>Tratteggio a 45° solo sul materiale tagliato, tutto uguale; nervature bianche</li><li>Spigoli in vista dietro il piano</li><li>Nessuna linea nascosta</li>' : '<li>Spigoli nascosti a tratti</li>') + '<li>Assi di fori e cilindri, sporgenti di qualche millimetro</li><li>Nessuna linea dove due facce sono complanari o raccordate</li></ul></section></body></html>'); win.document.close(); return true;
+  '<section><h1>' + U.esc(p.nome) + ' – scala 1:1</h1><div>' + (p.dati ? U.esc(p.dati) + '<br>' : '') + (resto ? 'Trova la curva di compenetrazione punto per punto e completa la ' + cosa + ', parti nascoste comprese' : 'Disegna la ' + cosa + ' con il metodo del primo diedro, ' + (p.sez ? 'tratteggio e assi compresi, senza linee nascoste' : 'linee nascoste e assi compresi')) + '. Stampa al 100 % (senza "adatta alla pagina").</div>' + F.svg(X.svg + spazio, X.box, m, mm) + '</section><section><h1>Soluzione – ' + U.esc(p.nome) + '</h1>' + F.svg(B.svg, B.box, m, mm) +
+  '<ul>' + (p.dati ? '<li>I punti estremi (sui contorni e sugli assi) sono esatti, gli altri entro 1 mm</li><li>La curva è liscia e cambia da grossa a tratti dove passa dietro</li>' : '') + '<li>La vista è allineata alle altre (stesse altezze, larghezze, profondità)</li><li>Contorni e spigoli in vista con la linea grossa</li>' + (p.sez ? '<li>Tratteggio a 45° solo sul materiale tagliato, tutto uguale; nervature bianche</li><li>Spigoli in vista dietro il piano</li><li>Nessuna linea nascosta</li>' : '<li>Spigoli nascosti a tratti</li>') + '<li>Assi di fori e cilindri, sporgenti di qualche millimetro</li><li>Nessuna linea dove due facce sono complanari o raccordate</li></ul></section></body></html>'); win.document.close(); return true;
 }
 
 /* ================= interfaccia ================= */
 var CSS = '.dis .carta{background:#f6f4ec;border-radius:10px;overflow:hidden}.dis .carta svg{display:block;width:100%;max-height:74vh;touch-action:none;user-select:none;-webkit-user-select:none}.dis .carta.dis-att svg{cursor:crosshair}' +
  '.dis .barra{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}.dis .barra .eb{margin:0;display:inline-flex;align-items:center;gap:7px}.dis .barra svg{width:34px;height:8px;display:block}.dis .barra .dis-sp{width:8px}.dis canvas.tred{aspect-ratio:4/3;background:#0b1020}' +
  // sul PC gli strumenti stanno in colonna accanto al foglio, che così si vede intero senza scorrere
- '.dis-bg{display:contents}.dis-tav .barra .eb{min-height:32px;padding:4px 9px}@media (min-width:1000px){.dis.dis-tav .grid{grid-template-columns:minmax(0,1fr) minmax(300px,26%)}.dis-tav .dis-fo{display:grid;grid-template-columns:148px minmax(0,1fr);gap:12px;align-items:start}.dis-tav .barra{display:block;margin:0}.dis-tav .dis-bg{display:flex;flex-wrap:wrap;gap:3px;margin:0 0 9px}.dis-tav .dis-bg .eb{flex:1 1 100%;justify-content:flex-start}.dis-tav .dis-bg.pic .eb{flex:1 1 0;justify-content:center}.dis-tav .barra .dis-sp{display:none}.dis-tav .carta svg{max-height:max(400px,calc(100vh - 262px))}}' +
+ '.dis-bg{display:contents}@media (min-width:901px) and (pointer:fine){.dis-tav .barra .eb{min-height:32px;padding:4px 9px}}@media (min-width:1000px){.dis.dis-tav .grid{grid-template-columns:minmax(0,1fr) minmax(300px,26%)}.dis-tav .dis-fo{display:grid;grid-template-columns:148px minmax(0,1fr);gap:12px;align-items:start}.dis-tav .barra{display:block;margin:0}.dis-tav .dis-bg{display:flex;flex-wrap:wrap;gap:3px;margin:0 0 9px}.dis-tav .dis-bg .eb{flex:1 1 100%;justify-content:flex-start}.dis-tav .dis-bg.pic .eb{flex:1 1 0;justify-content:center}.dis-tav .barra .dis-sp{display:none}.dis-tav .carta svg{max-height:max(400px,calc(100vh - 262px))}.lb-pieno .dis-tav .carta svg{max-height:max(400px,calc(100vh - 170px))}}' +
  '.dis .dis-stato{min-height:1.5em;font-size:14px;color:var(--tx);font-variant-numeric:tabular-nums}' +
  '.dis ul.com{margin:6px 0;padding-left:18px;font-size:15px;line-height:1.45}.dis .leg2{font-size:13px;color:var(--mu);display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}.dis .leg2 i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:5px}';
 function stile() { U.stile(); if (!document.getElementById('dis-css')) { var s = U.h('style', { id: 'dis-css' }); s.textContent = CSS; document.head.appendChild(s); } }
@@ -222,7 +222,7 @@ var ICO = { v: '<line x1="1" y1="4" x2="33" y2="4" stroke="currentColor" stroke-
 var NOMEL = { v: 'In vista', n: 'Nascosta', a: 'Asse', f: 'Costruzione' }, ROSSO = '#d6336c', VERDE = '#12854a', ARANCIO = '#e8590c', BLU = '#1c62d1', COSTR = '#5b7fc4';
 var NOTE = {
  l: 'Clicca il primo e il secondo punto: la linea continua dal punto raggiunto finché non riclicchi lo stesso punto o premi Esc. Puoi anche trascinare.', c: 'Clicca il centro, poi un punto della circonferenza.',
- ar: 'Clicca il centro, poi l\'inizio e la fine dell\'arco, girando nel verso voluto.', s: 'Clicca i punti trovati, uno dopo l\'altro: la curva ci passa in mezzo. Per finirla riclicca l\'ultimo punto o premi Esc, per chiuderla clicca il primo. Un punto già messo si trascina; se trascini la curva ne nasce uno nuovo.',
+ ar: 'Clicca il centro, poi l\'inizio e la fine dell\'arco, girando nel verso voluto.', s: 'Clicca i punti trovati, uno dopo l\'altro: la curva ci passa in mezzo. Per finirla riclicca l\'ultimo punto, premi Esc o usa il tasto destro; per chiuderla clicca il primo. Dove la linea fa uno spigolo, finiscila e riparti dallo stesso punto. Un punto già messo si trascina; se trascini la curva ne nasce uno nuovo.',
  ri: 'Clicca un punto di una vista: partono le linee di richiamo verso la vista da disegnare. Tra vista dall\'alto e vista da sinistra girano sulla retta a 45°.'
 };
 function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
@@ -258,7 +258,7 @@ function monta(el, opz) {
  stile(); var h = U.h, casi = opz.casi, st = { liv: 1, manca: opz.sez ? 'A' : 'C', p: null, dis: [], prima: [], dopo: [], R: null, t: 'v', f: casi ? 's' : 'l', passo: 5, agg: true, ini: null, cur: null, tipo: 'griglia', prec: null, somma: 0, P: [], presa: null, esito: null, sol: false, primo: true, aiuto: false, assi: true, solo: true, nuda: false, dove: -1, punti: { ok: 0, tot: 0 } };
  var carta = h('div', { class: 'carta dis-att' }), com = h('div', {}), barra = h('div', { class: 'barra' }), nota = h('div', { class: 'nt' }), stato = h('div', { class: 'nt dis-stato', 'aria-hidden': 'true' }), cv = h('canvas', { class: 'tred' }), box3 = h('div', { style: 'display:none' }, [cv, h('div', { class: 'nt', text: 'Trascina per girare il pezzo; con i pulsanti lo ingrandisci e vedi gli spigoli nascosti.' })]), tre = null, lente = null;
  var selP = h('select', { 'aria-label': casi ? 'Solidi' : 'Pezzo', onchange: function () { nuovo(trova(selP.value)); } }), selV = h('select', { 'aria-label': 'Vista da disegnare', onchange: function () { st.manca = selV.value; if (!casi && st.p && !va(st.p)) st.p = null; elenco(); nuovo(st.p || trova(selP.value)); } });
- function trova(id) { return casi ? casi.elenco.filter(function (p) { return p.id === id; })[0] : P.trova(id); }
+ function trova(id) { if (st.p && st.p.id === id) return st.p; return casi ? casi.elenco.filter(function (p) { return p.id === id; })[0] : P.trova(id); }
  function va(p) { return opz.sez ? adattoSez(p) : true; }
  function sulleRighe(p) { return opz.sez || casi || adatto(p, st.manca); } // se no ha curve o estremi fuori dalla griglia: si dice nel menu
  function ammessi(l) { return casi ? casi.elenco.filter(function (p) { return p.liv === l; }) : opz.sez ? P.sezioni.filter(function (p) { return p.liv === l; }) : opz.pezzi ? opz.pezzi(l) : P.tutti.filter(function (p) { return p.liv === l; }); }
@@ -296,7 +296,7 @@ function monta(el, opz) {
  if (g.DISEGNI) g.DISEGNI.mira(carta, {
   nome: 'Foglio da disegno', passo: function () { return st.f === 'x' || st.f === 'h' ? 2.5 : st.f === 's' ? 1 : st.passo; }, origine: function () { return geo.pos[st.manca]; },
   limiti: function () { var o = geo.pos[st.manca], c = st.f === 'ri' || st.t === 'f' ? geo.tutto : geo.campo; return [c[0] - o[0], c[1] - o[1], c[2] - o[0], c[3] - o[1]]; }, da: function () { return st.manca === 'C' ? [-st.p.dim[1], 0] : [0, 0]; },
-  aggancio: function () { return st.f === 'x' || st.f === 'h' ? null : st.cur; }, dillo: function (p) { return leggi(p) + (st.tipo !== 'griglia' && st.cur && dist(p, st.cur) < 0.01 ? ', ' + A.NOMI[st.tipo] : ''); }, esc: function () { return ferma(); },
+  aggancio: function () { return st.f === 'x' || st.f === 'h' ? null : st.cur; }, dillo: function (p) { return leggi(p) + (st.tipo !== 'griglia' && st.cur && dist(p, st.cur) < 0.01 ? ', ' + A.NOMI[st.tipo] : ''); }, esc: function () { st.esc = ferma(); return st.esc && !st.topo; }, // con il mouse in mano la mira non deve comparire
   punti: function () { var o = geo.pos[st.manca], c = geo.campo, L = []; if (st.f === 'ri') return st.PN.filter(function (x) { return x.tipo !== 'quarto'; }).map(function (x) { return [x.p[0], x.p[1], A.NOMI[x.tipo]]; }); st.dis.forEach(function (e) { if (e.k === 's') e.P.forEach(function (p) { L.push([p[0], p[1], 'punto di una curva']); }); }); return L.concat(propri().filter(function (x) { return x.tipo !== 'quarto' && x.p[0] + o[0] > c[0] && x.p[0] + o[0] < c[2] && x.p[1] + o[1] > c[1] && x.p[1] + o[1] < c[3]; }).map(function (x) { return [x.p[0], x.p[1], x.tipo === 'estremo' ? 'estremo di una linea' : A.NOMI[x.tipo]]; })); },
   tasti: function () { return 'frecce = spostano la mira (Maiusc = di più) · Invio = clic · P = punti già disegnati · R retta, C cerchio, O arco, V curva, H richiamo, G gomma' + (opz.sez ? ', T tratteggio' : '') + ' · 1, 2, 3, 4 tipo di linea · M passo · Esc = finisce la linea o la curva · Ctrl + Z annulla · + e − ingrandiscono'; }
  });
@@ -304,9 +304,10 @@ function monta(el, opz) {
  function aggiorna() {
   var viste = ['A', 'B', 'C'], p = st.p, o; geo = foglio(p, viste, st.manca, { data: casi ? function (v) { return st.nuda ? p.parti(v).resto : vistaDi(p, v); } : null }); o = geo.pos[st.manca]; var b = geo.box, c = F.campo(p.dim, st.manca, o), s = '<rect x="-500" y="-500" width="1200" height="1200" fill="#f6f4ec"/>', M = 12;
   geo.campo = [c[0] - 10, c[1] - 10, c[2] + 10, c[3] + 10]; geo.tutto = [b[0] - M, b[1] - M, b[2] + M, b[3] + M];
-  s += '<g class="dis-mm" style="display:none">' + rett(b[0] - M, b[1] - M, b[2] + M, b[3] + M, 1, 0.5) + '</g>' + rett(b[0] - M, b[1] - M, b[2] + M, b[3] + M, 5, 0.3) + rett(b[0] - M, b[1] - M, b[2] + M, b[3] + M, 10, 0.3);
+  var Q = [b[0] - 180, b[1] - 60, b[2] + 180, b[3] + 60]; function quadri(passo, op) { return rett(Q[0], Q[1], Q[2], Q[3], passo, op); } // la carta è quadrettata fino ai bordi, anche se il foglio è più largo del disegno
+  s += '<g class="dis-mm" style="display:none">' + quadri(1, 0.5) + '</g>' + quadri(5, 0.3) + quadri(10, 0.3);
   s += '<rect x="' + geo.campo[0] + '" y="' + (-geo.campo[3]) + '" width="' + (geo.campo[2] - geo.campo[0]) + '" height="' + (geo.campo[3] - geo.campo[1]) + '" fill="#1c62d1" fill-opacity="0.05" stroke="#1c62d1" stroke-opacity="0.35" stroke-width="0.25" stroke-dasharray="2 1.5"/>';
-  viste.forEach(function (v) { var q = F.campo(p.dim, v, geo.pos[v]); s += '<text x="' + (v === st.manca ? geo.campo[0] + 1.5 : q[0]) + '" y="' + (v === st.manca ? -geo.campo[1] - 1.5 : -q[1] + 7.5) + '" font-size="3.6" font-family="system-ui,sans-serif" fill="' + (v === st.manca ? BLU : '#5a6480') + '">' + (v === st.manca ? 'disegna qui' + (opz.sez ? ' la sezione A–A' : daSolo() ? ' la curva' : '') : S.VISTE[v].nome) + '</text>'; });
+  viste.forEach(function (v) { var q = F.campo(p.dim, v, geo.pos[v]); s += '<text class="dis-nm" x="' + (v === st.manca ? geo.campo[0] + 1.5 : q[0]) + '" y="' + (v === st.manca ? -geo.campo[1] - 1.5 : -q[1] + 7.5) + '" font-size="3.6" font-family="system-ui,sans-serif" fill="' + (v === st.manca ? BLU : '#5a6480') + '">' + (v === st.manca ? 'disegna qui' + (opz.sez ? ' la sezione A–A' : daSolo() ? ' la curva' : '') : S.VISTE[v].nome) + '</text>'; });
   // a che cosa ci si aggancia: le viste date, la parte già stampata di quella da completare e la retta a 45°, in coordinate della vista da disegnare
   st.E = []; viste.forEach(function (v) { if (v !== st.manca) st.E = st.E.concat(elementi(v === 'A' && p.sez ? sezione(p) : casi && st.nuda ? p.parti(v).resto : vistaDi(p, v), [geo.pos[v][0] - o[0], geo.pos[v][1] - o[1]])); });
   if (st.R.anche) { st.E = st.E.concat(elementi(st.R.anche, [0, 0])); s += F.vista(st.R.anche, o); }
@@ -332,7 +333,7 @@ function monta(el, opz) {
   if (st.cur && !st.sol && st.f !== 'x' && st.f !== 'h') { var ri = richiamo([st.cur[0] + o[0], st.cur[1] + o[1]], st.p.dim, geo.pos, st.manca); ri.linee.forEach(function (l) { s += '<line x1="' + l[0][0] + '" y1="' + (-l[0][1]) + '" x2="' + l[1][0] + '" y2="' + (-l[1][1]) + '" stroke="' + BLU + '" stroke-width="' + (st.f === 'ri' ? 0.35 : 0.22) + '" stroke-dasharray="1 1" stroke-opacity="0.85"/>'; }); }
   var an = anteprima(); if (an) s += segno(an, o, BLU); st.P.forEach(function (p) { s += cerchietto(p, o, 0.9 * u, BLU, '#fff'); });
   if (st.ini) s += '<circle cx="' + (o[0] + st.ini[0]) + '" cy="' + (-o[1] - st.ini[1]) + '" r="' + u + '" fill="' + BLU + '"/>';
-  if (st.cur && !st.sol && st.f !== 'x' && st.f !== 'h') { var x = o[0] + st.cur[0], y = -o[1] - st.cur[1], r = 1.2 * u; if (st.tipo === 'griglia') s += cerchietto(st.cur, o, r, BLU); else s += '<rect x="' + (x - r) + '" y="' + (y - r) + '" width="' + 2 * r + '" height="' + 2 * r + '" fill="none" stroke="' + ROSSO + '" stroke-width="' + 0.4 * u + '"/><text x="' + (x + 2 * u) + '" y="' + (y - 2 * u) + '" font-size="' + 3.2 * u + '" font-family="system-ui,sans-serif" fill="' + ROSSO + '" stroke="#f6f4ec" stroke-width="' + 0.8 * u + '" paint-order="stroke">' + A.NOMI[st.tipo] + '</text>'; }
+  if (st.cur && !st.sol && st.f !== 'x' && st.f !== 'h') { var x = o[0] + st.cur[0], y = -o[1] - st.cur[1], r = 1.2 * u; if (st.tipo === 'griglia') s += cerchietto(st.cur, o, r, BLU); else s += '<rect x="' + (x - r) + '" y="' + (y - r) + '" width="' + 2 * r + '" height="' + 2 * r + '" fill="none" stroke="' + ROSSO + '" stroke-width="' + 0.4 * u + '"/><text x="' + (x + 2 * u) + '" y="' + (y - 2 * u) + '" class="dis-nm" font-size="' + 3.2 * u + '" font-family="system-ui,sans-serif" fill="' + ROSSO + '" stroke="#f6f4ec" stroke-width="' + 0.8 * u + '" paint-order="stroke">' + A.NOMI[st.tipo] + '</text>'; }
   if (!svg) { carta.innerHTML = F.svg(base, geo.box, 12); svg = carta.firstChild; svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Foglio da disegno'); collega(); viva = null; if (g.DisLente) lente = g.DisLente.metti(carta, { centro: function () { var c = geo.campo; return st.cur ? [o0()[0] + st.cur[0], -o0()[1] - st.cur[1]] : [(c[0] + c[2]) / 2, -(c[1] + c[3]) / 2]; }, cambia: function () { millimetri(); if (viva) disegna(); } }); }
   else if (!viva) { svg.setAttribute('viewBox', /viewBox="([^"]*)"/.exec(F.svg('', geo.box, 12))[1]); svg.innerHTML = base; millimetri(); }
   viva = svg.querySelector('.dis-viva'); viva.innerHTML = s; scriviStato(an);
@@ -357,8 +358,15 @@ function monta(el, opz) {
  /* ----- punto sotto il puntatore: griglia, punti notevoli, linee ----- */
  function griglia(p, s) { return [s * Math.round(p[0] / s), s * Math.round(p[1] / s)]; }
  function punta(p, da, senza) {
-  var s = st.f === 's' ? 1 : st.passo, q = griglia(p, s), n, r = Math.max(0.3, Math.min(2.6, 10 / (lente ? lente.scala() : 4))); st.libero = p; st.cur = q; st.tipo = 'griglia';
-  if (st.agg) { n = A.vicino(st.PN.concat(propri(senza)), p, r); if (st.P.length > 1) { var a = st.P[0], z = st.P[st.P.length - 1]; [z, a].forEach(function (w) { if (dist(w, p) < r && !(n && dist(n.p, p) < dist(w, p) - 1e-9)) n = { p: w, tipo: 'estremo' }; }); } if (n && !(s < 5 || dist(n.p, p) <= 1.4 * dist(q, p) + 0.3)) n = null; if (!n && st.f === 'ri') n = A.piede(st.E.concat(st.dis.filter(function (e) { return e.k !== 'h'; })), p, r); if (n) { st.cur = n.p.slice(); st.tipo = n.tipo; return; } }
+  var curva = st.f === 's', s = curva ? 0.5 : st.passo, q = griglia(p, s), n, px = lente ? lente.scala() : 4, r = Math.max(0.3, Math.min(2.6, 10 / px)), r1 = curva ? Math.max(0.3, Math.min(1.4, 5 / px)) : r, ult = curva ? st.P[st.P.length - 1] : st.ini; st.libero = p; st.cur = q; st.tipo = 'griglia';
+  // vicino all'ultimo punto messo ma non proprio sopra si sta segnando il punto dopo, non finendo la linea
+  var oltre = ult && dist(p, ult) > Math.min(r1, 5 / px) && dist(q, ult) > 0.01;
+  if (st.agg) {
+   // una curva si segna a un millimetro: la tirano da lontano solo gli incroci con le linee di costruzione, che sono i punti cercati apposta
+   n = A.vicino(st.PN.concat(propri(senza)).filter(function (x) { return (x.fine || !curva || dist(x.p, p) < r1) && !(oltre && dist(x.p, ult) < 0.01); }), p, r);
+   if (st.P.length > 1) [ult, st.P[0]].forEach(function (w) { if (dist(w, p) < r1 && !(oltre && w === ult) && !(n && dist(n.p, p) < dist(w, p) - 1e-9)) n = { p: w, tipo: 'estremo' }; });
+   if (n && !(s < 5 || dist(n.p, p) <= 1.4 * dist(q, p) + 0.3)) n = null; if (!n && st.f === 'ri') n = A.piede(st.E.concat(st.dis.filter(function (e) { return e.k !== 'h'; })), p, r); if (n) { st.cur = n.p.slice(); st.tipo = n.tipo; return; }
+  }
   if (da) for (var i = 0; i < 2; i++) if (Math.abs(q[i] - da[i]) <= s / 2 + 1e-9) q[i] = da[i]; // si resta in orizzontale o in verticale anche partendo da un punto fuori dalla griglia
  }
  function anteprima() {
@@ -423,8 +431,8 @@ function monta(el, opz) {
   st.appena = false; pulsanti(); disegna();
  }
  function collega() {
-  svg.addEventListener('pointerdown', function (e) { if (e.button) return; e.preventDefault(); var p = dove(e); if (!p) return; if (!st.sol) try { svg.setPointerCapture(e.pointerId); } catch (x) { /* evento da tastiera o dito già alzato */ } giu(p); if (!e.isTrusted) segui(); });
-  svg.addEventListener('pointermove', function (e) { var p = dove(e); if (!p) return; muovi(p); if (!e.isTrusted) segui(); });
+  svg.addEventListener('pointerdown', function (e) { if (e.button) return; e.preventDefault(); st.topo = e.isTrusted; var p = dove(e); if (!p) return; if (!st.sol) try { svg.setPointerCapture(e.pointerId); } catch (x) { /* evento da tastiera o dito già alzato */ } giu(p); if (!e.isTrusted) segui(); });
+  svg.addEventListener('pointermove', function (e) { st.topo = e.isTrusted; var p = dove(e); if (!p) return; muovi(p); if (!e.isTrusted) segui(); });
   svg.addEventListener('pointerup', function (e) { var p = dove(e); if (p) su(p); });
   // secondo dito: era un ingrandimento, si torna a com'era prima di appoggiare il primo
   svg.addEventListener('pointercancel', function () { var v = st.vecchio; st.presa = null; st.tmp = null; st.giu = null; if (v) { if (st.prima.length > v.n) { st.dis = st.prima.pop(); st.PD = null; } st.ini = v.ini; st.P = v.P; st.prec = v.prec; st.vecchio = null; } st.cur = null; pulsanti(); disegna(); });
@@ -458,7 +466,7 @@ function monta(el, opz) {
  }
  var b3 = h('button', { class: 'eb', onclick: function () { var on = box3.style.display === 'none'; box3.style.display = on ? '' : 'none'; b3.textContent = on ? 'Nascondi il pezzo in 3D' : '🧊 Mostra il pezzo in 3D'; if (on) { if (st.primo) st.aiuto = true; if (!tre) tre = F.gira3D(cv, st.p.solido, { az: 0.6, el: 0.5, nome: 'Pezzo in 3D' }); else tre.solido(st.p.solido); tre.disegna(); } } });
  var assi = h('input', { type: 'checkbox' }); assi.checked = true; assi.onchange = function () { st.assi = assi.checked; st.esito = null; disegna(); };
- var stp = h('button', { class: 'eb', text: '🖨 Stampa la tavola', onclick: function () { if (!stampa(st.p, ['A', 'B', 'C'], st.manca, casi && st.nuda ? function (v) { return st.p.parti(v).resto; } : null)) avvisa('Il browser ha bloccato la finestra di stampa: consenti le finestre popup per questo sito.'); } });
+ var stp = h('button', { class: 'eb', text: '🖨 Stampa la tavola', onclick: function () { if (!stampa(st.p, ['A', 'B', 'C'], st.manca, casi && st.nuda ? function (v) { return st.p.parti(v).resto; } : null, daSolo() ? st.R.anche : null)) avvisa('Il browser ha bloccato la finestra di stampa: consenti le finestre popup per questo sito.'); } });
  var dati = casi ? h('div', { class: 'nt', style: 'color:var(--tx)' }) : null, LIV = casi ? casi.livelli : opz.sez ? [[1, '1 · un piano, fori semplici'], [2, '2 · fori, gole, piani paralleli'], [3, '3 · semisezioni e nervature']] : [[1, '1 · solo facce piane'], [2, '2 · fori e raccordi'], [3, '3 · difficile']];
  function rigaS(nome, s) { s.setAttribute('aria-label', nome); return h('div', { class: 'riga' }, [h('label', { text: nome }), s]); }
  var selL = U.selettore(LIV, 1, function (v) { st.liv = +v; st.p = null; elenco(); nuovo(trova(selP.value)); });
@@ -469,6 +477,10 @@ function monta(el, opz) {
  var assiL = h('label', { class: 'nt', style: 'display:' + (casi ? 'none' : 'flex') + ';gap:8px;align-items:center;margin:8px 0' }, [assi, 'Controlla anche gli assi']);
  [assiL, h('div', { class: 'riga', style: 'margin-top:10px' }, [h('button', { class: 'eb prim', text: 'Verifica', onclick: verifica }), h('button', { class: 'eb', text: 'Soluzione', onclick: mostraSol }), b3]), com, box3].forEach(function (x) { right.appendChild(x); });
  var root = h('div', { class: 'fis dis dis-tav' }, [h('div', { class: 'grid' }, [h('div', { class: 'pan' }, [h('div', { class: 'dis-fo' }, [barra, h('div', { style: 'min-width:0' }, [carta, stato, nota])])]), right])]); el.appendChild(root); document.addEventListener('keydown', tasti);
+ // Esc finisce la curva e non esce dallo schermo intero: ci esce solo a mani vuote (dove il browser lo permette; se no c'è il tasto destro)
+ root.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if (ferma() || st.esc) { st.esc = false; e.preventDefault(); } else if (document.fullscreenElement && st.lucchetto) document.exitFullscreen(); });
+ document.addEventListener('fullscreenchange', lucchetto);
+ function lucchetto() { var K = g.navigator.keyboard; if (!root.isConnected) return document.removeEventListener('fullscreenchange', lucchetto); if (!K || !K.lock) return; st.lucchetto = !!document.fullscreenElement && !!root.closest('.lb-pieno'); if (st.lucchetto) K.lock(['Escape']).catch(function () { st.lucchetto = false; }); else K.unlock(); }
  var primoP = opz.dati && trova(opz.dati); if (primoP && primoP.liv) { st.liv = primoP.liv; selL.value = primoP.liv; } faiBarra(); elenco(); nuovo(primoP || trova(selP.value)); return { stato: st, root: root, nuovo: nuovo, verifica: verifica, lente: function () { return lente; } };
 }
 
