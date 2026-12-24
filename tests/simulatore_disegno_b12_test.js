@@ -90,5 +90,13 @@ t('le tre strutture escono', new Set(Array.from({ length: 60 }, (_, i) => M.comp
 M.VERE.forEach(v => v.e.forEach(x => x[1].forEach(id => { const o = A._core.vera(id); t('prova vera ' + id, o.t.length > 40 && o.r && o.r.length > 40 && !!o.b, [o.b, o.t.length, (o.r || '').length]); })));
 const b = SITO.byMateria.disegno.blocchi.find(x => x.id === 'b12'), un = b.dispense[0].unita.map(u => u.id); t('unità', TIPI.every(x => un.includes(M.UNIT[x])) && un.length === 6 && A.tools.every(x => x.units.every(u => un.includes(u)))); t('coerenza', !SITO.controlla().length, SITO.controlla().join(' | '));
 t('giusto', M.giusto({ v: 12.3, tol: 0.5 }, '12,6') && !M.giusto({ v: 12.3, tol: 0.5 }, '13') && M.giusto({ v: -3, tol: 0 }, '−3') && !M.giusto({ v: 0, tol: 1 }, '') && M.giusto({ o: ['x'], ok: 0 }, 0) && !M.giusto({ o: ['x'], ok: 0 }, undefined));
+/* 'cava per linguetta' nella leva da assonometria è solo una sagoma con tutte le misure date */
+const pul = s => s.replace(/cava per linguetta/g, 'cava');
+/* linguette fuori dal parziale: mai nelle prove generate né negli allenamenti, segnalate nelle prove vere */
+const lin = /linguett|chiavett/i, haLin = G => D.trova(G).pezzi.some(p => lin.test(p.nome));
+for (let i = 0; i < 300; i++) t('gruppo senza linguetta ' + i, M.componi(i + 1).es.every(x => !x[2].gruppo || !haLin(x[2].gruppo)));
+for (let i = 0; i < 25; i++) { const es = M.componi(i + 1).es.map(x => M.genera(x[0], x[1], x[2])).concat(M.genera('complessivo', i + 1), M.genera('particolare', i + 1)); t('senza linguette ' + i, es.every(e => !lin.test(pul(e.testo + e.spiega + e.griglia.join() + e.titolo)) && !(e.scena && haLin(e.scena.gruppo)))); }
+t('gruppi del parziale', M.NEL_PARZIALE.length === 4 && M.CON_PARTI.length === 3 && !M.NEL_PARZIALE.some(haLin)); t('gruppo con linguetta su richiesta', lin.test(M.genera('complessivo', 5, { gruppo: 'puleggia' }).griglia.join()));
+t('prove vere con linguetta', [].concat(...M.VERE.map(v => [].concat(...v.e.map(x => x[1])))).filter(id => lin.test(pul(A._core.vera(id).t))).join() === M.CON_LINGUETTA.join()); t('durata', A._core.DUR === 240);
 t('tempo', A._core.tempo(10800000) === '3:00:00' && A._core.tempo(61000) === '0:01:01'); t('riuscito', A._core.riuscito({ c: 2, ct: 2, g: 3, gt: 4 }) && !A._core.riuscito({ c: 1, ct: 2, g: 4, gt: 4 }) && !A._core.riuscito({ c: 2, ct: 2, g: 2, gt: 4 }));
 console.log('simulatore_disegno_b12: ' + ok + ' OK, ' + ko + ' KO'); process.exit(ko ? 1 : 0);

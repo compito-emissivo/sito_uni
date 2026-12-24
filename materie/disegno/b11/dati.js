@@ -7,7 +7,7 @@ SITO.blocco({
  n: 11,
  titolo: 'Blocco 11 – Complessivi e particolari',
  atlante: ['AtlasDisB11'],
- nota: 'Il cuore del parziale: in tutte le prove in itinere che abbiamo c\'è un complessivo da disegnare partendo dall\'esploso. Prima monta i gruppi in 3D, poi disegnali su carta. I collegamenti filettati sono nel Blocco 10, le sezioni nel Blocco 6.',
+ nota: 'Il cuore del parziale: in tutte le prove in itinere che abbiamo c\'è un complessivo da disegnare partendo dall\'esploso. Prima monta i gruppi in 3D, poi disegnali su carta. I collegamenti filettati sono nel Blocco 10, le sezioni nel Blocco 6. Le linguette non sono nel parziale: le domande, i gruppi e le prove vere che ne hanno una (le due pulegge) servono per il montaggio e il resto del disegno, la cava è un extra.',
  dispense: [
   { id: 'd11', nome: 'Complessivi e particolari', nota: 'Slide 5, 6 e 8; Esercitazioni 7–9 e 11; prove in itinere', unita: [
    { id: 'd11-1', nome: '1 · Complessivo, numeri di posizione, distinta, quote', rif: 'slide 5 p. 16; slide 6 p. 52–53; libro cap. 1' },

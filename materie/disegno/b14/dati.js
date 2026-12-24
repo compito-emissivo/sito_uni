@@ -6,7 +6,7 @@ SITO.blocco({
  n: 14,
  titolo: 'Blocco 14 – Linguette e chiavette',
  atlante: ['AtlasDisB14'],
- nota: 'Blocco di riserva: le linguette non sono nelle slide 1–10, ma compaiono in due delle tre prove in itinere che abbiamo. Non è confermato che ci siano nel parziale del 26/02: chiedilo alla prof. Pagine del PDF del libro. Le norme UNI 6604, 6606 e 6607 sono ritirate, ma le prove usano ancora le loro sigle.',
+ nota: 'Fuori dal parziale del 26/02: è materiale extra, puoi saltarlo. Serve per capire due delle tre prove in itinere vere, che hanno una linguetta, e più avanti nel corso. Pagine del PDF del libro. Le norme UNI 6604, 6606 e 6607 sono ritirate, ma le prove usano ancora le loro sigle.',
  dispense: [
   { id: 'd14', nome: 'Libro, capitolo 10 – Collegamenti albero–mozzo', nota: 'PDF del libro, p. 580–612', unita: [
    { id: 'd14-1', nome: '1 · Come lavora una linguetta', rif: 'libro p. 593–594' },

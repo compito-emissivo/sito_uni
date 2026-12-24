@@ -1,7 +1,7 @@
 /* Materia: Disegno tecnico industriale (Ing. Meccanica, Università di Pisa, A.A. 2026/27).
  * Fonti: slide del corso DTI_MEC_1–10, esercitazioni con le tavole 2–10, prove in itinere e compiti degli anni passati, libro
  * Barone–Paoli–Razionale–Beretta. Testi e disegni del sito sono rifatti da zero; "slide 5, p. 27" = pagina del PDF.
- * 1° parziale a mano: 26/02/2027, slide 1–10, tolleranze comprese (confermato da Edoardo il 23/12/2026).
+ * 1° parziale a mano: 26/02/2027, slide 1–10, tolleranze comprese; circa 4 ore, tabelle fornite, linguette escluse (Edoardo, 23–24/12/2026).
  * Motore comune in materie/disegno/core: solidi.js (pezzi 3D → viste e sezioni calcolate), pezzi.js (catalogo e generatore),
  * foglio.js (disegno SVG, viste sul foglio, pezzo da girare), tavolo.js (Tavolo da disegno). Interfaccia: materie/fisica/core/ui.js. */
 SITO.materia({
@@ -11,7 +11,7 @@ SITO.materia({
  icona: '📏',
  esame: '2027-02-26',
  prova: '1° parziale',
- fonte: 'Primo parziale a mano il 26/02/2027: slide 1–10, tolleranze comprese. "Slide N, p. X" = pagina del PDF. I laboratori controllano disegni fatti sullo schermo; per la mano ci sono le tavole da stampare in scala 1:1 con la soluzione a parte.',
+ fonte: 'Primo parziale a mano il 26/02/2027: slide 1–10, tolleranze comprese, linguette escluse. Dura circa 4 ore e le tabelle necessarie le danno con la prova. "Slide N, p. X" = pagina del PDF. I laboratori controllano disegni fatti sullo schermo; per la mano ci sono le tavole da stampare in scala 1:1 con la soluzione a parte.',
  etichette: {
   tipi: { u: 'Argomento', q: 'Domanda breve', p: 'Tavola a mano', ex: 'Prova vera' },
   dispensa: 'slide', dispense: 'slide',
@@ -42,6 +42,6 @@ SITO.materia({
   [11, 'Complessivi e particolari'],
   [12, 'Simulatore del parziale'],
   [13, 'Tolleranze e accoppiamenti (slide 10)'],
-  [14, 'Linguette e chiavette (riserva)']
+  [14, 'Linguette e chiavette (extra, fuori dal parziale)']
  ]
 });
