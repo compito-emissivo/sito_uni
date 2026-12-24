@@ -163,6 +163,12 @@ function comune(a, b, n) {
  var v = S3.vet(a, b), q = S3.sca(v, v); if (q < 1e-12) return null; return { p: S3.per(S3.som(S3.per(S3.vet(b, v), a[3]), S3.per(S3.vet(v, a), b[3])), 1 / q), v: v };
 }
 
+/* tre o più piani diversi paralleli alla stessa retta (un prisma): quella direzione, così si guardano quasi di taglio; se no null */
+function prisma(F) {
+ var N = F.map(function (r) { return S3.ver(r.slice(0, 3)); }).filter(function (a) { return lun(a) > 0; }), D = []; N.forEach(function (a) { if (!D.some(function (b) { return lun(S3.vet(a, b)) < 1e-6; })) D.push(a); }); if (D.length < 3) return null;
+ var v = S3.ver(S3.vet(D[0], D[1])); return D.every(function (a) { return Math.abs(S3.sca(a, v)) < 1e-6; }) ? v : null;
+}
+
 /* ---------------------------------------------------------------- sistemi delle schede, degli appunti e del compitino */
 function S(id, gr, nome, testo) { return { id: id, gr: gr, nome: nome, testo: testo }; }
 var S4 = 'Scheda sett. 4, es. 6', AP = 'Appunti', CO = 'Compitino 18/02/2026', S5 = 'Scheda sett. 5';
@@ -369,7 +375,7 @@ function mount(el, esito, dati) {
  function inquadra(subito) {
   if (st.n > 3 || !st.M0) return; var n = st.n, E = grandezza(st.M0, n), s = risolvi(st.M0, n), V0 = ora(), w = mostraW(); if ((w.p || w.W0) && s.tipo !== 'nessuna') { var m = 0; s.base.concat([s.x0]).forEach(function (v) { m = Math.max(m, Math.max.apply(null, num(v).map(Math.abs))); }); E = Math.max(E, S3.semilato(m * 1.15)); }
   V0.spazio(E, null, subito); if (n === 2) return; var N = st.M0.map(function (r) { return num(r.slice(0, 3)); }).filter(function (a) { return lun(a) > 0; }), D = s.base.length === 1 ? [num(s.base[0])] : [], c = centroW(s, 3), P = [c]; if (D.length) N.push(D[0]);
-  st.M0.forEach(function (r) { var a = num(r.slice(0, 3)); if (!lun(a)) return; var T0 = S3._core.telaio(a, C.toNum(r[3]), c), l = E * 0.8; [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (z) { P.push(S3.som(T0.c, S3.som(S3.per(T0.h, z[0] * l), S3.per(T0.g, z[1] * l)))); }); }); V0.inquadra(D, N, P, subito);
+  st.M0.forEach(function (r) { var a = num(r.slice(0, 3)); if (!lun(a)) return; var T0 = S3._core.telaio(a, C.toNum(r[3]), c), l = E * 0.8; [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (z) { P.push(S3.som(T0.c, S3.som(S3.per(T0.h, z[0] * l), S3.per(T0.g, z[1] * l)))); }); }); V0.inquadra(D, N, P, subito, s.tipo === 'nessuna' && prisma(st.M0.map(num)));
  }
 
  quiz = B.quiz({ tipi: TIPI, genera: domanda, mostra: function (d) { st.d = d; carica(d.M, d.n); if (st.modo === 'prevedi') pannello(); tutto(); inquadra(true); }, svela: function () { tav.finisci(); if (st.d.foglio) { st.storia = []; } tavolo(); tutto(); inquadra(); }, onEsito: function (d, ok) { esito(d.tool, ok); } });
@@ -386,6 +392,6 @@ function mount(el, esito, dati) {
 }
 
 g.ALGLAB = g.ALGLAB || {};
-g.ALGLAB.gauss = { mount: mount, _core: { stile: stile, nomi: nomi, scriviMossa: scriviMossa, etichetta: etichetta, equazione: equazione, pivot: pivot, annulla: annulla, proponi: proponi, prossima: prossima, conta: conta, geometria: geometria, ricetta: ricetta, scriviW: scriviW, centroW: centroW, grandezza: grandezza, figura: figura, comune: comune, SISTEMI: SISTEMI, sistema: sistema, leggi: leggi, domanda: domanda, TIPI: TIPI, SFIDE: SFIDE, scalini: scalini, ridotta: ridotta, perche: perche, frazioni: frazioni, RIGA: RIGA } };
+g.ALGLAB.gauss = { mount: mount, _core: { stile: stile, nomi: nomi, scriviMossa: scriviMossa, etichetta: etichetta, equazione: equazione, pivot: pivot, annulla: annulla, proponi: proponi, prossima: prossima, conta: conta, geometria: geometria, ricetta: ricetta, scriviW: scriviW, centroW: centroW, grandezza: grandezza, figura: figura, prisma: prisma, comune: comune, SISTEMI: SISTEMI, sistema: sistema, leggi: leggi, domanda: domanda, TIPI: TIPI, SFIDE: SFIDE, scalini: scalini, ridotta: ridotta, perche: perche, frazioni: frazioni, RIGA: RIGA } };
 if (typeof module !== 'undefined') module.exports = g.ALGLAB.gauss;
 })(typeof window !== 'undefined' ? window : globalThis);

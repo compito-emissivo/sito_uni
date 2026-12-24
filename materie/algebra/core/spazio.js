@@ -305,15 +305,16 @@ function versoDi(d, st) { d = ver(d); var w = [Math.cos(st.pitch) * Math.cos(st.
 
 /* vista da cui si legge meglio la figura: nessuna delle direzioni d di scorcio o sovrapposta a un asse o a un'altra direzione, nessuno dei piani di
  * normale n di taglio, il più vicino possibile alla vista solita */
-function migliore(dir, nor, casa) {
+function migliore(dir, nor, casa, lungo) {
  var D = dir.map(ver).filter(function (d) { return lun(d) > 0; }), N = nor.map(ver).filter(function (d) { return lun(d) > 0; }), b = null, i, j, AX = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], CO = [];
  D.forEach(function (d, k) { AX.forEach(function (a) { if (lun(vet(d, a)) > 0.02) CO.push([d, a, 0.42, 2.2]); }); D.slice(k + 1).forEach(function (a) { if (lun(vet(d, a)) > 0.02) CO.push([d, a, 0.3, 2.2]); }); });
  CO.push([AX[0], AX[2], 0.1, 1.3], [AX[1], AX[2], 0.1, 1.3]);
- for (i = 0; i < 36; i++) for (j = 0; j < 3; j++) {
-  var y = casa.yaw + i * PI / 18, pi = [casa.pitch, 0.26, 0.66][j], w = [Math.cos(pi) * Math.cos(y), Math.cos(pi) * Math.sin(y), Math.sin(pi)], m = 1;
+ for (i = 0; i < 36; i++) for (j = 0; j < (lungo ? 5 : 3); j++) {
+  var y = casa.yaw + i * PI / 18, pi = [casa.pitch, 0.26, 0.66, 0.9, 1.15][j], w = [Math.cos(pi) * Math.cos(y), Math.cos(pi) * Math.sin(y), Math.sin(pi)], m = 1;
   D.forEach(function (d) { m = Math.min(m, 1.15 * Math.sqrt(Math.max(0, 1 - Math.pow(sca(d, w), 2)))); }); N.forEach(function (n) { m = Math.min(m, 1.6 * Math.abs(sca(n, w))); });
   // angolo che si vede sullo schermo tra le proiezioni: |w·(d × a)| diviso le lunghezze proiettate
   CO.forEach(function (p) { var a = Math.sqrt(Math.max(1e-9, 1 - Math.pow(sca(p[0], w), 2))), c = Math.sqrt(Math.max(1e-9, 1 - Math.pow(sca(p[1], w), 2))); m = Math.min(m, p[2] + p[3] * Math.abs(sca(w, vet(p[0], p[1]))) / a / c); });
+  if (lungo) m = 1 - 1.6 * Math.abs(Math.acos(Math.min(1, Math.abs(sca(ver(lungo), w)))) - 0.4); // quasi in fila con una direzione: i piani che la contengono si vedono di taglio
   var c = Math.min(m, 0.86) - 0.16 * Math.abs(Math.atan2(Math.sin(y - casa.yaw), Math.cos(y - casa.yaw))) / PI - (j ? 0.05 : 0); if (!b || c > b.c + 1e-9) b = { c: c, yaw: Math.atan2(Math.sin(y), Math.cos(y)), pitch: pi, m: m };
  }
  return b;
@@ -348,7 +349,7 @@ function motore(V, scena, altro) {
 /* riserva = altezza da lasciare libera sotto la figura: un numero, o una funzione se cambia (V.misura() la rilegge) */
 function quota(r) { return typeof r === 'function' ? r() : r; }
 /* numero o lettera di un asse, con il contorno scuro che lo stacca da quello che ha sotto. a = {d: grandezza (12), p: peso, a: 'center' | 'right', c: colore} */
-function cifra(S, t, X, Y, a) { var x = S.x, d = S.dim(a.d || 12); x.save(); x.font = (a.p || 500) + ' ' + d + 'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'; x.textAlign = a.a || 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 3.8; x.strokeStyle = 'rgba(9,14,32,.85)'; x.strokeText(t, X, Y); x.fillStyle = a.c; x.fillText(t, X, Y); x.restore(); }
+function cifra(S, t, X, Y, a) { var x = S.x, d = S.dim(a.d || 12); x.save(); x.font = (a.p || 500) + ' ' + d + 'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'; x.textAlign = a.a || 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 5; x.strokeStyle = 'rgba(9,14,32,.85)'; x.strokeText(t, X, Y); x.fillStyle = a.c; x.fillText(t, X, Y); x.restore(); }
 /* legenda: sopra la figura sul computer, sotto sul telefono */
 function faiLegenda(V, o, scena) {
  var chiave = ''; V.leg = L.h('ul', { class: 'alg-leg' });
@@ -392,7 +393,7 @@ function vista(o) {
  function numeri() {
   var q = quadretto(ED), n = Math.floor(ED / q + 1e-9), i, j; if (cam.k * q < 26) q *= 2;
   for (i = 0; i < 3; i++) { var a = [0, 0, 0], b = [0, 0, 0]; a[i] = 1; var p0 = cam.px([0, 0, 0]), p1 = cam.px(per(a, ED)), l = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]); if (l < 60) continue; var nx = -(p1[1] - p0[1]) / l, ny = (p1[0] - p0[0]) / l; if (ny < 0 || (Math.abs(ny) < 0.2 && nx > 0)) { nx = -nx; ny = -ny; }
-   for (j = -n; j <= n; j++) { if (!j || Math.abs(j * q) > ED + 1e-9) continue; b[i] = j * q; var p = cam.px(b), f = nebbia({ E: ED }, p[2]); S.riga(p[0] - nx * 3, p[1] - ny * 3, p[0] + nx * 3, p[1] + ny * 3, css(rgb(ASSI[i]), 0.9 - f * 0.5), 1.3); cifra(S, String(j * q).replace('-', '−'), p[0] + nx * 12, p[1] + ny * 12, { c: css(mista(rgb(ASSI[i]), FONDO, f * 0.25)) }); } }
+   for (j = -n; j <= n; j++) { if (!j || Math.abs(j * q) > ED + 1e-9) continue; b[i] = j * q; var p = cam.px(b), f = nebbia({ E: ED }, p[2]); S.riga(p[0] - nx * 3, p[1] - ny * 3, p[0] + nx * 3, p[1] + ny * 3, css(rgb(ASSI[i]), 0.9 - f * 0.5), 1.3); cifra(S, String(j * q).replace('-', '−'), p[0] + nx * 12, p[1] + ny * 12, { c: css(mista(rgb(ASSI[i]), FONDO, f * 0.12)) }); } }
  }
 
  /* ----- maniglie ----- */
@@ -437,7 +438,7 @@ function vista(o) {
  V.intera = function (dur) { V.vai({ yaw: casa.yaw, pitch: casa.pitch, zoom: casa.zoom, c: casa.c }, dur); };
  /* sceglie la vista in cui si leggono bene le direzioni e i piani dati, la centra sui punti dati e la fa diventare quella di partenza.
     V.sotto = altezza da lasciare libera in basso nella figura */
- V.inquadra = function (dir, nor, punti, subito) { var b = migliore(dir || [], nor || [], solita), q = centra(b, punti || [], V.E, S.W, S.H, V.sotto); casa.yaw = b.yaw; casa.pitch = b.pitch; casa.zoom = q.zoom; casa.c = q.c; V.intera(subito ? 0 : 0.7); };
+ V.inquadra = function (dir, nor, punti, subito, lungo) { var b = migliore(dir || [], nor || [], solita, lungo), q = centra(b, punti || [], V.E, S.W, S.H, V.sotto); casa.yaw = b.yaw; casa.pitch = b.pitch; casa.zoom = q.zoom; casa.c = q.c; V.intera(subito ? 0 : 0.7); };
  /* mezzo lato e centro dello spazio mostrato */
  V.spazio = function (E, C, subito) { var a = ED, c0 = V.C, c1 = C || [0, 0, 0]; if (E === V.E && c0.join() === c1.join()) return; V.E = E; V.C = c1; var s0 = V.st.c.slice(); V.anima(subito ? 0 : 0.6, function (f) { ED = a * Math.pow(E / a, f); V.st.c = tra(s0, c1, f); }, null, 'spazio'); };
  V.gira = function (si) { gira = si; if (bGira) { bGira.classList.toggle('on', si); bGira.setAttribute('aria-pressed', String(si)); } if (si) S.avvia(); else if (!V.passo(0)) S.ferma(false); };
