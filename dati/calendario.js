@@ -1,24 +1,9 @@
 /* Generato da strumenti/calendario.js: impegni di studio dal calendario (solo argomenti). Non modificare a mano. */
 window.CALENDARIO = {
- "aggiornato": "2026-12-24T12:43:51.594Z",
- "da": "2026-12-24",
- "a": "2026-12-30",
+ "aggiornato": "2026-12-25T12:30:54.783Z",
+ "da": "2026-12-25",
+ "a": "2026-12-31",
  "eventi": [
-  {
-   "d": "2026-12-24",
-   "fascia": "mattina",
-   "tipo": "Recupero attivo",
-   "materia": "chimica",
-   "titolo": "Leggero, blocchi 1-3",
-   "testo": "Niente materiale nuovo. Richiama a memoria le catene: formula, Lewis, polarita; formula, moli, limitante.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": [
-    "b1",
-    "b2",
-    "b3"
-   ]
-  },
   {
    "d": "2026-12-25",
    "fascia": "sera",
@@ -322,6 +307,43 @@ window.CALENDARIO = {
    "materia": "chimica",
    "titolo": "Da rivedere (slot serale)",
    "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2026-12-31",
+   "fascia": "mattina",
+   "tipo": "Recupero attivo",
+   "materia": "chimica",
+   "titolo": "Equilibrio chimico",
+   "testo": "A libro chiuso: cosa dice Q contro K, quali specie non compaiono in K, come cambia K con la temperatura.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2026-12-31",
+   "fascia": "mattina",
+   "tipo": "Teoria",
+   "materia": "chimica",
+   "titolo": "Dispensa 18 (acidi, basi, pH)",
+   "testo": "Dispensa 18: Kw, pH, acidi e basi forti e deboli, Ka e Kb, idrolisi dei sali.",
+   "voci": [],
+   "dispense": [
+    "d18"
+   ],
+   "blocchi": [
+    "b6"
+   ]
+  },
+  {
+   "d": "2026-12-31",
+   "fascia": "pomeriggio",
+   "tipo": "Esercizi",
+   "materia": "chimica",
+   "titolo": "PH di acidi e basi",
+   "testo": "Calcola il pH di un acido forte, uno debole, una base debole e un sale idrolizzato, verificando le ipotesi.",
    "voci": [],
    "dispense": [],
    "blocchi": []
