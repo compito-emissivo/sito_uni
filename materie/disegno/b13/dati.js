@@ -210,12 +210,12 @@ SITO.blocco({
   'b13-D1.4': { t: 'Perché la tolleranza cresce con la dimensione, e perché si usano le fasce invece di un valore per ogni diametro?' },
   'b13-D1.5': { t: 'Perché in officina si usano i calibri fissi invece di misurare ogni pezzo?' },
   'ex-itinere-1a': { t: 'Un perno unisce due piastre: nella piastra superiore l\'accoppiamento è ⌀25 H7/f7. Determina i valori massimi e minimi delle quote, rappresenta le zone e discuti le condizioni di accoppiamento. Le tabelle erano fornite.' },
-  'ex-itinere-1b': { t: 'Stesso perno: nella piastra inferiore l\'accoppiamento è ⌀30 H7/r6. Determina i valori massimi e minimi delle quote, rappresenta le zone e discuti le condizioni di accoppiamento.' },
+  'ex-itinere-1b': { t: 'Un perno unisce due piastre: nella piastra inferiore l\'accoppiamento è ⌀30 H7/r6. Determina i valori massimi e minimi delle quote, rappresenta le zone e discuti le condizioni di accoppiamento. Le tabelle erano fornite.' },
   'ex-itinere2023-4': { t: 'Una boccola ha diametro esterno 24 mm. Scegli, verifica e rappresenta l\'accoppiamento ISO sul ⌀24 per ottenere un collegamento con interferenza. Dati: moltiplicatori IT5 7, IT6 10, IT7 16, IT8 25; scostamenti ES dei fori per la fascia 18–30 (µm): K6 +2, K7 +6, N6 −11, N7 −7, P6 −18, P7 −14, R6 −24, R7 −20, S6 −31, S7 −27.' },
   'ex-itinere2025-5': { t: 'Determina le condizioni di accoppiamento di ⌀50 H6/m6, con m6 = +0,025/+0,009 mm. Indica il sistema di accoppiamento e dai una rappresentazione grafica.' },
   'ex-esempio1-3': { t: 'Un albero ha diametro 90 mm con scostamenti 0/−0,015. Determina classe e scostamenti del foro perché G_max = 26 µm e I_max = 11 µm. Scrivi l\'accoppiamento ISO e disegna lo schema.' },
   'ex-vari1-4': { t: 'Supporto orientabile: nel corpo entra di lato, e deve ruotare, un albero con eccentrico ⌀20; dall\'alto entrano un perno ⌀14 e una bussola ⌀20 che scorrono. Indica un accoppiamento per ogni diametro e calcola le condizioni di quello dell\'albero.' },
   'ex-vari2-3a': { t: 'Un perno gira in una boccola. Determina le condizioni di accoppiamento ⌀25 H8/g7 tra perno e boccola.' },
-  'ex-vari2-3b': { t: 'Stessa boccola, all\'esterno: determina le condizioni di accoppiamento ⌀30 H7/p6 tra boccola e sede.' }
+  'ex-vari2-3b': { t: 'Una boccola, con dentro un perno che gira, è montata nella sua sede. Determina le condizioni di accoppiamento ⌀30 H7/p6 tra boccola e sede.' }
  }
 });
