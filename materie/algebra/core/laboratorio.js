@@ -50,10 +50,10 @@ function monta(el, esito, dati, c) {
   sotto.innerHTML = ''; CU = []; play = K = null; var q = st.q, M = st.modo, box; if (!q || !c.comandi || M === 'prevedi' && !(st.dom && st.dom.chiusa)) return; K = c.comandi(q, Z); if (!K) return;
   if (K.play && !(M === 'sfida' && !st.vinta && K.svela)) play = L.pulsante('', function () { if (st.corre) ferma(); else if (K.play(st.q)) K.vai(st.q, Z); }, { classe: 'pri' });
   (K.cursori || []).forEach(function (k) { var u = L.cursore({ nome: k.nome, min: k.min, max: k.max, passo: k.passo, val: k.val(q), testo: function (x) { return k.testo ? k.testo(x, st.q) : String(Math.round(x * 100) / 100).replace('.', ',').replace('-', '−'); }, onch: function (x) { ferma(); k.metti(st.q, x); agg(); } }); if (k.colore) u.el.querySelector('label').style.color = k.colore; CU.push({ k: k, u: u }); });
-  if (K.fila && CU.length) sotto.appendChild(h('div', { class: 'alg-via' }, [play, CU[0].u.el])); else { if (CU.length) { box = h('div', { class: 'alg-lam' }, CU.map(function (x) { return x.u.el; })); sotto.appendChild(box); } if (play) sotto.appendChild(h('div', { class: 'lb-riga', style: 'justify-content:center;margin:4px 0 0' }, [play])); } aggiornaCursori(); bottone();
+  if (K.fila && CU.length) sotto.appendChild(h('div', { class: 'alg-via' }, [play, CU[0].u.el])); else { if (CU.length) { box = h('div', { class: 'alg-lam' + (CU.some(function (x) { return x.k.nome.length > 8; }) ? ' lungo' : '') }, CU.map(function (x) { return x.u.el; })); sotto.appendChild(box); } if (play) sotto.appendChild(h('div', { class: 'lb-riga', style: 'justify-content:center;margin:4px 0 0' }, [play])); } aggiornaCursori(); bottone();
  }
  function aggiornaCursori() { CU.forEach(function (x) { if (x.k.limiti) { var a = x.k.limiti(st.q); x.u.limiti(a[0], a[1]); } x.u.metti(x.k.val(st.q)); }); }
- function bottone() { if (!play) return; var t = st.corre ? '⏸ Ferma' : K.play(st.q); play.style.visibility = t ? '' : 'hidden'; play.classList.toggle('pri', !st.corre); play.textContent = t; }
+ function bottone() { if (!play) return; var t = st.corre ? '⏸ Ferma' : K.play(st.q); play.style.visibility = t ? '' : 'hidden'; play.classList.toggle('pri', !st.corre); play.textContent = t || play.textContent || '▶'; }
  function ferma() { if (!st.corre) return; st.corre = false; DIM.forEach(function (n) { S[n].togli('via'); }); if (st.q && c.ferma) c.ferma(st.q); agg(); }
  function finisci() { for (var i = 0; st.corre && i < 40; i++) ora().finisci(); }
  /* un pezzo di animazione dopo l'altro; fa(f, q) con f da 0 a 1 */
