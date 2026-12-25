@@ -112,7 +112,7 @@ function monta(el, esito, dati, c) {
  function vinta() { st.vinta = true; if (c.vinta) c.vinta(st.q); else st.q.cop = {}; comandi(); tutto(); }
  sfide = L.sfide({ onEsito: function (i, ok) { esito(c.sfide[i].tool, ok); }, elenco: c.sfide.map(function (s) {
   return { nome: s.nome.replace(/^\d+ · /, ''), testo: s.testo, aiuto: s.aiuto, spiega: s.spiega,
-   prepara: function () { st.sf = s; st.vinta = false; var q = c.quadro(s.e, s.vedi), z = c.quadro(s.fine || s.e, s.vediFine || s.vedi); q.mano = s.mano; st.E0 = Math.max(c.grandezza(q), c.grandezza(z)); carica(q); if (st.modo === 'sfida') pannello(); tutto(); inquadra(); },
+   prepara: function () { st.sf = s; st.vinta = false; var q = c.quadro(s.e, s.vedi), z = c.quadro(s.fine || s.e, s.vediFine || s.vedi); if (s.mano) q.mano = s.mano; st.E0 = Math.max(c.grandezza(q), c.grandezza(z)); carica(q); if (st.modo === 'sfida') pannello(); tutto(); inquadra(); },
    verifica: function () { ora().finisci(); finisci(); var r = s.prova(st.q); if (r[0] && !st.vinta) vinta(); return { ok: r[0], testo: r[0] ? '' : r[1] }; },
    mostra: function () { ferma(); s.mostra(st.q, Z); } };
  }) });

@@ -98,14 +98,14 @@ function figura(q) {
  }
  function somma(u, w, s, col, nome, sp) { if (lung(u) > 1e-6 && lung(w) > 1e-6) { met({ t: 'poligono', v: [z, u, s, w], c: col, alfa: 0.12, bordo: false }); tratto(u, s, CW); tratto(w, s, CU); } freccia(u, CU, 'u'); freccia(w, CW, 'w'); if (lung(s) > 1e-6) freccia(s, col, nome, { sp: sp || 4.6 }); else met({ t: 'punto', p: z, c: col, s: nome + ' = 0', r: 6 }); }
  /* diretta: la copia di W che passa per v taglia U in tutti gli u possibili */
- var v = num(q.v), A = parti(q), W = q.W.base, g0 = Math.min(1, q.g / 0.55), g1 = Math.max(0, Math.min(1, (q.g - 0.55) / 0.45)); if (c.p) { freccia(v, BIANCO, 'v', { sp: 4.4 }); return O; } var qui = A ? num(q.u0) : v, o1 = qui.map(function (x) { return x * g0; });
+ var v = num(q.v), A = parti(q), W = q.W.base, g0 = q.g >= 0.55 ? 1 : q.g / 0.55, g1 = q.g >= 1 ? 1 : Math.max(0, (q.g - 0.55) / 0.45); if (c.p) { freccia(v, BIANCO, 'v', { sp: 4.4 }); return O; } var qui = A ? num(q.u0) : v, o1 = qui.map(function (x) { return x * g0; });
  if (W.length === 1) met({ t: 'retta', p: o1, v: num(W[0]), c: CW, sp: 2.4, tr: true, s: g0 === 1 ? 'copia di W' : '' }); if (W.length === 2 && n === 3) { d = S3.vet(num(W[0]), num(W[1])); met({ t: 'piano', n: d, d: S3.sca(d, o1), centro: o1, r: E * 0.72, c: CW, alfa: 0.13, s: g0 === 1 ? 'copia di W' : '' }); }
  if (!A || g1 <= 0) { freccia(v, BIANCO, 'v', { sp: 4.4 }); return O; }
  if (q.I.length === 1) met({ t: 'retta', p: qui, v: num(q.I[0]), c: ORO, sp: 3, tr: true, s: g1 === 1 ? 'dove può stare u' : '' }); if (g1 < 1) { freccia(A.u.map(function (x) { return x * g1; }), CU, ''); freccia(A.w.map(function (x) { return x * g1; }), CW, ''); freccia(v, BIANCO, 'v', { sp: 4.4 }); return O; }
  somma(A.u, A.w, v, BIANCO, 'v', 4.4); return O;
 }
 function legenda(q) {
- var R = [], c = q.cop, t = q.tema, n = q.n; function s(S, l) { return l + ': ' + (S.eq ? S.eq.map(function (a) { return T.eq(a); }).join(', ') : S.t); } if (!c.U) R.push([CU, tipo(q.U.base), s(q.U, 'U')]); if (!c.W) R.push([CW, tipo(q.W.base), s(q.W, 'W')]); if (q.obiettivo) R.push([BIANCO, tipo(q.obiettivo), 'obiettivo']);
+ var R = [], c = q.cop, t = q.tema, n = q.n; function s(S, l) { return l + ': ' + S.t; } if (!c.U) R.push([CU, tipo(q.U.base), s(q.U, 'U')]); if (!c.W) R.push([CW, tipo(q.W.base), s(q.W, 'W')]); if (q.obiettivo) R.push([BIANCO, tipo(q.obiettivo), 'obiettivo']);
  if (t === 'inter') { if (!c.i) R.push([ORO, tipo(q.I), 'U ∩ W']); if (!c.p) R.push([BIANCO, 'punto', 'p, che si muove dentro U']); }
  if (t === 'somma') { if (!c.s) R.push([VERDE, tipo(q.S), 'U + W']); if (q.meta) R.push([BIANCO, 'retta', 'v = ' + fv(q.meta)]); }
  if (t === 'diretta') { R.push([BIANCO, 'retta', 'v = ' + fv(q.v)]); if (!c.p && q.I.length === 1 && q.u0) R.push([ORO, 'retta', 'tutti gli u possibili']); } return R;
@@ -137,7 +137,7 @@ function grandezza(q) {
  if (t === 'somma' && !c.p) { var u = punto(q.U.B, q.a, n), w = punto(q.W.B, q.b, n); m(u); m(w); m(u.map(function (x, i) { return x + w[i]; })); } if (t === 'diretta') { m(num(q.v)); var A = !c.p && parti(q); if (A) { m(A.u); m(A.w); } }
  P.forEach(function (p) { p.forEach(function (x) { M = Math.max(M, Math.abs(x)); }); }); return S3.semilato(Math.max(M * 1.06, n === 2 ? 4 : 3));
 }
-function guarda(q) { var D = [], N = [], P = []; [q.U, q.W].forEach(function (S) { var X = S.base.map(num); if (X.length === 1) D.push(X[0]); if (X.length === 2) N.push(S3.vet(X[0], X[1])); }); if (q.tema !== 'inter' && q.S.length === 2) N.push(S3.vet(num(q.S[0]), num(q.S[1]))); if (q.tema === 'diretta') P.push(num(q.v)); return { dir: D, nor: N, punti: P }; }
+function guarda(q) { var D = [], N = [], P = []; if (q.n !== 3) return { dir: D, nor: N, punti: P }; [q.U, q.W].forEach(function (S) { var X = S.base.map(num); if (X.length === 1) D.push(X[0]); if (X.length === 2) N.push(S3.vet(X[0], X[1])); }); if (q.tema !== 'inter' && q.S.length === 2) N.push(S3.vet(num(q.S[0]), num(q.S[1]))); if (q.tema === 'diretta') P.push(num(q.v)); return { dir: D, nor: N, punti: P }; }
 
 /* ---------------------------------------------------------------- "come si fa" */
 function condiz(E) { return T.elenco(E.map(function (a) { return T.eq(a); })); }
@@ -148,6 +148,11 @@ function liberi(t, n) { return seq(n).filter(function (j) { return t.piv.indexOf
 function generatori(S) { return S.gen || (S.eq.length ? C.nucleo(S.eq).map(interi) : S.base); }
 function equazioni(S) { return S.eq || T.tabella(S.gen, S.n, 'xyz').eq; }
 function ridotta(t) { var P = t.giu.concat(t.su); return { mosse: P, tav: { R: t.ridotta, k: t.k, nomi: t.nomi, barra: t.barra, passi: P, da: t.da } }; }
+/* fino alla ridotta in un passo solo o, se le mosse sono tante, prima gli scalini e poi il resto */
+function riduci(t, r, f) {
+ if (r.mosse.length <= 8 || !t.su.length) return [{ t: 'Riduci fino alla forma ridotta', r: r.mosse.length ? mosse(r.mosse) : 'È già ridotta: nessuna mossa.', tav: r.tav, vedi: f }];
+ return [{ t: 'Riduci a scalini', r: mosse(t.giu), tav: stato(t, t.scalini, t.giu), vedi: f }, { t: 'Continua fino alla forma ridotta, dal basso verso l’alto', r: mosse(t.su), tav: stato(t, t.ridotta, t.su), vedi: f }];
+}
 function perGen(S, l, f) {
  if (S.gen) return []; var n = S.n, t = T.sistema(S.eq, n), G = generatori(S), Ln = T.lettere(n), F = liberi(t, n), r = ridotta(t), A = [];
  if (r.mosse.length) A.push({ t: l + ' è dato da equazioni: per i generatori serve risolvere il sistema', r: 'Una riga per equazione, una colonna per incognita.', tav: stato(t, t.da), vedi: f }, { t: 'Riduci fino alla forma ridotta', r: mosse(r.mosse), tav: r.tav, vedi: f });
@@ -163,9 +168,9 @@ var CHE = {
   var n = e.n, U = e.U, W = e.W, f = { tema: 'inter', cop: { i: 1, p: 1 } }, A = perEq(U, 'U', f).concat(perEq(W, 'W', f)), eU = equazioni(U), eW = equazioni(W), Ln = T.lettere(n), I = T.interseca(U.base, W.base, n), fine = { tema: 'inter', corre: true }, t, r, F, G;
   if (!eU.length || !eW.length) return A.concat([{ t: 'Un punto sta in U ∩ W se soddisfa le equazioni di U e quelle di W', r: (eU.length ? 'W' : 'U') + ' è tutto ' + T.rn(n) + ' e non chiede niente: U ∩ W = <b>' + (eU.length ? 'U' : 'W') + '</b>, ' + T.nome(I, n) + '.', vedi: fine }]);
   t = T.sistema(eU.concat(eW), n); r = ridotta(t); F = liberi(t, n); G = F.length ? C.nucleo(t.da).map(interi) : [];
-  A.push({ t: 'Un punto sta in U ∩ W se soddisfa le equazioni di U e quelle di W: mettile tutte insieme', r: (eU.length === 1 ? 'La prima riga viene' : 'Le prime ' + eU.length + ' righe vengono') + ' da U, ' + (eW.length === 1 ? 'l’ultima' : 'le altre') + ' da W.', tav: stato(t, t.da), vedi: f }, { t: 'Riduci fino alla forma ridotta', r: r.mosse.length ? mosse(r.mosse) : 'È già ridotta: nessuna mossa.', tav: r.tav, vedi: f });
+  A.push({ t: 'Un punto sta in U ∩ W se soddisfa le equazioni di U e quelle di W: mettile tutte insieme', r: (eU.length === 1 ? 'La prima riga viene' : 'Le prime ' + eU.length + ' righe vengono') + ' da U, ' + (eW.length === 1 ? 'l’ultima' : 'le altre') + ' da W.', tav: stato(t, t.da), vedi: f }); A = A.concat(riduci(t, r, f));
   if (!F.length) return A.concat([{ t: 'Ci sono variabili libere?', r: 'No, un pivot per ogni colonna: l’unica soluzione è 0. U ∩ W = <b>{0}</b>.', vedi: fine }]);
-  A.push({ t: 'Quali variabili sono libere? Trova i generatori', chiedi: G.length === 1 ? { forma: 'direzione', att: G[0], coord: Ln, etichetta: n > 3 ? 'un generatore' : 'generatore' } : { forma: 'base', att: G, etichetta: 'generatori, uno per riga' }, r: (F.length === 1 ? 'È libera ' : 'Sono libere ') + T.elenco(F.map(function (j) { return Ln[j]; })) + (n > 3 ? ': ' + t.piv.map(function (c, i) { return Ln[c] + ' = ' + T.linH(t.ridotta[i].map(function (x, j) { return j === c ? C.ZERO : C.neg(x); }), true); }).join(', ') : '') + '. U ∩ W = <b>⟨' + G.map(fvh).join(', ') + '⟩</b>' + (n <= 3 ? ', ' + T.nome(I, n) : '') + '.', vedi: fine });
+  A.push({ t: 'Quali variabili sono libere? Trova i generatori', chiedi: G.length === 1 ? { forma: 'direzione', att: G[0], coord: Ln, etichetta: n > 3 ? 'un generatore' : 'generatore' } : { forma: 'base', att: G, etichetta: 'generatori, uno per riga' }, r: (F.length === 1 ? 'È libera ' : 'Sono libere ') + T.elenco(F.map(function (j) { return Ln[j]; })) + (n > 3 ? ': ' + t.piv.map(function (c, i) { return Ln[c] + ' = ' + T.linH(t.ridotta[i].map(function (x, j) { return j === c ? C.ZERO : C.neg(x); }), true); }).join(', ') : '') + '. U ∩ W = <b>⟨' + G.map(fvh).join(', ') + '⟩</b>' + (n > 3 ? '' : T.nome(I, n).indexOf('generata') < 0 ? ', cioè ' + T.nome(I, n) : C.veq(I[0], G[0]) ? ', una retta' : ', una retta: va bene anche ogni multiplo, come ' + fvh(I[0])) + '.', vedi: fine });
   if (n > 3 && W.gen) { var ok = W.gen.map(function (v) { return T.dentro(U.base, v); }); A.push({ t: 'Controllo: quali generatori di W stanno anche in U?', r: W.gen.map(function (v, j) { return 'In ' + nn('w', j) + ' le equazioni di U valgono ' + T.elenco(eU.map(function (a) { return fq(C.dot(a, v)); })) + (ok[j] ? ': ' + nn('w', j) + ' sta in U.' : ': ' + nn('w', j) + ' non sta in U.'); }).join(' ') }); }
   return A;
  },
@@ -241,7 +246,7 @@ function domanda(tipo) {
   var aU = equazioni(e.U)[0], aW = equazioni(e.W)[0]; return chiudi({ tool: 'sinter', testo: detti(e) + ' Dove sta v = ' + fv(v) + '?', opz: ['solo in U', 'solo in W', 'in U ∩ W', 'in nessuno dei due'], ok: x, spiega: 'Equazione di U: ' + T.eq(aU) + '. In v vale ' + fq(C.dot(aU, v)) + '. Equazione di W: ' + T.eq(aW) + '. In v vale ' + fq(C.dot(aW, v)) + '.', vedi: { tema: 'inter', cop: SOLO, dove: 1 }, dopo: { tema: 'inter', cop: { p: 1 }, dove: 1 }, parte: 'inter' });
  }
  /* scomp: v = u + w con somma diretta */
- var u, w; do { n = Math.random() < 0.4 ? 2 : 3; e = coppiaDi(n === 2 ? 'rr' : 'rp', n); u = comb(e.U.B, e.U.B.map(function () { return C.Q(rnd(-2, 2)); }), n); w = comb(e.W.B, e.W.B.map(function () { return C.Q(rnd(-2, 2)); }), n); v = C.vadd(u, w); } while (C.isNull(u) || C.isNull(w) || C.isNull(v) || !piccoli(v, 7) || !piccoli(u, 7) || !piccoli(w, 7)); e.v = v;
+ var u, w; do { n = Math.random() < 0.4 ? 2 : 3; e = coppiaDi(n === 2 ? 'rr' : 'rp', n); u = comb(e.U.B, e.U.B.map(function () { return C.Q(rnd(-2, 2)); }), n); w = comb(e.W.B, e.W.B.map(function () { return C.Q(rnd(-2, 2)); }), n); v = C.vadd(u, w); } while (C.isNull(u) || C.isNull(w) || C.isNull(v) || !piccoli(v, 5) || !piccoli(u, 5) || !piccoli(w, 5)); e.v = v;
  return chiudi({ tool: 'sdiretta', testo: detti(e) + ' La somma è diretta. Scrivi v = ' + fv(v) + ' come u + w, con u in U e w in W: quanto vale u?', forma: 'vettore', att: u, etichetta: 'u', spiega: 'v = ' + fv(u) + ' + ' + fv(w) + '. ' + spiegaScomp(e, u, w, v), vedi: { tema: 'diretta', cop: { p: 1 } }, dopo: { tema: 'diretta', corre: true }, parte: 'diretta' });
 }
 /* come si trovano u e w: la parte che sta sulla retta è un multiplo t del suo generatore, l'altra soddisfa l'equazione del suo sottospazio */
@@ -289,6 +294,7 @@ function onda(f, A) { var l = [1, A, -A, 1], h = [0, (A - 1) / (4 * A), (3 * A -
 /* ================================================================ interfaccia */
 function mount(el, esito, dati) {
  var F = {}; // campi del pannello, da tenere uguali alla figura quando si trascina
+ function mezzi(x) { return String(x).replace('.', ',').replace('-', '−'); }
  function dentroN(x, m) { return Math.max(-m, Math.min(m, x)); }
  /* i generatori scritti o trascinati: aggiorna la figura e i dati di Esplora */
  function cambia(l, X, Z) { var q = Z.st.q, S = sotto({ gen: X }, q.n), e = Z.st.d[q.n]; q[l] = S; aggiorna(q); if (Z.st.modo === 'esplora') { e = Z.st.d[q.n] = unisci({}, e); e[l] = S; Z.mia(); if (F[l]) F[l].metti(S.t); } if (Z.st.modo === 'sfida' && F.v) F.v.forEach(function (c) { if (c.l === l) c.f.metti(S.gen[c.j]); }); Z.agg(); }
@@ -329,11 +335,11 @@ function mount(el, esito, dati) {
   ferma: function (q) { q.giro = false; q.ab = q.ab.map(function (x) { return Math.round(x * 2) / 2; }); q.K = esatti(q.ab); q.a = q.a.map(function (x) { return Math.round(x * 2) / 2; }); q.b = q.b.map(function (x) { return Math.round(x * 2) / 2; }); q.r = Math.round(q.r * 2) / 2; q.g = 1; },
   pannelli: function (Z) {
    var st = Z.st, P = [], R = [L.gruppo('', [Z.dove(), Z.menuEsempi(), campo('U', Z), campo('W', Z), L.interruttore({ nome: 'Trascina i generatori di U e W', val: st.sposta, onch: function (x) { st.sposta = x; Z.libera(); } }).el])]; F.vv = null;
-   if (st.tema === 'diretta') P.push(campoV(Z)); if (st.tema === 'somma') P.push(L.gruppo('Scegli u e w', cursoriUW(quadro(st.d[st.n], { tema: 'somma' })).map(function (k) { var u = L.cursore({ nome: k.nome, min: k.min, max: k.max, passo: k.passo, val: 1, onch: function (x) { var q = st.q; Z.ferma(); if (q.f < 1) q.f = 1; k.metti(q, x); Z.agg(); } }); u.el.querySelector('label').style.color = k.colore; return u.el; }))); R.push(Z.sezioneTema(P)); return R;
+   if (st.tema === 'diretta') P.push(campoV(Z)); if (st.tema === 'somma') P.push(L.gruppo('Scegli u e w', cursoriUW(quadro(st.d[st.n], { tema: 'somma' })).map(function (k) { var u = L.cursore({ nome: k.nome, min: k.min, max: k.max, passo: k.passo, val: 1, testo: mezzi, onch: function (x) { var q = st.q; Z.ferma(); if (q.f < 1) q.f = 1; k.metti(q, x); Z.agg(); } }); u.el.querySelector('label').style.color = k.colore; return u.el; }))); R.push(Z.sezioneTema(P)); return R;
   },
   campi: function (Z) { F.vv = null; return [Z.dove(), Z.menuEsempi(), campo('U', Z), campo('W', Z)]; },
   scritte: function (q) {
-   var n = q.n, A, R = [[UU, T.nome(q.U.base, n)], [WW, T.nome(q.W.base, n)]]; if (q.tema === 'inter') R.push(['U ∩ W', T.nome(q.I, n) + (q.I.length === 1 ? ', generata da ' + fvh(q.I[0]) : '')]); if (q.tema === 'somma') R.push(['U + W', T.nome(q.S, n)], ['pivot', T.quanti(q.S.length, q.U.B.length + q.W.B.length)]);
+   var n = q.n, A, R = [[UU, T.nome(q.U.base, n)], [WW, T.nome(q.W.base, n)]]; if (q.tema === 'inter') R.push(['U ∩ W', T.nome(q.I, n)]); if (q.tema === 'inter' && q.I.length === 1 && T.nome(q.I, n).indexOf('generata') < 0) R.push(['generatore di U ∩ W', fvh(q.I[0])]); if (q.tema === 'somma') R.push(['U + W', T.nome(q.S, n)], ['pivot', T.quanti(q.S.length, q.U.B.length + q.W.B.length)]);
    if (q.tema === 'diretta') { A = parti(q); R.push(['U ∩ W', T.nome(q.I, n)], ['somma diretta?', q.I.length ? 'no' : 'sì'], ['u', A ? (A.uE ? fvh(A.uE) : '…') : 'non c’è'], ['w = v − u', A ? (A.wE ? fvh(A.wE) : '…') : 'non c’è']); } return B.dati(R);
   },
   sfide: SFIDE.map(function (s) { return unisci(unisci({}, s), { mostra: function (q, Z) { s.va(q, Z); if (q.mano) { q.mano.forEach(function (m) { cambia(m[0], q[m[0]].gen, Z); }); Z.agg(); } }, campi: function (Z) { var m = s.vedi.mano; F.v = null; if (!m) return []; F.v = m.map(function (x) { return { l: x[0], j: x[1], f: B.vettore({ nome: nn(x[0], x[1]), colore: x[0] === 'U' ? CU : CW, val: Z.st.q[x[0]].gen[x[1]], onch: function (y) { var Y = Z.st.q[x[0]].gen.slice(); Y[x[1]] = y; cambia(x[0], Y, Z); Z.allarga(); } }) }; }); return [L.gruppo('Con i numeri', F.v.map(function (x) { return x.f.el; }))]; } }); }),
