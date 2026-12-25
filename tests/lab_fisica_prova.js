@@ -4,7 +4,7 @@
  *   P.controlli(t, 5, 'pendolo')   controlli uguali per tutti: numeri finiti, disegni senza NaN, maniglie nei limiti, domande, sfide, esercizi veri, pannello "Come dipende?" */
 var path = require('path'), R = path.join(__dirname, '..');
 global.FisNum = require(R + '/materie/fisica/core/num.js'); global.FisUI = require(R + '/materie/fisica/core/ui.js');
-require(R + '/js/lab/lab.js'); require(R + '/js/lab/grafico.js'); require(R + '/js/lab/oggetti.js');
+require(R + '/js/lab/lab.js'); require(R + '/js/lab/grafico.js'); require(R + '/js/lab/oggetti.js'); var MATE = require(R + '/js/core/mate.js');
 var F = require(R + '/materie/fisica/core/dipende.js'), DI = F.DIPENDE, seme = 20270212, BRUTTO = /NaN|undefined|\bnull\b|Infinity|\[object|·10⁻[¹²³][⁰¹²³⁴⁵⁶⁷⁸⁹]|(^|[^\d,])−0(,0+)?(?![\d,])/; // anche i resti di arrotondamento (1,3·10⁻¹⁵) e i "meno zero"
 function caso() { seme = (seme * 16807) % 2147483647; return seme / 2147483647; }
 function copia(o) { return JSON.parse(JSON.stringify(o)); }
@@ -145,6 +145,7 @@ function dipende(t, X, nome, o) {
     var li = DI.linea(xs.map(function (x, i) { return [x, L[i]]; }), r, f, s.intero), as = DI.asse(li, [ora[j]]); for (i = 1; i < li.length; i++) if (li[i][0] < li[i - 1][0]) segna(chi + ': punti del grafico non in ordine'); if (!(as[1] > as[0]) || as[0] > 0 || as[1] < 0 || (isFinite(ora[j]) && (ora[j] < as[0] || ora[j] > as[1]))) segna(chi + ': asse ' + as);
     // la domanda: il cursore raddoppia davvero, i valori sono quelli della curva, la risposta giusta è quella del rapporto
     var q = DI.chiedi(c, st, s, y); if (!q) return; var rr = f(q.x2) / f(q.x1), k = Math.abs(rr - 1) < 5e-4 ? 3 : Math.abs(rr - 0.5) < 2.5e-4 ? 1 : Math.abs(rr - 2) < 1e-3 ? 5 : rr < 0.5 ? 0 : rr < 1 ? 2 : rr < 2 ? 4 : 6; if (Math.abs(q.x2 / q.x1 - 2) > 1e-6 || q.x1 < I.a - 1e-9 || q.x2 > I.b + 1e-9 || k !== q.i || q.vanno.indexOf(k) < 0 || q.vanno.length > 2) segna(chi + ': da ' + q.x1 + ' a ' + q.x2 + ' il rapporto è ' + rr + ', risposta ' + DI.SCALA[q.i]);
+    if (c.leggi && r.tipo !== 'vario') { var LF = DI.formule(T, ora, y.id, j), sy = F.formula.nome(F.formula.simbolo(s)); if (LF.length && T.every(function (z) { return !isFinite(z[j]) || (z.leggi || {})[y.id]; }) && !T.some(function (z) { return isFinite(z[j]) && (/^\s*;/.test(z.leggi[y.id]) || F.formula.simboli(z.leggi[y.id].split(';')[0]).concat(F.formula.simboli(z.leggi[y.id].split(';').slice(1).join(';'), true)).indexOf(sy) >= 0); }) && !/zero|costante|quasi/.test(r.tipo)) segna(chi + ': cambia, ma nella formula «' + LF[0].f + '» ' + sy + ' non c’è'); }
     if (r.tipo === 'costante' && k !== 3) segna(chi + ': costante ma ×' + rr); if (r.tipo === 'potenza' && Math.abs(rr / Math.pow(2, r.e) - 1) > 1e-4) segna(chi + ': potenza ' + r.e + ' ma ×' + rr);
    });
   });
@@ -154,7 +155,83 @@ function dipende(t, X, nome, o) {
  t(nome + ': «Come dipende?», ' + n + ' curve: valori delle letture, leggi vere anche in punti a caso, domande con la risposta giusta', !bad.length, bad.join('\n     ')); return { n: n, tipi: tipi };
 }
 
-/* controlli comuni; o = {giri, domande} */
+/* ---------- le formule scritte sotto le curve (campo `leggi` dei laboratori) ---------- */
+/* Si rileggono come si copiano dalla pagina, in una riga ("v = √(2gL(1 − cos θ₀))", MATE.riga), e si rifanno i conti con un lettore scritto apposta: quello di core/legge.js non c'entra */
+var SI = { cm: 0.01, mm: 0.001, t: 1000, '%': 0.01, '°': Math.PI / 180, kN: 1000, mJ: 0.001 }, SOPRA = '⁰¹²³⁴⁵⁶⁷⁸⁹', SOTTO = '₀₁₂₃₄₅₆₇₈₉', PICCOLE = { 'ₓ': 'x', 'ₐ': 'a', 'ₑ': 'e', 'ₙ': 'n', 'ₜ': 't', 'ₛ': 's', 'ₘ': 'm', 'ᵤ': 'u' };
+var SIMBOLO = /^(Δ?[A-Za-zα-ωΑ-Ω])(′*)(?:([₀-₉ₐₑₓₘₙₛₜᵤ]+)|_[({]([^)}]*)[)}]|_([A-Za-z0-9α-ωΑ-Ω]+))?(′*)/;
+/* nome unico di un simbolo: 'v₀', 'v_0' e 'v_{0}' → 'v_0', con gli apici in fondo */
+function unico(m) { var p = m[3] ? m[3].split('').map(function (c) { return PICCOLE[c] || SOTTO.indexOf(c); }).join('') : m[4] || m[5] || ''; return m[1] + (p ? '_' + p : '') + m[2] + m[6]; }
+/* calcola una scritta con i valori V: '2 = 2' → {v: [2, 2], o: ['=']} */
+function conto(t, V) {
+ var i = 0, dentro = 0; t = t.replace(/\u00a0/g, ' ');
+ function resto() { return t.slice(i); } function vuoto() { while (t[i] === ' ') i++; } function no(che) { throw new Error('«' + t + '»: ' + che + ' in «' + resto().slice(0, 12) + '»'); }
+ function preso(re) { var m = re.exec(resto()); if (m) i += m[0].length; return m; } function chiude(c) { vuoto(); if (t[i] !== c) no('manca ' + c); i++; }
+ function esponenti(x) { for (var m; ;) { if ((m = preso(/^[⁰¹²³⁴-⁹]+/))) x = Math.pow(x, +m[0].split('').map(function (c) { return SOPRA.indexOf(c); }).join('')); else if (t[i] === 'ⁿ') { i++; x = Math.pow(x, V.n); } else if (t[i] === '°') { i++; x *= Math.PI / 180; } else if (t[i] === '^') { i++; if (t[i] !== '(') no('esponente'); i++; m = somma(); chiude(')'); x = Math.pow(x, m); } else return x; } }
+ function nome() { var m = preso(SIMBOLO), n; if (!m) no('non è un simbolo'); n = unico(m); if (!(n in V)) throw new Error('«' + t + '»: ' + n + ' non ha un valore'); return V[n]; }
+ function semplice() { var m = preso(/^\d+(?:,\d+)?/); return m ? +m[0].replace(',', '.') : nome(); }
+ function fattore() {
+  vuoto(); var m, x, e;
+  if ((m = preso(/^(sin|cos|tan|ln)(?![a-z])/))) { e = preso(/^[⁰¹²³⁴-⁹]+/); vuoto(); if (t[i] === '(') { i++; x = somma(); chiude(')'); } else { x = 1; do x *= semplice(); while (t[i] && /[\dA-Za-zα-ωΑ-Ω]/.test(t[i])); } x = { sin: Math.sin, cos: Math.cos, tan: Math.tan, ln: Math.log }[m[1]](x); return e ? Math.pow(x, SOPRA.indexOf(e[0])) : x; }
+  if (!('e' in V) && (m = preso(/^e(⁻?)([⁰¹²³⁴-⁹]+)/))) return Math.exp((m[1] ? -1 : 1) * +m[2].split('').map(function (c) { return SOPRA.indexOf(c); }).join('')); // e⁻⁵
+  if (preso(/^e\^\(/)) { x = somma(); chiude(')'); return Math.exp(x); }
+  if (t[i] === '√') { i++; if (t[i] !== '(') return Math.sqrt(semplice()); i++; x = somma(); chiude(')'); return Math.sqrt(x); }
+  if (t[i] === '(') { i++; x = somma(); chiude(')'); return esponenti(x); }
+  if (t[i] === '|') { i++; dentro++; x = somma(); dentro--; chiude('|'); return esponenti(Math.abs(x)); }
+  return esponenti(semplice());
+ }
+ function prodotto() { var x = fattore(); for (;;) { vuoto(); var c = t[i]; if (c === '·') { i++; x *= fattore(); } else if (c === '/') { i++; x /= fattore(); } else if (c && (/[\dA-Za-zα-ωΑ-Ω(√]/.test(c) || (c === '|' && !dentro))) x *= fattore(); else return x; } }
+ function somma() { vuoto(); var s = 1, x; if (t[i] === '−') { s = -1; i++; } x = s * prodotto(); for (;;) { vuoto(); if (t[i] === '+') { i++; x += prodotto(); } else if (t[i] === '−') { i++; x -= prodotto(); } else return x; } }
+ var r = { v: [somma()], o: [] }; for (vuoto(); i < t.length; vuoto()) { if (!/[=≤≥<>]/.test(t[i])) no('non capisco'); r.o.push(t[i++]); r.v.push(somma()); } return r;
+}
+/* quello che si legge di una formula: [scritta in una riga, a parole] */
+function letta(f) { var h = F.formula.html(f); return [MATE.riga(h), MATE.voce(h, 'fisica')]; }
+function vicini(a, b) { return Math.abs(a - b) <= 2e-6 * Math.max(Math.abs(a), Math.abs(b)) + 2e-6; }
+/* le condizioni scritte nella nota ("$tan θ ≤ μ_s$"), e i valori che la nota dà a simboli nuovi (messi in W). solo: vera, ma da sola non basta a dire quando si usa la formula
+ * (dopo "perché", o se dice soltanto quanto vale un'altra lettura); V = valori dei cursori */
+function noteDi(nota, W, V) {
+ var C = [], Z = nota.split('$'); Z.forEach(function (z, i) {
+  if (!(i % 2)) return; var r = letta(z)[0], m = SIMBOLO.exec(r), n; if (m && m[0] === r) return; n = m && r.slice(m[0].length, m[0].length + 3) === ' = ' ? unico(m) : ''; if (n && !(n in W)) { W[n] = conto(r.slice(m[0].length + 3), W).v[0]; return; }
+  var q = conto(r, W); q.o.forEach(function (o, k) { var a = q.v[k], b = q.v[k + 1], u = vicini(a, b); C.push({ t: z, si: u || (/[≤<]/.test(o) ? a < b : /[≥>]/.test(o) ? a > b : false), pari: u && o !== '=', solo: /perché\s*$/.test(Z[i - 1]) || (o === '=' && !(n in V)) }); });
+ }); return C;
+}
+/* tutte le formule con il cursore s nel punto x: [{y, f: formula, nota, r: riga, i: dove finisce il primo membro, val: lettura, V: valori dei cursori, G: altre letture, x}]; segna(errore) */
+function formuleIn(X, s, x, Y, extra, segna) {
+ var c = X.c, R = DI.misura(c, X.st, s, x, Y), p = copia(X.st.p), V = { g: 9.81, π: Math.PI }, G = {}, D = [], k, M, noti; if (!R.leggi) return D; p[s.k] = x / (s.scala || 1);
+ for (k in X.campi) if (X.campi[k].tipo === 'cur') { var o = X.campi[k].o, n = F.formula.simbolo(o), m = n && SIMBOLO.exec(n); if (!n) { if (o.curva !== false) segna('il cursore «' + o.nome + '» non ha un simbolo'); continue; } if (n[0] !== '{') { if (unico(m) in V) segna('due cursori con il simbolo ' + n); V[unico(m)] = p[k] * (o.scala || 1) * (SI[o.unita || o.um] || 1); } }
+ M = c.modello ? c.modello(p) : null; noti = DI.grandezze(c, { p: p, M: M, T: c.durata ? c.durata(p, M) || 0 : 0, t: 0, cop: false, vedi: X.st.vedi, modo: 'esplora', fissi: [] }).concat(c.letture); for (k in R.leggi) if (!noti.some(function (y) { return y.id === k; })) segna('formula di una grandezza che non c’è: ' + k);
+ if (extra) extra = extra(p, M); for (k in extra || {}) V[k] = extra[k];
+ Y.forEach(function (y, j) {
+  var t = R.leggi[y.id]; if (!t || !isFinite(R[j]) || /^\s*;/.test(t)) return; var f = t.split(';')[0].trim(), nota = t.split(';').slice(1).join(';').trim(), L = letta(f), i = L[0].indexOf(' = '), m = SIMBOLO.exec(L[0]), val = R[j] * (SI[y.unita || y.um] || 1); if (i < 0) { segna('«' + f + '» non dice quanto vale'); return; }
+  if (/[^a-zàèéìòùA-Z0-9 ,.]/.test(L[1])) segna('a parole: ' + L[1]); if (m && m[0].length === i) { if (unico(m) in V) segna('«' + f + '»: ' + m[0] + ' è anche un cursore'); G[unico(m)] = val; } D.push({ y: y, f: f, nota: nota, r: L[0], i: i, val: val, V: V, G: G, x: x });
+ });
+ return D;
+}
+/* la formula d, con i valori del punto q: {b: valori del secondo membro, C: condizioni della nota} */
+function applica(d, q) {
+ var W = {}, k, C, m = SIMBOLO.exec(d.r); for (k in q.G) W[k] = q.G[k]; for (k in q.V) W[k] = q.V[k]; C = noteDi(d.nota, W, q.V); if (m && m[0].length === d.i) delete W[unico(m)]; return { b: conto(d.r.slice(d.i + 3), W).v, C: C };
+}
+/* il secondo membro vale quanto la lettura? Se a sinistra c'è "tan θ" si confronta la tangente dell'angolo letto (anche vicino a 90°) */
+function torna(d, b) { var fn = /^(sin|cos|tan) /.exec(d.r); return fn && fn[1] === 'tan' ? Math.abs(Math.sin(d.val - Math.atan(b))) < 2e-6 : vicini(fn ? Math[fn[1]](d.val) : d.val, b); }
+/* le formule di un laboratorio, con valori a caso e lungo ogni cursore: stessi numeri delle letture, condizioni vere dove la formula si usa e false dove se ne usa un'altra, simboli che ci sono.
+ * o = {giri, extra(p, M) → altri valori, altri: {parametro che nessun comando muove: [valori]}} */
+function formule(t, X, nome, o) {
+ var c = X.c, st = X.st, bad = [], tutte = {}, prove = 0, giro, i; o = o || {}; function segna(e) { if (bad.length < 8 && bad.every(function (z) { return z.slice(0, 40) !== e.slice(0, 40); })) bad.push(e + '  ' + JSON.stringify(st.p)); }
+ for (giro = 0; giro < (o.giri || 50); giro++) {
+  st.p = copia(c.par); st.fissi = []; st.t = 0; X.modello(); if (giro) aCaso(X); if (giro % 3 === 2) aCaso(X); for (i in o.altri || {}) st.p[i] = o.altri[i][Math.floor(caso() * o.altri[i].length)]; X.modello(); var S = cursori(X), Y = DI.grandezze(c, st);
+  S.forEach(function (s) {
+   var x0 = st.p[s.k] * (s.scala || 1), I = DI.intervallo(s, x0), P = [x0, I.a, I.b], lungo = {}, D = []; for (var n = 0; n < 5; n++) { var z = I.a + (I.b - I.a) * caso(); P.push(s.intero ? Math.round(z) : z); }
+   P.forEach(function (x) { prove++; try { formuleIn(X, s, x, Y, o.extra, segna).forEach(function (d) {
+    var q = applica(d, d), qui = ' [' + s.nome + ' = ' + x + ']'; tutte[d.y.id + ': ' + d.f] = 1; q.b.forEach(function (b) { if (!torna(d, b)) segna('«' + d.f + '» dà ' + b + ' ma «' + d.y.nome + '» è ' + d.val + qui); }); q.C.forEach(function (e) { if (!e.si) segna('«' + d.f + '» usata dove non è vero che ' + e.t + qui); });
+    D.push(d); (lungo[d.y.id] = lungo[d.y.id] || {})[d.f] = d;
+   }); } catch (e) { segna(e.message); } });
+   // lungo la stessa curva una formula con le sue condizioni non deve sembrare buona dove ne vale un'altra
+   D.forEach(function (d) { for (var f in lungo[d.y.id]) if (f !== d.f) { var h = lungo[d.y.id][f], q = applica(h, d); if (q.C.some(function (e) { return !e.solo; }) && q.C.every(function (e) { return e.si && !e.pari; }) && !torna({ r: h.r, val: d.val }, q.b[0])) segna('«' + f + '» sembra valere (' + h.nota + ') ma qui c’è «' + d.f + '» [' + s.nome + ' = ' + d.x + ']'); } });
+  });
+ }
+ st.p = copia(c.par); st.t = 0; X.modello(); t(nome + ': ' + Object.keys(tutte).length + ' formule scritte sotto le curve, rilette in ' + prove + ' punti: danno i numeri delle letture', !bad.length && Object.keys(tutte).length > 0, bad.join('\n     ')); return tutte;
+}
+
+/* controlli comuni; o = {giri, domande, extra: valori di simboli che non sono né cursori né letture (formule)} */
 function controlli(t, n, tool, o) {
  o = o || {}; var X = apri(n, tool), c = X.c, st = X.st, A = X.A, nome = 'b' + n + '/' + tool, bad = [], i, j, T = require(R + '/materie/fisica/b' + n + '/atlante.js').tools, me = T.filter(function (z) { return z.id === tool; })[0];
  function segna(L) { L.forEach(function (e) { if (bad.length < 6) bad.push(e + '  ' + dove(X)); }); }
@@ -190,7 +267,7 @@ function controlli(t, n, tool, o) {
    st.fissi = []; st.p = copia(c.par); for (var k in q.par) { if (!(k in c.par)) segna(['parametro ' + k]); st.p[k] = q.par[k]; } for (k in q.vedi || {}) if (!(c.vedi || []).some(function (v) { return v[0] === k; })) segna(['non si può mostrare ' + k]); st.t = 0; X.modello(); segna(fuori(X)); segna(guarda(X, false)); A.tempo(st.T); segna(guarda(X, true)); if (noti[q.id]) segna(['due volte ' + q.id]); noti[q.id] = 1;
    t(nome + ': i dati di «' + q.nome + '» (' + q.id + ') si aprono, stanno nei comandi e l’esercizio esiste', !bad.length && !!V[q.id], bad.join(' ')); bad = []; });
   t(nome + ': l’atlante del blocco conosce gli stessi esercizi', JSON.stringify(me.compiti) === JSON.stringify(c.compiti.map(function (q) { return q.id; })), JSON.stringify(me.compiti)); }
- if (c.comandi && c.valori) dipende(t, X, nome);
+ if (c.comandi && c.valori) { dipende(t, X, nome); if (c.leggi) formule(t, X, nome, o); }
  return X;
 }
-module.exports = { apri: apri, controlli: controlli, caso: caso, F: F, guarda: guarda, cursori: cursori, dipende: dipende, scena: scena, voci: voci, fuori: fuori };
+module.exports = { apri: apri, controlli: controlli, caso: caso, F: F, guarda: guarda, cursori: cursori, dipende: dipende, formule: formule, conto: conto, letta: letta, scena: scena, voci: voci, fuori: fuori };

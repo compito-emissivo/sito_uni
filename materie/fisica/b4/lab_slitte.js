@@ -71,6 +71,10 @@ function mount(el, rep, dati) {
   letture: [{ id: 's', nome: 'soglia', unita: 'N' }, { id: 'f', nome: 'attrito tra i due', unita: 'N' }, { id: 'a1', nome: 'a scatola', unita: 'm/s²' }, { id: 'a2', nome: 'a carrello', unita: 'm/s²' }, { id: 'd', nome: 'scivolata', unita: 'm', t: false }],
   valori: function (st) { var R = st.M.R, q = stato(st.p, st.M, st.t); return { s: n3(R.soglia), f: n3(R.attrito), a1: n3(R.aSopra), a2: n3(R.aSotto), d: n3(Math.abs(q.x1 - q.x2)) }; },
   dipende: [['F', 'f']],
+  leggi: function (p, M) {
+   var su = p.dove === 'sopra', R = { s: su ? 'F_{max} = μ m g (m + M)/M' : 'F_{max} = μ (m + M) g' }, n; if (M.R.insieme) { n = '; vanno insieme: $F ≤ F_{max}$'; R.f = 'f = ' + (su ? 'M' : 'm') + ' F/(m + M)' + n; R.a1 = 'a_m = F/(m + M)' + n; R.a2 = 'a_M = F/(m + M)' + n; }
+   else { n = '; strisciano: $F > F_{max}$'; R.f = 'f = μ m g' + n; R.a1 = 'a_m = ' + (su ? 'F/m − μ g' : 'μ g') + n; R.a2 = 'a_M = ' + (su ? 'μ m g/M' : '(F − μ m g)/M') + n; } return R;
+  },
   conti: function (st) {
    var p = st.p, R = st.M.R, su = p.dove === 'sopra', tira = su ? 'carrello' : 'scatola'; return [
     ['soglia', su ? 'il carrello è mosso solo dall’attrito: M·a ≤ μmg, quindi F ≤ μmg(m + M)/M = <b>' + n3(R.soglia) + ' N</b>' : 'la scatola è mossa solo dall’attrito: a ≤ μg, quindi F ≤ μg(m + M) = <b>' + n3(R.soglia) + ' N</b>'],

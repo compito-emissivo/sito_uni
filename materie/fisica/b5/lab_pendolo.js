@@ -91,6 +91,10 @@ function mount(el, rep, dati) {
   valori: function (st) { var q = stato(st.p, st.M, st.t); return { th: F.dec(Math.abs(q.th) / RAD, 1), v: n3(q.v), h: n3(q.h), T: n3(q.T), e: st.T ? ESITI[st.M.R.esito] : 'resta fermo' }; },
   grandezze: [{ id: 'vb', nome: 'velocità in basso', unita: 'm/s', num: function (st) { return st.M.R.vBasso; } }, { id: 'Tb', nome: 'tensione in basso', unita: 'N', num: function (st) { return st.M.R.TBasso; } }, { id: 'hm', nome: 'altezza più grande', unita: 'm', num: function (st) { return st.M.R.esito === 'oscilla' ? st.M.R.v02 / (2 * GR) : st.M.R.esito === 'giro' ? 2 * st.p.L : NaN; } },
    { id: 'vg', nome: 'v in basso che serve per il giro', unita: 'm/s', num: function (st) { return st.M.R.vGiro; } }], dipende: [['L', 'Tb']],
+  leggi: function (p, M) {
+   var las = p.modo === 'lasciato', come = M.R.esito; return { vb: las ? 'v = √(2 g L (1 − cos θ₀))' : 'v = v₀', Tb: las ? 'T = m g (3 − 2 cos θ₀)' : 'T = m g + m v₀²/L',
+    hm: las ? 'h = L (1 − cos θ₀)' : come === 'oscilla' ? 'h = v₀²/(2 g); oscilla: $v₀² ≤ 2 g L$' : 'h = 2 L; fa il giro: $v₀² ≥ 5 g L$', vg: 'v_{giro} = √(5 g L)' };
+  },
   conti: function (st) {
    var p = st.p, R = st.M.R, gL = GR * p.L; return [
     ['in basso', p.modo === 'lasciato' ? '½mv² = mgL(1 − cos θ₀) ⇒ v = √(2gL(1 − cos θ₀)) = <b>' + n3(R.vBasso) + ' m/s</b>' : 'v₀ = <b>' + n3(p.v0) + ' m/s</b>, scelta da te'],

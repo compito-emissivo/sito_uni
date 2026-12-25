@@ -65,6 +65,10 @@ function mount(el, rep, dati) {
   valori: function (st) { var q = stato(st.p, st.M, st.t); return { x: F.dec(q.x * 100, 1), v: n3(q.v), fe: n3(q.Fel), fa: n3(q.A), q: n3(q.Q) }; },
   grandezze: [{ id: 'T', nome: 'periodo (due mezze oscillazioni)', unita: 's', num: function (st) { return 2 * st.M.mezzo; } }, { id: 'vm', nome: 'velocità più grande', unita: 'm/s', num: function (st) { return Math.max(0, Math.abs(st.p.x0) - st.M.d) * Math.sqrt(st.p.k / st.p.m); } }, { id: 'xf', nome: 'posizione in cui si ferma', unita: 'cm', num: function (st) { return st.M.d > 0 ? 100 * st.M.M.fine : NaN; } },
    { id: 'Q', nome: 'calore in tutto', unita: 'J', num: function (st) { return st.M.d > 0 ? 0.5 * st.p.k * (st.p.x0 * st.p.x0 - st.M.M.fine * st.M.M.fine) : NaN; } }], dipende: [['x0', 'T']],
+  leggi: function (p, M) {
+   var va = Math.abs(p.x0) > M.d, n = M.M.mezze, si = 'si muove: $k |x₀| > μ m g$', no = 'la molla non vince l’attrito: $k |x₀| ≤ μ m g$'; return { T: 'T = 2 π √(m/k)' + (M.d > 0 ? '; l’attrito non la cambia' : ''), vm: va ? 'v = (|x₀| − μ m g/k) √(k/m); ' + si : 'v = 0; ' + no,
+    xf: va ? 'x = (−1)^n (x₀ ' + (p.x0 > 0 ? '−' : '+') + ' 2 n μ m g/k); $n = ' + n + '$ mezze oscillazioni prima di fermarsi' : 'x = x₀; ' + no, Q: va ? 'Q = ½ k (x₀² − x²); $x$ è dove si ferma, $x₀$ da dove parte' : 'Q = 0; ' + no };
+  },
   conti: function (st) {
    var p = st.p, M = st.M, q = M.M; if (!(M.d > 0)) return [['senza attrito', 'oscilla per sempre tra ±' + n3(Math.abs(p.x0) * 100) + ' cm con T = 2π√(m/k) = <b>' + n3(2 * M.mezzo) + ' s</b>']];
    return [['μmg/k', n3(p.mu) + '·' + n3(p.m) + '·9,81/' + n3(p.k) + ' = <b>' + n3(M.d * 100) + ' cm</b>; x₀ è ' + n3(Math.abs(p.x0) / M.d) + ' volte tanto'],

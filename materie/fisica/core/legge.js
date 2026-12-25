@@ -1,14 +1,16 @@
 /* FisLab.formula: una formula scritta in una riga ("T = m g (3 − 2 cos θ₀)") disegnata con frazioni e radici vere e, se serve, con una grandezza in evidenza.
  *   F.formula.html(testo, segna)   segna = simbolo da mettere in evidenza ('θ₀'); restituisce html con le marcature che MATE sa leggere (.fx-fr, .fx-rt, <sub>, <sup>)
- *   F.formula.nota(testo, segna)   testo con dentro formule tra $...$
+ *   F.formula.nota(testo, segna)   testo con dentro formule tra $...$: "finché $tan θ ≤ μ_s$"
+ *   F.formula.parla(html)          la stessa formula anche a parole, per chi ascolta la pagina
  *   F.formula.simboli(testo)       nomi dei simboli che ci sono, in forma unica ('v₀' e 'v_{0}' → 'v_0')
+ *   F.formula.simbolo(cursore)     il simbolo di un cursore: `sim`, se c'è, oppure quello che si legge nel suo nome ("massa m₁")
  * Come si scrive: lettere separate da spazi, una per grandezza (m g sin θ); pedici v₀, μ_s, v_{max}; esponenti ², ³, ^(−k t); √(...), |...|, sin, cos, tan, ln, anche sin²θ e sin 2θ.
  * Con / tutto il prodotto che viene prima sta sopra e il fattore che viene dopo sta sotto: m v₀²/(2 g). {h/R} = una grandezza sola, scritta come rapporto.
  * Che ogni formula dia gli stessi numeri del laboratorio lo controlla tests/lab_fisica_prova.js, rileggendo quello che c'è scritto nella pagina. */
 (function (g) {
 'use strict';
 var F = g.FisLab || (typeof require !== 'undefined' ? require('./lab.js') : null);
-var PICCOLI = { 'ₓ': 'x', 'ₐ': 'a', 'ₑ': 'e', 'ₙ': 'n', 'ₜ': 't', 'ₛ': 's', 'ₘ': 'm', 'ᵤ': 'u' }, GIU = '₀₁₂₃₄₅₆₇₈₉', SU = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+var PICCOLI = { 'ₓ': 'x', 'ₐ': 'a', 'ₑ': 'e', 'ₙ': 'n', 'ₜ': 't', 'ₛ': 's', 'ₘ': 'm', 'ᵤ': 'u' }, GIU = '₀₁₂₃₄₅₆₇₈₉', SU = '⁰¹²³⁴⁵⁶⁷⁸⁹', MEZZI = { '½': '12', '⅓': '13', '⅔': '23', '¼': '14', '¾': '34' };
 var PEZZO = /(sin|cos|tan|ln)(?![a-z])|\d+(?:,\d+)?|[½⅓⅔¼¾]|\{[^{}]+\}|Δ?[A-Za-zα-ωΑ-Ω]′*(?:[₀-₉ₐₑₓₘₙₛₜᵤ]+|_\{[^{}]*\}|_[A-Za-z0-9])?′*|[⁰¹²³⁴-⁹]+|[−+·\/()|√=≤≥<>°^]/g;
 
 /* nome unico di un simbolo: base, pedice dopo _, apici in fondo */
@@ -33,7 +35,7 @@ function albero(t) {
  function fattore() {
   var x, k = L[i]; if (!k) throw new Error('«' + t + '»: finisce troppo presto');
   if (k.f) { i++; x = { n: 'fun', f: k.t }; if (/^[⁰¹²³⁴-⁹]/.test(c())) { x.e = c().split('').map(function (z) { return SU.indexOf(z); }).join(''); i++; } if (c() === '(') { i++; x.x = { n: 'par', x: somma() }; vuole(')'); return x; }
-   var A = []; do { A.push(semplice(L[i++].t)); } while (lettera() && !L[i].sp); if (A[0].n === 'sim' && !/^[A-Za-zα-ωΑ-Ω{]/.test(A[0].v)) throw new Error('«' + t + '»: ' + k.t + ' di che cosa?'); x.x = A.length > 1 ? { n: 'pro', L: A } : A[0]; return x; }
+   if (!lettera()) throw new Error('«' + t + '»: ' + k.t + ' di che cosa?'); var A = []; do { A.push(semplice(L[i++].t)); } while (lettera() && !L[i].sp); x.x = A.length > 1 ? { n: 'pro', L: A } : A[0]; return x; }
   if (k.t === '(') { i++; x = { n: 'par', x: somma() }; vuole(')'); return esponente(x); }
   if (k.t === '|') { i++; chiudi++; x = { n: 'abs', x: somma() }; chiudi--; vuole('|'); return esponente(x); }
   if (k.t === '√') { i++; if (c() === '(') { i++; x = { n: 'rad', x: somma() }; vuole(')'); } else x = { n: 'rad', x: semplice(L[i++].t) }; return x; }
@@ -63,7 +65,7 @@ function nudo(x) { return x.n === 'par' ? x.x : x; } // sopra e sotto una frazio
 function scrivi(x, segna) {
  function h(y) { return scrivi(y, segna); }
  switch (x.n) {
- case 'num': return x.v;
+ case 'num': return MEZZI[x.v] ? frazione(MEZZI[x.v][0], MEZZI[x.v][1]) : x.v;
  case 'sim': return segna && nome(x.v) === segna ? '<b class="fl-x">' + simbolo(x.v) + '</b>' : simbolo(x.v);
  case 'par': return '(' + h(x.x) + ')';
  case 'abs': return '|' + h(x.x) + '|';
@@ -78,10 +80,15 @@ function scrivi(x, segna) {
  }
 }
 function html(t, segna) { return scrivi(albero(t), segna ? nome(segna) : ''); }
-function nota(t, segna) { return t.split('$').map(function (p, i) { return i % 2 ? '<span class="fl-fo">' + html(p, segna) + '</span>' : esc(p); }).join(''); }
+function parla(h) { return g.MATE ? g.MATE.parlata(h, 'fisica') : h; }
+function nota(t, segna) { return t.split('$').map(function (p, i) { return i % 2 ? '<span class="fl-fo">' + parla(html(p, segna)) + '</span>' : esc(p); }).join(''); }
 /* i simboli di una formula o di una nota con le formule tra $...$ */
 function simboli(t, inNota) { var S = []; (inNota ? t.split('$').filter(function (p, i) { return i % 2; }) : [t]).forEach(function (p) { gira(albero(p), function (x) { var n = x.n === 'sim' && nome(x.v); if (n && S.indexOf(n) < 0) S.push(n); }); }); return S; }
 
-F.formula = { html: html, nota: nota, simboli: simboli, nome: nome };
+/* il simbolo di un cursore: la prima parola del suo nome fatta come un simbolo (una lettera sola, con o senza pedice); '' se non c'è */
+var SOLO = /^Δ?[A-Za-zα-ωΑ-Ω]′*(?:[₀-₉ₐₑₓₘₙₛₜᵤ]+|_\{[^{}]*\}|_[A-Za-z0-9])?′*$/;
+function delCursore(s) { return s.sim || String(s.nome || '').split(/\s+/).filter(function (x) { return SOLO.test(x); })[0] || ''; }
+
+F.formula = { html: html, nota: nota, parla: parla, simboli: simboli, simbolo: delCursore, nome: nome };
 if (typeof module !== 'undefined') module.exports = F;
 })(typeof window !== 'undefined' ? window : globalThis);

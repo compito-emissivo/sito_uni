@@ -88,7 +88,7 @@ function mount(el, rep, dati) {
   compiti: COMPITI,
   vedi: [['inv', 'Parabola di sicurezza'], ['omb', 'Ombre su terra e muro'], ['comp', 'Componenti di v'], ['trai', 'Traiettoria prevista']],
   comandi: function (C, st) {
-   var K = [C.gruppo('Lancio', [C.cur('v0', { nome: 'velocità v₀', min: 5, max: 35, passo: 0.1, unita: 'm/s', dec: 1, maxVero: 300 }), C.cur('th', { nome: 'angolo θ', min: 0, max: 90, passo: 0.5, unita: '°', dec: 1 }), C.cur('h0', { nome: 'altezza della torre', min: 0, max: 40, passo: 0.5, unita: 'm', dec: 1, maxVero: 100 }),
+   var K = [C.gruppo('Lancio', [C.cur('v0', { nome: 'velocità v₀', min: 5, max: 35, passo: 0.1, unita: 'm/s', dec: 1, maxVero: 300 }), C.cur('th', { nome: 'angolo θ', min: 0, max: 90, passo: 0.5, unita: '°', dec: 1 }), C.cur('h0', { nome: 'altezza della torre h₀', min: 0, max: 40, passo: 0.5, unita: 'm', dec: 1, maxVero: 100 }),
     C.pulsante('Angolo della gittata massima', function () { st.A.imposta('th', Math.round(K2().angoloOttimo(st.p.v0, st.p.h0) * 2) / 2); }, {})])], b = [C.scelta('bers', { nome: 'bersaglio', opzioni: [['no', 'nessuno'], ['fermo', 'fermo'], ['cade', 'cade allo sparo']], riga: true })];
    if (st.p.bers !== 'no') b.push(C.cur('X', { nome: 'distanza', curva: false, min: 1, max: 100, passo: 0.1, unita: 'm', dec: 1, maxVero: 9000 }), C.cur('Y', { nome: 'quota', curva: false, min: 0, max: 40, passo: 0.05, unita: 'm', dec: 2 })); K.push(C.gruppo('Bersaglio', b)); return K;
   },
@@ -108,6 +108,10 @@ function mount(el, rep, dati) {
   letture: [{ id: 'R', nome: 'gittata', unita: 'm' }, { id: 'h', nome: 'quota massima', unita: 'm' }, { id: 'T', nome: 'tempo di volo', unita: 's' }, { id: 'v', nome: 'rapidità adesso', unita: 'm/s', t: false }],
   valori: function (st) { var L = st.M.L; return { R: n3(L.R), h: n3(L.hmax), T: n3(L.T), v: n3(stato(st.p, st.M, st.t).v) }; },
   grandezze: [{ id: 'vt', nome: 'rapidità quando tocca terra', unita: 'm/s', num: function (st) { return Math.hypot(st.M.L.vx, st.M.L.vyt(st.M.L.T)); } }, { id: 'Rm', nome: 'gittata con l’angolo migliore', unita: 'm', num: function (st) { return K2().gittataMax(st.p.v0, st.p.h0); } }, { id: 'am', nome: 'angolo migliore', unita: '°', num: function (st) { return K2().angoloOttimo(st.p.v0, st.p.h0); } }], dipende: [['v0', 'R']],
+  leggi: function (p, M, k) {
+   var t = p.h0 > 0 || k === 'h0', r = '√(v₀² sin²θ + 2 g h₀)', f = '√(v₀² + 2 g h₀)'; return t ? { R: 'R = v₀ cos θ (v₀ sin θ + ' + r + ')/g', h: 'h = h₀ + v₀² sin²θ/(2 g)', T: 'T = (v₀ sin θ + ' + r + ')/g', vt: 'v = ' + f, Rm: 'R_{max} = v₀ ' + f + '/g', am: 'tan θ_{m} = v₀/' + f + '; $θ_{m}$ è l’angolo che porta più lontano' } :
+    { R: 'R = v₀² sin 2θ/g; parte da terra: $h₀ = 0$', h: 'h = v₀² sin²θ/(2 g)', T: 'T = 2 v₀ sin θ/g', vt: 'v = v₀; torna a terra con la rapidità di partenza', Rm: 'R_{max} = v₀²/g', am: 'θ_{m} = 45°; $θ_{m}$ è l’angolo che porta più lontano' };
+  },
   conti: function (st) {
    var p = st.p, M = st.M, L = M.L, K = K2(), E = [['componenti', 'vₓ = v₀ cos θ = ' + n3(L.vx) + ' m/s, v_{y} = v₀ sin θ = ' + n3(L.vy) + ' m/s'], ['tempo di volo', (p.h0 ? 'h₀ + v_{y}T − ½gT² = 0 ⇒ T = (v_{y} + √(v_{y}² + 2gh₀))/g' : 'T = 2v_{y}/g') + ' = <b>' + n3(L.T) + ' s</b>'], ['quota massima', (p.h0 ? 'h₀ + ' : '') + 'v_{y}²/(2g) = <b>' + n3(L.hmax) + ' m</b>, dopo ' + n3(L.ts) + ' s'], ['gittata', 'vₓT = <b>' + n3(L.R) + ' m</b>']];
    if (st.modo !== 'sfida') E.push(['gittata massima', n3(K.gittataMax(p.v0, p.h0)) + ' m con θ = ' + n3(K.angoloOttimo(p.v0, p.h0)) + '°' + (p.h0 ? ', meno di 45° perché si parte dall’alto' : '')]);

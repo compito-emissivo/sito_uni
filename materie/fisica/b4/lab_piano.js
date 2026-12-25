@@ -95,6 +95,16 @@ function mount(el, rep, dati) {
   letture: [{ id: 'N', nome: 'normale N', unita: 'N' }, { id: 'f', nome: 'attrito', unita: 'N', t: 'avvio' }, { id: 'a', nome: 'accelerazione', unita: 'm/s²', t: 'avvio' }, { id: 'v', nome: 'velocità', unita: 'm/s', t: 'fine' }, { id: 'x', nome: 'strada fatta', unita: 'm', t: 'fine' }],
   valori: function (st) { var q = stato(st.p, st.M, st.t), M = st.M, f1 = M.t1 !== undefined && st.t > M.t1 ? Math.abs(M.x1 - M.x0) + Math.abs(q.x - M.x1) : Math.abs(q.x - M.x0); return { N: n3(M.r.N), f: n3(q.att), a: n3(q.a), v: n3(q.v), x: n3(f1) }; },
   grandezze: [{ id: 'ang', nome: 'angolo a cui parte da solo', unita: '°', num: function (st) { return st.p.F ? NaN : Math.atan(st.p.ms) / RAD; } }], dipende: [['th', 'f']],
+  /* su, giu = quanto frenano o spingono peso e attrito insieme quando il blocco sale o scende, per unità di massa; con F si toglie F/m */
+  leggi: function (p, M, k) {
+   var conF = p.F !== 0 || k === 'F', conV = p.v0 !== 0 || k === 'v0', su = '(sin θ + μ_d cos θ)', giu = '(sin θ − μ_d cos θ)', s = M.s, d = '; con $d = ' + (D - 2 * BORDO) + '$ m, dal blocco alla fine del piano', R = { N: 'N = m g cos θ', ang: 'tan θ_{lim} = μ_s' };
+   function a(x) { return conF ? 'F/m − g ' + x : '−g ' + x; } function meno(x) { return conF ? '(g ' + x + ' − F/m)' : 'g ' + x; } var senza = conF ? '|m g sin θ − F| ≤ μ_s m g cos θ' : 'tan θ ≤ μ_s';
+   if (!s) { var qui = '; resta fermo: $v₀ = 0$ e $' + senza + '$'; R.f = 'f = m g sin θ' + (conF ? ' − F' : '') + qui; R.a = 'a = 0' + qui; R.v = 'v = 0' + qui; R.x = 's = 0' + qui; return R; }
+   var via = p.v0 ? '; lanciato in ' + (s > 0 ? 'su: $v₀ > 0$' : 'giù: $v₀ < 0$') : '; parte da solo: $v₀ = 0$ e $' + (!conF ? 'tan θ > μ_s$' : (s > 0 ? 'F − m g sin θ' : 'm g sin θ − F') + ' > μ_s m g cos θ$'); R.f = 'f = ' + (s > 0 ? '−' : '') + 'μ_d m g cos θ' + via; R.a = 'a = ' + a(s > 0 ? su : giu) + via;
+   if (M.fine === 'cima' || M.fine === 'fondo') { R.x = 's = d' + d; R.v = 'v = ' + (s > 0 ? '√(' + (conV ? 'v₀² ' + (conF ? '+ 2 d (' + a(su) + ')' : '− 2 g d ' + su) : '2 d (' + a(su) + ')') : '−√(' + (conV ? 'v₀² + ' : '') + (conF ? '2 d ' + meno(giu) : '2 g d ' + giu)) + ')' + d; return R; }
+   var fr = s > 0 ? meno(su) : conF ? '(' + a(giu) + ')' : 'g (μ_d cos θ − sin θ)', ri = s > 0 ? meno(giu) : '(' + a(su) + ')';
+   var resta = '; si ferma prima e resta lì, perché $' + senza + '$', torna = '; si ferma e torna al punto di partenza, perché $' + senza.replace('≤', '>') + '$'; if (M.fine === 'torna') { R.x = 's = v₀²/' + (fr[0] === '(' ? fr : '(' + fr + ')') + torna; R.v = 'v = −v₀ √(' + (conF ? ri + '/' + fr : giu + '/' + su) + ')' + torna; } else { R.x = 's = v₀²/(2 ' + fr + ')' + resta; R.v = 'v = 0' + resta; } return R;
+  },
   conti: function (st) {
    var p = st.p, r = st.M.r, M = st.M, f0 = M.fasi[0], lim = Math.atan(p.ms) / RAD, mg = p.m * GR; return [
     ['forze normali', 'N = mg cos θ = <b>' + n3(r.N) + ' N</b>'],
