@@ -1,7 +1,7 @@
 /* Lab: base comune dei laboratori di tutte le materie. Solo DOM e canvas, nessuna libreria, funziona da file://.
  *  Lab.banco(el, o)       impaginazione: figura a sinistra che resta in vista, comandi a destra, modi Esplora/Prevedi/Sfida
  *  Lab.scena(o)           canvas nitido con animazione (parte solo dopo un comando), maniglie da trascinare con mouse, dito e tastiera
- *  Lab.cursore, scelta, interruttore, pulsante, campo, gruppo      comandi con la loro etichetta
+ *  Lab.cursore, contatore, scelta, interruttore, pulsante, gruppo   comandi con la loro etichetta
  *  Lab.letture(L)         valori in evidenza sotto la figura (coperti con metti(id, null))
  *  Lab.domanda, domandaNumero, sfide                               "prevedi e verifica" e obiettivi controllati dal codice
  *  Lab.guida(B, o)        i tre modi pronti (Esplora, Prevedi, Sfida); Lab.passi(el, righe) "Come si fa nel compito"
@@ -102,6 +102,7 @@ var CSS =
  '.lb-num{width:88px;text-align:right;padding:4px 8px;font-size:.95rem}.lb-um{color:var(--mu);font-size:.9rem;margin-left:5px;display:inline-block;min-width:22px;text-align:left}' +
  '.lb-campo{display:flex;align-items:center;gap:8px;font-size:.95rem;margin:4px 0}.lb-campo label{flex:none;max-width:45%}.lb-campo select{flex:1;min-width:0;max-width:100%}' +
  '.lb-seg{border:0;padding:0;margin:8px 0;min-width:0}.lb-seg legend{font-size:.95rem;padding:0;margin-bottom:4px;color:var(--tx)}.lb-seg div{display:flex;flex-wrap:wrap;gap:6px}.lb-seg.riga{display:inline-block;margin:2px 0;vertical-align:middle}.lb-seg.riga legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.lb-seg.riga div{gap:0}.lb-seg.riga .lb-b{border-radius:0;margin-left:-1px;font-size:.9rem;padding:5px 11px}.lb-seg.riga .lb-b:first-child{border-radius:9px 0 0 9px;margin-left:0}.lb-seg.riga .lb-b:last-child{border-radius:0 9px 9px 0}.lb-seg.riga .lb-b.on{position:relative;z-index:1}' +
+ '.lb-cont{display:flex;align-items:center;gap:6px;margin:4px 0;min-width:0;font-size:.95rem}.lb-cont .n{flex:1 1 56px;min-width:0;font-weight:600;overflow-wrap:anywhere}.lb-cont output{min-width:32px;text-align:center;font-weight:700;font-size:1.05rem;font-variant-numeric:tabular-nums}.lb-cont .lb-b{min-width:34px;padding:4px 0;text-align:center;font-weight:700}.lb-cont .lb-b[aria-disabled=true]{opacity:.55}.lb-due{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}' +
  '.lb-int{display:flex;align-items:center;gap:9px;margin:6px 0;cursor:pointer;font-size:.95rem;line-height:1.25;color:var(--tx)}.lb-int input{-webkit-appearance:none;appearance:none;width:40px;min-width:40px;height:22px;border-radius:11px;background:#2b3663;border:1px solid #7f90cc;position:relative;flex:none;margin:0;padding:0;cursor:pointer;transition:background .15s}.lb-int input::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#dfe6ff;transition:transform .15s}.lb-int input:checked{background:var(--ac);border-color:#c9d5ff}.lb-int input:checked::after{transform:translateX(18px);background:#fff}.lb-int input:focus-visible{outline:2px solid #fff;outline-offset:2px}.lb-int input:disabled{opacity:.45;cursor:default}@media(prefers-reduced-motion:reduce){.lb-int input,.lb-int input::after{transition:none}}@media(forced-colors:active){.lb-int input{-webkit-appearance:auto;appearance:auto}.lb-int input::after{display:none}}.lb-coppia{display:flex;flex-wrap:wrap;gap:0 18px}' +
  '.lb-lett{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:7px;margin:8px 0 0}.lb-lett div{background:#121a33;border:1px solid var(--bd);border-radius:10px;padding:6px 8px;min-width:0}.lb-lett dt{color:var(--mu);font-size:.82rem;line-height:1.45;overflow-wrap:anywhere}.lb-lett dd{margin:1px 0 0;font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.lb-lett small{display:inline-block;font-weight:400;color:var(--mu);font-size:.82rem;margin-left:3px}' +
  '.lb-lett .cop dd{color:var(--mu)}.lb-lett .ok{border-color:var(--ok)}.lb-lett .rv{border-color:var(--rv)}' +
@@ -116,7 +117,7 @@ var CSS =
  '.lb-pieno{position:fixed!important;inset:0;z-index:200;overflow:auto;margin:0!important;border-radius:0!important;border:0!important;padding:14px 18px 24px!important;background:var(--bg);overscroll-behavior:contain}html.lb-blocca,html.lb-blocca body{overflow:hidden}' +
  '@media(min-width:860px){.lb-corpo{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(330px,1fr);gap:16px;align-items:start}.lb-dx{margin-top:0}.lb-sx{position:sticky;top:var(--lb-top)}.lb-pieno .lb-corpo{grid-template-columns:minmax(0,1fr) minmax(370px,440px)}.lb-pieno .lb-testa{padding-right:190px}.lb-pieno .fis .grid{align-items:start}.lb-pieno .fis .grid>:first-child{position:sticky;top:0}}' +
  '@media(max-width:859px) and (min-height:560px){.lb-sx{display:contents}.lb-scena{position:sticky;top:0;z-index:4;box-shadow:0 8px 20px rgba(0,0,0,.45)}}' +
- '@media(max-width:700px){.lb-b,.lb-modi button{min-height:44px;padding:9px 13px}.lb-sf button{min-width:44px;min-height:44px}.lb-cur{grid-template-columns:1fr auto}.lb-cur input[type=range]{grid-column:1/-1;grid-row:2;height:36px}.lb input[type=range]::-webkit-slider-thumb{width:26px;height:26px;margin-top:-10px}.lb input[type=range]::-moz-range-thumb{width:18px;height:18px}.lb-int{min-height:44px}.lb summary{padding:11px 0}.lb-lett{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px}.lb-lett div{padding:6px 8px}.lb-barra{padding:5px 6px}.lb-barra .lb-b{min-height:44px;padding:6px 11px}.lb-pieno{padding:58px 10px 20px!important}.lb-num{width:96px}.lb-campo{flex-wrap:wrap}}' +
+ '@media(max-width:700px){.lb-b,.lb-modi button{min-height:44px;padding:9px 13px}.lb-cont{flex-wrap:wrap}.lb-cont .n{flex-basis:100%}.lb-cont .lb-b{min-width:44px;padding:9px 0}.lb-sf button{min-width:44px;min-height:44px}.lb-cur{grid-template-columns:1fr auto}.lb-cur input[type=range]{grid-column:1/-1;grid-row:2;height:36px}.lb input[type=range]::-webkit-slider-thumb{width:26px;height:26px;margin-top:-10px}.lb input[type=range]::-moz-range-thumb{width:18px;height:18px}.lb-int{min-height:44px}.lb summary{padding:11px 0}.lb-lett{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px}.lb-lett div{padding:6px 8px}.lb-barra{padding:5px 6px}.lb-barra .lb-b{min-height:44px;padding:6px 11px}.lb-pieno{padding:58px 10px 20px!important}.lb-num{width:96px}.lb-campo{flex-wrap:wrap}}' +
  '@media print{.lb-barra,.lb-schermo,.lb-modi{display:none}}';
 function stile() { if (D && !D.getElementById('labcss')) { var s = D.createElement('style'); s.id = 'labcss'; s.textContent = CSS; D.head.appendChild(s); } }
 
@@ -158,6 +159,14 @@ function scelta(o) {
  o.opzioni.forEach(function (p) { var b = pulsante(p[1], function () { o.val = p[0]; mostra(); if (o.onch) o.onch(p[0]); }); B.push(b); box.appendChild(b); });
  mostra();
  return { el: h('fieldset', { class: 'lb-seg' + (o.riga ? ' riga' : '') }, [h('legend', { text: o.nome }), box]), val: function () { return o.val; }, metti: function (v) { o.val = v; mostra(); }, attivo: function (b) { B.forEach(function (x) { x.disabled = !b; }); } };
+}
+/* contatore: − valore + per numeri piccoli (coefficienti, moltiplicatori). o = {nome, aria (nome per i lettori di schermo, se serve più lungo), val (null = ancora da trovare), min, max, passo, testo(v), onch(v)} */
+function contatore(o) {
+ var v = o.val, T = o.testo || String, p = o.passo || 1, nome = o.aria || o.nome, out = h('output', { text: '' });
+ function mostra() { out.textContent = v === null ? '?' : T(v); a.setAttribute('aria-disabled', String(v !== null && v <= o.min)); b.setAttribute('aria-disabled', String(v !== null && v >= o.max)); }
+ function vai(d) { var x = v === null ? o.min : limita(v + d * p, o.min, o.max); if (x === v) return; v = x; mostra(); annuncia(nome + ': ' + T(v)); if (o.onch) o.onch(v); }
+ var a = pulsante('−', function () { vai(-1); }, { aria: nome + ', diminuisci' }), b = pulsante('+', function () { vai(1); }, { aria: nome + ', aumenta' }); mostra();
+ return { el: h('div', { class: 'lb-cont', role: 'group', 'aria-label': nome }, [h('span', { class: 'n', text: o.nome }), a, out, b]), val: function () { return v; }, metti: function (x) { v = x; mostra(); } };
 }
 function interruttore(o) {
  var c = h('input', { type: 'checkbox', role: 'switch' }); c.checked = !!o.val; c.onchange = function () { if (o.onch) o.onch(c.checked); };
@@ -479,7 +488,7 @@ if (D && g.MutationObserver) {
 }
 
 g.Lab = { COL: COL, SERIE: SERIE, TRATTI: TRATTI, h: h, esc: esc, stile: stile, nuovoId: nuovoId, annuncia: annuncia, quieto: quieto, num: num, dec: dec, corto: corto, conSegno: conSegno, parentesi: parentesi, rimescola: rimescola, leggiNumero: leggiNumero, limita: limita, mescola: mescola, passoComodo: passoComodo, pezzi: pezzi,
- pulsante: pulsante, cursore: cursore, menu: menu, scelta: scelta, interruttore: interruttore, gruppo: gruppo, letture: letture, banco: banco, domanda: domanda, domandaNumero: domandaNumero, sfide: sfide, guida: guida, passi: passi, scena: scena,
+ pulsante: pulsante, cursore: cursore, menu: menu, scelta: scelta, contatore: contatore, interruttore: interruttore, gruppo: gruppo, letture: letture, banco: banco, domanda: domanda, domandaNumero: domandaNumero, sfide: sfide, guida: guida, passi: passi, scena: scena,
  _core: { num: num, dec: dec, leggiNumero: leggiNumero, passoComodo: passoComodo, pezzi: pezzi, limita: limita, esponente: esponente } };
 if (typeof module !== 'undefined') module.exports = g.Lab;
 })(typeof window !== 'undefined' ? window : globalThis);

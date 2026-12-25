@@ -467,7 +467,7 @@ function vecchio(el, opts) {
 var TOOLS = [
  { id: 'nox', title: 'Numeri di ossidazione: a chi vanno gli elettroni', desc: 'Sposta le coppie di elettroni sulle strutture di Lewis, fai tornare la somma delle cariche gradino per gradino, sali e scendi la scala dei n.o. di un elemento.', units: ['d7-1', 'd7-2', 'd9-4'], largo: true },
  { id: 'nomi', title: 'Nomi e formule: ioni a incastro e desinenze', desc: 'Incastra cationi e anioni finché le cariche pareggiano, aggiungi ossigeni e H⁺ per vedere come cambia il nome, conta gli atomi con i prefissi.', units: ['d8-4', 'd8-1', 'd8-2', 'd8-3', 'd8-5'], largo: true },
- { id: 'bilancia', title: 'Bilancia l\'equazione', units: ['d9-1'] },
+ { id: 'bilancia', title: 'Bilanciare con le molecole', desc: 'Due piatti con le molecole disegnate e gli atomi contati uno per uno. Poi la stessa reazione in moli, grammi e volumi di gas, e la reazione di formazione.', units: ['d9-1'], largo: true, compiti: ['b3-Q3.15', 'b3-Q3.8', 'b3-Q3.17'].map(function (v) { return { id: v, dati: v.slice(3) }; }).concat([{ id: 'ex-T-12012024B-2', dati: 'f-NaCl' }]) },
  { id: 'limitante', title: 'Reagente limitante', units: ['d9-2'] },
  { id: 'redox', title: 'Semireazioni redox', units: ['d9-5', 'd9-4'] },
  { id: 'combustione', title: 'Combustioni e aria', units: ['d9-6'] },
