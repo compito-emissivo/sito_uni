@@ -9,7 +9,7 @@
 var req = typeof require !== 'undefined' ? require : null;
 var S = g.DisSolidi || req('../core/solidi.js'), T = g.DisTagli || req('./tagli.js'), LT = g.LabTaglia || req('./lab_taglia.js'), D = g.DisMonge || req('../b1/monge.js'), U = g.FisUI || req('../../fisica/core/ui.js');
 var h = U.h, GR = T.GR, f1 = T.f1, VERDE = D.GIUSTO, CHIARO = '#7be0a5', ROSSO = T.ROSSO, TOLL = 2.5, TU = 'Costruiscila tu';
-var TIPI = [['ell', 'Cono: ellisse'], ['par', 'Cono: parabola'], ['ipe', 'Cono: iperbole'], ['cil', 'Cilindro: ellisse'], ['sfera', 'Sfera: cerchio']], FISSE = ['b2-P1.3', 'b2-P1.4', 'b2-P1.6'];
+var TIPI = [['ell', 'Cono: ellisse'], ['par', 'Cono: parabola'], ['ipe', 'Cono: iperbole'], ['cil', 'Cilindro: ellisse'], ['sfera', 'Sfera: cerchio']], SIMILE = { 'b2-P1.3': 'par', 'b2-P1.4': 'ipe', 'b2-P1.6': 'sfera' }, FISSE = Object.keys(SIMILE), SULTAVOLO = { ell: 'cono', par: 'conopar', ipe: 'conoipe', cil: 'cil', sfera: 'sfera30' };
 
 /* ================= calcoli ================= */
 function curva(k, d, pl) { var I = T.corda(d, pl); return { k: k, d: d, pl: pl, I: I, pt: [0.25, 0.5, 0.75].map(function (f) { return T.punto2(d, pl, I[0] + f * (I[1] - I[0])); }) }; }
@@ -72,7 +72,7 @@ function mount(el, opts) {
  }
  function modo(m) {
   st.modo = m; var tu = m === TU; mira.trascina = !tu; corsa.style.display = num.style.display = figNota.style.display = tu ? 'none' : ''; dom.style.display = tu ? '' : 'none'; spazio.classList.toggle('dis-resta', !tu);
-  [[carta, tu ? 0 : 1], [spazio, tu ? 1 : 0], [gp, 2], [dom, -1]].concat([mk.el, met.el, altre].map(function (x) { return [x, tu ? 2 : 0]; })).forEach(function (q) { q[0].setAttribute('data-tel', q[1]); }); if (tu && (st.fine || st.j || st.i > 1)) return nuova(); st.msg = null; upd();
+  [[carta, 0], [spazio, tu ? 1 : 0], [gp, tu ? 2 : 0], [dom, -1]].concat([mk.el, met.el, altre].map(function (x) { return [x, tu ? 2 : 0]; })).forEach(function (q) { q[0].setAttribute('data-tel', q[1]); }); if (tu && (st.fine || st.j || st.i > 1)) return nuova(); st.msg = null; upd();
  }
 
  /* ----- figura nello spazio ----- */
@@ -121,7 +121,8 @@ function mount(el, opts) {
   var ai = h('input', { type: 'checkbox' }); ai.checked = st.aiuto; ai.onchange = function () { st.aiuto = ai.checked; upd(); }; if (!st.fine) dom.appendChild(h('label', { class: 'nt', style: 'display:flex;gap:8px;align-items:center' }, [ai, 'Mostra la costruzione: toglila quando ti senti sicuro']));
   if (st.aiuto && !st.fine) { var L4 = spiega(e.d, ora(), st.met), ol = h('ol', { class: 'lb-passi' }); L4.slice(0, st.i === 1 ? 3 : 4).forEach(function (t, i) { if (i < 2) ol.appendChild(h('li', { text: t })); }); ol.appendChild(h('li', { text: st.i === 1 ? (st.met === 'gen' && e.d.k === 'cono' ? 'P_1 è dove la verticale di P_2 incontra V_{1}G_1.' : 'P_1 è dove la verticale di P_2 incontra la circonferenza.') : 'P_3 ha la quota di P_2 e la stessa distanza dall\'asse che P_1 ha in pianta: si riporta con l\'arco.' })); dom.appendChild(ol); }
   riga('Punti neri: gli estremi della curva, già letti nella vista di fronte. Un clic vale entro ' + f1(TOLL) + ' mm.' + (st.tot ? ' Curve senza errori: ' + st.ok + ' su ' + st.tot + '.' : ''), 'nt');
-  if (st.fine) dom.appendChild(h('div', { class: 'lb-riga' }, [L.pulsante('Altra curva', nuova, { primario: true })]));
+  if (st.fine) dom.appendChild(h('div', { class: 'lb-riga' }, idea(st.k) ? [L.pulsante('Una con misure nuove', function () { st.k = SIMILE[st.k]; nuova(); }, { primario: true }), L.pulsante('Rifai questa', nuova)] : [L.pulsante('Altra curva', nuova, { primario: true })]));
+  if (st.fine && g.App && g.App.openAtlas) dom.appendChild(h('div', { class: 'lb-riga' }, [L.pulsante('Una così sul Tavolo da disegno', function () { g.App.openAtlas('disegno', 'b2', 'sezione', SULTAVOLO[st.k] || st.k); })]));
  }
  function upd(veloce) {
   var tu = st.modo === TU; foglio(); K.copri(spazio, tu && !st.aiuto && !st.fine ? 'La figura nello spazio torna quando rimetti la costruzione.' : null); if (!tu || st.aiuto || st.fine) tre.aggiorna(veloce); met.el.style.display = e.d.k === 'cono' ? '' : 'none'; altre.style.display = idea(st.k) || tu ? 'none' : '';
