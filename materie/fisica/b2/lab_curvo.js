@@ -35,6 +35,8 @@ function modello(p) {
  return M;
 }
 function stato(p, M, t) { var r = M.r(t), v = M.v(t), a = M.a(t), I = K2().intrinseche(M, t); return { r: r, v: v, a: a, I: I, u: I.v > 1e-9 ? [v[0] / I.v, v[1] / I.v] : null, sin: I.segno !== -1, dir: Math.atan2(v[1], v[0]) / RAD }; }
+/* istante che conta nel pannello «Come dipende?»: la partenza, tranne per la cicloide, che in quel punto tocca terra ed è ferma */
+function parte(p) { return p.id === 'cicloide' ? false : 'avvio'; }
 var NOMI = [['strada', 'strada: scegli tu l’accelerazione'], ['circ', 'circolare che accelera'], ['proiettile', 'proiettile'], ['ellisse', 'ellisse'], ['cicloide', 'punto di una ruota che rotola'], ['arco', 'avanti e indietro su un arco']];
 
 function auto(S, x, y, ang, l, frena) { // vista dall'alto, muso verso ang
@@ -137,8 +139,10 @@ function mount(el, rep, dati) {
     passo: function (dx, dy, gr) { A.tempo(F.lim(st.t + (dx - dy > 0 ? 1 : -1) * M.T * (gr ? 0.1 : 0.01), 0, M.T)); }, valore: function () { return 'dopo ' + n3(st.t) + ' s'; } });
    return K;
   },
-  letture: [{ id: 'v', nome: 'rapidità v', unita: 'm/s' }, { id: 'a', nome: 'accelerazione', unita: 'm/s²' }, { id: 'rho', nome: 'raggio ρ', unita: 'm' }, { id: 'dir', nome: 'direzione di v', unita: '°' }],
+  letture: [{ id: 'v', nome: 'rapidità v', unita: 'm/s', t: parte }, { id: 'a', nome: 'accelerazione', unita: 'm/s²', t: parte }, { id: 'rho', nome: 'raggio ρ', unita: 'm', t: parte }, { id: 'dir', nome: 'direzione di v', unita: '°', t: false }],
   valori: function (st) { var q = stato(st.p, st.M, st.t); return { v: n3(q.I.v), a: n3(q.I.a), rho: !q.u ? '—' : isFinite(q.I.rho) && q.I.rho < 1e5 ? n3(q.I.rho) : ['va dritto', '', ''], dir: q.u ? n3(Math.abs(q.dir) < 5e-3 ? 0 : q.dir) : '—' }; },
+  grandezze: function (st) { function cima(k) { return function (z) { return stato(z.p, z.M, z.M.T / 4).I[k]; }; } return st.p.id !== 'cicloide' ? [] : [{ id: 'vc', nome: 'rapidità nel punto più alto', unita: 'm/s', num: cima('v') }, { id: 'ac', nome: 'accelerazione nel punto più alto', unita: 'm/s²', num: cima('a') }, { id: 'rc', nome: 'raggio ρ nel punto più alto', unita: 'm', num: cima('rho') }]; },
+  dipende: [['u', 'rho'], ['w0', 'a'], ['v0', 'rho'], ['A', 'rho'], ['r', 'rc'], ['As', 'a']],
   contiVivi: true, conti: function (st) {
    var p = st.p, M = st.M, q = stato(p, M, st.t), I = q.I, id = p.id, K = [];
    if (id === 'strada') { var g2 = M.th(st.t) / RAD; K.push(['rapidità', 'v = v₀ + aₜt = ' + n3(p.u) + ' + (' + n3(p.at) + ')·' + n3(st.t) + ' = <b>' + n3(I.v) + ' m/s</b>'], ['quanto ha girato', 'dθ/dt = aₙ/v' + (Math.abs(p.at) < 1e-9 ? ' ⇒ θ = aₙt/v = ' : ' ⇒ θ = (aₙ/aₜ) ln(v/v₀) = ') + '<b>' + n3(g2) + '°</b>']); }

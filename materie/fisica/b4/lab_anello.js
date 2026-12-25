@@ -74,8 +74,9 @@ function mount(el, rep, dati) {
    return [A.man({ par: 'th0', nome: 'perlina, angolo dal basso', x: z.X, y: z.Y, r: z.rb + 8, segno: 0, val: function (x, y) { return Math.atan2(x - z.cx, y - z.cy) / RAD; }, passo: 0.5, min: -180, max: 180, unita: '°', dec: 1 }),
     A.man({ par: 'w', nome: 'velocità angolare ω', x: z.m.X(p.w), y: z.R.b + z.R.h, verso: 'x', segno: 9, inizio: function () { st.tieni = z.wm; }, fine: function () { st.tieni = null; }, val: function (x) { return z.m.x(x); }, passo: 0.01, min: 0, max: 35, unita: 'rad/s', dec: 2 })];
   },
-  letture: [{ id: 'th', nome: 'θ dal basso', unita: '°' }, { id: 'w0', nome: 'ω₀ = √(g/R)', unita: 'rad/s' }, { id: 'eq', nome: 'equilibrio stabile' }, { id: 'N', nome: 'N rispetto a mg' }, { id: 'ft', nome: 'forza tangente', unita: 'N/kg' }],
-  valori: function (st) { var M = st.M, q = stato(st.p, M, st.t); return { th: g.Lab.dec(q.th / RAD, 1), w0: n3(M.w0), eq: M.lato === null ? '0° (il fondo)' : '±' + n3(M.lato / RAD) + '°', N: n3(q.N / GR) + ' mg', ft: n3(q.ft) }; },
+  letture: [{ id: 'th', nome: 'θ dal basso', unita: '°', t: false }, { id: 'w0', nome: 'ω₀ = √(g/R)', unita: 'rad/s' }, { id: 'eq', nome: 'equilibrio stabile', um: '°' }, { id: 'N', nome: 'N rispetto a mg', t: false }, { id: 'ft', nome: 'forza tangente', unita: 'N/kg', t: false }],
+  valori: function (st) { var M = st.M, q = stato(st.p, M, st.t); return { th: F.dec(q.th / RAD, 1), w0: n3(M.w0), eq: M.lato === null ? '0° (il fondo)' : '±' + n3(M.lato / RAD) + '°', N: n3(q.N / GR) + ' mg', ft: n3(q.ft) }; },
+  grandezze: [{ id: 'Ne', nome: 'N nell’equilibrio', unita: 'mg', num: function (st) { return st.M.lato === null ? 1 : 1 / Math.cos(st.M.lato); } }], dipende: [['w', 'eq']],
   conti: function (st) {
    var p = st.p, M = st.M, q = stato(p, M, 0), k = p.w * p.w * p.R; return [
     ['forza tangente', '−m sin θ (g − ω²R cos θ): qui sotto g = 9,81 e ω²R = <b>' + n3(k) + ' m/s²</b>'],

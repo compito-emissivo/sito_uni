@@ -72,6 +72,7 @@ function mount(el, rep, dati) {
   },
   letture: [{ id: 'a', nome: 'accelerazione', unita: 'm/s²' }, { id: 's', nome: 'senza massa di M', unita: 'm/s²' }, { id: 'T1', nome: 'tensione T₁', unita: 'N' }, { id: 'T2', nome: 'tensione T₂', unita: 'N' }, { id: 'v', nome: 'v a fine corsa', unita: 'm/s' }],
   valori: function (st) { var R = st.M.R; return { a: n3(R.a), s: R.ferma ? '0' : n3(R.senza), T1: n3(R.T1), T2: n3(R.T2), v: n3(st.M.T ? R.vh : 0) }; },
+  dipende: [['M', 'a']],
   conti: function (st) {
    var p = st.p, R = st.M.R, tav = p.modo === 'tavolo'; return [
     ['m₂', 'm₂a = m₂g − T₂ ⇒ T₂ = <b>' + n3(R.T2) + ' N</b>'], tav ? ['m₁', R.ferma ? 'l’attrito statico basta: T₁ = T₂ = m₂g' : 'm₁a = T₁ − μm₁g ⇒ T₁ = <b>' + n3(R.T1) + ' N</b>'] : ['m₁', 'm₁a = T₁ − m₁g ⇒ T₁ = <b>' + n3(R.T1) + ' N</b>'],

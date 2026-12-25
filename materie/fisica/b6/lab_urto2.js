@@ -79,7 +79,8 @@ function mount(el, rep, dati) {
    return L;
   },
   letture: [{ id: 't1', nome: 'θ₁ in laboratorio', unita: '°' }, { id: 't2', nome: 'θ₂ del bersaglio', unita: '°' }, { id: 'v1', nome: 'v₁ dopo', unita: 'm/s' }, { id: 'v2', nome: 'v₂ dopo', unita: 'm/s' }, { id: 'tot', nome: 'angolo tra i due', unita: '°' }],
-  valori: function (st) { var R = st.M.R, a = Math.abs(R.th1) / RAD, b = Math.abs(R.th2) / RAD; return { t1: g.Lab.dec(a, 1), t2: g.Lab.dec(b, 1), v1: n3(R.s1), v2: n3(R.s2), tot: R.s1 < 1e-6 ? 'il primo si ferma' : g.Lab.dec(a + b, 1) }; },
+  valori: function (st) { var R = st.M.R, a = Math.abs(R.th1) / RAD, b = Math.abs(R.th2) / RAD; return { t1: F.dec(a, 1), t2: F.dec(b, 1), v1: n3(R.s1), v2: n3(R.s2), tot: R.s1 < 1e-6 ? 'il primo si ferma' : F.dec(a + b, 1) }; },
+  grandezze: [{ id: 'mx', nome: 'θ₁ più grande possibile', unita: '°', num: function (st) { return st.M.R.thMax / RAD; } }], dipende: [['v', 't1']],
   conti: function (st) {
    var p = st.p, M = st.M, R = M.R; return [
     ['centro di massa', 'v_cm = m₁v/(m₁ + m₂) = <b>' + n3(R.vcm) + ' m/s</b>'], ['dal CM', 'il disco 1 va a u = m₂v/(m₁ + m₂) = <b>' + n3(R.u1) + ' m/s</b> prima e dopo: l’urto elastico gira solo la direzione, di χ = ' + n3(p.chi) + '°'],

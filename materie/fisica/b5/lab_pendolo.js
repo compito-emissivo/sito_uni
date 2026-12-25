@@ -87,8 +87,10 @@ function mount(el, rep, dati) {
    if (p.modo === 'lasciato') return [A.man({ par: 'th0', nome: 'pallina, angolo', x: z.X, y: z.Y, r: z.rb + 8, segno: 0, val: function (x, y) { return Math.abs(Math.atan2(x - z.cx, y - z.cy)) / RAD; }, passo: 1, min: 0, max: 90, unita: '°', dec: 1 })];
    var kv = S.stretta ? 7 : 12; return st.t > 0 ? [] : [A.man({ par: 'v0', nome: 'velocità di lancio', x: z.X + Math.max(p.v0 * kv, 24), y: z.Y, verso: 'x', val: function (x) { return (x - z.X) / kv; }, passo: 0.05, min: 0, max: 15, unita: 'm/s', dec: 2 })];
   },
-  letture: [{ id: 'th', nome: 'angolo dal basso', unita: '°' }, { id: 'v', nome: 'velocità', unita: 'm/s' }, { id: 'h', nome: 'altezza h', unita: 'm' }, { id: 'T', nome: 'tensione', unita: 'N' }, { id: 'e', nome: 'come va a finire' }],
-  valori: function (st) { var q = stato(st.p, st.M, st.t); return { th: g.Lab.dec(Math.abs(q.th) / RAD, 1), v: n3(q.v), h: n3(q.h), T: n3(q.T), e: st.T ? ESITI[st.M.R.esito] : 'resta fermo' }; },
+  letture: [{ id: 'th', nome: 'angolo dal basso', unita: '°', t: false }, { id: 'v', nome: 'velocità', unita: 'm/s', t: false }, { id: 'h', nome: 'altezza h', unita: 'm', t: false }, { id: 'T', nome: 'tensione', unita: 'N', t: false }, { id: 'e', nome: 'come va a finire', t: false }],
+  valori: function (st) { var q = stato(st.p, st.M, st.t); return { th: F.dec(Math.abs(q.th) / RAD, 1), v: n3(q.v), h: n3(q.h), T: n3(q.T), e: st.T ? ESITI[st.M.R.esito] : 'resta fermo' }; },
+  grandezze: [{ id: 'vb', nome: 'velocità in basso', unita: 'm/s', num: function (st) { return st.M.R.vBasso; } }, { id: 'Tb', nome: 'tensione in basso', unita: 'N', num: function (st) { return st.M.R.TBasso; } }, { id: 'hm', nome: 'altezza più grande', unita: 'm', num: function (st) { return st.M.R.esito === 'oscilla' ? st.M.R.v02 / (2 * GR) : st.M.R.esito === 'giro' ? 2 * st.p.L : NaN; } },
+   { id: 'vg', nome: 'v in basso che serve per il giro', unita: 'm/s', num: function (st) { return st.M.R.vGiro; } }], dipende: [['L', 'Tb']],
   conti: function (st) {
    var p = st.p, R = st.M.R, gL = GR * p.L; return [
     ['in basso', p.modo === 'lasciato' ? '½mv² = mgL(1 − cos θ₀) ⇒ v = √(2gL(1 − cos θ₀)) = <b>' + n3(R.vBasso) + ' m/s</b>' : 'v₀ = <b>' + n3(p.v0) + ' m/s</b>, scelta da te'],

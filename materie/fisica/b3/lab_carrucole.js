@@ -110,6 +110,7 @@ function mount(el, rep, dati) {
   },
   letture: [{ id: 'a1', nome: 'accel. di m₁', unita: 'm/s²' }, { id: 'a2', nome: 'accel. di m₂', unita: 'm/s²' }, { id: 'a3', nome: 'accel. di m₃', unita: 'm/s²' }, { id: 'T', nome: 'tensione T', unita: 'N' }, { id: 't', nome: 'per fare 1 m', unita: 's' }],
   valori: function (st) { var R = st.M.R; return { a1: n3(R.acc.m1), a2: n3(R.acc.m2), a3: R.acc.m3 === undefined ? null : n3(R.acc.m3), T: n3(R.ten.T), t: st.M.T ? n3(st.M.T) : '–' }; },
+  dipende: [['m1', 'T']],
   conti: function (st) {
    var p = st.p, R = st.M.R, s = p.sis, V = { atwood: 'm₁ positivo in giù, m₂ in su', tavolo: 'm₁ positivo verso il bordo, m₂ in giù', inclinato: 'm₁ positivo su per il piano, m₂ in giù', mobile: 'm₁ e m₂ positivi in giù, m₃ verso il bordo' }[s], E = [['versi', V], ['equazioni', R.eq.join('<br>')]];
    E.push(['risultato', s === 'atwood' ? 'a = (m₁ − m₂)g/(m₁ + m₂) = <b>' + n3(R.acc.m1) + ' m/s²</b>, T = 2m₁m₂g/(m₁ + m₂) = <b>' + n3(R.ten.T) + ' N</b>' : s === 'tavolo' ? 'a = m₂g/(m₁ + m₂) = <b>' + n3(R.acc.m1) + ' m/s²</b>, T = m₁m₂g/(m₁ + m₂) = <b>' + n3(R.ten.T) + ' N</b>' : s === 'inclinato' ? 'a = (m₂ − m₁ sin θ)g/(m₁ + m₂) = <b>' + n3(R.acc.m1) + ' m/s²</b>, T = m₁m₂g(1 + sin θ)/(m₁ + m₂) = <b>' + n3(R.ten.T) + ' N</b>' : 'T = 2m₁m₂m₃g/(4m₁m₂ + m₃(m₁ + m₂)) = <b>' + n3(R.ten.T) + ' N</b>, poi a₁ = g − T/m₁, a₂ = g − T/m₂, a₃ = 2T/m₃']); return E;

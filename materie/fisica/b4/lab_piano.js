@@ -92,8 +92,9 @@ function mount(el, rep, dati) {
    H.push(A.man({ par: 'F', nome: 'forza F', x: a[0], y: a[1], inizio: function () { st.tieni = z.kf; }, fine: function () { st.tieni = null; }, val: function (x, y) { var d = proj(x, y); return Math.abs(d) <= z.lato / 2 ? 0 : (d - Math.sign(d) * z.lato / 2) / z.kf; }, passo: 0.1, min: -200, max: 200, unita: 'N', dec: 1, segnoY: 1 }));
    H.push(A.man({ par: 'v0', nome: 'velocità di lancio', x: b[0], y: b[1], val: function (x, y) { var d = proj(x, y); return Math.abs(d) < 6 ? 0 : d / z.kv; }, passo: 0.1, min: -6, max: 6, unita: 'm/s', dec: 1 })); return H;
   },
-  letture: [{ id: 'N', nome: 'normale N', unita: 'N' }, { id: 'f', nome: 'attrito', unita: 'N' }, { id: 'a', nome: 'accelerazione', unita: 'm/s²' }, { id: 'v', nome: 'velocità', unita: 'm/s' }, { id: 'x', nome: 'strada fatta', unita: 'm' }],
+  letture: [{ id: 'N', nome: 'normale N', unita: 'N' }, { id: 'f', nome: 'attrito', unita: 'N', t: 'avvio' }, { id: 'a', nome: 'accelerazione', unita: 'm/s²', t: 'avvio' }, { id: 'v', nome: 'velocità', unita: 'm/s', t: 'fine' }, { id: 'x', nome: 'strada fatta', unita: 'm', t: 'fine' }],
   valori: function (st) { var q = stato(st.p, st.M, st.t), M = st.M, f1 = M.t1 !== undefined && st.t > M.t1 ? Math.abs(M.x1 - M.x0) + Math.abs(q.x - M.x1) : Math.abs(q.x - M.x0); return { N: n3(M.r.N), f: n3(q.att), a: n3(q.a), v: n3(q.v), x: n3(f1) }; },
+  grandezze: [{ id: 'ang', nome: 'angolo a cui parte da solo', unita: '°', num: function (st) { return st.p.F ? NaN : Math.atan(st.p.ms) / RAD; } }], dipende: [['th', 'f']],
   conti: function (st) {
    var p = st.p, r = st.M.r, M = st.M, f0 = M.fasi[0], lim = Math.atan(p.ms) / RAD, mg = p.m * GR; return [
     ['forze normali', 'N = mg cos θ = <b>' + n3(r.N) + ' N</b>'],

@@ -83,6 +83,7 @@ function mount(el, rep, dati) {
   },
   letture: [{ id: 'v0', nome: 'v dopo il colpo', unita: 'm/s' }, { id: 'w0', nome: 'ωR dopo il colpo', unita: 'm/s' }, { id: 't', nome: 'striscia per', unita: 's' }, { id: 'vf', nome: 'v finale', unita: 'm/s' }, { id: 'q', nome: 'calore', unita: 'mJ' }],
   valori: function (st) { var B = st.M.B; return { v0: n3(B.v0), w0: n3(B.w0 * st.p.R), t: n3(B.t), vf: n3(B.vf), q: n3(B.persa * 1000) }; },
+  grandezze: [{ id: 'x', nome: 'strada fatta strisciando', unita: 'm', num: function (st) { return st.M.B.x; } }], dipende: [['hq', 'vf']],
   conti: function (st) {
    var p = st.p, B = st.M.B; return [['il colpo', 'mv₀ = J ⇒ v₀ = <b>' + n3(B.v0) + ' m/s</b>; Iω₀ = J(h − R) con I = (2/5)mR² ⇒ ω₀R = (5/2)(h/R − 1)v₀ = <b>' + n3(B.w0 * p.R) + ' m/s</b>'], ['mentre striscia', 'v cambia di μg al secondo e ωR di (5/2)μg, in versi opposti: la differenza cala di (7/2)μg'],
     ['smette quando', 't = |v₀ − ω₀R|/((7/2)μg) = <b>' + n3(B.t) + ' s</b>, dopo ' + n3(B.x) + ' m'], ['v finale', 'il momento angolare rispetto a un punto del tavolo non cambia: 5v₀ + 2ω₀R = 7v ⇒ v = (5/7)(h/R)v₀ = <b>' + n3(B.vf) + ' m/s</b>'], ['calore', n3(B.persa * 1000) + ' mJ, il ' + n3(100 * B.persa / st.M.K0) + '% dell’energia del colpo: non dipende da μ']];
