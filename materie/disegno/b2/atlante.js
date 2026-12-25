@@ -1,165 +1,18 @@
 /* Disegno tecnico · laboratori del Blocco 2 (slide 1, p. 39–46; slide 2; Esercitazione 2): solidi e loro sezioni. Sei strumenti:
- *  taglia     – Taglia il solido: piano di taglio mobile, sezione su π1 e π3, vera grandezza, previsione della curva
+ *  taglia     – Taglia il solido: piano di taglio mobile, sezione nelle tre proiezioni e in vera grandezza (lab_taglia.js)
  *  costruisci – la curva punto per punto con i piani paralleli o con le generatrici
  *  puntosup   – punto su una superficie: data una proiezione, trovare le altre
  *  unavista   – vera grandezza della sezione di un cilindro da una vista sola (tipo tavola 2)
  *  inclinati  – solidi inclinati in tre posizioni e scelta della pianta giusta
  *  tavole     – tavole a mano da stampare in scala 1:1
  * Coordinate delle slide (x a sinistra, y verso chi guarda, z in alto); il piano di taglio è perpendicolare a π2: { Q: [u, z], al }.
- * Sezioni calcolate in forma esatta; i test le ricontrollano con il motore dei pezzi (tests/atlante_disegno_b2_test.js). */
+ * Calcoli delle sezioni e figura nello spazio: tagli.js (DisTagli). */
 (function (g) {
 'use strict';
 var req = typeof require !== 'undefined' ? require : null;
-var S = g.DisSolidi || req('../core/solidi.js'), F = g.DisFoglio || req('../core/foglio.js'), D = g.DisMonge || req('../b1/monge.js'), U = g.FisUI || req('../../fisica/core/ui.js'), N = g.FisNum || req('../../fisica/core/num.js');
-var h = U.h, V = S._vec, PI = Math.PI, GR = PI / 180, C = D.COL, ROSSO = '#c92a2a', BLU = '#1c62d1';
-function f1(x) { var a = Math.abs(x), k = a >= 999.95 ? 1 : a >= 99.995 ? 10 : 100; return N.fmt(Math.round(x * k + 1e-9) / k, 6); } // due decimali, meno per i numeri grandi
-
-/* ================= solidi =================
- * { k: 'poly', base: [[x, y], ...], apice: [x, y] | null, h } con la base su π1; { k: 'cil' | 'cono', c: [x, y], r, h }; { k: 'sfera', c: [x, y], r, z0 } */
-function regolare(n, cx, cy, r, a0) { return Array.from({ length: n }, function (_, i) { var a = (a0 || 0) + i * 2 * PI / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }); }
-function vertici(d) { var b = d.base.map(function (p) { return [p[0], p[1], 0]; }); return b.concat(d.apice ? [[d.apice[0], d.apice[1], d.h]] : d.base.map(function (p) { return [p[0], p[1], d.h]; })); }
-function spigoli(d) { var n = d.base.length, E = []; for (var i = 0; i < n; i++) { E.push([i, (i + 1) % n]); if (d.apice) E.push([i, n]); else E.push([n + i, n + (i + 1) % n], [i, n + i]); } return E; }
-/* piramide con la base di vertici P (motore, piano qualunque) e vertice W: prisma largo ∩ semispazi delle facce */
-function piramide(P, W, contenitore) {
- var c = V.mul(1 / (P.length + 1), P.reduce(V.add, W)); return S.inter.apply(null, [contenitore].concat(P.map(function (A, i) { var n = V.unit(V.cross(V.sub(P[(i + 1) % P.length], A), V.sub(W, A))); if (V.dot(n, V.sub(c, A)) < 0) n = V.mul(-1, n); return S.semispazio(n, V.dot(n, A)); })));
-}
-function solido(d) {
- if (d.k === 'cil') return S.cilindro([-d.c[0], -d.c[1], 0], [0, 0, 1], d.r, d.h); if (d.k === 'cono') return S.cono([-d.c[0], -d.c[1], 0], [0, 0, 1], d.r, 0, d.h);
- if (d.k === 'sfera') return S.sfera([-d.c[0], -d.c[1], d.z0], d.r); var b = d.base.map(function (p) { return [-p[0], -p[1]]; }); if (!d.apice) return S.prisma(b, 'z', 0, d.h);
- var m = [0, 1].map(function (i) { return b.reduce(function (s, p) { return s + p[i]; }, 0) / b.length; }), R = 2 * Math.max.apply(null, b.map(function (p) { return Math.hypot(p[0] - m[0], p[1] - m[1]); })) + 20;
- return piramide(b.map(function (p) { return [p[0], p[1], 0]; }), [-d.apice[0], -d.apice[1], d.h], S.scatola(m[0] - R, m[1] - R, 0, 2 * R, 2 * R, d.h + 10));
-}
-/* solido senza la parte sopra il piano (con α = 90°: senza la parte a sinistra) */
-function tagliato(d, pl) { var n = [-Math.sin(pl.al), 0, Math.cos(pl.al)], t = S.semispazio(n, n[0] * pl.Q[0] + n[2] * pl.Q[1]); t.sup[0].taglio = true; return S.meno(solido(d), t); }
-/* quadrato della semilarghezza (lungo y) del solido di rotazione nel punto (u, z) della vista di fronte */
-function semi2(d, u, z) { var e = u + d.c[0], r = d.k === 'cil' ? d.r : d.k === 'cono' ? d.r * (1 - z / d.h) : 0; return d.k === 'sfera' ? d.r * d.r - e * e - (z - d.z0) * (z - d.z0) : r * r - e * e; }
-function raggio(d, z) { return d.k === 'cil' ? d.r : d.k === 'cono' ? d.r * (1 - z / d.h) : Math.sqrt(Math.max(0, d.r * d.r - (z - d.z0) * (z - d.z0))); }
-/* tratto [s0, s1] della traccia dentro il contorno della vista di fronte (solidi di rotazione) */
-function corda(d, pl) {
- var c = Math.cos(pl.al), k = Math.sin(pl.al), e = pl.Q[0] + d.c[0], z = pl.Q[1], a = -1e9, b = 1e9;
- if (d.k === 'sfera') { var m = -(e * c + (z - d.z0) * k), q = d.r * d.r - (e * e + (z - d.z0) * (z - d.z0) - m * m); return q > 1e-6 ? [m - Math.sqrt(q), m + Math.sqrt(q)] : null; }
- function sotto(A, B) { if (Math.abs(A) < 1e-12) { if (B < -1e-9) b = -1e9; return; } if (A > 0) b = Math.min(b, B / A); else a = Math.max(a, B / A); } // A·s ≤ B
- sotto(-k, z); if (d.k === 'cil') { sotto(k, d.h - z); sotto(c, d.r - e); sotto(-c, d.r + e); } else { var t = d.r / d.h; sotto(c + t * k, d.r - e - t * z); sotto(-c + t * k, d.r + e - t * z); }
- return b - a > 1e-6 ? [a, b] : null;
-}
-/* contorno convesso di punti [s, y] (senza doppioni né punti allineati) */
-function involucro(p) {
- p = p.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }); function cr(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
- function meta(q) { var o = []; q.forEach(function (x) { if (o.length && Math.hypot(x[0] - o[o.length - 1][0], x[1] - o[o.length - 1][1]) < 1e-6) return; while (o.length > 1 && cr(o[o.length - 2], o[o.length - 1], x) < 1e-6) o.pop(); o.push(x); }); o.pop(); return o; } return meta(p).concat(meta(p.slice().reverse()));
-}
-/* sezione: poligono di punti [s, y] sul piano (s lungo la traccia da Q, y = distanza da π2), oppure null */
-function sezione(d, pl) {
- if (d.k === 'poly') {
-  var W = vertici(d), o = [], c = Math.cos(pl.al), k = Math.sin(pl.al), q = W.map(function (P) { var u = -P[0] - pl.Q[0], z = P[2] - pl.Q[1]; return [u * c + z * k, P[1], -u * k + z * c]; });
-  spigoli(d).forEach(function (e) { var a = q[e[0]], b = q[e[1]]; if (Math.abs(a[2]) < 1e-9) o.push([a[0], a[1]]); if (Math.abs(b[2]) < 1e-9) o.push([b[0], b[1]]); if (a[2] * b[2] < -1e-15) { var t = a[2] / (a[2] - b[2]); o.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); } }); o = o.length > 2 ? involucro(o) : []; return o.length > 2 ? o : null;
- }
- var I = corda(d, pl); if (!I) return null; var su = [], giu = [], n = 90, i, m = (I[0] + I[1]) / 2, H = (I[1] - I[0]) / 2;
- for (i = 0; i <= n; i++) { var s = m - H * Math.cos(PI * i / n), w = Math.sqrt(Math.max(0, semi2(d, pl.Q[0] + s * Math.cos(pl.al), pl.Q[1] + s * Math.sin(pl.al)))); su.push([s, d.c[1] + w]); if (w > 1e-4) giu.push([s, d.c[1] - w]); } return su.concat(giu.reverse());
-}
-/* angolo delle generatrici del cono con la base */
-function angGen(d) { return Math.atan2(d.h, d.r); }
-/* tipo di curva, calcolato dall'inclinazione e da dove il piano esce dal solido */
-function curva(d, pl) {
- if (d.k === 'poly') { var z = sezione(d, pl); return z ? { id: 'poligono', lati: z.length, nome: 'poligono di ' + z.length + ' lati' } : null; }
- var I = corda(d, pl), al = pl.al, e = 1e-6; if (!I) return null; if (d.k === 'sfera') return { id: 'cerchio', nome: 'cerchio' };
- var tronchi = I.filter(function (s) { return semi2(d, pl.Q[0] + s * Math.cos(al), pl.Q[1] + s * Math.sin(al)) > 0.01; }).length;
- if (al < e) return { id: 'cerchio', nome: 'cerchio' };
- if (d.k === 'cil') return Math.abs(al - PI / 2) < e ? { id: 'rettangolo', nome: 'rettangolo (due generatrici)' } : tronchi ? { id: 'tronca', nome: 'ellisse tagliata da ' + (tronchi === 1 ? 'una base' : 'due basi') } : { id: 'ellisse', nome: 'ellisse' };
- var w = -Math.sin(al) * (-d.c[0] - pl.Q[0]) + Math.cos(al) * (d.h - pl.Q[1]), G = angGen(d); if (Math.abs(w) < 1e-6) return { id: 'triangolo', nome: 'triangolo (due generatrici)' };
- if (Math.abs(al - G) < 1e-4) return { id: 'parabola', nome: 'parabola' }; if (al > G) return { id: 'iperbole', nome: 'ramo di iperbole' }; return tronchi ? { id: 'tronca', nome: 'ellisse tagliata dalla base' } : { id: 'ellisse', nome: 'ellisse' };
-}
-function p3(pl, q) { return D.suPiano(pl, q[0], q[1]); }
-/* punto della superficie visto da davanti (y massima) o dall'alto (z massima); null fuori dal solido */
-function fronte(d, u, z) { var s = solido(d), I = S.intervalli(s, S.superfici(s), [u, -300, z], [0, 1, 0], 0, 600); return I.length ? [-u, 300 - I[0][0], z] : null; }
-function sopra(d, x, y) { var s = solido(d), I = S.intervalli(s, S.superfici(s), [-x, -y, 300], [0, 0, -1], 0, 600); return I.length ? [x, y, 300 - I[0][0]] : null; }
-
-/* ================= disegno ================= */
-function tre(sol, opz) { return ['A', 'B', 'C'].map(function (v) { return F.vista(sopraLT(S.vista(sol, v), v), [0, 0], opz); }).join(''); }
-/* tutti i solidi poggiano su π1: la curva campionata non deve sporgere sotto la linea di terra */
-function sopraLT(R, v) { if (v !== 'B') R.curve = R.curve.map(function (c) { return { p: c.p.filter(function (p) { return p[1] > -1e-3; }), tipo: c.tipo }; }).filter(function (c) { return c.p.length > 1; }); return R; }
-/* tracce del piano perpendicolare a π2 dentro il riquadro b */
-function tracce(pl, b, col) {
- col = col || BLU; var c = Math.cos(pl.al), k = Math.sin(pl.al), s = '', a = -1e9, z = 1e9; function lim(A, lo, hi, o) { if (Math.abs(A) < 1e-9) return; var x = (lo - o) / A, y = (hi - o) / A; a = Math.max(a, Math.min(x, y)); z = Math.min(z, Math.max(x, y)); } lim(c, b[0] + 2, 0, pl.Q[0]); lim(k, 0, b[3] - 2, pl.Q[1]);
- if (z <= a) return ''; var A = [pl.Q[0] + a * c, pl.Q[1] + a * k], B = [pl.Q[0] + z * c, pl.Q[1] + z * k]; s += D.seg(A, B, col, 0.5) + (pl.al < 0.9 ? D.scritta([A[0] + 1, A[1] + 5 * Math.tan(pl.al) + 1.5], 't_2', col) : D.scritta([A[0] - 1.5, A[1] + 3], 't_2', col, 4, 'end')); if (A[1] < 0.01) s += D.seg(A, [A[0], b[1] + 2], col, 0.5) + D.scritta([A[0] + 1.5, b[1] + 4], 't_1', col); if (B[0] > -0.01) s += D.seg(B, [b[2] - 2, B[1]], col, 0.5) + D.scritta([b[2] - 9, B[1] + 1.5], 't_3', col); return s;
-}
-function proiezioni(d, pl, z) { var P = z.map(function (q) { return p3(pl, q); }); return [1, 2, 3].map(function (i) { return P.map(function (p) { return D.pr(p, i); }); }); }
-function disegnaSezione(d, pl, b, opz) {
- opz = opz || {}; var s = tre(solido(d), { col: '#a9b0bf', nascoste: false }), z = sezione(d, pl); if (z) { s += tre(tagliato(d, pl), {}); var P = proiezioni(d, pl, z); [0, 2].forEach(function (i) { if (D.area(P[i]) < 0.5) { s += D.spezzata(P[i], ROSSO, 0.9, true); return; } s += D.ombraDi(P[i], 3, 45, ROSSO) + D.spezzata(P[i], ROSSO, 0.8, true); }); s += D.spezzata(P[1], ROSSO, 0.9, true); }
- return s + tracce(pl, b) + (opz.vera && z ? veraSulFoglio(pl, z, opz.nomi) : '');
-}
-/* vera grandezza come nelle slide: ribaltamento su π2 attorno a t2 */
-function veraSulFoglio(pl, z, scelti) {
- var R = z.map(function (q) { return D.ribaltato(pl, q[0], q[1]); }), s = D.ombraDi(R, 3, 45 + pl.al / GR, D.GIUSTO) + D.spezzata(R, D.GIUSTO, 0.8, true); (scelti || z).forEach(function (q) { s += D.seg(D.ribaltato(pl, q[0], 0), D.ribaltato(pl, q[0], q[1]), D.RICH, 0.2); }); return s;
-}
-/* figura in vera grandezza da sola, con la traccia in orizzontale */
-function veraFigura(z) { var a = z.map(function (q) { return q[0]; }), b = z.map(function (q) { return q[1]; }), s0 = Math.min.apply(null, a), s1 = Math.max.apply(null, a), y0 = Math.min.apply(null, b), y1 = Math.max.apply(null, b), m = 48, P = z.map(function (q) { return [q[0] - (s0 + s1) / 2, q[1] - (y0 + y1) / 2]; }), k = Math.max(m, (s1 - s0) / 2 + 4); return F.svg('<rect x="-200" y="-200" width="400" height="400" fill="#f6f4ec"/>' + D.ombraDi(P, 3, 45, D.GIUSTO) + D.spezzata(P, D.GIUSTO, 0.8, true) + D.seg([-k, 0], [k, 0], '#5a6480', 0.3, '8 1 0.5 1'), [-k, -34, k, 34], 1, 'style="display:block;width:100%"'); }
-function ingombro(z) { var a = z.map(function (q) { return q[0]; }), b = z.map(function (q) { return q[1]; }); return [Math.max.apply(null, a) - Math.min.apply(null, a), Math.max.apply(null, b) - Math.min.apply(null, b)]; }
-
-/* ================= Taglia il solido ================= */
-var CAT = {
- prisma3: ['Prisma triangolare', { k: 'poly', base: [[60, 25], [20, 30], [35, 62]], h: 60 }], prisma4: ['Prisma quadrato', { k: 'poly', base: [[60, 20], [20, 20], [20, 60], [60, 60]], h: 60 }], prisma6: ['Prisma esagonale', { k: 'poly', base: regolare(6, 40, 40, 25), h: 60 }],
- piramide3: ['Piramide triangolare', { k: 'poly', base: [[65, 30], [15, 25], [35, 66]], apice: [38, 40], h: 70 }], piramide4: ['Piramide quadrata', { k: 'poly', base: [[65, 15], [15, 15], [15, 65], [65, 65]], apice: [40, 40], h: 70 }],
- cilindro: ['Cilindro', { k: 'cil', c: [40, 40], r: 25, h: 65 }], cono: ['Cono', { k: 'cono', c: [40, 40], r: 30, h: 70 }], sfera: ['Sfera', { k: 'sfera', c: [40, 40], r: 30, z0: 35 }]
-};
-var BT = [-88, -74, 74, 82];
-var CURVE = ['cerchio', 'ellisse', 'parabola', 'ramo di iperbole', 'rettangolo (due generatrici)', 'triangolo (due generatrici)', 'ellisse tagliata da una base', 'ellisse tagliata da due basi'];
-function genTaglio(t) {
- var d, pl, c, o, r, H, z, I;
- if (t === 'curva') {
-  var q = U.pick(['cil0', 'cilO', 'cilE', 'cilT', 'co0', 'coE', 'coP', 'coP', 'coI', 'coI', 'coV', 'sf']), n;
-  for (n = 0; n < 500; n++) {
-   if (q.slice(0, 3) === 'cil') { d = { k: 'cil', c: [40, 40], r: 5 * U.rnd(4, 6), h: 65 }; pl = { cil0: { Q: [-40, U.rnd(15, 50)], al: 0 }, cilO: { Q: [-40 + U.rnd(-12, 12), 0], al: PI / 2 }, cilE: { Q: [-40, U.rnd(28, 36)], al: 5 * U.rnd(4, 9) * GR }, cilT: { Q: [-40, U.rnd(12, 55)], al: 5 * U.rnd(6, 12) * GR } }[q]; }
-   else if (q === 'sf') { d = { k: 'sfera', c: [40, 40], r: 30, z0: 35 }; pl = { Q: [-40, U.rnd(20, 50)], al: 15 * U.rnd(0, 6) * GR }; if (pl.al > 1.5) pl.Q[0] = -40 + U.rnd(-15, 15); }
-   else { d = { k: 'cono', c: [40, 40], r: 5 * U.rnd(4, 6), h: 70 }; var G = angGen(d); pl = { co0: { Q: [-40, U.rnd(15, 50)], al: 0 }, coE: { Q: [-40, U.rnd(25, 45)], al: U.rnd(15, 45) * GR }, coP: { Q: [-40 - d.r + U.rnd(6, 20), 0], al: G }, coI: { Q: [-40 - U.rnd(4, 14), 0], al: Math.random() < 0.5 ? PI / 2 : U.rnd(Math.ceil(G / GR) + 6, 86) * GR }, coV: { Q: [-40, 70], al: Math.min(PI / 2, G + U.rnd(8, 30) * GR) } }[q]; }
-   c = curva(d, pl); z = { cil0: 'cerchio', cilO: 'rettangolo', cilE: 'ellisse', cilT: 'tronca', co0: 'cerchio', coE: 'ellisse', coP: 'parabola', coI: 'iperbole', coV: 'triangolo', sf: 'cerchio' }[q]; I = c && corda(d, pl); if (c && c.id === z && I[1] - I[0] > 12) break;
-  }
-  var nome = c.nome === 'ellisse tagliata dalla base' ? 'ellisse tagliata da una base' : c.nome; o = U.opzioni(nome, U.mescola(CURVE)); var asse = 90 - pl.al / GR;
-  return { tool: 'tcur', d: d, pl: pl, testo: { cil: 'Cilindro', cono: 'Cono di raggio ' + d.r + ' e altezza ' + d.h + ' mm: le generatrici formano ' + f1(Math.atan2(d.r, d.h) / GR) + '° con l\'asse.', sfera: 'Sfera' }[d.k] + (d.k === 'cono' ? ' Il piano forma ' : d.k === 'sfera' ? ' tagliata da un piano che forma ' : ' tagliato da un piano che forma ') + f1(asse) + '° con ' + (d.k === 'sfera' ? 'la verticale' : 'l\'asse') + '. Che curva è la sezione, in vera grandezza?', opz: o.opz, ok: o.ok, sol: motivo(d, pl, c) };
- }
- if (t === 'lati') {
-  do { d = CAT[U.pick(['prisma3', 'prisma4', 'prisma6', 'piramide3', 'piramide4', 'prisma6'])][1]; pl = { Q: [-40 + U.rnd(-12, 12), U.rnd(5, 60)], al: 5 * U.rnd(2, 15) * GR }; z = sezione(d, pl); } while (!z || D.area(z) < 200 || latoCorto(z) < 4 || vicinoVertici(d, pl)); o = U.opzioni(String(z.length), ['3', '4', '5', '6', '7', '8'].filter(function (x) { return Math.abs(+x - z.length) <= 3; }));
-  var tagl = facceTagliate(d, pl); return { tool: 'tlat', d: d, pl: pl, conPianta: true, testo: 'Fronte e pianta del solido, con la traccia del piano. Quanti lati ha il poligono di sezione?', opz: o.opz, ok: o.ok, sol: 'Un lato per ogni faccia tagliata: il piano attraversa ' + tagl.lat + ' facce laterali' + (tagl.basi ? ' e ' + (tagl.basi === 1 ? 'una base' : 'due basi') : ' e nessuna base') + ', quindi ' + z.length + ' lati.' };
- }
- var tipo = U.pick(['cil', 'sfera', 'cono', 'semi']);
- if (tipo === 'cil') { r = 5 * U.rnd(4, 6); H = U.pick([30, 40, 45]); d = { k: 'cil', c: [40, 40], r: r, h: 70 }; pl = { Q: [-40, 35], al: H * GR }; return { tool: 'tmis', d: d, pl: pl, testo: 'Cilindro ⌀' + 2 * r + ', piano inclinato di ' + H + '° rispetto alla base. Quanto è lungo l\'asse maggiore dell\'ellisse?', forma: 'num', atteso: 2 * r / Math.cos(H * GR), unita: 'mm', sol: 'È il tratto di traccia dentro la vista di fronte: ⌀/cos α = ' + 2 * r + '/cos ' + H + '° = ' + f1(2 * r / Math.cos(H * GR)) + ' mm. L\'asse minore resta il diametro, ' + 2 * r + ' mm.' }; }
- if (tipo === 'sfera') { var k = U.pick([[25, 15, 20], [25, 7, 24], [30, 18, 24], [25, 20, 15], [30, 24, 18]]); d = { k: 'sfera', c: [40, 40], r: k[0], z0: 35 }; H = U.pick([0, 30, 45]) * GR; pl = { Q: [-40 - k[1] * Math.sin(H), 35 + k[1] * Math.cos(H)], al: H }; return { tool: 'tmis', d: d, pl: pl, testo: 'Sfera di raggio ' + k[0] + ' mm, piano a ' + k[1] + ' mm dal centro. Quanto vale il raggio del cerchio di sezione?', forma: 'num', atteso: k[2], unita: 'mm', sol: 'Raggio della sfera, distanza dal centro e raggio della sezione formano un triangolo rettangolo: √(' + k[0] + '² − ' + k[1] + '²) = ' + k[2] + ' mm.' }; }
- d = { k: 'cono', c: [40, 40], r: 30, h: 60 }; H = 10 * U.rnd(1, 4); if (tipo === 'cono') return { tool: 'tmis', d: d, pl: { Q: [-40, H], al: 0 }, testo: 'Cono di raggio 30 e altezza 60 mm, tagliato da un piano orizzontale a quota ' + H + ' mm. Quanto vale il raggio del cerchio?', forma: 'num', atteso: 30 * (1 - H / 60), unita: 'mm', sol: 'Triangoli simili: r = 30 · (60 − ' + H + ')/60 = ' + f1(30 * (1 - H / 60)) + ' mm. È la circonferenza ausiliaria del metodo dei piani paralleli.' };
- r = 30 * (1 - H / 60); z = U.pick([5, 8, 10]); if (z >= r - 2) z = 5; var w = Math.sqrt(r * r - z * z); return { tool: 'tmis', d: d, pl: { Q: [-40 - z, 0], al: PI / 2 }, testo: 'Cono di raggio 30 e altezza 60 mm, tagliato da un piano verticale a ' + z + ' mm dall\'asse. A quota ' + H + ' mm, a che distanza dall\'asse di simmetria sta il punto della curva?', forma: 'num', atteso: w, unita: 'mm', sol: 'Piano ausiliario a quota ' + H + ': circonferenza di raggio ' + f1(r) + ' mm. Il piano di taglio la incontra a √(' + f1(r) + '² − ' + z + '²) = ' + f1(w) + ' mm dall\'asse di simmetria.' };
-}
-function latoCorto(z) { return Math.min.apply(null, z.map(function (p, i) { return D.dist(p, z[(i + 1) % z.length]); })); }
-function vicinoVertici(d, pl) { return vertici(d).some(function (P) { return Math.abs(-Math.sin(pl.al) * (-P[0] - pl.Q[0]) + Math.cos(pl.al) * (P[2] - pl.Q[1])) < 2.5; }); }
-function facceTagliate(d, pl) { // quante facce hanno vertici da tutte e due le parti del piano
- var W = vertici(d).map(function (P) { return -Math.sin(pl.al) * (-P[0] - pl.Q[0]) + Math.cos(pl.al) * (P[2] - pl.Q[1]); }), n = d.base.length, lat = 0, basi = 0, i; function tag(I) { return I.some(function (j) { return W[j] > 0; }) && I.some(function (j) { return W[j] < 0; }); } var B = []; for (i = 0; i < n; i++) { B.push(i); if (tag(d.apice ? [i, (i + 1) % n, n] : [i, (i + 1) % n, n + i, n + (i + 1) % n])) lat++; } if (tag(B)) basi++; if (!d.apice && tag(B.map(function (j) { return j + n; }))) basi++; return { lat: lat, basi: basi };
-}
-function motivo(d, pl, c) {
- if (d.k === 'sfera') return 'Ogni piano che taglia una sfera dà un cerchio. Nelle proiezioni su piani inclinati rispetto al taglio il cerchio appare come ellisse.';
- if (d.k === 'cil') return { cerchio: 'Piano perpendicolare all\'asse: cerchio uguale alla base.', rettangolo: 'Piano parallelo all\'asse: taglia il cilindro lungo due generatrici.', ellisse: 'Piano inclinato che incontra tutte le generatrici: ellisse intera.', tronca: 'Il piano è inclinato, quindi la curva è un\'ellisse, ma esce da una base (o da tutte e due): lì la sezione si chiude con un segmento.' }[c.id];
- var G = f1(Math.atan2(d.r, d.h) / GR), a = f1(90 - pl.al / GR); return { cerchio: 'Piano perpendicolare all\'asse: cerchio.', triangolo: 'Il piano passa per il vertice: taglia il cono lungo due generatrici.', ellisse: 'L\'angolo del piano con l\'asse (' + a + '°) è maggiore della semiapertura (' + G + '°): il piano incontra tutte le generatrici, quindi ellisse.', parabola: 'L\'angolo del piano con l\'asse è uguale alla semiapertura (' + G + '°): il piano è parallelo a una generatrice, quindi parabola.', iperbole: 'L\'angolo del piano con l\'asse (' + a + '°) è minore della semiapertura (' + G + '°): il piano è parallelo a due generatrici, quindi iperbole.', tronca: 'È un\'ellisse che esce dalla base.' }[c.id];
-}
-function toolTaglia(el, opts) {
- D.stile(); var st = U.nuovoStato(), esito = U.esitoFn('b2', st, opts), kd = 'cono', al = 30, z0 = 35, off = 0, gir = null, attesa = null;
- var fo = D.foglio({ box: BT, nome: 'Foglio con il solido tagliato: trascina la traccia', giu: function (p) { muovi(p, true); }, muovi: function (p, giu) { muovi(p, giu); }, mira: false, altrove: 'la traccia si sposta anche con i cursori Inclinazione, Quota e Spostamento' }), cv = h('canvas', { class: 'tred' }), vg = h('div', { class: 'carta' });
- function muovi(p, giu) { if (!giu || st.ex || p[0] > 0 || p[1] < 0) return; if (al >= 89.99) { off = Math.max(-35, Math.min(35, Math.round(p[0] + 40))); cO.set(off); } else { z0 = Math.max(-10, Math.min(90, Math.round(p[1] - (p[0] + 40 - off) * Math.tan(al * GR)))); cZ.set(z0); } presto(); }
- function presto() { if (attesa) return; attesa = g.requestAnimationFrame(function () { attesa = null; upd(); }); }
- var cA = U.cursore('Inclinazione', 0, 90, 1, al, '°', function (v) { al = v; presto(); }), cZ = U.cursore('Quota sull\'asse', -10, 90, 1, z0, 'mm', function (v) { z0 = v; presto(); }), cO = U.cursore('Spostamento', -35, 35, 1, off, 'mm', function (v) { off = v; presto(); });
- var sel = U.selettore(Object.keys(CAT).map(function (k) { return [k, CAT[k][0]]; }), kd, function (v) { kd = v; esci(); }), rigaSol = h('div', { class: 'riga' }, [h('label', { text: 'Solido' }), sel]), rapidi = h('div', { class: 'riga' }), velo = h('div', {}, [cv, h('div', { class: 'nt', text: 'In arancione la faccia tagliata. Trascina per girare.' }), h('h3', { text: 'Vera grandezza della sezione', style: 'margin-top:12px' }), vg]);
- var W = U.struttura(el, 'Taglia il solido', [rigaSol, cA, cZ, cO, rapidi, fo.el, h('div', { class: 'nt', text: 'Il piano è perpendicolare a π₂. Trascina la traccia t₂ sul foglio o usa i cursori. In rosso la sezione, in nero il pezzo che resta, in grigio il solido intero.' })], [['curva', 'Che curva è?'], ['lati', 'Quanti lati?'], ['misura', 'Calcola la misura']], nuova, 'Sezione'); W.root.classList.add('dis'); W.dati.insertBefore(velo, W.dati.firstChild);
- function esci() { st.ex = null; st.esito = null; upd(); }
- function nuova(t) { st.ex = genTaglio(t); st.ex.tipo = t; st.esito = null; st.scelta = undefined; st.ultimaRisposta = ''; upd(); }
- function piano() { return { Q: [-40 + off, z0], al: al * GR }; }
- function faiRapidi() {
-  rapidi.innerHTML = ''; var G = kd === 'cono' ? angGen(CAT.cono[1]) / GR : 0, L = [['⊥ all\'asse', 0, 35, 0], ['inclinato', 30, 35, 0]]; if (kd === 'cono') L.push(['∥ a una generatrice', G, 15, 0], ['∥ a due generatrici', 80, 10, -8], ['per il vertice', 80, 70, 0]); L.push(['∥ all\'asse', 90, 35, -12]);
-  L.forEach(function (x) { rapidi.appendChild(h('button', { class: 'eb', text: x[0], onclick: function () { al = x[1]; z0 = x[2]; off = x[3]; cA.set(al); cZ.set(z0); cO.set(off); upd(); } })); }); rapidi.style.display = st.ex ? 'none' : '';
- }
- function upd() {
-  var e = st.ex, cop = e && !st.esito, d = e ? e.d : CAT[kd][1], pl = e ? e.pl : piano(), z = sezione(d, pl), s = D.sfondo(BT), c = z && curva(d, pl); [cA, cZ, cO].forEach(function (r) { r.style.display = e ? 'none' : ''; }); rigaSol.style.display = e ? 'none' : ''; faiRapidi();
-  if (cop) { var so = solido(d); s += F.vista(S.vista(so, 'A'), [0, 0], {}) + (e.conPianta ? F.vista(S.vista(so, 'B'), [0, 0], {}) : '') + tracce(pl, BT); } else s += disegnaSezione(d, pl, BT); fo.disegna(s); W.dati.className = cop ? 'veil' : '';
-  if (!cop) { var sc = z ? tagliato(d, pl) : solido(d); if (!gir) gir = F.gira3D(cv, sc, { az: 0.65, el: 0.5 }); gir.solido(sc); vg.innerHTML = z ? veraFigura(z) : ''; vg.style.display = z ? '' : 'none'; }
-  if (z && !cop) { var i = ingombro(z), r = [['Curva', c.nome], ['Ingombro in vera grandezza', f1(i[0]) + ' × ' + f1(i[1]) + ' mm'], ['Area vera', f1(D.area(z)) + ' mm²'], ['Area in pianta', f1(D.area(proiezioni(d, pl, z)[0])) + ' mm²']]; if (c.id === 'ellisse') r.push(['Semiassi', f1(Math.max(i[0], i[1]) / 2) + ' e ' + f1(Math.min(i[0], i[1]) / 2) + ' mm']); if (d.k === 'cono') r.push(['Piano e generatrici con l\'asse', f1(90 - pl.al / GR) + '° e ' + f1(Math.atan2(d.r, d.h) / GR) + '°']); W.kv.innerHTML = U.kvHtml(r); } else W.kv.innerHTML = U.kvHtml([['Sezione', cop ? '?' : 'il piano non incontra il solido']]);
-  U.pannelloDomanda(W.qbox, st, e, esito, upd); U.piedeDomanda(W.qbox, st, nuova, esci);
- }
- upd();
-}
+var S = g.DisSolidi || req('../core/solidi.js'), F = g.DisFoglio || req('../core/foglio.js'), D = g.DisMonge || req('../b1/monge.js'), U = g.FisUI || req('../../fisica/core/ui.js'), T = g.DisTagli || req('./tagli.js'), LT = g.LabTaglia || req('./lab_taglia.js');
+var h = U.h, V = S._vec, PI = Math.PI, GR = PI / 180, C = D.COL, ROSSO = T.ROSSO, BLU = T.BLU, CAT = T.CAT, BT = T.BT, f1 = T.f1, regolare = T.regolare, piramide = T.piramide, solido = T.solido, tagliato = T.tagliato, semi2 = T.semi2, raggio = T.raggio, corda = T.corda;
+var involucro = T.involucro, sezione = T.sezione, angGen = T.angGen, curva = T.curva, p3 = T.p3, fronte = T.fronte, sopra = T.sopra, tre = T.tre, tracce = T.tracce, proiezioni = T.proiezioni, disegnaSezione = T.disegnaSezione, ingombro = T.ingombro, cerchioSvg = T.cerchioSvg, punto2 = T.punto2, motivo = T.motivo, TD = LT.TAVOLE;
 
 /* ================= La curva punto per punto ================= */
 function genCurva(k) {
@@ -167,11 +20,9 @@ function genCurva(k) {
  else { d = { k: 'cono', c: [40, 40], r: U.pick([25, 30]), h: 70 }; pl = { ell: { Q: [-40, U.rnd(30, 36)], al: U.pick([25, 30, 35]) * GR }, par: { Q: [-40 - d.r + U.pick([10, 12, 15]), 0], al: angGen(d) }, ipe: { Q: [-40 - U.pick([10, 12]), 0], al: U.pick([80, 90]) * GR } }[k]; }
  var I = corda(d, pl), pt = [0.25, 0.5, 0.75].map(function (f) { var s = I[0] + f * (I[1] - I[0]); return punto2(d, pl, s); }); return { k: k, d: d, pl: pl, I: I, pt: pt };
 }
-function punto2(d, pl, s) { var u = pl.Q[0] + s * Math.cos(pl.al), z = pl.Q[1] + s * Math.sin(pl.al); return { s: s, x: -u, z: z, w: Math.sqrt(Math.max(0, semi2(d, u, z))) }; }
 /* distanza (mm) del clic dalla proiezione i del punto (o del suo simmetrico) */
 function scarto(e, j, i, p) { var q = e.pt[j], y = e.d.c[1]; return Math.min.apply(null, [y + q.w, y - q.w].map(function (v) { return D.dist(p, D.pr([q.x, v, q.z], i)); })); }
 var TOLL = 2.5;
-function cerchioSvg(c, r, col, w, d) { return '<circle cx="' + c[0] + '" cy="' + (-c[1]) + '" r="' + Math.max(0, r) + '" fill="none" stroke="' + col + '" stroke-width="' + (w || 0.35) + '"' + (d ? ' stroke-dasharray="' + d + '"' : '') + '/>'; }
 function guida(d, q, met) { // costruzione ausiliaria del punto q
  var s = '', c = d.c; if (met === 'gen' && d.k === 'cono') { var R = raggio(d, q.z), m = d.r / R, G = [c[0] + (q.x - c[0]) * m, c[1] + q.w * m, 0], G2 = [G[0], c[1] - q.w * m, 0], W = [c[0], c[1], d.h]; s += D.seg(D.pr(W, 2), D.pr(G, 2), D.GIUSTO, 0.4) + [G, G2].map(function (A) { return D.seg(D.pr(W, 1), D.pr(A, 1), D.GIUSTO, 0.4) + D.punto(D.pr(A, 1), D.GIUSTO, 0.7); }).join('') + D.seg(D.pr(G, 2), D.pr(G2, 1), D.GIUSTO, 0.25, '1.5 1'); }
  else s += D.seg([-c[0] - d.r - 8, q.z], [72, q.z], D.GIUSTO, 0.4, '3 1.2') + cerchioSvg([-c[0], -c[1]], raggio(d, q.z), D.GIUSTO, 0.4, '3 1.2');
@@ -325,14 +176,6 @@ function toolInclinati(el, opts) {
 }
 
 /* ================= tavole a mano ================= */
-function daAssi(x0, z0) { return { Q: [-x0, 0], al: Math.atan2(z0, x0) }; } // piano ⊥ π2 che incontra gli assi x e z in x0 e z0
-var TD = {
- 'b2-P1.1': { d: { k: 'poly', base: [[70, 15], [20, 15], [20, 65], [70, 65]], apice: [45, 40], h: 80 }, pl: daAssi(100, 60), titolo: 'Piramide quadrata tagliata', box: [-106, -70, 72, 84] },
- 'b2-P1.2': { d: { k: 'poly', base: [[60, 20], [25, 35], [40, 60]], h: 70 }, pl: daAssi(90, 60), titolo: 'Prisma triangolare con vera grandezza', box: [-112, -66, 66, 104], vera: true },
- 'b2-P1.3': { d: { k: 'cono', c: [35, 40], r: 20, h: 60 }, pl: { Q: [-48, 0], al: Math.atan2(60, 20) }, titolo: 'Cono: la parabola', box: [-60, -66, 66, 66] },
- 'b2-P1.4': { d: { k: 'cono', c: [60, 65], r: 50, h: 120 }, pl: { Q: [-90, 0], al: 80 * GR }, titolo: 'Cono: l\'iperbole con vera grandezza', box: [-198, -118, 118, 122], vera: true },
- 'b2-P1.6': { d: { k: 'sfera', c: [45, 45], r: 30, z0: 45 }, pl: { Q: [-45 - 15 * Math.SQRT1_2, 45 + 15 * Math.SQRT1_2], al: 45 * GR }, titolo: 'Sfera tagliata a 45°', box: [-104, -80, 78, 82] }
-};
 var P5 = { r: 25, L: 120, al: 40 * GR, off: 75 }, P7 = { t: 'prisma', b: 30, c: 45 };
 function nudo(b) { return function () { return D.sfondo(b, { nudo: true, assi: false }); }; }
 function numeri(id) {
@@ -353,7 +196,7 @@ function testi(id) { return g.SITO.byMateria.disegno.blocchi.filter(function (x)
 
 /* ================= registrazione ================= */
 var TOOLS = [
- { id: 'taglia', title: 'Taglia il solido', units: ['d2-3', 'd2-1', 'd2-2'] },
+ { id: 'taglia', title: 'Taglia il solido', units: ['d2-3', 'd2-1', 'd2-2'], largo: true, desc: 'Sposta e inclina il piano di taglio, nello spazio o sul foglio: la sezione compare nelle tre proiezioni e si ribalta in vera grandezza.', compiti: LT.COMPITI.map(function (c) { return c.id; }) },
  { id: 'costruisci', title: 'La curva punto per punto', units: ['d2-4', 'd2-2', 'd2-5'] },
  { id: 'puntosup', title: 'Punto su una superficie', units: ['d1b-1', 'd2-4'] },
  { id: 'unavista', title: 'Vera grandezza da una vista sola', units: ['d2-6'] },
@@ -361,11 +204,11 @@ var TOOLS = [
  { id: 'tavole', title: 'Tavole a mano da stampare', units: ['d2-1', 'd2-4', 'd2-6'] },
  { id: 'tcur', title: 'Che curva è?', units: ['d2-3'], nascosto: true }, { id: 'tlat', title: 'Lati della sezione', units: ['d2-1'], nascosto: true }, { id: 'tmis', title: 'Misure della sezione', units: ['d2-2'], nascosto: true }, { id: 'incl', title: 'Pianta di un solido inclinato', units: ['d1b-2'], nascosto: true }
 ];
-var FN = { taglia: toolTaglia, costruisci: toolCostruisci, puntosup: toolPunto, unavista: toolVista, inclinati: toolInclinati, tavole: function (el) { D.tavole(el, TAVOLE, testi); } };
+var FN = { taglia: LT.mount, costruisci: toolCostruisci, puntosup: toolPunto, unavista: toolVista, inclinati: toolInclinati, tavole: function (el) { D.tavole(el, TAVOLE, testi); } };
 g.AtlasDisB2 = {
  version: '1.0', tools: TOOLS,
- mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || toolTaglia)(a, opts); g.DisBanco.sistema(a); },
- _core: { CAT: CAT, solido: solido, tagliato: tagliato, sezione: sezione, corda: corda, curva: curva, semi2: semi2, raggio: raggio, angGen: angGen, genTaglio: genTaglio, genCurva: genCurva, scarto: scarto, genPunto: genPunto, chiede: chiede, genVista: genVista, semicorda: semicorda, suVera: suVera, ellisseVera: ellisseVera, inclinato: inclinato, INC: INC, genInclinato: genInclinato, firma: firma, trePosizioni: trePosizioni, TAVOLE: TAVOLE, TD: TD, P5: P5, P7: P7, TOOLS: TOOLS }
+ mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || LT.mount)(a, opts); g.DisBanco.sistema(a); },
+ _core: { CAT: CAT, solido: solido, tagliato: tagliato, sezione: sezione, corda: corda, curva: curva, semi2: semi2, raggio: raggio, angGen: angGen, genTaglio: LT._core.domanda, genCurva: genCurva, scarto: scarto, genPunto: genPunto, chiede: chiede, genVista: genVista, semicorda: semicorda, suVera: suVera, ellisseVera: ellisseVera, inclinato: inclinato, INC: INC, genInclinato: genInclinato, firma: firma, trePosizioni: trePosizioni, TAVOLE: TAVOLE, TD: TD, P5: P5, P7: P7, TOOLS: TOOLS }
 };
 if (typeof module !== 'undefined') module.exports = g.AtlasDisB2;
 })(typeof window !== 'undefined' ? window : globalThis);
