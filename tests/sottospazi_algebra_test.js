@@ -4,11 +4,11 @@ var T = require('../materie/algebra/core/sottospazi.js'), C = AlgCore, B = AlgBa
 var ok = 0, ko = 0; function t(n, c, info) { c ? ok++ : ko++; console.log((c ? 'PASS ' : 'FAIL ') + n + (info !== undefined ? '  [' + info + ']' : '')); }
 var X = require('./matrici_prova.js'), ri = X.ri, uno = X.uno, vic = X.vic, vicV = X.vicV, sca = X.sca, vet = X.vet, lun = X.lun, tutti = X.tutti, rango = X.rango, trasp = X.trasp, val = X.val;
 function esito(titolo, k, fa) { var r = tutti(k, fa); t(titolo, r === true, r === true ? undefined : String(r).slice(0, 300)); }
-function f(v) { return v.map(C.toNum); } function seq(n) { return T.seq(n); } function rg(vs) { return vs.length ? rango(vs) : 0; } function nullo(v) { return lun(v) < 1e-9; }
+function f(v) { return v.map(C.toNum); } function seq(n) { return T.seq(n); } var rg = X.rg, stesso = X.stesso; function nullo(v) { return lun(v) < 1e-9; }
 function vettore(n, m) { return seq(n).map(function () { return ri(-m, m); }); }
 /* k vettori interi di Rⁿ: a caso, oppure con qualcuno che è combinazione degli altri, nullo o ripetuto */
 function aCaso(n, k) { var V = seq(k).map(function () { return vettore(n, 3); }), q = Math.random(), m0 = uno([-2, -1, 1, 2]); if (k > 1 && q < 0.35) V[k - 1] = seq(n).map(function (i) { return m0 * V[0][i]; }); if (k > 2 && q > 0.5 && q < 0.8) { var a = ri(-2, 2), b = ri(-2, 2); V[k - 1] = V[0].map(function (x, i) { return a * x + b * V[1][i]; }); } if (q > 0.95) V[0] = V[0].map(function () { return 0; }); return V; }
-function Qv(V) { return V.map(C.V); } function dentroF(V, w) { return rg(V.concat([w])) === rg(V); } function stesso(A, D) { return rg(A) === rg(D) && rg(A.concat(D)) === rg(A); }
+function Qv(V) { return V.map(C.V); } function dentroF(V, w) { return rg(V.concat([w])) === rg(V); }
 
 /* ================================ 1. sottospazi */
 esito('base, equazioni, appartenenza, uguaglianza', 3000, function () {
@@ -20,9 +20,7 @@ esito('somma e intersezione: dimensioni di Grassmann e vettori giusti', 3000, fu
  var n = uno([2, 3, 3, 4, 5]), V = aCaso(n, ri(1, 3)), W = aCaso(n, ri(1, 3)); if (Math.random() < 0.4) W[0] = V[0]; var U = T.base(Qv(V)), Z = T.base(Qv(W)), S = T.somma(U, Z).map(f), I = T.interseca(U, Z, n).map(f), s = rg(V.concat(W));
  if (S.length !== s || !stesso(S, V.concat(W))) return 'somma'; if (I.length !== rg(V) + rg(W) - s || rg(I) !== I.length) return 'dimensione dell’intersezione ' + JSON.stringify([V, W]); return I.every(function (v) { return dentroF(V, v) && dentroF(W, v); }) || 'intersezione';
 });
-/* "la retta y = 2x", "il piano xy"... → vettore che la descrive, contro i vettori dati */
-function nomeGiusto(s, V, n) { var r = rg(V); if (s === 'solo l’origine') return r === 0; if (s === 'tutto R' + '⁰¹²³⁴⁵'[n]) return r === n; if (r === 0 || r === n) return false; if (n > 3) { var G = s.match(/\([^()]*\)/g).map(function (x) { return X.vettore(x); }); return G.length === r && stesso(G, V); } var d = X.direzione(s, n); if (nullo(d)) return false; return n === 3 && /piano/.test(s) ? r === 2 && V.every(function (v) { return vic(sca(d, v), 0); }) : r === 1 && dentroF(V, d); }
-esito('il nome di un sottospazio, riletto, lo descrive', 3000, function () { var n = uno([2, 3, 3, 4]), V = aCaso(n, ri(1, 4)), s = T.nome(T.base(Qv(V)), n); return nomeGiusto(s, V, n) || s + ' per ' + JSON.stringify(V); });
+esito('il nome di un sottospazio, riletto, lo descrive', 3000, function () { var n = uno([2, 3, 3, 4]), V = aCaso(n, ri(1, 4)), s = T.nome(T.base(Qv(V)), n); return X.descrive(s, V, n) || s + ' per ' + JSON.stringify(V); });
 var CON = [['a', 'la retta y = 2x', 'alla retta y = 2x'], ['a', 'l’asse x', 'all’asse x'], ['di', 'il piano xy', 'del piano xy'], ['su', 'la bisettrice y = x', 'sulla bisettrice y = x'], ['a', 'tutto R³', 'a tutto R³'], ['a', 'solo l’origine', 'alla sola origine'], ['a', 'il sottospazio generato da (1, 1, 0, 0)', 'al sottospazio generato da (1, 1, 0, 0)']];
 t('preposizioni davanti ai nomi', CON.every(function (x) { return T.con(x[0], x[1]) === x[2]; }), CON.map(function (x) { return T.con(x[0], x[1]); }).filter(function (s, i) { return s !== CON[i][2]; }).join(' | ') || undefined);
 /* coefficienti di "x + 2y − z" letti dal testo */
@@ -44,11 +42,9 @@ var strane = ['', 'boh', 'x + = 3', '(1, 2)', 'asse w', 'piano xx', '1 = 1', '()
 t('un’equazione con termine noto diverso da 0: lo dice', /origine/.test(T.leggi('x + y = 1', xy, 3).msg) && /origine/.test(T.leggi('y = 2x + 1', T.base(Qv([[1, 2]])), 2).msg));
 
 /* ================================ 3. combinazioni */
-/* "v₁ − 2v₃ + (1/2)v₄" → coefficienti */
-function rileggi(s, k) { var R = seq(k).map(function () { return 0; }), resto = s.replace(/([+−]?)\s*(\([\d/]+\)|\d*)v([₁-₉])/g, function (_, g, x, i) { R['₀₁₂₃₄₅₆₇₈₉'.indexOf(i) - 1] += (g === '−' ? -1 : 1) * (x ? val(x) : 1); return ''; }); return resto.replace(/\s|^0$/g, '') ? null : R; }
 esito('relazioni, coefficienti di w, vettori superflui, punto più vicino', 3000, function () {
  var n = uno([2, 3, 3, 4]), k = ri(1, 4), V = aCaso(n, k), VQ = Qv(V), R = T.relazioni(VQ), r = rg(V), w = Math.random() < 0.6 ? seq(n).map(function (i) { return V.reduce(function (s, v, j) { return s + ((j % 3) - 1) * v[i]; }, 0); }) : vettore(n, 4), q = T.inSpan(VQ, C.V(w)); function com(c) { return seq(n).map(function (i) { return V.reduce(function (s, v, j) { return s + c[j] * v[i]; }, 0); }); }
- if (R.length !== k - r || rg(R.map(f)) !== R.length || R.some(function (c) { return !nullo(com(f(c))); })) return 'relazioni di ' + JSON.stringify(V); if (R.length && !vicV(rileggi(T.scriviComb(R[0]), k), f(R[0]))) return T.scriviComb(R[0]);
+ if (R.length !== k - r || rg(R.map(f)) !== R.length || R.some(function (c) { return !nullo(com(f(c))); })) return 'relazioni di ' + JSON.stringify(V); if (R.length && !vicV(X.coefficienti(T.scriviComb(R[0]), k), f(R[0]))) return T.scriviComb(R[0]);
  if (q.dentro !== dentroF(V, w)) return 'dentro'; if (q.dentro && (!vicV(com(f(q.k)), w) || q.unico !== (r === k))) return 'coefficienti'; if (!T.superflui(VQ).every(function (s, j) { return s === (rg(V.filter(function (v, i) { return i !== j; })) === r); })) return 'superflui';
  var P = T.vicino(VQ, C.V(w)), p = f(P.p); if (!vicV(com(f(P.k)), p, 1e-7)) return 'vicino: coefficienti'; return V.every(function (v) { return Math.abs(sca(v, p.map(function (x, i) { return x - w[i]; }))) < 1e-7; }) || 'vicino: non perpendicolare';
 });
