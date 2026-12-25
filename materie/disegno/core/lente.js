@@ -11,6 +11,8 @@
  *         libero: true → figura senza clic: quando è ingrandita si sposta anche trascinando, nome → descrizione se il contenitore non ne ha una,
  *         frecce: false → le frecce restano al laboratorio (se no spostano il foglio ingrandito; con la mira di DISEGNI muovono sempre la mira),
  *         clic: true → figura da guardare soltanto: un clic ingrandisce quel punto, un altro torna al foglio intero }
+ * Fogli con lo stesso riquadro dentro un elemento con data-insieme: ingrandendo o spostando uno si muovono tutti, per confrontare lo stesso particolare.
+ * Quando un disegno è molto ingrandito le sue linee (0,7 e 0,35 mm) crescono meno del resto: così i filetti e i giochi piccoli si aprono.
  * I punti sono nelle unità del disegno con y verso il basso, come nell'SVG. Le scritte del foglio con class="dis-nm" restano sempre alte 13 px;
  * le altre crescono con il disegno, ma sullo schermo non scendono sotto 12 px (leggibili). */
 (function (g) {
@@ -40,15 +42,17 @@ function coperto(s, L) {
  }); return o;
 }
 function metti(box, opz) {
- opz = opz || {}; box._lente = true; var T = g.DisPezzo3D, base = null, v = null, z = 1, mio = '', max = opz.max || 12, mano = false, dita = {}, presa = null, trascinato = false, B = {}, barra = null, giro = null, dove = 0, tPosto = null, mia0 = !box.hasAttribute('tabindex'), frecce = opz.libero || (mia0 && opz.frecce !== false);
+ opz = opz || {}; box._lente = true; var T = g.DisPezzo3D, base = null, v = null, z = 1, mio = '', max = opz.max || 12, mano = false, dita = {}, presa = null, trascinato = false, B = {}, barra = null, giro = null, dove = 0, tPosto = null, mia0 = !box.hasAttribute('tabindex'), frecce = opz.libero || (mia0 && opz.frecce !== false), amici = box.closest && box.closest('[data-insieme]');
  function svg() { return box.querySelector('svg'); }
  function scala() { var s = svg(), m = s && s.getScreenCTM(); return m ? Math.hypot(m.a, m.b) : 1; }
  function punto(x, y) { var m = svg().getScreenCTM().inverse(); return [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]; }
  function scrivi() { var s = svg(); if (!s || !v) return; mio = v.map(function (x) { return Math.round(x * 1e4) / 1e4; }).join(' '); if (s.getAttribute('viewBox') !== mio) s.setAttribute('viewBox', mio); }
  function dentro() { for (var i = 0; i < 2; i++) { v[i + 2] = base[i + 2] / z; v[i] = lim(v[i], base[i], base[i] + base[i + 2] - v[i + 2]); } }
- function fatto() { dentro(); scrivi(); aggiorna(); misura(); if (opz.cambia) opz.cambia(z); }
+ function fatto(solo) { dentro(); scrivi(); aggiorna(); misura(); if (opz.cambia) opz.cambia(z); if (amici && solo !== true) amici._lenti.forEach(function (a) { if (a.box !== box && a.box.isConnected) a.segui(base, v, z); }); }
+ function segui(b, w, k) { if (!base || b.some(function (x, i) { return Math.abs(x - base[i]) > 1e-6; })) return; v = w.slice(); z = k; if (z < 1.01) mano = false; fatto(true); }
+ if (amici) (amici._lenti = amici._lenti || []).push({ box: box, segui: segui });
  /* --px = quante unità del disegno vale un pixel dello schermo: serve alle scritte che non cambiano grandezza */
- function misura() { var s = svg(), k = Math.round(1e4 / scala()) / 1e4; if (!s || !(k > 0) || !isFinite(k)) return; box.style.setProperty('--px', k); leggibili(s); }
+ function misura() { var s = svg(), k = Math.round(1e4 / scala()) / 1e4; if (!s || !(k > 0) || !isFinite(k)) return; box.style.setProperty('--px', k); box.style.setProperty('--tr', k < 0.3125 ? Math.round(1e3 * Math.pow(3.2 * k, 0.65)) / 1e3 : 1); leggibili(s); } // --tr = quanto si assottigliano le linee oltre 3,2 pixel per mm
  /* il laboratorio ha riscritto il disegno */
  function guarda() {
   var s = svg(), t = s && s.getAttribute('viewBox'), a = t && t.split(/[\s,]+/).map(Number); if (!a || a.length !== 4 || !(a[2] > 0)) return; attrezza(); if (barra) posto(); if (v && t === mio) return misura();

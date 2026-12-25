@@ -58,8 +58,9 @@ function mount(el, rep, dati) {
    if (st.t === 0) K.push(A.man({ id: 'Rc', par: 'Rc', nome: 'bordo della cupola: raggio', x: z.cx - p.Rc * z.k * 0.866, y: z.yf - p.Rc * z.k * 0.5, verso: 'gira', r: s2 ? 10 : 12, segnoX: -1, inizio: tieni, fine: molla, val: function (x, y) { return Math.hypot(x - z.cx, y - z.yf) / z.k; }, passo: 0.01, min: 0.5, max: 3, unita: 'm', dec: 2 }));
    return K;
   },
-  letture: [{ id: 'th', nome: 'si stacca a', unita: '°' }, { id: 'vd', nome: 'v al distacco', unita: 'm/s' }, { id: 'wd', nome: 'ω al distacco', unita: 'rad/s' }, { id: 'N', nome: 'N adesso', unita: 'N' }, { id: 'x', nome: 'tocca terra a', unita: 'm' }],
-  valori: function (st) { var M = st.M, q = stato(st.p, M, st.t); return { th: g.Lab.dec(M.R.thd, 1), vd: n3(M.R.vd), wd: n3(M.R.wd), N: n3(q.N), x: n3(M.xt) }; },
+  letture: [{ id: 'th', nome: 'si stacca a', unita: '°' }, { id: 'vd', nome: 'v al distacco', unita: 'm/s' }, { id: 'wd', nome: 'ω al distacco', unita: 'rad/s' }, { id: 'N', nome: 'N adesso', unita: 'N', t: false }, { id: 'x', nome: 'tocca terra a', unita: 'm' }],
+  valori: function (st) { var M = st.M, q = stato(st.p, M, st.t); return { th: F.dec(M.R.thd, 1), vd: n3(M.R.vd), wd: n3(M.R.wd), N: n3(q.N), x: n3(M.xt) }; },
+  dipende: [['Rc', 'th']],
   conti: function (st) {
    var p = st.p, R = st.M.R, k = st.M.k; return [['raggio giusto', 'il centro gira su un cerchio di raggio D = R + r = ' + n3(R.D) + ' m, non R'], ['energia', 'mgD(1 − cos θ) = ½(1 + k)mv² con k = ' + FR[p.corpo]], ['verso il centro', 'mg cos θ − N = mv²/D ⇒ N = mg[cos θ − 2(1 − cos θ)/(1 + k)]'],
     ['distacco', 'N = 0 ⇒ cos θ = 2/(3 + k) = ' + n3(R.cd) + ' ⇒ θ = <b>' + g.Lab.dec(R.thd, 1) + '°</b>: non dipende né da raggi né da massa'], ['velocità', 'v² = gD cos θ ⇒ v = <b>' + n3(R.vd) + ' m/s</b>, ω = v/r = <b>' + n3(R.wd) + ' rad/s</b>']];

@@ -68,8 +68,9 @@ function mount(el, rep, dati) {
    var z = S.car0, p = st.p; if (!z || st.t > 0) return [];
    return [{ id: 'F', par: 'F', nome: 'forza F', x: z.fx + Math.max(p.F * z.kf, 16), y: z.fy, verso: 'x', inizio: function () { st.tieni = z.kf; }, fine: function () { st.tieni = null; }, muovi: function (x) { A.imposta('F', parseFloat(F.lim((x - z.fx) / z.kf, 0.1, 1000).toPrecision(3))); }, passo: function (dx, dy, gr) { A.imposta('F', parseFloat(F.lim(p.F * Math.pow(1.02, (dx - dy) * (gr ? 5 : 1)), 0.1, 1000).toPrecision(4))); }, valore: function () { return n3(p.F) + ' N'; } }];
   },
-  letture: [{ id: 's', nome: 'soglia', unita: 'N' }, { id: 'f', nome: 'attrito tra i due', unita: 'N' }, { id: 'a1', nome: 'a scatola', unita: 'm/s²' }, { id: 'a2', nome: 'a carrello', unita: 'm/s²' }, { id: 'd', nome: 'scivolata', unita: 'm' }],
+  letture: [{ id: 's', nome: 'soglia', unita: 'N' }, { id: 'f', nome: 'attrito tra i due', unita: 'N' }, { id: 'a1', nome: 'a scatola', unita: 'm/s²' }, { id: 'a2', nome: 'a carrello', unita: 'm/s²' }, { id: 'd', nome: 'scivolata', unita: 'm', t: false }],
   valori: function (st) { var R = st.M.R, q = stato(st.p, st.M, st.t); return { s: n3(R.soglia), f: n3(R.attrito), a1: n3(R.aSopra), a2: n3(R.aSotto), d: n3(Math.abs(q.x1 - q.x2)) }; },
+  dipende: [['F', 'f']],
   conti: function (st) {
    var p = st.p, R = st.M.R, su = p.dove === 'sopra', tira = su ? 'carrello' : 'scatola'; return [
     ['soglia', su ? 'il carrello è mosso solo dall’attrito: M·a ≤ μmg, quindi F ≤ μmg(m + M)/M = <b>' + n3(R.soglia) + ' N</b>' : 'la scatola è mossa solo dall’attrito: a ≤ μg, quindi F ≤ μg(m + M) = <b>' + n3(R.soglia) + ' N</b>'],

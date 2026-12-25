@@ -85,6 +85,7 @@ function mount(el, rep, dati) {
   },
   letture: [{ id: 'a', nome: 'accelerazione', unita: 'm/s²' }, { id: 't', nome: 'tempo di discesa', unita: 's' }, { id: 'v', nome: 'velocità in fondo', unita: 'm/s' }, { id: 'mu', nome: 'μ minimo', unita: '' }, { id: 'q', nome: 'energia che gira', unita: '%' }],
   valori: function (st) { var R = st.M.R; return { a: n3(R.a), t: n3(R.tempo), v: n3(R.v), mu: n3(R.muMin), q: n3(100 * R.Kr / (R.Kt + R.Kr)) }; },
+  dipende: [['m', 'a']],
   conti: function (st) {
    var p = st.p, M = st.M, R = M.R, k = K8().CORPI[p.corpo].k; return [['inerzia', 'I = k·mR² con k = ' + FR[p.corpo] + ' (' + NOMI[p.corpo] + ')'], ['se rotola', 'mg sin θ − f = ma e fR = Iα con α = a/R ⇒ f = k·ma, a = g sin θ/(1 + k) = <b>' + n3(R.aPuro) + ' m/s²</b>'], ['può rotolare?', 'serve f = ' + n3(R.muMin * M.N) + ' N, c’è al massimo μN = ' + n3(p.mu * M.N) + ' N: ' + (R.rotola ? 'sì' : 'no') + '. Limite μ = k·tan θ/(1 + k) = <b>' + n3(R.muMin) + '</b>'],
     R.rotola ? ['energia', 'mgh = ½(1 + k)mv² ⇒ v = √(2gh/(1 + k)) = <b>' + n3(R.v) + ' m/s</b>; a girare va k/(1 + k) = ' + n3(100 * k / (1 + k)) + '%'] : ['striscia', 'a = g(sin θ − μ cos θ) = <b>' + n3(R.a) + ' m/s²</b>; calore ' + n3(R.persa) + ' J sui ' + n3(M.E) + ' J del peso']];

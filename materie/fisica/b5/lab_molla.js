@@ -61,8 +61,10 @@ function mount(el, rep, dati) {
     C.cur('k', { nome: 'molla k', min: 10, max: 400, passo: 10, unita: 'N/m', dec: 0 }), C.cur('m', { nome: 'massa m', min: 0.5, max: 5, passo: 0.5, unita: 'kg', dec: 1 }), C.nota('x < 0: molla compressa, x > 0: molla allungata. Attrito statico e dinamico sono uguali.')])];
   },
   maniglie: function (S, st, A) { var z = S.car0; return z ? [A.man({ par: 'x0', nome: 'blocco', x: z.bx, y: z.cy, r: z.lato * 0.72, segno: 0, cursore: 'ew-resize', val: function (x) { return (x - z.X0) / z.k; }, passo: 0.001, min: -0.5, max: 0.5, scala: 100, unita: 'cm', dec: 1 })] : []; },
-  letture: [{ id: 'x', nome: 'posizione', unita: 'cm' }, { id: 'v', nome: 'velocità', unita: 'm/s' }, { id: 'fe', nome: 'forza della molla', unita: 'N' }, { id: 'fa', nome: 'attrito', unita: 'N' }, { id: 'q', nome: 'calore', unita: 'J' }],
-  valori: function (st) { var q = stato(st.p, st.M, st.t); return { x: g.Lab.dec(q.x * 100, 1), v: n3(q.v), fe: n3(q.Fel), fa: n3(q.A), q: n3(q.Q) }; },
+  letture: [{ id: 'x', nome: 'posizione', unita: 'cm', t: false }, { id: 'v', nome: 'velocità', unita: 'm/s', t: false }, { id: 'fe', nome: 'forza della molla', unita: 'N', t: false }, { id: 'fa', nome: 'attrito', unita: 'N', t: false }, { id: 'q', nome: 'calore', unita: 'J', t: false }],
+  valori: function (st) { var q = stato(st.p, st.M, st.t); return { x: F.dec(q.x * 100, 1), v: n3(q.v), fe: n3(q.Fel), fa: n3(q.A), q: n3(q.Q) }; },
+  grandezze: [{ id: 'T', nome: 'periodo (due mezze oscillazioni)', unita: 's', num: function (st) { return 2 * st.M.mezzo; } }, { id: 'vm', nome: 'velocità più grande', unita: 'm/s', num: function (st) { return Math.max(0, Math.abs(st.p.x0) - st.M.d) * Math.sqrt(st.p.k / st.p.m); } }, { id: 'xf', nome: 'posizione in cui si ferma', unita: 'cm', num: function (st) { return st.M.d > 0 ? 100 * st.M.M.fine : NaN; } },
+   { id: 'Q', nome: 'calore in tutto', unita: 'J', num: function (st) { return st.M.d > 0 ? 0.5 * st.p.k * (st.p.x0 * st.p.x0 - st.M.M.fine * st.M.M.fine) : NaN; } }], dipende: [['x0', 'T']],
   conti: function (st) {
    var p = st.p, M = st.M, q = M.M; if (!(M.d > 0)) return [['senza attrito', 'oscilla per sempre tra ±' + n3(Math.abs(p.x0) * 100) + ' cm con T = 2π√(m/k) = <b>' + n3(2 * M.mezzo) + ' s</b>']];
    return [['μmg/k', n3(p.mu) + '·' + n3(p.m) + '·9,81/' + n3(p.k) + ' = <b>' + n3(M.d * 100) + ' cm</b>; x₀ è ' + n3(Math.abs(p.x0) / M.d) + ' volte tanto'],

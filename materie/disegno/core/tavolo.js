@@ -211,7 +211,7 @@ function stampa(p, viste, manca, data, resto) {
 }
 
 /* ================= interfaccia ================= */
-var CSS = '.dis .carta{background:#f6f4ec;border-radius:10px;overflow:hidden}.dis .carta svg{display:block;width:100%;max-height:74vh;touch-action:none;user-select:none;-webkit-user-select:none}.dis .carta.dis-att svg{cursor:crosshair}' +
+var CSS = '.dis .carta{background:#f6f4ec;border-radius:10px;overflow:hidden}.dis .carta svg{display:block;width:100%;max-height:74vh;touch-action:manipulation;user-select:none;-webkit-user-select:none}.dis .carta.dis-att svg{cursor:crosshair;touch-action:none}' +
  '.dis .barra{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}.dis .barra .eb{margin:0;display:inline-flex;align-items:center;gap:7px}.dis .barra svg{width:34px;height:8px;display:block}.dis .barra .dis-sp{width:8px}.dis canvas.tred{aspect-ratio:4/3;background:#0b1020}' +
  // sul PC gli strumenti stanno in colonna accanto al foglio, che così si vede intero senza scorrere
  '.dis-bg{display:contents}@media (min-width:901px) and (pointer:fine){.dis-tav .barra .eb{min-height:32px;padding:4px 9px}}@media (min-width:1000px){.dis.dis-tav .grid{grid-template-columns:minmax(0,1fr) minmax(300px,26%)}.dis-tav .dis-fo{display:grid;grid-template-columns:148px minmax(0,1fr);gap:12px;align-items:start}.dis-tav .barra{display:block;margin:0}.dis-tav .dis-bg{display:flex;flex-wrap:wrap;gap:3px;margin:0 0 9px}.dis-tav .dis-bg .eb{flex:1 1 100%;justify-content:flex-start}.dis-tav .dis-bg.pic .eb{flex:1 1 0;justify-content:center}.dis-tav .barra .dis-sp{display:none}.dis-tav .carta svg{max-height:max(400px,calc(100vh - 262px))}.lb-pieno .dis-tav .carta svg{max-height:max(400px,calc(100vh - 170px))}}' +

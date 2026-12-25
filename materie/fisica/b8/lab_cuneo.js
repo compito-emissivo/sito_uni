@@ -69,6 +69,7 @@ function mount(el, rep, dati) {
   },
   letture: [{ id: 'A', nome: 'accel. del cuneo', unita: 'm/s²' }, { id: 's', nome: 'corpo sul cuneo', unita: 'm/s²' }, { id: 'f', nome: 'se fosse fermo', unita: 'm/s²' }, { id: 'V', nome: 'V alla fine', unita: 'm/s' }, { id: 't', nome: 'tempo', unita: 's' }],
   valori: function (st) { var R = st.M.R; return { A: n3(R.A), s: n3(R.srel), f: n3(R.fisso), V: n3(R.V), t: n3(R.tempo) }; },
+  dipende: [['M', 'A']],
   conti: function (st) {
    var p = st.p, M = st.M, R = M.R, k = M.k; return [['orizzontale', 'da fuori nessuna forza: (M + m)A = m·s̈·cos α, con s̈ = accelerazione del corpo lungo la faccia'], ['lungo la faccia', 'visto dal cuneo (che accelera): (1 + k)s̈ = g sin α + A cos α, con k = ' + FR[p.corpo]],
     ['insieme', 's̈ = g sin α(M + m)/((1 + k)(M + m) − m cos²α) = <b>' + n3(R.srel) + ' m/s²</b>, A = <b>' + n3(R.A) + ' m/s²</b>'], ['controllo', 'forza orizzontale sul cuneo: N sin α − f cos α = ' + n3(M.N * M.s - R.attrito * M.c) + ' N = MA = ' + n3(p.M * R.A) + ' N'], ['alla fine', 'il corpo ha fatto h/sin α = ' + n3(R.d) + ' m sulla faccia, il cuneo ' + n3(M.Xm) + ' m sul pavimento, a <b>' + n3(R.V) + ' m/s</b>']];

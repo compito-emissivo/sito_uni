@@ -205,13 +205,7 @@ function scena(cv, dati, m, opz) {
 /* punto del piano inclinato mentre ruota di f attorno a t2 (f = π/2: ribaltato su π2); coordinate del motore */
 function rib(q, s, y, f) { var c = Math.cos(q.al), k = Math.sin(q.al); return [q.Q[0] + s * c - y * Math.sin(f) * k, -y * Math.cos(f), q.Q[1] + s * k + y * Math.sin(f) * c]; }
 /* cursore 0–1 con pulsante che lo fa scorrere da solo */
-function corsa(testo, su) {
- var raf = null, v = 0, dir = 1, last = 0, r = h('input', { type: 'range', min: 0, max: 1, step: 0.01, value: 0, 'aria-label': testo }), b = h('button', { class: 'eb prim lb-b pri', text: '▶ ' + testo, onclick: function () { if (raf) { g.cancelAnimationFrame(raf); raf = null; return; } dir = v > 0.5 ? -1 : 1; last = 0; raf = g.requestAnimationFrame(passo); } });
- function mostra() { r.value = v; r.style.setProperty('--p', v * 100 + '%'); } mostra();
- function passo(t) { raf = null; if (!r.isConnected) return; v = Math.max(0, Math.min(1, v + dir * (last ? Math.min(0.05, (t - last) / 1700) : 0))); last = t; mostra(); su(v); if (dir > 0 ? v < 1 : v > 0) raf = g.requestAnimationFrame(passo); }
- r.oninput = function () { if (raf) g.cancelAnimationFrame(raf); raf = null; v = +r.value; mostra(); su(v); };
- var riga = h('div', { class: 'riga' }, [b, r]); riga.zero = function () { if (raf) g.cancelAnimationFrame(raf); raf = null; v = 0; mostra(); su(0); }; return riga;
-}
+function corsa(testo, su) { return g.DisBanco.corsa(testo, su); }
 
 /* ================= tavole a mano: testo del blocco, soluzione calcolata, stampa in scala 1:1 ================= */
 /* fogli ISO con 10 mm di margine: il più piccolo che contiene il disegno di base w e altezza a (mm), con spazio per il testo */

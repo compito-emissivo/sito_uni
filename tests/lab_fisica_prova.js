@@ -1,11 +1,11 @@
 /* Fa girare un laboratorio di fisica (materie/fisica/bN/lab_<nome>.js) senza pagina: prende la descrizione che il laboratorio passa a
  * FisLab.monta e la usa con uno stato e un foglio finti. Non è un test da solo: lo usano tests/lab_fisica_b<N>_test.js.
  *   var P = require('./lab_fisica_prova.js'), X = P.apri(5, 'pendolo');   X = {c, st, A, S(stretta), core}
- *   P.controlli(t, 5, 'pendolo')   controlli uguali per tutti: numeri finiti, disegni senza NaN, maniglie nei limiti, domande, sfide, esercizi veri */
+ *   P.controlli(t, 5, 'pendolo')   controlli uguali per tutti: numeri finiti, disegni senza NaN, maniglie nei limiti, domande, sfide, esercizi veri, pannello "Come dipende?" */
 var path = require('path'), R = path.join(__dirname, '..');
 global.FisNum = require(R + '/materie/fisica/core/num.js'); global.FisUI = require(R + '/materie/fisica/core/ui.js');
 require(R + '/js/lab/lab.js'); require(R + '/js/lab/grafico.js'); require(R + '/js/lab/oggetti.js');
-var F = require(R + '/materie/fisica/core/lab.js'), seme = 20270212, BRUTTO = /NaN|undefined|\bnull\b|Infinity|\[object|·10⁻[¹²³][⁰¹²³⁴⁵⁶⁷⁸⁹]|(^|[^\d,])−0(,0+)?(?![\d,])/; // anche i resti di arrotondamento (1,3·10⁻¹⁵) e i "meno zero"
+var F = require(R + '/materie/fisica/core/dipende.js'), DI = F.DIPENDE, seme = 20270212, BRUTTO = /NaN|undefined|\bnull\b|Infinity|\[object|·10⁻[¹²³][⁰¹²³⁴⁵⁶⁷⁸⁹]|(^|[^\d,])−0(,0+)?(?![\d,])/; // anche i resti di arrotondamento (1,3·10⁻¹⁵) e i "meno zero"
 function caso() { seme = (seme * 16807) % 2147483647; return seme / 2147483647; }
 function copia(o) { return JSON.parse(JSON.stringify(o)); }
 
@@ -108,6 +108,52 @@ function fuori(X) {
  }).filter(Boolean);
 }
 
+/* ---------- pannello "Come dipende?" ---------- */
+/* i cursori che il pannello mostra, come li prepara F.monta */
+function cursori(X) { var K = Object.keys(X.campi).filter(function (k) { return X.campi[k].tipo === 'cur'; }); return K.filter(function (k) { return X.campi[k].o.curva !== false; }).map(function (k) { var o = X.campi[k].o, z = { k: k, altri: K.filter(function (j) { return j !== k; }) }; for (var j in o) z[j] = o[j]; return z; }); }
+/* la legge r (DI.andamento) è vera anche in x, valore y? restituisce '' o che cosa non va; f = la grandezza, M = valore più grande della curva, amp = quanto varia */
+function vera(r, f, xs, M, amp) {
+ var V = xs.map(function (x) { return [x, f(x)]; }).filter(function (p) { return isFinite(p[1]) && (r.soli || []).indexOf(p[0]) < 0; }).sort(function (a, b) { return a[0] - b[0]; }), e = 1e-4 * amp + 1e-9 * M, i, j;
+ function cresce(L, v) { for (var i = 1; i < L.length; i++) if (v * (L[i][1] - L[i - 1][1]) < -e) return 'non è monotona tra ' + L[i - 1] + ' e ' + L[i]; return ''; }
+ for (i = 0; i < V.length; i++) {
+  var x = V[i][0], y = V[i][1], a = r.tipo === 'zero' ? 0 : r.tipo === 'costante' || r.tipo === 'quasi' ? r.y : r.tipo === 'potenza' ? r.k * Math.pow(r.mod ? Math.abs(x) : x, r.e) : r.tipo === 'retta' ? r.a * x + r.b : null;
+  if (a !== null && Math.abs(y - a) > (r.tipo === 'quasi' ? 2.1e-3 : 2e-5) * M) return 'in ' + x + ' vale ' + y + ' e non ' + a;
+ }
+ if (r.tipo === 'sempre') { if (cresce(V, r.v)) return cresce(V, r.v); if (r.neg && V.some(function (p) { return p[1] > e; })) return 'non è sempre negativa'; if (r.c) for (i = 1; i < V.length - 1; i++) { var p = V[i - 1], q = V[i], s = V[i + 1], corda = p[1] + (s[1] - p[1]) * (q[0] - p[0]) / (s[0] - p[0]); if (r.c * (corda - q[1]) < -1e-3 * amp) return 'non piega sempre dalla stessa parte in ' + q; } }
+ if (r.tipo === 'tratti') for (j = 0; j < r.p.length; j++) {
+  var da = j ? r.b[j - 1].x : -Infinity, fino = j < r.b.length ? r.b[j].x : Infinity, L = V.filter(function (p) { return p[0] > da && p[0] < fino; }), w = r.p[j]; if (w.v === 0) { for (i = 0; i < L.length; i++) if (Math.abs(L[i][1] - w.y) > 3e-3 * amp) return 'in ' + L[i] + ' non resta ' + w.y; } else if (cresce(L, w.v)) return cresce(L, w.v);
+  [r.b[j - 1], r.b[j]].forEach(function (b, k) { if (b && b.tipo === 'punta' && w.v) L.forEach(function (p) { if ((k ? w.v : -w.v) * (p[1] - b.y) > 2e-4 * amp) i = p; }); }); if (Array.isArray(i)) return 'in ' + i + ' supera il massimo (o il minimo)';
+ }
+ return '';
+}
+/* ogni cursore con ogni grandezza, partendo da valori a caso: i numeri sono quelli delle letture, le leggi valgono anche fuori dai punti usati per trovarle, la risposta alla domanda è quella giusta */
+function dipende(t, X, nome, o) {
+ var c = X.c, st = X.st, A = X.A, bad = [], tipi = {}, n = 0, giro, t0 = Date.now(); function segna(e) { if (bad.length < 6 && e) bad.push(e + '  ' + dove(X)); }
+ for (giro = 0; giro < ((o || {}).giri || 12) && (giro < 2 || Date.now() - t0 < ((o || {}).ms || 900)); giro++) {
+  st.p = copia(c.par); st.fissi = []; st.t = 0; X.modello(); if (giro) aCaso(X); var S = cursori(X), Y = DI.grandezze(c, st); if (!S.length || !Y.length) { segna('niente da scegliere'); break; }
+  // le letture segnate come fisse non cambiano durante il moto; quelle in vista hanno un nome e, se serve, l'istante
+  var v0 = JSON.stringify(c.valori(st)); A.tempo(st.T * caso()); var v1 = c.valori(st); A.tempo(0); v0 = JSON.parse(v0); Y.forEach(function (y) { if (!y.num && !DI.istante(y, st.p) && JSON.stringify(v0[y.id]) !== JSON.stringify(v1[y.id])) segna('«' + y.nome + '» cambia nel tempo e non lo dice'); });
+  S.forEach(function (s) {
+   var x0 = st.p[s.k] * (s.scala || 1), I = DI.intervallo(s, x0), xs = DI.ascisse(s, I, 120), T = xs.map(function (x) { return DI.misura(c, st, s, x, Y); }), ora = DI.misura(c, st, s, x0, Y), caso8 = []; if (!s.intero) for (var i = 0; i < 8; i++) caso8.push(I.a + (I.b - I.a) * caso());
+   if (!(I.b > I.a) || x0 > I.b + 1e-9 * Math.abs(I.b) || I.da > I.a) segna(s.nome + ': intervallo ' + JSON.stringify(I));
+   Y.forEach(function (y, j) {
+    n++; var L = T.map(function (r) { return r[j]; }), f = function (x) { return DI.misura(c, st, s, x, [y])[0]; }, r = DI.andamento(xs.map(function (x, i) { return [x, L[i]]; }), f, s.intero), Q = L.filter(isFinite), chi = s.nome + ' → ' + y.nome;
+    // il valore di adesso è quello scritto nella lettura
+    if (!y.num) { A.tempo(DI.istante(y, st.p) === 'fine' ? st.T : 0); var w = c.valori(st)[y.id], tx = String(Array.isArray(w) ? w[0] : w), g = F.interi(function () { return c.valori(st)[y.id]; }), num = DI.numero(g.r, g.V); A.tempo(0); if (isFinite(ora[j]) !== isFinite(num) || (isFinite(num) && Math.abs(num - ora[j]) > 1e-9 * Math.max(1, Math.abs(num)))) segna(chi + ': ' + ora[j] + ' ma la lettura è «' + tx + '»'); }
+    if (!r) return; tipi[r.tipo] = (tipi[r.tipo] || 0) + 1; var M = Math.max.apply(null, Q.map(Math.abs)), e = vera(r, f, s.intero ? xs : caso8.concat(x0), M, Math.max.apply(null, Q) - Math.min.apply(null, Q)); if (e) segna(chi + ' [' + r.tipo + ']: ' + e);
+    var testo = DI.frase(r, s, y, r.manca ? DI.motivo(c, st, s, xs[L.findIndex(function (z) { return !isFinite(z); })], y) : undefined).replace(/<[^>]+>/g, ''); if (BRUTTO.test(testo) || /– /.test(testo)) segna(chi + ': ' + testo);
+    var li = DI.linea(xs.map(function (x, i) { return [x, L[i]]; }), r, f, s.intero), as = DI.asse(li, [ora[j]]); for (i = 1; i < li.length; i++) if (li[i][0] < li[i - 1][0]) segna(chi + ': punti del grafico non in ordine'); if (!(as[1] > as[0]) || as[0] > 0 || as[1] < 0 || (isFinite(ora[j]) && (ora[j] < as[0] || ora[j] > as[1]))) segna(chi + ': asse ' + as);
+    // la domanda: il cursore raddoppia davvero, i valori sono quelli della curva, la risposta giusta è quella del rapporto
+    var q = DI.chiedi(c, st, s, y); if (!q) return; var rr = f(q.x2) / f(q.x1), k = Math.abs(rr - 1) < 5e-4 ? 3 : Math.abs(rr - 0.5) < 2.5e-4 ? 1 : Math.abs(rr - 2) < 1e-3 ? 5 : rr < 0.5 ? 0 : rr < 1 ? 2 : rr < 2 ? 4 : 6; if (Math.abs(q.x2 / q.x1 - 2) > 1e-6 || q.x1 < I.a - 1e-9 || q.x2 > I.b + 1e-9 || k !== q.i || q.vanno.indexOf(k) < 0 || q.vanno.length > 2) segna(chi + ': da ' + q.x1 + ' a ' + q.x2 + ' il rapporto è ' + rr + ', risposta ' + DI.SCALA[q.i]);
+    if (r.tipo === 'costante' && k !== 3) segna(chi + ': costante ma ×' + rr); if (r.tipo === 'potenza' && Math.abs(rr / Math.pow(2, r.e) - 1) > 1e-4) segna(chi + ': potenza ' + r.e + ' ma ×' + rr);
+   });
+  });
+ }
+ st.p = copia(c.par); st.t = 0; X.modello(); var S0 = cursori(X), Y0 = DI.grandezze(c, st); if (c.dipende) c.dipende.forEach(function (d) { if (d.length !== 2) segna('coppia ' + d); });
+ t(nome + ': «Come dipende?» apre con una coppia che c’è', !c.dipende || c.dipende.some(function (d) { return S0.some(function (s) { return s.k === d[0]; }) && Y0.some(function (y) { return y.id === d[1]; }); }), JSON.stringify(c.dipende));
+ t(nome + ': «Come dipende?», ' + n + ' curve: valori delle letture, leggi vere anche in punti a caso, domande con la risposta giusta', !bad.length, bad.join('\n     ')); return { n: n, tipi: tipi };
+}
+
 /* controlli comuni; o = {giri, domande} */
 function controlli(t, n, tool, o) {
  o = o || {}; var X = apri(n, tool), c = X.c, st = X.st, A = X.A, nome = 'b' + n + '/' + tool, bad = [], i, j, T = require(R + '/materie/fisica/b' + n + '/atlante.js').tools, me = T.filter(function (z) { return z.id === tool; })[0];
@@ -144,6 +190,7 @@ function controlli(t, n, tool, o) {
    st.fissi = []; st.p = copia(c.par); for (var k in q.par) { if (!(k in c.par)) segna(['parametro ' + k]); st.p[k] = q.par[k]; } for (k in q.vedi || {}) if (!(c.vedi || []).some(function (v) { return v[0] === k; })) segna(['non si può mostrare ' + k]); st.t = 0; X.modello(); segna(fuori(X)); segna(guarda(X, false)); A.tempo(st.T); segna(guarda(X, true)); if (noti[q.id]) segna(['due volte ' + q.id]); noti[q.id] = 1;
    t(nome + ': i dati di «' + q.nome + '» (' + q.id + ') si aprono, stanno nei comandi e l’esercizio esiste', !bad.length && !!V[q.id], bad.join(' ')); bad = []; });
   t(nome + ': l’atlante del blocco conosce gli stessi esercizi', JSON.stringify(me.compiti) === JSON.stringify(c.compiti.map(function (q) { return q.id; })), JSON.stringify(me.compiti)); }
+ if (c.comandi && c.valori) dipende(t, X, nome);
  return X;
 }
-module.exports = { apri: apri, controlli: controlli, caso: caso, F: F, guarda: guarda, scena: scena, voci: voci, fuori: fuori };
+module.exports = { apri: apri, controlli: controlli, caso: caso, F: F, guarda: guarda, cursori: cursori, dipende: dipende, scena: scena, voci: voci, fuori: fuori };

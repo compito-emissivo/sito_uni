@@ -411,6 +411,6 @@ function ingombro(R) { var b = [Infinity, Infinity, -Infinity, -Infinity]; funct
  R.linee.forEach(function (s) { p(s.a); p(s.b); }); R.archi.forEach(function (c) { for (var i = 0; i <= 24; i++) { var t = c.a0 + (c.a1 - c.a0) * i / 24; p([c.c[0] + c.r * Math.cos(t), c.c[1] + c.r * Math.sin(t)]); } }); R.curve.forEach(function (c) { c.p.forEach(p); }); return b; }
 
 g.DisSolidi = { scatola: scatola, prisma: prisma, cilindro: cilindro, cono: cono, sfera: sfera, semispazio: semispazio, unione: unione, meno: meno, inter: inter, vista: vista, taglia: taglia, VISTE: VISTE, isometrica: isometrica, inZona: inZona, intervalli: intervalli, superfici: superfici,
- _radici: radici, _vec: { dot: dot, sub: sub, add: add, mul: mul, mad: mad, cross: cross, len: len, unit: unit, base: base }, _geo: { unisci: unisci, togli: togli, distSeg: distSeg, incroci: incroci, contorni: contorni, normale: normale, fondiLinee: fondiLinee, fondiArchi: fondiArchi } };
+ _radici: radici, _vec: { dot: dot, sub: sub, add: add, mul: mul, mad: mad, cross: cross, len: len, unit: unit, base: base }, _geo: { unisci: unisci, togli: togli, distSeg: distSeg, incroci: incroci, contorni: contorni, normale: normale, fondiLinee: fondiLinee, fondiArchi: fondiArchi, stessa: stessa } };
 if (typeof module !== 'undefined') module.exports = g.DisSolidi;
 })(typeof window !== 'undefined' ? window : globalThis);
