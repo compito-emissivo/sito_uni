@@ -4,6 +4,7 @@
  *  AlgBanco.rispondi({testo, forma, att, spiega, onEsito, altra})   risposta libera corretta nella sostanza; forma: numero, radicale, vettore, direzione, soluzione, piano, retta, matrice, base, testo
  *  AlgBanco.passi({elenco: [{t, r, chiedi}], onPasso(k, avanti)})   la ricetta passo per passo: si può provare a scrivere ogni risultato prima di vederlo
  *  AlgBanco.quiz({tipi, genera(tipo), onEsito(domanda, ok), mostra(domanda), svela()})   "Prevedi": domande a caso, sempre con lo stesso aspetto
+ *  AlgBanco.testata(b)   la riga sopra la figura: due frasi e le etichette, oppure la matrice degli esercizi guidati
  *  AlgBanco.fq, fv, fraz, mat, comb, lin   numeri, vettori, frazioni in colonna, matrici e combinazioni scritte bene
  * La parte senza DOM (leggi, verifica, comb, lin) è provata in tests/banco_algebra_test.js. Classi CSS: alg-. */
 (function (g) {
@@ -242,6 +243,17 @@ CSS += '.alg-tr{min-height:88px}.alg-tr .alg-pal{white-space:nowrap}.alg-tr .alg
  '@media(max-width:700px){.alg-tr{min-height:0}.alg-tr .alg-esi{min-height:74px}.alg-tr .alg-tag{justify-content:center}.alg-via{gap:2px 10px}.alg-via .lb-b{min-width:118px}}';
 CSS += '.alg-lett .lb-lett dd,.alg-lett .lb-lett dt{white-space:normal;overflow:visible}.alg-lett .lb-lett dd,.alg-dl dd,.alg-dl dt,.alg-ps .cal{overflow-wrap:anywhere;min-width:0}.alg-lett .lb-lett{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.alg-dl{margin:0}.alg-dl>div{display:flex;gap:4px 12px;flex-wrap:wrap;justify-content:space-between;padding:5px 0;border-top:1px solid var(--bd)}.alg-dl>div:first-child{border-top:0}.alg-dl dt{color:var(--mu);font-size:.93rem}.alg-dl dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}';
 
-g.AlgBanco = { COL: COL, fq: fq, fv: fv, fraz: fraz, sopra: sopra, radice: radice, fvh: fvh, misura: misura, corto: corto, nome: nome, comb: comb, lin: lin, esteso: esteso, par: par, equazione: equazione, mat: mat, colonna: colonna, meno: meno, verifica: verifica, vettore: vettore, numero: numero, riga: riga, piano: piano, matrice: matrice, rispondi: rispondi, passi: passi, quiz: quiz, dati: dati, banco: banco, riserva: riserva, stile: stile };
+/* riga sopra la figura dei laboratori sui sottospazi: scrivi([che cosa si vede, che cosa vuol dire, [[classe, etichetta]]]). In Guidato lo stesso posto è della matrice (AlgRighe.guida) */
+function testata(b) {
+ stile(); var palco = h('div', { class: 'alg-pal', style: 'display:none' }), dice = h('div', { class: 'alg-esi' }), alto = h('div', { class: 'alg-alto alg-tr alg-ts' }, [palco, dice]); b.sx.appendChild(alto);
+ return { el: alto, palco: palco, dice: dice, guidata: function (si) { alto.classList.toggle('alg-ts', !si); alto.classList.toggle('alg-tm', si); },
+  scrivi: function (r) { dice.innerHTML = '<div class="r1">' + r[0] + '</div><div class="r2">' + r[1] + '</div>' + (r[2].length ? '<ul class="alg-tag" aria-label="Proprietà">' + r[2].map(function (t) { return '<li class="' + t[0] + '">' + t[1] + '</li>'; }).join('') + '</ul>' : ''); } };
+}
+/* .alg-ts, .alg-tm: la testata; .alg-lam: cursori dei coefficienti; .alg-vet: vettori da scrivere, con ✕ */
+CSS += '.alg-tr.alg-ts{min-height:58px}.alg-tr.alg-ts .alg-esi{flex:1 1 auto;max-width:none;flex-flow:row wrap;align-items:center;justify-content:center;gap:0 12px;text-align:center}.alg-tr.alg-ts .alg-tag{margin:0;min-height:0;order:1}.alg-ts .r1{font-size:1.08rem}.alg-ts .r2{color:var(--mu);flex:1 1 100%;order:2;min-height:1.45em}.alg-tr.alg-tm{min-height:0;align-items:center}.alg-tr.alg-tm .alg-esi{flex:0 1 230px;text-align:left}.alg-tm .r1{min-height:2.9em;display:flex;align-items:center}' +
+ '.alg-lam{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:0 20px;margin:6px 0 0}.alg-lam .lb-cur{grid-template-columns:auto minmax(70px,1fr) auto;margin:0}.alg-lam .lb-cur label{min-width:0;font-weight:700}.alg-lam .lb-cur .v{min-width:44px}.alg-vet .alg-ca{margin:4px 0}.alg-vet .r>.nm{min-width:32px}.alg-vet .r>.lb-b{margin-left:auto;padding:4px 11px}' +
+ '@media(max-width:700px){.alg-tr.alg-ts .alg-esi{min-height:104px;align-content:center}.alg-tr.alg-ts .alg-tag{order:3}.alg-ts .r1{flex:1 1 100%}.alg-ts .r2{min-height:0}.alg-tr.alg-tm .alg-esi{min-height:0;flex:1 1 100%;text-align:center;align-items:center}.alg-tm .r1{min-height:1.6em}.alg-lam{grid-template-columns:1fr 1fr;gap:0 14px}.alg-lam .lb-cur input[type=range]{grid-column:auto;grid-row:auto;height:44px}.alg-lam .lb-cur .v{min-width:36px}.alg-vet .alg-ca input{width:50px}}';
+
+g.AlgBanco = { testata: testata, COL: COL, fq: fq, fv: fv, fraz: fraz, sopra: sopra, radice: radice, fvh: fvh, misura: misura, corto: corto, nome: nome, comb: comb, lin: lin, esteso: esteso, par: par, equazione: equazione, mat: mat, colonna: colonna, meno: meno, verifica: verifica, vettore: vettore, numero: numero, riga: riga, piano: piano, matrice: matrice, rispondi: rispondi, passi: passi, quiz: quiz, dati: dati, banco: banco, riserva: riserva, stile: stile };
 if (typeof module !== 'undefined') module.exports = g.AlgBanco;
 })(typeof window !== 'undefined' ? window : globalThis);

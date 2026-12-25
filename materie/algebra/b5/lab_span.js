@@ -7,7 +7,7 @@
 (function (g) {
 'use strict';
 if (!g.AlgSotto && typeof require !== 'undefined') { require('../../../js/lab/lab.js'); require('../core/esatto.js'); require('../core/spazio.js'); require('../core/piano.js'); require('../core/righe.js'); require('../core/banco.js'); require('../core/mappe.js'); require('../core/sottospazi.js'); }
-var C = g.AlgCore, B = g.AlgBanco, S3 = g.AlgSpazio, P2 = g.AlgPiano, Q = g.AlgRighe, T = g.AlgSotto, L = g.Lab || {}, V = C.V, fq = B.fq, fv = B.fv, fvh = B.fvh, seq = T.seq, num = T.num;
+var C = g.AlgCore, B = g.AlgBanco, S3 = g.AlgSpazio, P2 = g.AlgPiano, Q = g.AlgRighe, T = g.AlgSotto, L = g.Lab || {}, V = C.V, fq = B.fq, fv = B.fv, fvh = B.fvh, seq = T.seq, num = T.num, tabella = T.tabella, stato = T.stato, mosse = T.scriviMosse, chiediSpan = T.chiedi, quanti = T.quanti;
 var CC = ['#ff9a3c', '#4ad2ff', '#c79bff', '#ff8fa8'], BIANCO = '#ffffff', ORO = '#ffd24a', VERDE = '#5fdca0', ROSA = '#ff8fa8', ABC = ['a', 'b', 'c'];
 function unisci(a, b) { for (var k in b || {}) a[k] = b[k]; return a; }
 function vn(j) { return 'v' + T.ped(j + 1); }
@@ -17,8 +17,6 @@ function zeri(k) { return seq(k).map(function () { return C.ZERO; }); }
 function matrici(X) { return X.map(V); }
 /* "v₁ = (1, 0, 1), v₂ = (0, 1, 1) e v₃ = (1, 1, 2)" */
 function detti(X) { return T.elenco(X.map(function (v, j) { return vn(j) + ' = ' + fv(v); })); }
-function pivotDi(r, k) { for (var c = 0; c < k; c++) if (r[c] && r[c].n !== undefined && !C.isZ(r[c])) return c; return -1; }
-function aScalini(R, k) { var p = -1; return R.every(function (r) { var q = pivotDi(r, k); if (q < 0) { p = k; return true; } var ok = q > p; p = q; return ok; }); }
 
 /* ---------------------------------------------------------------- vettori pronti ed esercizi */
 var ESEMPI = [
@@ -146,15 +144,6 @@ function grandezza(q) {
 }
 
 /* ---------------------------------------------------------------- "come si fa" */
-/* matrice con i vettori in colonna: che = 'xyz' (lettere a destra), 'w' (w a destra), '0' (sistema omogeneo) → {da, k, nomi, barra, giu, su: passi di Gauss, scalini, ridotta} */
-function tabella(X, n, che, w) {
- var k = X.length, M = che === 'xyz' ? T.conXYZ(X, n) : seq(n).map(function (i) { return X.map(function (v) { return v[i]; }).concat(che === 'w' ? [w[i]] : []); }), Z = T.gauss(M, k, { ridotta: true }), P = che === 'xyz' ? T.passiXYZ(Z.passi, k) : Z.passi, t = { da: che === 'xyz' ? T.insieme(M, k) : M, k: k, nomi: seq(k).map(vn), barra: che === '0' ? undefined : k, piv: Z.piv, giu: P.slice(0, Z.giu), su: P.slice(Z.giu) };
- t.scalini = t.giu.length ? t.giu[t.giu.length - 1].M : t.da; t.ridotta = P.length ? P[P.length - 1].M : t.da; t.eq = che === 'xyz' ? T.condizioni(Z.giu ? Z.passi[Z.giu - 1].M : M, k) : null; return t;
-}
-function stato(t, R, passi) { return { R: R, k: t.k, nomi: t.nomi, barra: t.barra, passi: passi || [], da: passi && passi.length ? (passi === t.su ? t.scalini : t.da) : R }; }
-function mosse(P) { return P.length ? P.map(function (p) { return Q.scriviMossa(p.mv); }).join(', ') : 'È già a scalini: nessuna mossa.'; }
-function chiediSpan(U, n, S) { return { forma: 'testo', uguale: false, etichetta: S + ':', esempio: n === 2 ? 'y = 2x, oppure R²' : 'x + 2y − z = 0', aiuto: 'ricontrolla la riga senza pivot, oppure premi Avanti.', att: function (t) { return T.leggi(t, U, n); } }; }
-function quanti(p, k) { return (p === 1 ? '1 pivot' : p + ' pivot') + ' su ' + (k === 1 ? '1 colonna' : k + ' colonne'); }
 function condiz(E, L0) { return T.elenco(E.map(function (a) { return T.eq(a, L0); })); }
 var CHE = {
  cosa: function (e) { return cosa(e); }, genera: function (e) { return cosa(e, true); },
@@ -298,16 +287,12 @@ var DICE = {
 /* ================================================================ interfaccia */
 /* a + bx + cx²: come si chiama un vettore quando le coordinate sono i coefficienti di un polinomio */
 function polinomio(v) { return B.comb([[v[0], ''], [v[1], 'x'], [v[2], 'x²']]); }
-var CSS = '.alg-tr.alg-ts{min-height:58px}.alg-tr.alg-ts .alg-esi{flex:1 1 auto;max-width:none;flex-flow:row wrap;align-items:center;justify-content:center;gap:0 12px;text-align:center}.alg-tr.alg-ts .alg-tag{margin:0;min-height:0;order:1}.alg-ts .r1{font-size:1.08rem}.alg-ts .r2{color:var(--mu);flex:1 1 100%;order:2;min-height:1.45em}.alg-tr.alg-tm{min-height:0;align-items:center}.alg-tr.alg-tm .alg-esi{flex:0 1 230px;text-align:left}.alg-tm .r1{min-height:2.9em;display:flex;align-items:center}' +
- '.alg-lam{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:0 20px;margin:6px 0 0}.alg-lam .lb-cur{grid-template-columns:auto minmax(70px,1fr) auto;margin:0}.alg-lam .lb-cur label{min-width:0;font-weight:700}.alg-lam .lb-cur .v{min-width:44px}.alg-vet .alg-ca{margin:4px 0}.alg-vet .r>.nm{min-width:32px}.alg-vet .r>.lb-b{margin-left:auto;padding:4px 11px}' +
- '@media(max-width:700px){.alg-tr.alg-ts .alg-esi{min-height:104px;align-content:center}.alg-tr.alg-ts .alg-tag{order:3}.alg-ts .r1{flex:1 1 100%}.alg-ts .r2{min-height:0}.alg-tr.alg-tm .alg-esi{min-height:0;flex:1 1 100%;text-align:center;align-items:center}.alg-tm .r1{min-height:1.6em}.alg-lam{grid-template-columns:1fr 1fr;gap:0 14px}.alg-lam .lb-cur input[type=range]{grid-column:auto;grid-row:auto;height:44px}.alg-lam .lb-cur .v{min-width:36px}.alg-vet .alg-ca input{width:50px}}';
-function stile() { var D = g.document; if (D && !D.getElementById('algspancss')) { var s = D.createElement('style'); s.id = 'algspancss'; s.textContent = CSS; D.head.appendChild(s); } }
-
 function mount(el, esito, dati) {
- B.stile(); stile(); var h = L.h;
- var st = { modo: 'esplora', n: 3, X: { 2: matrici(esempio('d2').X), 3: matrici(esempio('due').X) }, w: { 2: V(esempio('d2').w), 3: V(esempio('due').w) }, es: { 2: 'd2', 3: 'due' }, tema: 'cosa', via: 1, punti: false, eg: 'S8.2a', parte: 'cosa', q: null, corre: false, sf: null, vinta: false, E0: 0 }, ric = [], quiz, sfide, C1 = {}, LC = [], play, cur, tav, spec = null, cat = null, coperta = false, altezza = 0;
+ var h = L.h;
+ var st = { modo: 'esplora', n: 3, X: { 2: matrici(esempio('d2').X), 3: matrici(esempio('due').X) }, w: { 2: V(esempio('d2').w), 3: V(esempio('due').w) }, es: { 2: 'd2', 3: 'due' }, tema: 'cosa', via: 1, punti: false, eg: 'S8.2a', parte: 'cosa', q: null, corre: false, sf: null, vinta: false, E0: 0 }, ric = [], quiz, sfide, C1 = {}, LC = [], play, cur, altezza = 0;
  var b = B.banco(el, { intro: 'Uno span è tutto quello che si raggiunge sommando multipli dei vettori dati. Trascina i vettori e guarda quando diventa una retta, un piano o tutto lo spazio.', modi: ['esplora', 'Guidato', 'prevedi', 'sfida'], modo: 'esplora', onModo: modo });
- var palco = h('div', { class: 'alg-pal' }), dice = h('div', { class: 'alg-esi' }), alto = h('div', { class: 'alg-alto alg-tr alg-ts' }, [palco, dice]), fig = h('div', { class: 'alg-figk' }), sotto = h('div', { class: 'alg-cmk' }), rivedi = L.pulsante('▶ Rivedi le mosse', function () { tavolo(PS ? PS.ora() : 0, true); }), PS = null; b.sx.appendChild(alto); b.sx.appendChild(fig);
+ var testa = B.testata(b), alto = testa.el, fig = h('div', { class: 'alg-figk' }), sotto = h('div', { class: 'alg-cmk' }), PS = null; b.sx.appendChild(fig);
+ var matrice = Q.guida({ b: b, testa: testa, scrivi: function (x) { return T.casella(x, st.e.pol ? ABC : null); }, colore: function (x, j) { return x.charAt(0) === 'v' ? CC[j] : ''; }, attiva: function () { return st.modo === 'Guidato'; }, passi: function () { return PS.el; } });
  var posto = h('div', { style: 'display:contents' }), info = h('div'), boxP = h('div'); b.sotto.appendChild(posto);
 
  /* ----- figura ----- */
@@ -335,7 +320,7 @@ function mount(el, esito, dati) {
  function meta(q) { if (q.tema === 'indip') return T.relazioni(q.X)[0] || zeri(q.X.length); var s = T.inSpan(q.X, q.w); return s.dentro ? s.k : null; }
  function comandi() {
   sotto.innerHTML = ''; LC = []; cur = null; play = null; var q = st.q, M = st.modo; if (!q || M === 'prevedi' && !(st.d && st.d.chiusa) || q.tema === 'togli' && q.via < 0) return; var k = q.X.length, t = q.tema;
-  if (!(M === 'sfida' && !st.vinta && lambda(q))) play = L.pulsante('', function () { if (st.corre) ferma(); else if (lambda(q)) versoK(meta(q)); else corri(); }, { classe: 'pri' });
+  if (!(M === 'sfida' && !st.vinta && lambda(q))) play = L.pulsante('', function () { var K = lambda(q) && meta(q); if (st.corre) ferma(); else if (!lambda(q)) corri(); else if (K) versoK(K); }, { classe: 'pri' });
   if (lambda(q)) {
    var box = h('div', { class: 'alg-lam' }); if (M !== 'Guidato') q.X.forEach(function (v, j) { var c = L.cursore({ nome: la(j), min: -3, max: 3, passo: 0.5, val: q.lam[j], testo: function (x) { return st.q.K ? fq(st.q.K[j]) : String(Math.round(x * 10) / 10).replace('.', ',').replace('-', '−'); }, onch: function (x) { ferma(); var K = q.K.slice(); K[j] = C.q(Math.round(x * 2), 2); coeff(K); allarga(); } }); c.el.querySelector('label').style.color = CC[j]; LC.push(c); box.appendChild(c.el); });
    if (LC.length) { limiti(); sotto.appendChild(box); } if (play) sotto.appendChild(h('div', { class: 'lb-riga', style: 'justify-content:center;margin:4px 0 0' }, [play]));
@@ -373,8 +358,7 @@ function mount(el, esito, dati) {
  }
  function tutto() { var q = st.q; [2, 3].forEach(function (k) { S[k].el.style.display = S[k].leg.style.display = q && k === q.n ? '' : 'none'; }); sotto.style.display = q ? '' : 'none'; testata(); scritte(); misura(); }
  function testata() {
-  var G = st.modo === 'Guidato'; alto.classList.toggle('alg-ts', !G); alto.classList.toggle('alg-tm', G); if (G) return; palco.style.display = 'none'; if (!st.q) return; var r = titolo(st.q);
-  dice.innerHTML = '<div class="r1">' + r[0] + '</div><div class="r2">' + r[1] + '</div>' + (r[2].length ? '<ul class="alg-tag" aria-label="Proprietà">' + r[2].map(function (t) { return '<li class="' + t[0] + '">' + t[1] + '</li>'; }).join('') + '</ul>' : '');
+  var G = st.modo === 'Guidato'; testa.guidata(G); if (!G && st.q) testa.scrivi(titolo(st.q));
  }
  function legenda() {
   var q = st.q, c = q.cop, R = [], n = q.n, t = q.tema, tipi = ['punto', 'retta', n === 2 ? 'piano' : 'piano', 'piano'], U = T.base(t === 'cosa' ? q.X.slice(0, conta(q).i) : t === 'togli' && q.via >= 0 && q.f <= q.X.length - 1 ? q.X.filter(function (v, j) { return j !== q.via; }) : q.X); if (q.ins) R.push([ROSA, q.ins === 'punti' ? 'punto' : q.ins === 'piano1' || q.ins === 'sfera' ? 'piano' : 'retta', NOMI_INS[q.ins]]);
@@ -423,27 +407,10 @@ function mount(el, esito, dati) {
  function togli(j) { var q = st.q; ferma(); q.via = j; q.f = q.X.length - 1; comandi(); testata(); ora().ridisegna(); }
 
  /* ----- Guidato: la matrice si riduce davvero, la figura segue ----- */
- function colonna(x, j) { return '<span style="color:' + (CC[j] || 'inherit') + '">' + x + '</span>'; }
- /* sul telefono la figura resta in alto: la matrice va dentro il passo che la cambia, accanto ai pulsanti */
- function colloca(i) {
-  var stretto = g.innerWidth < 860 && st.modo === 'Guidato', li = stretto && i >= 0 && PS.el.querySelectorAll('.alg-ps>li')[i]; if (li) li.appendChild(alto); else if (alto.parentNode !== b.sx) b.sx.insertBefore(alto, b.sx.firstChild); alto.style.display = stretto && !li ? 'none' : '';
- }
- /* la matrice dopo k passi; vai = rifai le mosse dell'ultimo passo */
- function tavolo(k, vai) {
-  var s = null, nuova = false, i, qui = -1, e = st.e; for (i = 0; i < k; i++) if (ric[i].tav) { s = ric[i].tav; qui = i; nuova = i === k - 1; } coperta = !s; colloca(qui); for (i = 0; i < ric.length && !s; i++) s = ric[i].tav; if (cat) { cat.ferma(); cat = null; } spec = s; palco.style.display = s ? '' : 'none'; dice.innerHTML = ''; if (!s) return;
-  var o = { nomi: s.nomi.map(function (x, j) { return s.nomi[0].charAt(0) === 'v' ? colonna(x, j) : x; }), barra: s.barra, scrivi: function (x) { return coperta ? '<span aria-label="da scrivere">?</span>' : T.casella(x, e.pol ? ABC : null); }, classe: classe, aria: 'Matrice con ' + (s.nomi[0].charAt(0) === 'v' ? 'i vettori in colonna' : 'le equazioni in riga') }, r1 = h('div', { class: 'r1' }), ci = !coperta && nuova && s.passi.length > 0;
-  if (!tav) { o.M = s.da; tav = Q.tavola(o); palco.appendChild(tav.el); } var via = ci && vai; tav.segna({}); tav.metti(via ? s.da : s.R, o); if (coperta) return; dice.appendChild(r1); if (ci) dice.appendChild(h('div', {}, [rivedi]));
-  function detto() { tav.segna({}); r1.innerHTML = s.nota ? '<span>' + s.nota + '</span>' : aScalini(s.R, s.k) && s.k ? '<span>' + (s.passi === undefined || !s.passi.length ? 'A scalini: i' : 'Fatto: i') + ' pivot sono in giallo.</span>' : ''; }
-  if (via) cat = Q.catena(tav, s.passi, { su: function (j) { r1.innerHTML = '<b>' + Q.scriviMossa(s.passi[j].mv) + '</b>'; }, fine: function () { detto(); } }); else detto();
- }
- function classe(i, j) {
-  if (!tav && !spec || coperta) return ''; var R = tav ? tav.matrice() : spec.da, r = R[i]; if (spec.forti) return spec.forti.indexOf(i) >= 0 ? 'piv' : 'spento'; if (!r || !aScalini(R, spec.k)) return ''; var p = pivotDi(r, spec.k);
-  if (p < 0) return j === spec.barra && !(r[j].n !== undefined && C.isZ(r[j])) ? 'male' : 'spento'; return j === p ? 'piv' : j < p ? 'zi' : '';
- }
  function aperto() { var n = st.n; return st.eg === 'mia' ? { id: 'mia', n: n, X: st.X[n], w: st.w[n], che: st.parte } : esercizio(st.eg); }
  function passi() { st.e = aperto(); ric = ricetta(st.e); st.E0 = 0; boxP.innerHTML = ''; PS = B.passi({ elenco: ric, onPasso: passo }); boxP.appendChild(PS.el); passo(0, false); }
  function passo(k, av) {
-  var e = st.e, p = ric[k - 1], w = (p || ric[0]).vedi, q = null, stessa = st.q && st.q.n === e.n, i; if (!w && e.n <= 3) for (i = k - 1; i >= 0 && !w; i--) w = ric[i].vedi; tavolo(k, av);
+  var e = st.e, p = ric[k - 1], w = (p || ric[0]).vedi, q = null, stessa = st.q && st.q.n === e.n, i; if (!w && e.n <= 3) for (i = k - 1; i >= 0 && !w; i--) w = ric[i].vedi; matrice.mostra(ric, k, av);
   if (w && e.n <= 3 && e.X) { q = { n: e.n, X: matrici(e.X), tema: w.tema, w: w.w, via: w.via, K: w.K, ins: w.ins, pol: e.pol, cop: unisci({}, w.cop) }; if (!p) q.cop.span = 1; if (lambda(q) && (!w.K || !p) && !q.cop.p) q.cop.p = q.cop.span = 1; if (w.tema === 'togli') q.f = q.X.length - 1; if (w.K) q.arrivo = num(w.K); }
   carica(q); if (q) sotto.style.visibility = p && !q.cop.span ? '' : 'hidden'; tutto(); inquadra(!stessa); if (q && p && w.corre && av) { if (lambda(q)) versoK(w.K, true); else corri(w.tema === 'togli' ? q.X.length : 0); }
  }
@@ -463,7 +430,7 @@ function mount(el, esito, dati) {
    } };
  }) });
  function modo(M) {
-  ferma(); if (cat) { cat.ferma(); cat = null; } st.modo = M; st.sf = null; st.vinta = false; sotto.style.visibility = ''; if (M !== 'Guidato') { palco.style.display = 'none'; dice.innerHTML = ''; colloca(-1); }
+  ferma(); matrice.ferma(); st.modo = M; st.sf = null; st.vinta = false; sotto.style.visibility = ''; if (M !== 'Guidato') matrice.via();
   if (M === 'prevedi') { if (!quiz.ora() || quiz.ora().chiusa) quiz.nuova(); else { mostra(quiz.ora()); pannello(); tutto(); inquadra(true); } return; } if (M === 'sfida') { sfide.apri(sfide.ora()); return; } if (M === 'Guidato') { pannello(); return; }
   pannello(); libera(); tutto(); inquadra();
  }
@@ -478,6 +445,6 @@ function altro(X, n) {
 }
 
 g.ALGLAB = g.ALGLAB || {};
-g.ALGLAB.span = { mount: mount, _core: { ESEMPI: ESEMPI, ESERCIZI: ESERCIZI, esercizio: esercizio, esempio: esempio, matrici: matrici, unoAllaVolta: unoAllaVolta, racconto: racconto, relazione: relazione, figura: figura, titolo: titolo, grandezza: grandezza, conta: conta, ordine: ordine, INS: INS, tabella: tabella, aScalini: aScalini, ricetta: ricetta, CALC: CALC, TIPI: TIPI, domanda: domanda, SFIDE: SFIDE, TEMI: TEMI, altro: altro } };
+g.ALGLAB.span = { mount: mount, _core: { ESEMPI: ESEMPI, ESERCIZI: ESERCIZI, esercizio: esercizio, esempio: esempio, matrici: matrici, unoAllaVolta: unoAllaVolta, racconto: racconto, relazione: relazione, figura: figura, titolo: titolo, grandezza: grandezza, conta: conta, ordine: ordine, INS: INS, ricetta: ricetta, CALC: CALC, TIPI: TIPI, domanda: domanda, SFIDE: SFIDE, TEMI: TEMI, altro: altro } };
 if (typeof module !== 'undefined') module.exports = g.ALGLAB.span;
 })(typeof window !== 'undefined' ? window : globalThis);

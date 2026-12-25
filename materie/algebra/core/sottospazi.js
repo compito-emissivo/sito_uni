@@ -6,11 +6,12 @@
  *   comb(vs, k), relazioni(vs), inSpan(vs, w), superflui(vs), scriviComb(k, nomi)
  *   gauss(M, k, {ridotta}) → {passi: [{mv, M, multiplo}], M, piv}   le prime k colonne hanno i pivot, le altre seguono
  *   conXYZ(vs, n), unisci(M, k)   matrice [v₁ … v_k | x, y, z] con l'ultima colonna in lettere, per trovare le equazioni di uno span
+ *   tabella(vs, n, che, w), sistema(E, n), stato(t, R, mosse)   matrici degli esercizi guidati, con le mosse già divise fra scalini e ridotta
  *   disegna(B, n, o), cresce(B, v, t, n, o)   origine, retta, piano o tutto lo spazio; lo span che si allarga quando si aggiunge v (t da 0 a 1)
  * Provato in tests/sottospazi_algebra_test.js. */
 (function (g) {
 'use strict';
-var nodo = typeof require !== 'undefined', C = g.AlgCore || (nodo ? require('./esatto.js') : null), S3 = g.AlgSpazio || (nodo ? require('./spazio.js') : null), B = g.AlgBanco || (nodo ? require('./banco.js') : null), m = g.AlgMappe || (nodo ? require('./mappe.js') : null);
+var nodo = typeof require !== 'undefined', C = g.AlgCore || (nodo ? require('./esatto.js') : null), S3 = g.AlgSpazio || (nodo ? require('./spazio.js') : null), B = g.AlgBanco || (nodo ? require('./banco.js') : null), m = g.AlgMappe || (nodo ? require('./mappe.js') : null), Q = g.AlgRighe || (nodo ? require('./righe.js') : null);
 var XYZ = ['x', 'y', 'z'], PED = '₀₁₂₃₄₅₆₇₈₉', SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹', ORO = '#ffd24a', VERDE = '#5fdca0';
 function seq(n) { var a = [], i; for (i = 0; i < n; i++) a.push(i); return a; }
 function num(v) { return v.map(C.toNum); }
@@ -108,6 +109,23 @@ function casella(x, L) { return typeof x === 'string' ? x : x.lin ? linH(x.lin, 
 /* equazioni lette dalle righe senza pivot, con coefficienti interi */
 function condizioni(M, k) { return M.filter(function (r) { return r.slice(0, k).every(C.isZ); }).map(function (r) { return C.primitivo(r.slice(k)); }); }
 
+/* ---------------------------------------------------------------- passaggi scritti, per le ricette dei laboratori */
+/* matrice e sue mosse pronte per AlgRighe.guida: {da, k, nomi, barra, piv, giu: mosse fino a scalini, su: mosse fino alla ridotta, scalini, ridotta, eq: condizioni sulle lettere} */
+function tabella0(M, k, xyz, a) {
+ var Z = gauss(M, k, { ridotta: true }), P = xyz ? passiXYZ(Z.passi, k) : Z.passi, t = { da: xyz ? insieme(M, k) : M, k: k, nomi: a.nomi, barra: a.barra, piv: Z.piv, giu: P.slice(0, Z.giu), su: P.slice(Z.giu) };
+ t.scalini = t.giu.length ? t.giu[t.giu.length - 1].M : t.da; t.ridotta = P.length ? P[P.length - 1].M : t.da; t.eq = xyz ? condizioni(Z.giu ? Z.passi[Z.giu - 1].M : M, k) : null; return t;
+}
+/* i vettori X in colonna: che = 'xyz' (lettere a destra, per le equazioni dello span), 'w' (w a destra), '0' (sistema omogeneo); nm = nomi delle colonne */
+function tabella(X, n, che, w, nm) { var k = X.length; return tabella0(che === 'xyz' ? conXYZ(X, n) : seq(n).map(function (i) { return X.map(function (v) { return v[i]; }).concat(che === 'w' ? [w[i]] : []); }), k, che === 'xyz', { nomi: nm || nomi(k), barra: che === '0' ? undefined : k }); }
+/* equazioni omogenee in riga, una colonna per incognita */
+function sistema(E, n) { return tabella0(E, n, false, { nomi: lettere(n) }); }
+/* quello che si vede alla fine di un passo: righe R, dopo le mosse date */
+function stato(t, R, mosse) { return { R: R, k: t.k, nomi: t.nomi, barra: t.barra, passi: mosse || [], da: mosse && mosse.length ? (mosse === t.su ? t.scalini : t.da) : R }; }
+function scriviMosse(P) { return P.length ? P.map(function (p) { return Q.scriviMossa(p.mv); }).join(', ') : 'È già a scalini: nessuna mossa.'; }
+/* risposta da scrivere in un passo: che sottospazio è? */
+function chiedi(U, n, etichetta) { return { forma: 'testo', uguale: false, etichetta: etichetta + ':', esempio: n === 2 ? 'y = 2x, oppure R²' : 'x + 2y − z = 0', aiuto: 'ricontrolla la riga senza pivot, oppure premi Avanti.', att: function (t) { return leggi(t, U, n); } }; }
+function quanti(p, k) { return (p === 1 ? '1 pivot' : p + ' pivot') + ' su ' + (k === 1 ? '1 colonna' : k + ' colonne'); }
+
 /* ---------------------------------------------------------------- disegni */
 var K = S3, som = K.som, per = K.per, sca = K.sca, vet = K.vet, lun = K.lun, ver = K.ver;
 function dot(a, b) { return a.reduce(function (s, x, i) { return s + x * b[i]; }, 0); }
@@ -161,6 +179,7 @@ function percorso(vs, k) { var a = vs[0].map(function () { return 0; }); return 
 
 g.AlgSotto = { seq: seq, num: num, ped: ped, rn: rn, nomi: nomi, unita: unita, elenco: elenco, lettere: lettere, base: base, equazioni: equazioni, daEquazioni: daEquazioni, dentro: dentro, uguali: uguali, somma: somma, interseca: interseca, eq: eq, scriviEq: scriviEq, nome: nome, con: con, TIPI: TIPI, leggi: leggi, leggiSotto: leggiSotto, ESEMPIO: ESEMPIO,
  comb: comb, relazioni: relazioni, scriviComb: scriviComb, inSpan: inSpan, superflui: superflui, vicino: vicino, applica: applica, gauss: gauss, conXYZ: conXYZ, insieme: insieme, passiXYZ: passiXYZ, linH: linH, casella: casella, condizioni: condizioni,
+ tabella: tabella, sistema: sistema, stato: stato, scriviMosse: scriviMosse, chiedi: chiedi, quanti: quanti,
  disegna: disegna, cresce: cresce, reticolo: reticolo, percorso: percorso, LATO: LATO, _core: { ritaglia: ritaglia, cubo: cubo, sezione: sezione, lastra: lastra } };
 if (typeof module !== 'undefined') module.exports = g.AlgSotto;
 })(typeof window !== 'undefined' ? window : globalThis);
