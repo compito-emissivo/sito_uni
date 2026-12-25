@@ -28,6 +28,11 @@ var U1 = P.controlli(t, 6, 'urto1'), U2 = P.controlli(t, 6, 'urto2'), R = P.cont
  t(nome + ': quantità di moto ed energia conservate, CM in moto rettilineo', istanti(M.T, 30).every(function (u) { var w = c.stato(p, M, u); return vic(p.m1 * w.v1[0] + p.m2 * w.v2[0], p.m1 * p.v, 1e-9) && vic(p.m1 * w.v1[1] + p.m2 * w.v2[1], 0, 1e-9) && vic(w.K1 + w.K2, M.K0, 1e-9) && vic(w.cm[1], z0.cm[1], 1e-9) && vic(w.cm[0], z0.cm[0] + p.m1 * p.v / (p.m1 + p.m2) * u, 1e-9); }));
  t(nome + ': la distanza della mira è (r₁ + r₂)cos(χ/2) e l’energia ceduta segue 1 − b²/(r₁ + r₂)²', vic(z0.a[1], M.b, 1e-9) && vic(z.K2 / M.K0, 4 * p.m1 * p.m2 / Math.pow(p.m1 + p.m2, 2) * (1 - M.b * M.b / rr / rr), 1e-9));
 });
+/* deviazione più grande del disco in arrivo: provando tutti gli urti (θ₁ calcolato qui dalle due velocità), a masse uguali non si arriva mai a 90° */
+[[3, 1, false], [5, 2, false], [2, 2, true], [1, 1, true], [1, 2, true], [0.5, 8, true]].forEach(function (m) {
+ var mx = 0, chi, V = m[0] / (m[0] + m[1]), u = m[1] / (m[0] + m[1]), mio = U2.core.modello({ m1: m[0], m2: m[1], v: 1, chi: 60 }).R.thMax / RAD; for (chi = 0.001; chi < 180; chi += 0.001) mx = Math.max(mx, Math.atan2(u * sin(chi * RAD), V + u * cos(chi * RAD)) / RAD);
+ t('urto2 ' + m[0] + ' contro ' + m[1] + ': la deviazione più grande è quella scritta' + (m[2] ? ' (limite)' : ''), Math.abs(mx - mio) < 0.02 && vic(mio, m[0] > m[1] ? Math.asin(m[1] / m[0]) / RAD : m[0] === m[1] ? 90 : 180, 1e-9), mx.toFixed(3) + ' e ' + mio.toFixed(3));
+});
 t('urto2: numeri di compiti e spiegazioni', vic(Math.asin(0.5) / RAD, 30) && vic(180 - Math.acos(0.5) / RAD, 120) && vic(75 - 0.5 * 30, 60) && vic(2 * Math.asin(q(9 / 16)) / RAD, 97.2, 1e-3));
 
 /* ---------- razzo: pacchetti di gas seguiti uno per uno ---------- */

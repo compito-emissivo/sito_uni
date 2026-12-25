@@ -8,7 +8,7 @@ function istanti(T, n) { var a = []; for (var i = 1; i < n; i++) a.push(T * i / 
 function zero(f, a, b) { var fa = f(a), m, i; for (i = 0; i < 200; i++) { m = (a + b) / 2; if ((f(m) > 0) === (fa > 0)) a = m; else b = m; } return m; }
 function risolvi(A, b) { var n = b.length, i, j, k; for (i = 0; i < n; i++) { var m = i; for (j = i + 1; j < n; j++) if (Math.abs(A[j][i]) > Math.abs(A[m][i])) m = j; var x = A[i]; A[i] = A[m]; A[m] = x; x = b[i]; b[i] = b[m]; b[m] = x; for (j = i + 1; j < n; j++) { var f = A[j][i] / A[i][i]; for (k = i; k < n; k++) A[j][k] -= f * A[i][k]; b[j] -= f * b[i]; } } var s = []; for (i = n - 1; i >= 0; i--) { var v = b[i]; for (j = i + 1; j < n; j++) v -= A[i][j] * s[j]; s[i] = v / A[i][i]; } return s; }
 var KI = { sfera: 0.4, cilindro: 0.5, guscio: 2 / 3, anello: 1 }; // I = k·mR², riscritti qui
-var A = P.controlli(t, 8, 'piano'), B = P.controlli(t, 8, 'biliardo'), C = P.controlli(t, 8, 'cuneo'), D = P.controlli(t, 8, 'cupola');
+var A = P.controlli(t, 8, 'piano'), B = P.controlli(t, 8, 'biliardo', { extra: function (p, M) { return { h: p.hq * p.R, 'ω_0': M.B.w0 }; } }), C = P.controlli(t, 8, 'cuneo', { extra: function () { return { R: 0.1 }; } }), D = P.controlli(t, 8, 'cupola');
 
 /* ---------- gara sul piano: a ogni passo l'attrito è quello che serve a rotolare, oppure μN se non basta ---------- */
 [{ corpo: 'cilindro', th: 30, mu: 0.5, m: 2, R: 0.15, L: 2 }, { corpo: 'sfera', th: 55, mu: 0.42, m: 0.7, R: 0.08, L: 3.3 }, { corpo: 'anello', th: 60, mu: 0.3, m: 5, R: 0.3, L: 1.1 }].forEach(function (p) {

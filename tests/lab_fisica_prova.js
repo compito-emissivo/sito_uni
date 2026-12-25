@@ -267,7 +267,7 @@ function controlli(t, n, tool, o) {
    st.fissi = []; st.p = copia(c.par); for (var k in q.par) { if (!(k in c.par)) segna(['parametro ' + k]); st.p[k] = q.par[k]; } for (k in q.vedi || {}) if (!(c.vedi || []).some(function (v) { return v[0] === k; })) segna(['non si può mostrare ' + k]); st.t = 0; X.modello(); segna(fuori(X)); segna(guarda(X, false)); A.tempo(st.T); segna(guarda(X, true)); if (noti[q.id]) segna(['due volte ' + q.id]); noti[q.id] = 1;
    t(nome + ': i dati di «' + q.nome + '» (' + q.id + ') si aprono, stanno nei comandi e l’esercizio esiste', !bad.length && !!V[q.id], bad.join(' ')); bad = []; });
   t(nome + ': l’atlante del blocco conosce gli stessi esercizi', JSON.stringify(me.compiti) === JSON.stringify(c.compiti.map(function (q) { return q.id; })), JSON.stringify(me.compiti)); }
- if (c.comandi && c.valori) { dipende(t, X, nome); if (c.leggi) formule(t, X, nome, o); }
+ if (c.comandi && c.valori) { dipende(t, X, nome); if (c.leggi) formule(t, X, nome, { extra: o.extra, altri: o.altri }); }
  return X;
 }
 module.exports = { apri: apri, controlli: controlli, caso: caso, F: F, guarda: guarda, cursori: cursori, dipende: dipende, formule: formule, conto: conto, letta: letta, scena: scena, voci: voci, fuori: fuori };

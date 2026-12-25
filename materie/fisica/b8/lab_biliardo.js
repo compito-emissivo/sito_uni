@@ -75,7 +75,7 @@ function mount(el, rep, dati) {
   modello: modello, durata: function (p, M) { return M.T; }, disegna: disegna,
   compiti: COMPITI,
   vedi: [['v', 'Velocità'], ['forze', 'Attrito'], ['traccia', 'Foto in sequenza']],
-  comandi: function (C) { return [C.gruppo('Colpo e palla', [C.cur('hq', { nome: 'quota del colpo h/R', min: 0.1, max: 1.9, passo: 0.01, dec: 2 }), C.cur('J', { nome: 'forza del colpo J', min: 0.05, max: 0.6, passo: 0.005, unita: 'N·s', dec: 3, maxVero: 2 }), C.cur('mu', { nome: 'attrito μ', min: 0.05, max: 0.5, passo: 0.01, dec: 2 }), C.cur('m', { nome: 'massa m', min: 0.1, max: 0.3, passo: 0.01, unita: 'kg', dec: 2 }), C.cur('R', { nome: 'raggio R', min: 20, max: 40, passo: 1, scala: 1000, unita: 'mm', dec: 0 }), C.nota('Colpo orizzontale e brusco: J è l’impulso della stecca. Sul tavolo in scala la palla è un po’ ingrandita quando serve.')])]; },
+  comandi: function (C) { return [C.gruppo('Colpo e palla', [C.cur('hq', { nome: 'quota del colpo h/R', sim: '{h/R}', min: 0.1, max: 1.9, passo: 0.01, dec: 2 }), C.cur('J', { nome: 'forza del colpo J', min: 0.05, max: 0.6, passo: 0.005, unita: 'N·s', dec: 3, maxVero: 2 }), C.cur('mu', { nome: 'attrito μ', min: 0.05, max: 0.5, passo: 0.01, dec: 2 }), C.cur('m', { nome: 'massa m', min: 0.1, max: 0.3, passo: 0.01, unita: 'kg', dec: 2 }), C.cur('R', { nome: 'raggio R', min: 20, max: 40, passo: 1, scala: 1000, unita: 'mm', dec: 0 }), C.nota('Colpo orizzontale e brusco: J è l’impulso della stecca. Sul tavolo in scala la palla è un po’ ingrandita quando serve.')])]; },
   maniglie: function (S, st, A) {
    var z = S.car0, s2 = S.stretta; if (!z || st.t > 0) return [];
    return [A.man({ id: 'hq', par: 'hq', nome: 'punta della stecca: quota del colpo', x: z.xt - 2, y: z.ys, verso: 'y', r: s2 ? 11 : 13, val: function (x, y) { return 1 + (z.cy - y) / z.r; }, passo: 0.01, min: 0.1, max: 1.9, dec: 2, testo: function (v) { return g.Lab.dec(v, 2) + ' R'; } }),
@@ -84,6 +84,10 @@ function mount(el, rep, dati) {
   letture: [{ id: 'v0', nome: 'v dopo il colpo', unita: 'm/s' }, { id: 'w0', nome: 'ωR dopo il colpo', unita: 'm/s' }, { id: 't', nome: 'striscia per', unita: 's' }, { id: 'vf', nome: 'v finale', unita: 'm/s' }, { id: 'q', nome: 'calore', unita: 'mJ' }],
   valori: function (st) { var B = st.M.B; return { v0: n3(B.v0), w0: n3(B.w0 * st.p.R), t: n3(B.t), vf: n3(B.vf), q: n3(B.persa * 1000) }; },
   grandezze: [{ id: 'x', nome: 'strada fatta strisciando', unita: 'm', num: function (st) { return st.M.B.x; } }], dipende: [['hq', 'vf']],
+  leggi: function (p, M, k) {
+   var r = k === 'R' ? '; $R$ non conta: la quota ${h/R}$ resta la stessa' : '', z = '; è zero se h vale 7/5 di R: rotola subito' + r;
+   return { v0: 'v₀ = J/m' + r, w0: 'ω₀ R = 5 ({h/R} − 1) J/(2 m)' + r, t: 't = J |7 − 5 {h/R}|/(7 μ m g)' + z, vf: 'v = 5 {h/R} J/(7 m)' + r, q: 'Q = J² (7 − 5 {h/R})²/(28 m)' + z, x: 'x = J² (7 + 5 {h/R}) |7 − 5 {h/R}|/(98 μ g m²)' + z };
+  },
   conti: function (st) {
    var p = st.p, B = st.M.B; return [['il colpo', 'mv₀ = J ⇒ v₀ = <b>' + n3(B.v0) + ' m/s</b>; Iω₀ = J(h − R) con I = (2/5)mR² ⇒ ω₀R = (5/2)(h/R − 1)v₀ = <b>' + n3(B.w0 * p.R) + ' m/s</b>'], ['mentre striscia', 'v cambia di μg al secondo e ωR di (5/2)μg, in versi opposti: la differenza cala di (7/2)μg'],
     ['smette quando', 't = |v₀ − ω₀R|/((7/2)μg) = <b>' + n3(B.t) + ' s</b>, dopo ' + n3(B.x) + ' m'], ['v finale', 'il momento angolare rispetto a un punto del tavolo non cambia: 5v₀ + 2ω₀R = 7v ⇒ v = (5/7)(h/R)v₀ = <b>' + n3(B.vf) + ' m/s</b>'], ['calore', n3(B.persa * 1000) + ' mJ, il ' + n3(100 * B.persa / st.M.K0) + '% dell’energia del colpo: non dipende da μ']];

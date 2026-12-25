@@ -61,6 +61,9 @@ function mount(el, rep, dati) {
   letture: [{ id: 'th', nome: 'si stacca a', unita: '°' }, { id: 'vd', nome: 'v al distacco', unita: 'm/s' }, { id: 'wd', nome: 'ω al distacco', unita: 'rad/s' }, { id: 'N', nome: 'N adesso', unita: 'N', t: false }, { id: 'x', nome: 'tocca terra a', unita: 'm' }],
   valori: function (st) { var M = st.M, q = stato(st.p, M, st.t); return { th: F.dec(M.R.thd, 1), vd: n3(M.R.vd), wd: n3(M.R.wd), N: n3(q.N), x: n3(M.xt) }; },
   dipende: [['Rc', 'th']],
+  leggi: function (p) {
+   var k = '; con $k = ' + FR[p.corpo] + '$, cioè $I = ' + (p.corpo === 'anello' ? '' : 'k ') + 'm r²$'; return { th: 'cos θ = 2/(3 + k)' + k, vd: 'v = √(2 g (R + r)/(3 + k))' + k, wd: 'ω = √(2 g (R + r)/(3 + k))/r' + k, x: '; niente formula breve: dal distacco in poi è un proiettile, con la velocità e la quota di quel momento' };
+  },
   conti: function (st) {
    var p = st.p, R = st.M.R, k = st.M.k; return [['raggio giusto', 'il centro gira su un cerchio di raggio D = R + r = ' + n3(R.D) + ' m, non R'], ['energia', 'mgD(1 − cos θ) = ½(1 + k)mv² con k = ' + FR[p.corpo]], ['verso il centro', 'mg cos θ − N = mv²/D ⇒ N = mg[cos θ − 2(1 − cos θ)/(1 + k)]'],
     ['distacco', 'N = 0 ⇒ cos θ = 2/(3 + k) = ' + n3(R.cd) + ' ⇒ θ = <b>' + g.Lab.dec(R.thd, 1) + '°</b>: non dipende né da raggi né da massa'], ['velocità', 'v² = gD cos θ ⇒ v = <b>' + n3(R.vd) + ' m/s</b>, ω = v/r = <b>' + n3(R.wd) + ' rad/s</b>']];
