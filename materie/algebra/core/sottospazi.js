@@ -7,6 +7,7 @@
  *   gauss(M, k, {ridotta}) → {passi: [{mv, M, multiplo}], M, piv}   le prime k colonne hanno i pivot, le altre seguono
  *   conXYZ(vs, n), unisci(M, k)   matrice [v₁ … v_k | x, y, z] con l'ultima colonna in lettere, per trovare le equazioni di uno span
  *   tabella(vs, n, che, w), sistema(E, n), stato(t, R, mosse)   matrici degli esercizi guidati, con le mosse già divise fra scalini e ridotta
+ *   sotto(x, n) → {t: testo, eq | gen: come è stato dato, base, B}; genDi(S), eqDi(S); passiGen(S, 'U', vedi), passiEq(S, 'U', vedi), riduci(t, vedi) = pezzi di ricetta già scritti
  *   disegna(B, n, o), cresce(B, v, t, n, o)   origine, retta, piano o tutto lo spazio; lo span che si allarga quando si aggiunge v (t da 0 a 1)
  * Provato in tests/sottospazi_algebra_test.js. */
 (function (g) {
@@ -127,6 +128,42 @@ function scriviMosse(P) { return P.length ? P.map(function (p) { return Q.scrivi
 function chiedi(U, n, etichetta) { return { forma: 'testo', uguale: false, etichetta: etichetta + ':', esempio: n === 2 ? 'y = 2x, oppure R²' : 'x + 2y − z = 0', aiuto: 'ricontrolla la riga senza pivot, oppure premi Avanti.', att: function (t) { return leggi(t, U, n); } }; }
 function quanti(p, k) { return (p === 1 ? '1 pivot' : p + ' pivot') + ' su ' + (k === 1 ? '1 colonna' : k + ' colonne'); }
 
+/* ---------------------------------------------------------------- un sottospazio com'è stato scritto, e i passaggi per cambiare descrizione */
+/* x = testo, {eq: righe} o {gen: vettori} → {t: testo, n, base, eq | gen: come è stato dato (un nome li ha tutti e due), B: vettori indipendenti che lo descrivono, per cursori e punti} */
+function sotto(x, n) {
+ var r = typeof x === 'string' ? leggiSotto(x, n) : x.eq ? { eq: x.eq.map(C.V) } : { gen: x.gen.map(C.V) }; if (!r || r.msg) return r; var s = { n: n, eq: r.eq, gen: r.gen };
+ s.base = r.base || (r.eq ? daEquazioni(r.eq, n) : base(r.gen)); if (!s.eq && !s.gen) { s.eq = equazioni(s.base, n); s.gen = s.base; } s.B = s.gen && s.gen.length === s.base.length ? s.gen : s.base;
+ s.t = typeof x === 'string' ? x : x.eq ? s.eq.map(function (a) { return eq(a); }).join(', ') : scriviGen(s.gen); return s;
+}
+function scriviGen(X) { return '⟨' + X.map(B.fv).join(', ') + '⟩'; }
+function condiz(E) { return elenco(E.map(function (a) { return eq(a); })); }
+/* vettori senza frazioni, con il segno che viene dal sistema */
+function interi(v) { var p = C.primitivo(v), i = v.findIndex(function (x) { return !C.isZ(x); }); return i >= 0 && C.sgn(v[i]) < 0 ? p.map(C.neg) : p; }
+/* variabili libere e generatori delle soluzioni di una tabella di sistema() */
+function liberi(t, n) { return seq(n).filter(function (j) { return t.piv.indexOf(j) < 0; }); }
+function soluzioni(t, n) { return liberi(t, n).length ? C.nucleo(t.da).map(interi) : []; }
+/* generatori e equazioni di S come escono dai passaggi */
+function genDi(S) { return S.gen || (S.eq.length ? C.nucleo(S.eq).map(interi) : S.base); }
+function eqDi(S) { return S.eq || tabella(S.gen, S.n, 'xyz').eq; }
+/* fino alla ridotta in un passo solo o, se le mosse sono tante, prima gli scalini e poi il resto; f = che cosa si vede in figura */
+function riduci(t, f) {
+ var P = t.giu.concat(t.su), tav = { R: t.ridotta, k: t.k, nomi: t.nomi, barra: t.barra, passi: P, da: t.da };
+ if (P.length <= 8 || !t.su.length) return [{ t: 'Riduci fino alla forma ridotta', r: P.length ? scriviMosse(P) : 'È già ridotta: nessuna mossa.', tav: tav, vedi: f }];
+ return [{ t: 'Riduci a scalini', r: scriviMosse(t.giu), tav: stato(t, t.scalini, t.giu), vedi: f }, { t: 'Continua fino alla forma ridotta, dal basso verso l’alto', r: scriviMosse(t.su), tav: stato(t, t.ridotta, t.su), vedi: f }];
+}
+/* S dato da equazioni: come si trovano i generatori (niente passi se è già dato da generatori) */
+function passiGen(S, l, f) {
+ if (S.gen) return []; var n = S.n, t = sistema(S.eq, n), G = genDi(S), Ln = lettere(n), F = liberi(t, n), A = [], mosso = t.giu.length + t.su.length > 0;
+ if (mosso) A.push({ t: l + ' è dato da equazioni: per i generatori serve risolvere il sistema', r: 'Una riga per equazione, una colonna per incognita.', tav: stato(t, t.da), vedi: f }); if (mosso) A = A.concat(riduci(t, f));
+ A.push({ t: 'Trova dei generatori di ' + l + (mosso ? '' : ' (' + condiz(S.eq) + ')'), chiedi: G.length ? { forma: 'base', att: G, etichetta: 'generatori di ' + l + ', uno per riga' } : null, r: F.length ? (F.length === 1 ? 'È libera ' : 'Sono libere ') + elenco(F.map(function (j) { return Ln[j]; })) + '. ' + (F.length === 1 ? 'Con ' + Ln[F[0]] + ' = 1 viene ' : 'Mettine una alla volta a 1 e le altre a 0: ') + l + ' = <b>⟨' + G.map(B.fvh).join(', ') + '⟩</b>.' : 'Nessuna variabile libera: ' + l + ' = <b>{0}</b>.', tav: mosso ? null : stato(t, t.da), vedi: f }); return A;
+}
+/* S dato da generatori: come si trovano le equazioni */
+function passiEq(S, l, f) {
+ if (S.eq) return []; var n = S.n, X = S.gen, t = tabella(X, n, 'xyz', null, nomi(X.length, l.toLowerCase())), P0 = { 2: '(x, y)', 3: '(x, y, z)' }[n] || '(x₁, …, x' + ped(n) + ')';
+ return [{ t: l + ' è dato da generatori: per le equazioni mettili in colonna, con ' + P0 + ' a destra', r: P0 + ' sta in ' + l + ' se il sistema ha soluzione.', tav: stato(t, t.da), vedi: f }, { t: 'Riduci a scalini: le lettere seguono le righe', r: scriviMosse(t.giu), tav: stato(t, t.scalini, t.giu), vedi: f },
+  { t: 'Che cosa dicono le righe senza pivot?', chiedi: n <= 3 ? chiedi(S.base, n, l) : null, r: t.eq.length ? 'A sinistra hanno solo zeri, quindi a destra ci vuole 0. ' + l + ': <b>' + condiz(t.eq) + '</b>.' : 'Non ce ne sono: ' + l + ' è <b>tutto ' + rn(n) + '</b>, nessuna equazione.', vedi: f }];
+}
+
 /* ---------------------------------------------------------------- disegni */
 var K = S3, som = K.som, per = K.per, sca = K.sca, vet = K.vet, lun = K.lun, ver = K.ver;
 function dot(a, b) { return a.reduce(function (s, x, i) { return s + x * b[i]; }, 0); }
@@ -180,6 +217,7 @@ function percorso(vs, k) { var a = vs[0].map(function () { return 0; }); return 
 
 g.AlgSotto = { seq: seq, num: num, ped: ped, rn: rn, nomi: nomi, unita: unita, elenco: elenco, lettere: lettere, base: base, equazioni: equazioni, daEquazioni: daEquazioni, dentro: dentro, uguali: uguali, somma: somma, interseca: interseca, eq: eq, scriviEq: scriviEq, nome: nome, con: con, TIPI: TIPI, leggi: leggi, leggiSotto: leggiSotto, ESEMPIO: ESEMPIO,
  comb: comb, relazioni: relazioni, scriviComb: scriviComb, inSpan: inSpan, superflui: superflui, vicino: vicino, applica: applica, gauss: gauss, conXYZ: conXYZ, insieme: insieme, passiXYZ: passiXYZ, linH: linH, casella: casella, condizioni: condizioni,
+ sotto: sotto, scriviGen: scriviGen, condiz: condiz, interi: interi, liberi: liberi, soluzioni: soluzioni, genDi: genDi, eqDi: eqDi, riduci: riduci, passiGen: passiGen, passiEq: passiEq,
  tabella: tabella, sistema: sistema, stato: stato, scriviMosse: scriviMosse, chiedi: chiedi, quanti: quanti,
  disegna: disegna, cresce: cresce, reticolo: reticolo, percorso: percorso, LATO: LATO, _core: { ritaglia: ritaglia, cubo: cubo, sezione: sezione, lastra: lastra } };
 if (typeof module !== 'undefined') module.exports = g.AlgSotto;

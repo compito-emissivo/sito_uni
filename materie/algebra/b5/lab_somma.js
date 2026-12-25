@@ -11,17 +11,11 @@ var C = g.AlgCore, B = g.AlgBanco, S3 = g.AlgSpazio, T = g.AlgSotto, L = g.Lab |
 var CU = '#ff9a3c', CW = '#4ad2ff', VERDE = '#5fdca0', ORO = '#ffd24a', BIANCO = '#ffffff', PXYZ = { 2: '(x, y)', 3: '(x, y, z)' };
 var UU = B.nome('U', CU), WW = B.nome('W', CW), uu = B.nome('u', CU), ww = B.nome('w', CW);
 function nn(l, j) { return l.toLowerCase() + T.ped(j + 1); }
-function gen(X) { return '⟨' + X.map(fv).join(', ') + '⟩'; }
 function zero(n) { return seq(n).map(function () { return 0; }); }
 function lung(v) { return Math.sqrt(v.reduce(function (s, x) { return s + x * x; }, 0)); }
 
 /* ---------------------------------------------------------------- sottospazi, com'è stato scritto ognuno */
-/* x = testo, {eq: righe} o {gen: vettori} → {t: testo, n, base, eq | gen: come sono stati dati (un nome li ha tutti e due), B: vettori indipendenti che lo descrivono, per cursori e punti} */
-function sotto(x, n) {
- var r = typeof x === 'string' ? T.leggiSotto(x, n) : x.eq ? { eq: x.eq.map(V) } : { gen: x.gen.map(V) }; if (!r || r.msg) return r; var s = { n: n, eq: r.eq, gen: r.gen };
- s.base = r.base || (r.eq ? T.daEquazioni(r.eq, n) : T.base(r.gen)); if (!s.eq && !s.gen) { s.eq = T.equazioni(s.base, n); s.gen = s.base; } s.B = s.gen && s.gen.length === s.base.length ? s.gen : s.base;
- s.t = typeof x === 'string' ? x : x.eq ? s.eq.map(function (a) { return T.eq(a); }).join(', ') : gen(s.gen); return s;
-}
+var sotto = T.sotto, condiz = T.condiz, liberi = T.liberi, generatori = T.genDi, equazioni = T.eqDi, perGen = T.passiGen, perEq = T.passiEq;
 function coppia(e) { return unisci(e, { U: sotto(e.U, e.n), W: sotto(e.W, e.n), v: e.v ? V(e.v) : null }); }
 var ESEMPI = [
  ['s84', 3, 'due piani: scheda 8, es. 4', 'z = 0', '⟨(0, 1, 1), (2, 0, 1)⟩', [3, 1, 2]], ['q10', 3, 'due piani: z = 0 e x = 0', 'z = 0', 'x = 0', [2, 2, 2]], ['q11', 3, 'una retta fuori dal piano', '⟨(1, 1, 1)⟩', 'z = 0', [3, 1, 2]], ['q18', 3, 'una retta dentro il piano', 'asse x', 'z = 0', [2, 2, 0]],
@@ -140,35 +134,12 @@ function grandezza(q) {
 function guarda(q) { var D = [], N = [], P = []; if (q.n !== 3) return { dir: D, nor: N, punti: P }; [q.U, q.W].forEach(function (S) { var X = S.base.map(num); if (X.length === 1) D.push(X[0]); if (X.length === 2) N.push(S3.vet(X[0], X[1])); }); if (q.tema !== 'inter' && q.S.length === 2) N.push(S3.vet(num(q.S[0]), num(q.S[1]))); if (q.tema === 'diretta') P.push(num(q.v)); return { dir: D, nor: N, punti: P }; }
 
 /* ---------------------------------------------------------------- "come si fa" */
-function condiz(E) { return T.elenco(E.map(function (a) { return T.eq(a); })); }
-/* vettori senza frazioni, con il segno che viene dal sistema */
-function interi(v) { var p = C.primitivo(v), i = v.findIndex(function (x) { return !C.isZ(x); }); return i >= 0 && C.sgn(v[i]) < 0 ? p.map(C.neg) : p; }
-function liberi(t, n) { return seq(n).filter(function (j) { return t.piv.indexOf(j) < 0; }); }
-/* generatori e equazioni di S come escono dai passaggi */
-function generatori(S) { return S.gen || (S.eq.length ? C.nucleo(S.eq).map(interi) : S.base); }
-function equazioni(S) { return S.eq || T.tabella(S.gen, S.n, 'xyz').eq; }
-function ridotta(t) { var P = t.giu.concat(t.su); return { mosse: P, tav: { R: t.ridotta, k: t.k, nomi: t.nomi, barra: t.barra, passi: P, da: t.da } }; }
-/* fino alla ridotta in un passo solo o, se le mosse sono tante, prima gli scalini e poi il resto */
-function riduci(t, r, f) {
- if (r.mosse.length <= 8 || !t.su.length) return [{ t: 'Riduci fino alla forma ridotta', r: r.mosse.length ? mosse(r.mosse) : 'È già ridotta: nessuna mossa.', tav: r.tav, vedi: f }];
- return [{ t: 'Riduci a scalini', r: mosse(t.giu), tav: stato(t, t.scalini, t.giu), vedi: f }, { t: 'Continua fino alla forma ridotta, dal basso verso l’alto', r: mosse(t.su), tav: stato(t, t.ridotta, t.su), vedi: f }];
-}
-function perGen(S, l, f) {
- if (S.gen) return []; var n = S.n, t = T.sistema(S.eq, n), G = generatori(S), Ln = T.lettere(n), F = liberi(t, n), r = ridotta(t), A = [];
- if (r.mosse.length) A.push({ t: l + ' è dato da equazioni: per i generatori serve risolvere il sistema', r: 'Una riga per equazione, una colonna per incognita.', tav: stato(t, t.da), vedi: f }, { t: 'Riduci fino alla forma ridotta', r: mosse(r.mosse), tav: r.tav, vedi: f });
- A.push({ t: 'Trova dei generatori di ' + l + (r.mosse.length ? '' : ' (' + condiz(S.eq) + ')'), chiedi: G.length ? { forma: 'base', att: G, etichetta: 'generatori di ' + l + ', uno per riga' } : null, r: F.length ? (F.length === 1 ? 'È libera ' : 'Sono libere ') + T.elenco(F.map(function (j) { return Ln[j]; })) + '. ' + (F.length === 1 ? 'Con ' + Ln[F[0]] + ' = 1 viene ' : 'Mettine una alla volta a 1 e le altre a 0: ') + l + ' = <b>⟨' + G.map(fvh).join(', ') + '⟩</b>.' : 'Nessuna variabile libera: ' + l + ' = <b>{0}</b>.', tav: r.mosse.length ? null : stato(t, t.da), vedi: f }); return A;
-}
-function perEq(S, l, f) {
- if (S.eq) return []; var n = S.n, X = S.gen, t = T.tabella(X, n, 'xyz', null, X.map(function (v, j) { return nn(l, j); })), P0 = PXYZ[n] || '(x₁, …, x' + T.ped(n) + ')';
- return [{ t: l + ' è dato da generatori: per le equazioni mettili in colonna, con ' + P0 + ' a destra', r: P0 + ' sta in ' + l + ' se il sistema ha soluzione.', tav: stato(t, t.da), vedi: f }, { t: 'Riduci a scalini: le lettere seguono le righe', r: mosse(t.giu), tav: stato(t, t.scalini, t.giu), vedi: f },
-  { t: 'Che cosa dicono le righe senza pivot?', chiedi: n <= 3 ? T.chiedi(S.base, n, l) : null, r: t.eq.length ? 'A sinistra hanno solo zeri, quindi a destra ci vuole 0. ' + l + ': <b>' + condiz(t.eq) + '</b>.' : 'Non ce ne sono: ' + l + ' è <b>tutto ' + T.rn(n) + '</b>, nessuna equazione.', vedi: f }];
-}
 var CHE = {
  inter: function (e) {
-  var n = e.n, U = e.U, W = e.W, f = { tema: 'inter', cop: { i: 1, p: 1 } }, A = perEq(U, 'U', f).concat(perEq(W, 'W', f)), eU = equazioni(U), eW = equazioni(W), Ln = T.lettere(n), I = T.interseca(U.base, W.base, n), fine = { tema: 'inter', corre: true }, t, r, F, G;
+  var n = e.n, U = e.U, W = e.W, f = { tema: 'inter', cop: { i: 1, p: 1 } }, A = perEq(U, 'U', f).concat(perEq(W, 'W', f)), eU = equazioni(U), eW = equazioni(W), Ln = T.lettere(n), I = T.interseca(U.base, W.base, n), fine = { tema: 'inter', corre: true }, t, F, G;
   if (!eU.length || !eW.length) return A.concat([{ t: 'Un punto sta in U ∩ W se soddisfa le equazioni di U e quelle di W', r: (eU.length ? 'W' : 'U') + ' è tutto ' + T.rn(n) + ' e non chiede niente: U ∩ W = <b>' + (eU.length ? 'U' : 'W') + '</b>, ' + T.nome(I, n) + '.', vedi: fine }]);
-  t = T.sistema(eU.concat(eW), n); r = ridotta(t); F = liberi(t, n); G = F.length ? C.nucleo(t.da).map(interi) : [];
-  A.push({ t: 'Un punto sta in U ∩ W se soddisfa le equazioni di U e quelle di W: mettile tutte insieme', r: (eU.length === 1 ? 'La prima riga viene' : 'Le prime ' + eU.length + ' righe vengono') + ' da U, ' + (eW.length === 1 ? 'l’ultima' : 'le altre') + ' da W.', tav: stato(t, t.da), vedi: f }); A = A.concat(riduci(t, r, f));
+  t = T.sistema(eU.concat(eW), n); F = liberi(t, n); G = T.soluzioni(t, n);
+  A.push({ t: 'Un punto sta in U ∩ W se soddisfa le equazioni di U e quelle di W: mettile tutte insieme', r: (eU.length === 1 ? 'La prima riga viene' : 'Le prime ' + eU.length + ' righe vengono') + ' da U, ' + (eW.length === 1 ? 'l’ultima' : 'le altre') + ' da W.', tav: stato(t, t.da), vedi: f }); A = A.concat(T.riduci(t, f));
   if (!F.length) return A.concat([{ t: 'Ci sono variabili libere?', r: 'No, un pivot per ogni colonna: l’unica soluzione è 0. U ∩ W = <b>{0}</b>.', vedi: fine }]);
   A.push({ t: 'Quali variabili sono libere? Trova i generatori', chiedi: G.length === 1 ? { forma: 'direzione', att: G[0], coord: Ln, etichetta: n > 3 ? 'un generatore' : 'generatore' } : { forma: 'base', att: G, etichetta: 'generatori, uno per riga' }, r: (F.length === 1 ? 'È libera ' : 'Sono libere ') + T.elenco(F.map(function (j) { return Ln[j]; })) + (n > 3 ? ': ' + t.piv.map(function (c, i) { return Ln[c] + ' = ' + T.linH(t.ridotta[i].map(function (x, j) { return j === c ? C.ZERO : C.neg(x); }), true); }).join(', ') : '') + '. U ∩ W = <b>⟨' + G.map(fvh).join(', ') + '⟩</b>' + (n > 3 ? '' : T.nome(I, n).indexOf('generata') < 0 ? ', cioè ' + T.nome(I, n) : C.veq(I[0], G[0]) ? ', una retta' : ', una retta: va bene anche ogni multiplo, come ' + fvh(I[0])) + '.', vedi: fine });
   if (n > 3 && W.gen) { var ok = W.gen.map(function (v) { return T.dentro(U.base, v); }); A.push({ t: 'Controllo: quali generatori di W stanno anche in U?', r: W.gen.map(function (v, j) { return 'In ' + nn('w', j) + ' le equazioni di U valgono ' + T.elenco(eU.map(function (a) { return fq(C.dot(a, v)); })) + (ok[j] ? ': ' + nn('w', j) + ' sta in U.' : ': ' + nn('w', j) + ' non sta in U.'); }).join(' ') }); }
