@@ -24,6 +24,8 @@
 var nodo = typeof require !== 'undefined', L = g.Lab || {}, B = g.AlgBanco || (nodo ? require('./banco.js') : null), S3 = g.AlgSpazio || (nodo ? require('./spazio.js') : null), P2 = g.AlgPiano || (nodo ? require('./piano.js') : null), Q = g.AlgRighe || (nodo ? require('./righe.js') : null);
 function nudo(s) { return String(s).replace(/<[^>]*>/g, ''); }
 function unisci(a, b) { for (var k in b || {}) a[k] = b[k]; return a; }
+/* dati di una domanda: quello che non c'è (null) resta com'era */
+function completa(e, base) { var r = unisci({}, base); for (var k in e) if (e[k] !== null && e[k] !== undefined) r[k] = e[k]; return r; }
 function dimensioni(E) { return [2, 3, 22, 32, 23, 33].filter(function (n) { return E.some(function (e) { return e.n === n; }); }); }
 /* dimensione della figura nel riquadro l */
 function lato(q, l) { return q.n > 9 ? (l ? q.n % 10 : Math.floor(q.n / 10)) : q.n; }
@@ -121,7 +123,7 @@ function monta(el, esito, dati, c) {
   posto.innerHTML = ''; menuE = null; var M = st.modo, d = st.dom, s = st.sf, P;
   if (M === 'esplora') c.pannelli(Z).filter(Boolean).forEach(function (e) { posto.appendChild(e); });
   if (M === 'Guidato') { P = st.eg === 'mia' ? [L.menu({ nome: 'Trova', opzioni: c.calc, val: st.parte, onch: function (v) { st.parte = v; pannello(); } }).el].concat(c.campi(Z)) : [h('p', { class: 'lb-nt', style: 'color:var(--tx)', html: esercizio(st.eg).testo })]; posto.appendChild(L.gruppo('', [menuEsercizi()].concat(P))); posto.appendChild(L.gruppo('Come si fa', [boxP])); passi(); }
-  if (M === 'prevedi') { posto.appendChild(quiz.el); if (d && d.chiusa && d.parte) posto.appendChild(h('div', { class: 'lb-riga' }, [L.pulsante('Vedi tutti i passaggi', function () { st.n = d.e.n; st.d[st.n] = d.e; st.es[st.n] = 'mia'; calcola(d.parte); })])); }
+  if (M === 'prevedi') { posto.appendChild(quiz.el); if (d && d.chiusa && d.parte) posto.appendChild(h('div', { class: 'lb-riga' }, [L.pulsante('Vedi tutti i passaggi', function () { st.n = d.e.n; st.d[st.n] = completa(d.e, st.d[st.n]); st.es[st.n] = 'mia'; calcola(d.parte); })])); }
   if (M === 'sfida') { posto.appendChild(sfide.el); if (s && s.campi) s.campi(Z).filter(Boolean).forEach(function (e) { posto.appendChild(e); }); }
  }
 
