@@ -29,9 +29,9 @@ function due(a, b, sciolte) { return h('div', { class: 'dis-due' + (sciolte ? ' 
 function banco(el, o) { stile(); var B = g.Lab.banco(el, o); B.el.classList.add('dis', 'dis-l'); return B; }
 function compito() { var t = h('div', {}), f = h('div', {}); return { el: h('div', { class: 'lb-q dis-dom' }, [t, f]), testo: t, fare: f }; }
 function copri(el, testo) { el.classList.toggle('dis-cop', !!testo); if (testo) { el.setAttribute('data-cop', testo); el.setAttribute('inert', ''); } else { el.removeAttribute('data-cop'); el.removeAttribute('inert'); } }
-/* arrivato in fondo il pulsante torna indietro; fermato a metà riprende nello stesso verso */
 /* sul telefono scorre fino a el, lasciando sopra lo spazio di una figura che resta in cima (sopra px; se manca, un terzo della finestra); su PC non fa niente */
 function inVista(el, sopra) { if (g.innerWidth >= 860 || !el.isConnected) return; el.style.scrollMarginTop = Math.round(sopra || g.innerHeight * 0.3) + 'px'; el.scrollIntoView({ block: 'start', behavior: g.ASPETTO && g.ASPETTO.fermo && g.ASPETTO.fermo() ? 'auto' : 'smooth' }); }
+/* arrivato in fondo il pulsante torna indietro; fermato a metà riprende nello stesso verso */
 function corsa(nome, su, o) {
  o = o || {}; var raf = null, v = 0, dir = 1, fino = null, last = 0, r = h('input', { type: 'range', min: 0, max: 1, step: 0.01, value: 0, 'aria-label': nome }), b = h('button', { type: 'button', class: 'eb prim lb-b pri', onclick: function () { if (raf) return ferma(); if (!b.style.minWidth) b.style.minWidth = Math.ceil(b.getBoundingClientRect().width) + 'px'; if (v >= 1) dir = -1; else if (v <= 0) dir = 1; fino = null; parti(); } });
  function mostra() { r.value = v; r.style.setProperty('--p', v * 100 + '%'); var t = raf ? '⏸ Ferma' : '▶ ' + (o.indietro && (v >= 1 || (v > 0 && dir < 0)) ? o.indietro : nome); if (b.textContent !== t) b.textContent = t; }
