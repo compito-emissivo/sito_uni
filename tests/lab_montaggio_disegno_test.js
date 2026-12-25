@@ -43,9 +43,9 @@ L.TIPI.forEach(T => { const viste = {}; for (let k = 0; k < 2500; k++) {
  if (T[0] === 'adesso') { const si = q.opz.filter(o => puo(I, q.mont, I.pezzi.filter(p => p.nome === o)[0].id)); t('adesso ' + I.id, si.length === 1 && si[0] === g && g === nome(q.id), q.mont + ' ' + q.opz); }
  } t(T[0] + ': tutti i pezzi', Object.keys(viste).length >= 18, Object.keys(viste).length); });
 
-/* sfide: riuscita solo con tutti i pezzi, nessun errore e senza aiuto */
+/* sfide: riuscita solo con tutti i pezzi e nessun errore (se il gruppo l'ha montato il laboratorio, l'esito non viene segnato) */
 t('una sfida per gruppo', L.SFIDE.length === 6);
-L.SFIDE.forEach(x => { const I = D.trova(x.da.id), tutti = I.pezzi.map(p => p.id); t('sfida ' + I.id, x.manca({ I, mont: tutti, err: 0 }) === '' && x.manca({ I, mont: tutti, err: 1 }) && x.manca({ I, mont: tutti, err: 0, aiuto: true }) && x.manca({ I, mont: [I.base], err: 0 }) && x.manca({ I, mont: tutti.slice(1), err: 0 }) && x.sol.id === I.id); });
+L.SFIDE.forEach(x => { const I = D.trova(x.da.id), tutti = I.pezzi.map(p => p.id); t('sfida ' + I.id, x.manca({ I, mont: tutti, err: 0 }) === '' && x.manca({ I, mont: tutti, err: 1 }) && x.manca({ I, mont: [I.base], err: 0 }) && x.manca({ I, mont: tutti.slice(1), err: 0 }) && x.sol.id === I.id); });
 
 /* tratteggio del 3D: visto di fronte ha la stessa inclinazione che ha sul foglio */
 [45, 135].forEach(ang => { const c = S.taglia(S.scatola(-20, -20, -20, 40, 40, 40), 'A', { tratti: [[null, null, 0]] }), V = { l: [0, 1, 0], r: [1, 0, 0], u: [0, 0, 1], k: 6, c: [0, 0, 0], luce: [0, 0, 1], controluce: [0, 0, 1] }, Q = M.dipingi(M.quadro(200, 200), M.corpi([{ solido: c, ang, passo: 3 }]), V), d = M.colora(Q, new Uint8ClampedArray(160000)); let su = 0, giu = 0;

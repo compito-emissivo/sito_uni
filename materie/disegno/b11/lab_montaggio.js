@@ -35,9 +35,9 @@ function domanda(tipo, rnd) {
 }
 
 /* ================= sfide ================= */
-/* s = { I, mont, err, aiuto }: '' quando il gruppo è montato senza errori */
+/* s = { I, mont, err }: '' quando il gruppo è montato senza errori */
 function manca(s) {
- var n = s.I.pezzi.length - s.mont.length; return n ? (n === 1 ? 'Manca ancora un pezzo.' : 'Mancano ancora ' + n + ' pezzi.') : s.aiuto ? 'Questa volta l\'ho montato io: premi "Ricomincia" e rifallo da solo.' : s.err ? 'Il gruppo è montato, ma con ' + (s.err === 1 ? 'un errore' : s.err + ' errori') + ': ricomincia e rifallo senza sbagliare.' : '';
+ var n = s.I.pezzi.length - s.mont.length; return n ? (n === 1 ? 'Manca ancora un pezzo.' : 'Mancano ancora ' + n + ' pezzi.') : s.err ? 'Il gruppo è montato, ma con ' + (s.err === 1 ? 'un errore' : s.err + ' errori') + ': ricomincia e rifallo senza sbagliare.' : '';
 }
 var SFIDE = D.elenco.map(function (I) {
  var o = D.ordine(I).map(function (id) { return min(D.pezzo(I, id).nome); });
@@ -47,7 +47,7 @@ var SFIDE = D.elenco.map(function (I) {
 /* ================= laboratorio ================= */
 function mount(el, opts) {
  var K = g.DisBanco, L = g.Lab, n = 0, st = { I: D.trova(opts.dati) || D.elenco[0], ord: [], dove: {}, mont: [], err: 0, scelto: null, vivo: null, modo: 'esplora', nomi: true, meta: false, colori: true, muto: false, solo2D: false }, corre = 0, guida, fk = '', bott = {}, msg = null;
- function esito(ok, sotto) { if (opts.onResult) opts.onResult('atlas-b11-' + (sotto || 'montaggio') + '-' + (++n), ok); }
+ function esito(ok, sotto) { if (st.modo === 'sfida' && st.aiuto) return; if (opts.onResult) opts.onResult('atlas-b11-' + (sotto || 'montaggio') + '-' + (++n), ok); }
  function nomeDi(id) { return st.muto ? '' : D.pezzo(st.I, id).nome; }
  var B = K.banco(el, { modi: ['esplora', 'prevedi', 'sfida'], onModo: function (m) { st.modo = m; guida(m); } });
  var mg = L.menu({ nome: 'Gruppo', opzioni: D.elenco.map(function (I) { return [I.id, I.nome]; }), val: st.I.id, onch: function (v) { apri(v); } });
@@ -82,7 +82,7 @@ function mount(el, opts) {
  }
  function segnaElenco() {
   Object.keys(bott).forEach(function (id) { var su = st.mont.indexOf(id) >= 0, q = bott[id], c = st.scelto === id; q.t.textContent = G.conQ(D.pezzo(st.I, id)); q.s.textContent = su ? '✓' : ''; q.b.classList.toggle('on', c); q.b.setAttribute('aria-pressed', String(c)); q.b.setAttribute('aria-label', G.conQ(D.pezzo(st.I, id)) + (su ? ', montato' : ', da montare')); });
-  avviso.innerHTML = ''; if (msg) avviso.appendChild(h('div', { class: 'fbk ' + (msg.ok ? 'si' : 'no'), text: (msg.ok ? '✅ ' : '❌ ') + msg.t }));
+  avviso.innerHTML = ''; if (msg) avviso.appendChild(h('div', { class: 'fbk' + (msg.ok === null ? '' : msg.ok ? ' si' : ' no'), text: (msg.ok === null ? '' : msg.ok ? '✅ ' : '❌ ') + msg.t }));
   var id = st.scelto; kv.innerHTML = ''; if (!id || st.modo !== 'esplora') { if (st.modo === 'esplora') kv.innerHTML = '<span style="grid-column:1/-1;color:var(--mu)">Clicca un pezzo, nel 3D, nella sezione o qui sopra: si accende dappertutto e leggi com\'è fatto.</span>'; return; }
   var r = G.scheda(st.I, id); if (st.mont.indexOf(id) < 0) { var m = D.mossa(st.I, st.mont, id); r.push(['Adesso', m.ok ? 'si può montare' : min(m.perche)]); } kv.innerHTML = U.kvHtml(r);
  }
@@ -101,7 +101,7 @@ function mount(el, opts) {
  }
  function entra(id, poi) { muovi(id, st.dove[id], 0, function () { st.mont.push(id); if (st.mont.length === st.I.pezzi.length) scopri(); mostra(); segnaElenco(); if (poi) poi(); }); }
  function prova(id) {
-  if (corre || st.mont.indexOf(id) >= 0) return; var m = D.mossa(st.I, st.mont, id), p = D.pezzo(st.I, id);
+  if (corre) return; var m = D.mossa(st.I, st.mont, id), p = D.pezzo(st.I, id); if (st.mont.indexOf(id) >= 0) { msg = { ok: null, t: p.nome + ': c\'è già' }; segnaElenco(); return; }
   if (m.ok) { msg = { ok: true, t: G.conQ(p) + ': al suo posto' }; entra(id); } else { st.err++; msg = { ok: false, t: p.nome + ': ' + min(m.perche) }; muovi(id, 1, 0.72, function () { muovi(id, 0.72, 1, function () {}); }); } segnaElenco();
  }
  function scopri() { K.copri(sez, null); }
