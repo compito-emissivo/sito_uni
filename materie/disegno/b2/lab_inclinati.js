@@ -1,7 +1,7 @@
 /* Disegno tecnico · Blocco 2 · laboratorio "Solidi inclinati: tre posizioni" (LabInclinati), con il metodo delle slide 1, p. 44–46: una vista gira senza
  * deformarsi e si ricopia, l'altra si ricostruisce vertice per vertice con le linee di richiamo.
  *  Esplora            un cursore porta dalla posizione 1 alla 2 e alla 3, sul foglio e nello spazio; i due angoli si cambiano anche trascinando l'asse
- *  "Costruiscila tu"  tre vertici da mettere nella vista che manca, poi gli spigoli nascosti
+ *  "Fai tu"           tre vertici da mettere nella vista che manca, poi gli spigoli nascosti
  *  "Quale pianta?"    data la vista di fronte, la pianta giusta fra quattro
  * Coordinate del motore: X a destra, Y verso il fondo, Z in alto. b = inclinazione della base attorno a un asse perpendicolare a π₂ (il solido pende verso
  * destra), c = rotazione attorno a una verticale, antioraria vista dall'alto. Prove: tests/lab_inclinati_disegno_test.js. */
@@ -9,7 +9,7 @@
 'use strict';
 var req = typeof require !== 'undefined' ? require : null;
 var S = g.DisSolidi || req('../core/solidi.js'), F = g.DisFoglio || req('../core/foglio.js'), T = g.DisTagli || req('./tagli.js'), D = g.DisMonge || req('../b1/monge.js'), U = g.FisUI || req('../../fisica/core/ui.js');
-var V = S._vec, h = U.h, PI = Math.PI, GR = T.GR, f1 = T.f1, regolare = T.regolare, VERDE = D.GIUSTO, ROSSO = T.ROSSO, NERO = '#1b2233', TU = 'Costruiscila tu', QP = 'Quale pianta?', PIANTA = 'pianta', FRONTE = 'fronte';
+var V = S._vec, h = U.h, PI = Math.PI, GR = T.GR, f1 = T.f1, regolare = T.regolare, VERDE = D.GIUSTO, ROSSO = T.ROSSO, NERO = '#1b2233', TU = 'Fai tu', QP = 'Quale pianta?', PIANTA = 'pianta', FRONTE = 'fronte';
 /* nome, lati della base (0 = tondo), raggio del cerchio per i vertici, altezza, giro della base in gradi, nome in minuscolo con l'articolo */
 var INC = { cubo: ['Cubo', 4, 30 * Math.SQRT2 / 2, 30, 45, 'il cubo'], prisma: ['Prisma esagonale', 6, 18, 42, 30, 'il prisma'], piramide: ['Piramide quadrata', 4, 24, 50, 45, 'la piramide'], cilindro: ['Cilindro', 0, 17, 40, 0, 'il cilindro'], cono: ['Cono', 0, 20, 45, 0, 'il cono'] };
 var COMPITI = {
@@ -27,7 +27,10 @@ function corpo(t) {
  if (punta) { P.push([0, 0, q[3]]); N.push('V'); } else B.forEach(function (p, i) { P.push([p[0], p[1], q[3]]); N.push(tondo ? (i + 1) + '′' : L.charAt(n + i)); });
  return { P: P, nomi: N, n: n, H: q[3], tondo: tondo, punta: punta, spig: spigoli(n, punta) };
 }
-function spigoli(n, punta) { var o = [], i; for (i = 0; i < n; i++) { o.push([i, (i + 1) % n]); if (punta) o.push([i, n]); else { o.push([i, n + i]); o.push([n + i, n + (i + 1) % n]); } } return o; }
+/* normali che escono dalle facce, nella posizione 1: [base, facce laterali 0…n−1, faccia di sopra]; la laterale i va dal vertice i al successivo */
+function normali(q) { var o = [[0, 0, -1]], i; for (i = 0; i < q.n; i++) { var A = q.P[i], B = q.P[(i + 1) % q.n]; o.push(V.unit(V.cross(V.sub(B, A), V.sub(q.P[q.punta ? q.n : q.n + i], A)))); } o.push([0, 0, 1]); return o; }
+/* spigoli: [vertice, vertice, faccia, faccia], con le facce numerate come in normali */
+function spigoli(n, punta) { var o = [], i; for (i = 0; i < n; i++) { o.push([i, (i + 1) % n, 0, i + 1]); o.push([i, punta ? n : n + i, (i + n - 1) % n + 1, i + 1]); if (!punta) o.push([n + i, n + (i + 1) % n, n + 1, i + 1]); } return o; }
 /* di quanto si alza perché il punto più basso tocchi π₁ */
 function alza(t, b) { var q = INC[t]; return q[1] ? -Math.min.apply(null, corpo(t).P.map(function (P) { return giro(P, b, 0)[2]; })) : q[2] * Math.abs(Math.sin(b)); }
 /* il solido del motore; al = true: con il centro (a metà dell'asse) sulla verticale dell'origine, se no è il centro della base a starci */
@@ -46,7 +49,7 @@ function raggio(t) { return Math.hypot(INC[t][2], INC[t][3] / 2); }
  * Tre colonne, fronte sopra LT e pianta sotto: larghe quanto basta a ogni angolo, così girando il solido niente si sposta. Un punto (x, y, z) della posizione
  * k (0, 1, 2) sta in [X[k] + x, z] di fronte e in [X[k] + x, yP + y] in pianta */
 function posti(t) { var R = raggio(t), w = Math.max.apply(null, corpo(t).P.map(function (P) { return Math.abs(P[0]); })), x2 = w + 9 + R; return { R: R, w: w, X: [0, x2, x2 + 2 * R + 9], yP: -(R + 7) }; }
-function riquadro(t, da, a) { var p = posti(t), k = [p.w, p.R, p.R]; return [p.X[da] - k[da] - 6, p.yP - p.R - 11, p.X[a] + k[a] + 6, 2 * p.R + 4]; }
+function riquadro(t, da, a) { var p = posti(t), k = [p.w, p.R, p.R]; return [p.X[da] - k[da] - 6, p.yP - p.R - 13, p.X[a] + k[a] + 6, 2 * p.R + 6]; }
 function sulFoglio(t, b, c, k, quale) { var p = posti(t); return posa(t, b, c).map(function (P) { return quale === PIANTA ? [p.X[k] + P[0], p.yP + P[1]] : [p.X[k] + P[0], P[2]]; }); }
 /* v da 0 a 2: fino a 1 si costruisce la posizione 2, poi la 3. gira = quanto è già girata la vista che si ricopia, fatti = vertici già trovati nell'altra */
 function fase(v, n) { var k = v > 1 ? 1 : 0, u = Math.max(0, Math.min(1, v - k)), x = Math.min(1, u / 0.3); return { k: k, gira: x * x * (3 - 2 * x), fatti: Math.max(0, Math.min(n, Math.ceil((u - 0.32) / 0.6 * n - 1e-9))), fine: u >= 0.96 }; }
@@ -56,10 +59,11 @@ function linee(t, b, c, k, quale) {
  var p = posti(t), o = [p.X[k], quale === PIANTA ? p.yP : 0], W = sulFoglio(t, b, c, k, quale), N = corpo(t).nomi; function chi(q) { return W.map(function (w, i) { return D.dist(w, q) < 0.05 ? N[i] : ''; }).join(''); }
  return vistaDi(t, b, c, quale).linee.map(function (l) { var a = [l.a[0] + o[0], l.a[1] + o[1]], z = [l.b[0] + o[0], l.b[1] + o[1]]; return { a: a, b: z, tipo: l.tipo, nome: chi(a) + '–' + chi(z) }; });
 }
-/* spigoli disegnati a tratti in una vista, con due lettere ciascuno */
+/* spigoli disegnati a tratti in una vista, con due lettere ciascuno: le due facce danno le spalle a chi guarda e una linea continua non li copre del tutto */
 function nascosti(t, b, c, quale) {
  var q = corpo(t), W = sulFoglio(t, b, c, 1, quale), L = linee(t, b, c, 1, quale).filter(function (l) { return l.tipo === 'n'; });
- return q.tondo ? [] : q.spig.filter(function (e) { var A = W[e[0]], B = W[e[1]], m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]; return D.dist(A, B) > 0.5 && L.some(function (l) { return S._geo.distSeg(m, l.a, l.b) < 0.05 && S._geo.distSeg(A, l.a, l.b) < 0.05; }); }).map(function (e) { return q.nomi[e[0]] + q.nomi[e[1]]; });
+ if (q.tondo) return []; var su = normali(q).map(function (n) { var m = giro(n, b, c); return quale === PIANTA ? m[2] > 1e-9 : m[1] < -1e-9; }); // facce rivolte verso chi guarda
+ return q.spig.filter(function (e) { if (su[e[2]] || su[e[3]]) return false; var A = W[e[0]], B = W[e[1]], u = [B[0] - A[0], B[1] - A[1]], n = Math.ceil(D.dist(A, B)), k, mm = 0; for (k = 0; k < n; k++) { var f = (k + 0.5) / n, p = [A[0] + u[0] * f, A[1] + u[1] * f]; if (L.some(function (l) { var w = [l.b[0] - l.a[0], l.b[1] - l.a[1]]; return S._geo.distSeg(p, l.a, l.b) < 0.05 && Math.abs(u[0] * w[1] - u[1] * w[0]) < 0.02 * Math.hypot(u[0], u[1]) * Math.hypot(w[0], w[1]); })) mm++; } return mm > 1; }).map(function (e) { return q.nomi[e[0]] + q.nomi[e[1]]; });
 }
 function elenco(L) { return L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' e ' + L[L.length - 1]; }
 function chiusura(t, b, c, quale) {
@@ -74,7 +78,7 @@ function racconto(t, b, c, v) {
   o.push('Posizione 2: la base si inclina di ' + gradi + ' attorno a un asse perpendicolare a π_2. La vista di fronte gira senza deformarsi: la ricopi girata, con il punto più basso su LT.');
   if (f.fatti) o.push(cosa + nome + ': dalla fronte nuova scendi in verticale, dalla pianta della posizione 1 vai in orizzontale, perché la distanza da π_2 non cambia. Dove si incrociano c\'è ' + nome + '_1.'); if (f.fine) o.push(chiusura(t, b, 0, PIANTA)); return o;
  }
- o.push('Posizione 3: il solido ruota di ' + f1(Math.abs(c) / GR) + '° attorno a una retta verticale' + (c ? ', in senso ' + (c > 0 ? 'antiorario' : 'orario') + ' visto dall\'alto' : '') + '. Ora gira la pianta senza deformarsi: è lei che ricopi.');
+ o.push('Posizione 3: il solido ruota di ' + f1(Math.abs(c) / GR) + '° attorno a una verticale' + (c ? ', in senso ' + (c > 0 ? 'antiorario' : 'orario') + ' visto dall\'alto' : '') + '. Ora è la pianta che gira senza deformarsi: la ricopi girata.');
  if (f.fatti) o.push(cosa + nome + ': dalla pianta nuova sali in verticale, dalla fronte della posizione 2 vai in orizzontale, perché la quota non cambia (' + f1(posa(t, b, 0)[i][2]) + ' mm). Dove si incrociano c\'è ' + nome + '_2.'); if (f.fine) o.push(chiusura(t, b, c, FRONTE)); return o;
 }
 function misure(t, b, c) { var A = vistaDi(t, b, 0, FRONTE).box, B = vistaDi(t, b, c, FRONTE).box; return [['Posizione 2, di fronte', f1(A[2] - A[0]) + ' × ' + f1(A[3]) + ' mm'], ['Posizione 3, di fronte', f1(B[2] - B[0]) + ' × ' + f1(B[3]) + ' mm'], ['Punto più alto', 'quota ' + f1(B[3]) + ' mm']]; }
@@ -94,12 +98,13 @@ function genInclinato() {
  }
 }
 
-/* ================= "Costruiscila tu" ================= */
-/* { t, b, c, cosa: vista da costruire, st: tre vertici da mettere }: ben separati da tutti gli altri nella vista chiesta */
+/* ================= "Fai tu" ================= */
+/* { t, b, c, cosa: vista da costruire, st: tre vertici da mettere }: ben separati da tutti gli altri nella vista chiesta; gli spigoli nascosti non sono mai
+ * coperti a metà da una linea continua */
 function genera(quale) {
  for (;;) {
   var cosa = quale || U.pick([PIANTA, FRONTE]), t = U.pick(['cubo', 'prisma', 'piramide']), e = { t: t, b: 5 * U.rnd(4, 11) * GR, c: cosa === PIANTA ? 0 : 5 * U.rnd(3, 9) * GR * U.pick([1, -1]), cosa: cosa, k: cosa === PIANTA ? 1 : 2 }, W = sulFoglio(t, e.b, e.c, e.k, cosa), I = W.map(function (_, i) { return i; }).filter(function (i) { return W.every(function (w, j) { return j === i || D.dist(w, W[i]) > 5; }); });
-  e.st = U.mescola(I).slice(0, 3); if (e.st.length === 3 && linee(t, e.b, e.c, e.k, cosa).some(function (l) { return l.tipo === 'n'; })) return e;
+  e.st = U.mescola(I).slice(0, 3); var L = linee(t, e.b, e.c, e.k, cosa), n = L.filter(function (l) { return l.tipo === 'n'; }), q = corpo(t), S2 = q.spig.map(function (z) { return q.nomi[z[0]] + '–' + q.nomi[z[1]]; }); if (e.st.length === 3 && n.length && L.every(function (l) { return /^.+–.+$/.test(l.nome); }) && n.every(function (l) { return S2.indexOf(l.nome) >= 0 || S2.indexOf(l.nome.split('–').reverse().join('–')) >= 0; })) return e;
  }
 }
 /* che errore è: p = clic, i = vertice chiesto. '' = giusto */
@@ -111,35 +116,36 @@ function diagnosi(e, i, p, toll) {
 
 /* ================= foglio ================= */
 function posto(k, quale, t) { var p = posti(t); return [p.X[k], quale === PIANTA ? p.yP : 0]; }
-function gruppi(t, W) { // vertici che nella vista cadono nello stesso punto: [{ p, nomi, i }]
- var N = corpo(t).nomi, o = []; W.forEach(function (w, i) { var u = o.filter(function (x) { return D.dist(x.p, w) < 0.4; })[0]; if (u) { u.nomi += N[i]; u.i.push(i); } else o.push({ p: w, nomi: N[i], i: [i] }); }); return o;
+function gruppi(t, W, senza) { // vertici che nella vista cadono nello stesso punto: [{ p, nomi }]
+ var N = corpo(t).nomi, o = []; W.forEach(function (w, i) { if (i === senza) return; var u = o.filter(function (x) { return D.dist(x.p, w) < 0.4; })[0]; if (u) u.nomi += N[i]; else o.push({ p: w, nomi: N[i] }); }); return o;
 }
 /* carta che raccoglie linee, punti e nomi; i nomi si mettono alla fine, dove coprono meno */
 function carta(t, box) {
- var s = '<rect x="' + (box[0] - 40) + '" y="' + (-box[3] - 40) + '" width="' + (box[2] - box[0] + 80) + '" height="' + (box[3] - box[1] + 80) + '" fill="#f6f4ec"/>' + D.seg([box[0], 0], [box[2], 0], NERO, 0.5) + D.scritta([box[0] + 1, 1.4], 'LT', '#5a6480', 4), su = '', N = [], G = [], rossi = {}, tondo = corpo(t).tondo;
+ var s = '<rect x="' + (box[0] - 40) + '" y="' + (-box[3] - 40) + '" width="' + (box[2] - box[0] + 80) + '" height="' + (box[3] - box[1] + 80) + '" fill="#f6f4ec"/>' + D.seg([box[0], 0], [box[2], 0], NERO, 0.5) + D.scritta([box[2] - 6, 1.4], 'LT', '#5a6480', 4), su = '', N = [], G = [], tondo = corpo(t).tondo;
  var o = {
   seg: function (a, b, col, w, tr) { s += D.seg(a, b, col, w, tr); }, sopra: function (x) { su += x; }, segna: function (p, n, col, dim) { N.push({ p: p, t: n, col: col, dim: dim || 4.8 }); G.push([p, p]); },
-  vista: function (k, b, c, quale, x, zitta) { // vista intera nella colonna k, o centrata in x mentre si sposta
+  vista: function (k, b, c, quale, senza, x) { // vista intera nella colonna k, o centrata in x mentre si sposta; senza = vertice già scritto in rosso
    var p = posto(k, quale, t), dx = (x === undefined ? p[0] : x) - p[0]; s += F.vista(vistaDi(t, b, c, quale), [p[0] + dx, p[1]]); if (tondo) return; linee(t, b, c, k, quale).forEach(function (l) { G.push([[l.a[0] + dx, l.a[1]], [l.b[0] + dx, l.b[1]]]); });
-   if (!zitta) gruppi(t, sulFoglio(t, b, c, k, quale)).forEach(function (u) { if (!u.i.some(function (i) { return rossi[i]; })) N.push({ p: [u.p[0] + dx, u.p[1]], t: u.nomi, col: '#5a6480', dim: 4.4 }); });
+   gruppi(t, sulFoglio(t, b, c, k, quale), senza).forEach(function (u) { N.push({ p: [u.p[0] + dx, u.p[1]], t: u.nomi, col: '#5a6480', dim: 4.4 }); });
   },
-  rosso: function (i) { rossi[i] = true; }, svg: function () { return s + su + D.etichette(N, G, box); }
+  colonne: function (da, a) { var p = posti(t), y = p.yP - p.R - 10, k; for (k = da; k <= a; k++) { su += D.scritta([p.X[k], y], 'posizione ' + (k + 1), NERO, 4.4, 'middle'); G.push([[p.X[k] - 12, y + 1.5], [p.X[k] + 12, y + 1.5]], [[p.X[k] - 12, y + 3], [p.X[k] + 12, y + 3]]); } },
+  svg: function () { return s + su + D.etichette(N, G, box); }
  }; return o;
 }
-function didascalie(t, da, a) { var p = posti(t), s = '', k; for (k = da; k <= a; k++) s += D.scritta([p.X[k], p.yP - p.R - 8], 'posizione ' + (k + 1), NERO, 4.4, 'middle'); return s; }
 function pallino(p, col, r) { return '<circle cx="' + p[0] + '" cy="' + -p[1] + '" r="' + (r || 2.4) + '" fill="#fff" stroke="' + col + '" stroke-width="0.8"/>'; }
 /* i due pallini da trascinare: l'asse nella fronte della posizione 2 e nella pianta della 3 */
-function pomelli(t, b, c, v) { var p = posti(t), H = INC[t][3] / 2, o = []; if (v >= 0.3) o.push({ k: 'b', c: [p.X[1], quotaCentro(t, b)], p: [p.X[1] + H * Math.sin(b), quotaCentro(t, b) + H * Math.cos(b)] }); if (v >= 1.3) o.push({ k: 'c', c: [p.X[2], p.yP], p: [p.X[2] + H * Math.cos(c), p.yP + H * Math.sin(c)] }); return o; }
+function pomelli(t, b, c, v) { var p = posti(t), H = p.R + 2.5, o = []; if (v >= 0.3) o.push({ k: 'b', c: [p.X[1], quotaCentro(t, b)], p: [p.X[1] + H * Math.sin(b), quotaCentro(t, b) + H * Math.cos(b)] }); if (v >= 1.3) o.push({ k: 'c', c: [p.X[2], p.yP], p: [p.X[2] + H * Math.cos(c), p.yP + H * Math.sin(c)] }); return o; }
 /* il foglio di Esplora */
 function costruzione(t, b, c, v) {
  var q = corpo(t), n = q.P.length, f = fase(v, n), p = posti(t), C = carta(t, riquadro(t, 0, 2)), i = f.fatti - 1, vivo = v > 0 && !f.fine && i >= 0, A, B, W;
- if (vivo) q.P.forEach(function (P, j) { if (j === i) C.rosso(j); }); C.vista(0, 0, 0, FRONTE); C.vista(0, 0, 0, PIANTA); if (v > 0) C.vista(1, f.k ? b : b * f.gira, 0, FRONTE, p.X[1] * (f.k ? 1 : f.gira)); if (v >= 1 || (!f.k && f.fine)) C.vista(1, b, 0, PIANTA); if (f.k) C.vista(2, b, c * f.gira, PIANTA, p.X[1] + (p.X[2] - p.X[1]) * f.gira); if (f.k && f.fine) C.vista(2, b, c, FRONTE);
+ var r = vivo ? i : -1;
+ C.vista(0, 0, 0, FRONTE); C.vista(0, 0, 0, PIANTA, f.k ? -1 : r); if (v > 0) C.vista(1, f.k ? b : b * f.gira, 0, FRONTE, r, p.X[1] * (f.k ? 1 : f.gira)); if (v >= 1 || (!f.k && f.fine)) C.vista(1, b, 0, PIANTA); if (f.k) C.vista(2, b, c * f.gira, PIANTA, r, p.X[1] + (p.X[2] - p.X[1]) * f.gira); if (f.k && f.fine) C.vista(2, b, c, FRONTE);
  if (v > 0) {
   A = sulFoglio(t, b, f.k ? c : 0, f.k + 1, f.k ? PIANTA : FRONTE); B = f.k ? sulFoglio(t, b, 0, 1, FRONTE) : sulFoglio(t, 0, 0, 0, PIANTA); W = sulFoglio(t, b, f.k ? c : 0, f.k + 1, f.k ? FRONTE : PIANTA);
   W.forEach(function (w, j) { if (j >= f.fatti) return; var ora = vivo && j === i; C.seg(A[j], w, ora ? VERDE : D.RICH, ora ? 0.55 : 0.2); C.seg(B[j], w, ora ? VERDE : D.RICH, ora ? 0.55 : 0.2); if (!f.fine) C.sopra(D.punto(w, ora ? ROSSO : NERO, ora ? 1.3 : 0.8)); if (ora) { C.sopra(D.punto(A[j], ROSSO, 1.1) + D.punto(B[j], ROSSO, 1.1)); [A[j], B[j], w].forEach(function (x) { C.segna(x, q.nomi[j], ROSSO, 5.4); }); } });
  }
- pomelli(t, b, c, v).forEach(function (x) { var u = V.unit([x.p[0] - x.c[0], x.p[1] - x.c[1], 0]), H = INC[t][3] / 2 + 5, z = x.k === 'b' ? -1 : 0; C.seg([x.c[0] + z * u[0] * H, x.c[1] + z * u[1] * H], [x.c[0] + u[0] * H, x.c[1] + u[1] * H], '#1c62d1', 0.3, '6 1 0.5 1'); C.sopra(pallino(x.p, '#1c62d1')); C.segna(x.p, f1(Math.abs(x.k === 'b' ? b : c) / GR) + '°', '#1c62d1', 5); });
- C.sopra(didascalie(t, 0, 2)); return C.svg();
+ pomelli(t, b, c, v).forEach(function (x) { var u = V.unit([x.p[0] - x.c[0], x.p[1] - x.c[1], 0]), m = INC[t][3] / 2 + 3, z = x.k === 'b' ? -m : 0; C.seg([x.c[0] + z * u[0], x.c[1] + z * u[1]], x.p, '#1c62d1', 0.3, '6 1 0.5 1'); C.sopra(pallino(x.p, '#1c62d1')); C.segna(x.p, f1(Math.abs(x.k === 'b' ? b : c) / GR) + '°', '#1c62d1', 5); });
+ C.colonne(0, 2); return C.svg();
 }
 
 /* ================= laboratorio ================= */
@@ -147,7 +153,7 @@ function mount(el, opts) {
  var K = g.DisBanco, L = g.Lab, P3 = g.DisPezzo3D, st = { t: 'prisma', b: 30, c: 35, v: 1.68, k: '', modo: 'esplora', aiuto: true, n: 0, ok: 0, tot: 0, m: 0, qok: 0, qtot: 0 }, IDC = Object.keys(COMPITI), presa = '', cur = null, attesa = 0, tre = null, chiave = '', pezzo = null;
  D.stile(); var B = K.banco(el, { modi: ['esplora', TU, QP], onModo: modo }), mk = L.menu({ nome: 'Solido', opzioni: [{ gruppo: 'Solidi', opzioni: Object.keys(INC).map(function (k) { return [k, INC[k][0]]; }) }, { gruppo: 'Dalle domande', opzioni: IDC.map(function (i) { return [i, COMPITI[i].nome]; }) }], val: st.t, onch: scegli });
  var cb = L.cursore({ nome: 'Base inclinata di', min: 0, max: 90, passo: 1, val: st.b, unita: '°', testo: f1, onch: function (v) { angoli({ b: v }); } }), cc = L.cursore({ nome: 'Rotazione', min: -90, max: 90, passo: 1, val: st.c, unita: '°', testo: f1, onch: function (v) { angoli({ c: v }); } });
- var nota = h('div', { class: 'nt' }), passi = h('div', {}), tab = h('div', { class: 'kv' }), dom = h('div', { class: 'lb-q' }), cv = h('canvas', {}), vaiA = L.scelta({ nome: 'Vai alla posizione', opzioni: [[0, '1'], [1, '2'], [2, '3']], val: '', riga: true, onch: function (v) { corsa.vai(v / 2); } });
+ var nota = h('div', { class: 'nt' }), passi = h('div', {}), tab = h('div', { class: 'kv' }), dom = h('div', { class: 'lb-q' }), cv = h('canvas', {}), vaiA = L.scelta({ nome: 'Vai alla', opzioni: [[0, 'posizione 1'], [1, 'posizione 2'], [2, 'posizione 3']], val: '', riga: true, onch: function (v) { corsa.vai(v / 2); } });
  var corsa = K.corsa('Costruisci', function (v) { st.v = 2 * v; vaiA.metti([0, 1, 2].indexOf(st.v) >= 0 ? st.v : ''); presto(); }, { ms: 14000, indietro: 'Torna indietro' }), spazio = h('div', { class: 'dis-resta' }, [cv, corsa]);
  var mira = { passo: 1, grande: 10, trascina: true, punti: function () {
    if (st.modo === TU && st.passo === 'v') { var e = st.e, i = e.st[st.j], n = corpo(e.t).nomi[i], q = dati(e, i); return [q[0].concat(n + ' nella ' + (e.cosa === PIANTA ? 'fronte della posizione 2' : 'pianta della posizione 3')), q[1].concat(n + ' nella ' + (e.cosa === PIANTA ? 'pianta della posizione 1' : 'fronte della posizione 2'))]; }
@@ -180,6 +186,7 @@ function mount(el, opts) {
   var a = scena(), r = girato(a), q = corpo(a.t), f = r.f, P = posa(a.t, r.b, r.c), R = raggio(a.t), m = R + 5, l = Q.l, dietro = { 1: l[2] < -0.02, 2: l[1] > 0.02 }, Z = P3.scritte(x, W, H), LUCE = T.LUCE, i = a.solo >= 0 ? a.solo : a.v > 0 && !f.fine ? f.fatti - 1 : -1, tutto = { 1: a.v <= 0 || f.k || f.fine, 2: a.v <= 0 || !f.k || f.fine };
   if (a.muta === PIANTA) tutto[1] = false; if (a.muta === FRONTE) tutto[2] = false; function su(j, p) { return j === 1 ? [p[0], p[1], 0] : [p[0], m, p[2]]; } function filo(A, col, w, tr, chiuso) { var u = A.map(Q); x.beginPath(); u.forEach(function (p, j) { if (j) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); if (chiuso) x.closePath(); x.strokeStyle = col; x.lineWidth = w; x.setLineDash(tr || []); x.stroke(); x.setLineDash([]); } function tondo(p, rr, col) { x.beginPath(); x.arc(p[0], p[1], rr, 0, 2 * PI); x.fillStyle = col; x.fill(); }
   if (i >= 0) { [1, 2].forEach(function (j) { if (dietro[j] && (a.solo < 0 || a.muta !== (j === 1 ? PIANTA : FRONTE))) P3.tratto(x, Q, [P[i], su(j, P[i])], { col: '#7be0a5', w: 1.6 }); }); }
+  if (st.modo === 'esplora' && a.v >= 0.3 && (a.v <= 1 || a.v >= 1.3)) { var M = [0, 0, quotaCentro(a.t, r.b)]; P3.tratto(x, Q, [V.mad(M, INC[a.t][3] / 2, giro([0, 0, 1], r.b, r.c)), V.mad(M, R + 2.5, giro([0, 0, 1], r.b, r.c))], { col: '#8fb4ff', w: 1.4 }); }
   if (!q.tondo) q.spig.forEach(function (e) { Z.occupa(Q(P[e[0]]), Q(P[e[1]])); });
   P.forEach(function (X, j) { var u = Q(X), c = Q.vede(X), ora = j === i; if (q.tondo && !ora && !(q.punta && j === q.n)) return; x.globalAlpha = c || ora ? 1 : 0.5; tondo(u, ora ? 4.5 : 2.6, ora ? '#ffd24a' : '#e8ecf8'); x.globalAlpha = 1; Z.occupa(u, null, 2); });
   P.forEach(function (X, j) { var ora = j === i; if (q.tondo && !ora && !(q.punta && j === q.n)) return; Z.metti(q.nomi[j], Q(X), ora ? '#ffd24a' : Q.vede(X) ? '#e8ecf8' : '#93a0c8', { px: ora ? 17 : 14 }); });
@@ -192,7 +199,7 @@ function mount(el, opts) {
  }
  function lastre() { var R = raggio(scena().t), m = R + 5; return [[[-m, -m, 0], [m, -m, 0], [m, m, 0], [-m, m, 0]], [[-m, m, 0], [m, m, 0], [m, m, 2 * R + 4], [-m, m, 2 * R + 4]]]; }
  function maniglie() {
-  if (st.modo !== 'esplora' || st.v < 0.3 || (st.v > 1 && st.v < 1.3)) return []; var b = st.b * GR, c = st.v > 1 ? st.c * GR : 0, M = [0, 0, quotaCentro(st.t, b)], due = st.v > 1, o = { n: 'Asse del solido', X: V.mad(M, INC[st.t][3] / 2, giro([0, 0, 1], b, c)), passo: 1, col: '#8fb4ff', dillo: 'base inclinata di ' + f1(st.b) + '°' + (due ? ', rotazione ' + f1(st.c) + '°' : ''), vai: function (X) { var d = V.sub(X, M), p = Math.hypot(d[0], d[1]); if (!due) return angoli({ b: Math.atan2(d[0], d[2]) / GR }); angoli(p > 2 && Math.abs(Math.atan2(d[1], d[0])) <= PI / 2 + 0.2 ? { b: Math.atan2(p, d[2]) / GR, c: Math.atan2(d[1], d[0]) / GR } : { b: Math.atan2(p, d[2]) / GR }); } };
+  if (st.modo !== 'esplora' || st.v < 0.3 || (st.v > 1 && st.v < 1.3)) return []; var b = st.b * GR, c = st.v > 1 ? st.c * GR : 0, M = [0, 0, quotaCentro(st.t, b)], due = st.v > 1, o = { n: 'Asse del solido', X: V.mad(M, raggio(st.t) + 2.5, giro([0, 0, 1], b, c)), passo: 1, col: '#8fb4ff', dillo: 'base inclinata di ' + f1(st.b) + '°' + (due ? ', rotazione ' + f1(st.c) + '°' : ''), vai: function (X) { var d = V.sub(X, M), p = Math.hypot(d[0], d[1]); if (!due) return angoli({ b: Math.atan2(d[0], d[2]) / GR }); angoli(p > 2 && Math.abs(Math.atan2(d[1], d[0])) <= PI / 2 + 0.2 ? { b: Math.atan2(p, d[2]) / GR, c: Math.atan2(d[1], d[0]) / GR } : { b: Math.atan2(p, d[2]) / GR }); } };
   if (due) o.piano = [giro([1, 0, 0], b, c), giro([0, 1, 0], b, c)]; else o.retta = giro([1, 0, 0], b, 0); return [o];
  }
  function figura(veloce) { if (tre) return tre.solido(ora3(), veloce); tre = P3.gira(cv, ora3(), { az: 0.62, el: 0.42, nome: 'Il solido davanti ai due piani di proiezione', sopra: sopra, maniglie: maniglie, veli: function () { var l = lastre(); return [{ p: l[0], col: [120, 165, 255], a: 0.17 }, { p: l[1], col: [175, 135, 255], a: 0.14 }]; }, cornice: function () { var l = lastre(); return l[0].concat(l[1]); } }); }
@@ -202,16 +209,16 @@ function mount(el, opts) {
  function foglio() {
   if (st.modo === 'esplora') return fo.disegna(costruzione(st.t, st.b * GR, st.c * GR, st.v), riquadro(st.t, 0, 2));
   if (st.modo === QP) { var R = vistaDi(st.q.t, st.q.b, st.q.c, FRONTE), x = R.box, bx = [x[0] - 14, -8, x[2] + 14, x[3] + 8]; return fo.disegna('<rect x="' + (bx[0] - 60) + '" y="' + (-bx[3] - 60) + '" width="300" height="300" fill="#f6f4ec"/>' + D.seg([bx[0] - 60, 0], [bx[2] + 60, 0], NERO, 0.5) + D.scritta([bx[0] + 1, 1.2], 'LT', '#5a6480', 3.4) + F.vista(R, [0, 0]), bx); }
-  var e = st.e, q = corpo(e.t), pia = e.cosa === PIANTA, da = pia ? 0 : 1, a = pia ? 1 : 2, box = riquadro(e.t, da, a), C = carta(e.t, box), W = sulFoglio(e.t, e.b, e.c, e.k, e.cosa), i = st.passo === 'v' ? e.st[st.j] : -1; if (i >= 0) C.rosso(i);
-  if (pia) { C.vista(0, 0, 0, FRONTE); C.vista(0, 0, 0, PIANTA); C.vista(1, e.b, 0, FRONTE); } else { C.vista(1, e.b, 0, FRONTE); C.vista(1, e.b, 0, PIANTA); C.vista(2, e.b, e.c, PIANTA); }
+  var e = st.e, q = corpo(e.t), pia = e.cosa === PIANTA, da = pia ? 0 : 1, a = pia ? 1 : 2, box = riquadro(e.t, da, a), C = carta(e.t, box), W = sulFoglio(e.t, e.b, e.c, e.k, e.cosa), i = st.passo === 'v' ? e.st[st.j] : -1;
+  if (pia) { C.vista(0, 0, 0, FRONTE); C.vista(0, 0, 0, PIANTA, i); C.vista(1, e.b, 0, FRONTE, i); } else { C.vista(1, e.b, 0, FRONTE, i); C.vista(1, e.b, 0, PIANTA); C.vista(2, e.b, e.c, PIANTA, i); }
   e.st.forEach(function (n, j) { if (st.passo !== 'v' || j >= st.j) return; dati(e, n).forEach(function (p) { C.seg(p, W[n], D.RICH, 0.25); }); C.sopra(D.punto(W[n], NERO, 1.1)); C.segna(W[n], q.nomi[n], NERO); });
   if (i >= 0) { dati(e, i).forEach(function (p, j) { C.sopra(D.punto(p, ROSSO, 1.3)); C.segna(p, q.nomi[i], ROSSO, 5.4); if (st.aiuto && !j) C.seg(p, [p[0], pia ? box[1] + 8 : box[3] - 2], VERDE, 0.5); }); }
   if (st.passo === 's') { st.L.forEach(function (l, j) { C.seg(l.a, l.b, st.tr[j] ? '#1c62d1' : NERO, st.tr[j] ? 0.6 : 0.5, st.tr[j] ? '3 1.6' : null); if (st.segni && st.segni[j]) C.sopra(D.seg(l.a, l.b, D.SBAGLIATO, 1.1, st.tr[j] ? '3 1.6' : null)); }); if (cur) { var s = tocca(cur); if (s >= 0) C.sopra(D.seg(st.L[s].a, st.L[s].b, D.COL[1], 1.6)); } }
-  if (st.passo === 's') W.forEach(function (w, j) { C.segna(w, q.nomi[j], '#5a6480', 4.4); }); if (st.passo === 'fine') { C.vista(e.k, e.b, e.c, e.cosa); } if (cur && st.passo === 'v') C.sopra(T.cerchioSvg(cur, 1.6, D.COL[1], 0.5) + D.punto(cur, D.COL[1], 0.4)); C.sopra(didascalie(e.t, da, a)); fo.disegna(C.svg(), box);
+  if (st.passo === 's') W.forEach(function (w, j) { C.segna(w, q.nomi[j], '#5a6480', 4.4); }); if (st.passo === 'fine') { C.vista(e.k, e.b, e.c, e.cosa); } if (cur && st.passo === 'v') C.sopra(T.cerchioSvg(cur, 1.6, D.COL[1], 0.5) + D.punto(cur, D.COL[1], 0.4)); C.colonne(da, a); fo.disegna(C.svg(), box);
  }
  function mostra(p) { if (st.passo === 'fine') return; cur = p; foglio(); }
 
- /* ----- "Costruiscila tu" ----- */
+ /* ----- "Fai tu" ----- */
  var toll = T.toll();
  function tocca(p) { var k = -1, m = toll + 0.5; st.L.forEach(function (l, i) { var s = S._geo.distSeg(p, l.a, l.b); if (s < m) { m = s; k = i; } }); return k; }
  function nuovo() { st.e = genera(); st.passo = 'v'; st.j = 0; st.err = 0; st.qui = 0; st.msg = null; st.tr = {}; st.segni = null; st.L = linee(st.e.t, st.e.b, st.e.c, st.e.k, st.e.cosa); cur = null; upd(); }
@@ -229,7 +236,7 @@ function mount(el, opts) {
   riga(chi + (st.passo === 'v' ? 'Costruisci la ' + vista + ': metti il vertice ' + N[e.st[st.j]] + ' (' + (st.j + 1) + ' di 3).' : st.passo === 's' ? 'Gli altri vertici li ho messi io. Clicca gli spigoli nascosti: diventano a tratti.' : 'Ecco la ' + vista + '.'), 'lb-t'); if (st.msg) riga(st.msg[1], 'fbk ' + st.msg[0]);
   if (st.passo === 'v') { var ai = h('input', { type: 'checkbox' }); ai.checked = st.aiuto; ai.onchange = function () { st.aiuto = ai.checked; upd(); }; dom.appendChild(h('label', { class: 'nt', style: 'display:flex;gap:8px;align-items:center' }, [ai, 'Mostra la prima delle due linee e la figura nello spazio'])); riga('In rosso il vertice nelle due viste già fatte. Un clic vale entro ' + f1(toll) + ' mm.', 'nt'); }
   if (st.passo === 's') { dom.appendChild(h('div', { class: 'lb-riga' }, [L.pulsante('Controlla', controlla, { classe: 'pri' })])); riga('Il contorno è sempre in vista: guarda gli spigoli interni. Un altro clic li fa tornare continui.', 'nt'); }
-  if (st.passo === 'fine') { var H = nascosti(e.t, e.b, e.c, e.cosa); riga((H.length > 1 ? 'Nascosti: ' : 'Nascosto: ') + elenco(H) + '. ' + (pia ? 'Stanno tra facce rivolte verso il basso: dall\'alto le copre il solido.' : 'Stanno tra facce rivolte all\'indietro: di fronte le copre il solido.'), 'lb-t'); dom.appendChild(h('div', { class: 'lb-riga' }, [L.pulsante('Altro solido', nuovo, { classe: 'pri' })])); }
+  if (st.passo === 'fine') { var H = nascosti(e.t, e.b, e.c, e.cosa); riga((H.length > 1 ? 'Nascosti: ' + elenco(H) + '. Stanno' : 'Nascosto: ' + elenco(H) + '. Sta') + ' tra facce rivolte ' + (pia ? 'verso il basso: dall\'alto' : 'all\'indietro: di fronte') + ' le copre il solido.', 'lb-t'); dom.appendChild(h('div', { class: 'lb-riga' }, [L.pulsante('Altro solido', nuovo, { classe: 'pri' })])); }
   if (st.tot) riga('Senza errori: ' + st.ok + ' su ' + st.tot + '.', 'nt');
  }
 
