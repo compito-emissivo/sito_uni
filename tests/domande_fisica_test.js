@@ -1,0 +1,88 @@
+/* Le domande di fisica, una per una. Nel ripasso escono in ordine sparso: ognuna deve dire da sola di che cosa parla e definire le lettere della risposta;
+ * se una spiegazione cita la lettera di un'altra opzione ("La a) è il caso M → ∞") deve essere quella giusta, rifatta qui con i numeri;
+ * la risposta giusta non si deve riconoscere dalla lunghezza. Esegui: node tests/run.js */
+var fs = require('fs'), path = require('path'), g = globalThis, m, ok = 0, ko = 0;
+function t(n, c, info) { c ? ok++ : ko++; console.log((c ? 'PASS ' : 'FAIL ') + n + (c || info === undefined ? '' : '  [' + info + ']')); }
+var html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8'), re = /<script src="([^"]+)"/g;
+while ((m = re.exec(html))) if (/^js\/core\/registro\.js|^materie\/fisica\/(materia|lezioni)\.js|^materie\/fisica\/b\d+\/dati\.js/.test(m[1])) require('../' + m[1]);
+var Q = {}, T = {}; g.SITO.materie.filter(function (x) { return x.id === 'fisica'; })[0].blocchi.forEach(function (b) { b.voci.forEach(function (v) { if (b.quesiti[v.id]) Q[v.id] = b.quesiti[v.id]; else if (b.testi[v.id]) T[v.id] = b.testi[v.id]; }); });
+var ID = Object.keys(Q), testo = function (x) { return typeof x === 'string' ? x : x.t || ''; }; t('le domande sono tutte qui', ID.length > 490 && Object.keys(T).length > 80, ID.length + ' e ' + Object.keys(T).length);
+
+/* ---------- ogni domanda si capisce da sola ---------- */
+var INIZIO = /^(?:(?:Lo|La|Gli|Le|Nello|Nella|Negli|Nelle|Per lo|Per la|Con gli|Con le) )?stess[oaie]\b|^(?:Come (?:sopra|prima)|Quest[oaie]|Quell[oaie]|Riprend|Continua|Idem)\b/i;
+var ALTROVE = /dell'es\. ?\d|(?:domanda|esercizio|punto|problema|caso) precedente|\bcome sopra\b|\b(?:nella|dalla|in|vedi) figura\b|\bvedi (?:il )?punto\b|\bdel punto [a-f]\b|\b(?:istante|valore|angolo) trovato\b|\bcon l[ae] [A-Za-z]+ dell'esercizio/i;
+t('i controlli riconoscono le domande che si appoggiano a un\'altra', ['Stesso motoscafo (F = −rv). Che distanza percorre?', 'Lo stesso ascensore precipita', 'La stessa asta di 1 m', 'Stessa carrucola. Quanto vale a?', 'Come sopra, ma con attrito'].every(function (s) { return INIZIO.test(s); }) && ['T₂ = m₂(g − a) con a dalla domanda precedente', 'Ascensore dell\'es. 6: spostamento', '(vedi punto c)', 'con la T dell\'esercizio'].every(function (s) { return ALTROVE.test(s); }) && !INIZIO.test('Con lo stesso attrito, se la velocità iniziale raddoppia…') && !ALTROVE.test('Stesso punto di vista'));
+var male = ID.filter(function (id) { return INIZIO.test(Q[id].t); }).concat(Object.keys(T).filter(function (id) { return INIZIO.test(testo(T[id])); })); t('nessuna domanda comincia con "Stesso…" o "Come sopra"', !male.length, male.join());
+male = ID.filter(function (id) { return ALTROVE.test(Q[id].t) || ALTROVE.test(Q[id].f || ''); }).concat(Object.keys(T).filter(function (id) { return ALTROVE.test(testo(T[id])); })); t('nessun testo e nessuna spiegazione rimanda a un\'altra domanda o a una figura', !male.length, male.join());
+
+/* ---------- le lettere della risposta sono nel testo ---------- */
+var UNITA = /(\d|\)) ?(?:·10[⁻⁰¹²³⁴-⁹]+ ?)?(?:rad\/s²?|kg·m²?(?:\/s)?|kg\/s|kg\/m|kg|N·m|N·s|m\/s²?|km\/h|km|cm|mm|kW|MW|kJ|MJ|kN|min|rad|giri\/s|giri|s|m|N|J|W|h|°C|K|g)(?![A-Za-zàèéìòù₀-₉])/g;
+function lettere(s) { var S = {}, z, r = /[A-Za-zα-ωΑ-ΡΤ-Ω](?:[₀-₉ₐₑₓₘₙₛₜᵤ]+|_\{?[A-Za-z0-9]+\}?)?′*/g; s = s.replace(/arcsin|arccos|arctan|sinh|cosh|tanh|sin|cos|tan|ln|log/g, ' ').replace(/[A-Za-zàèéìòù’']*[a-zàèéìòù]{3,}/g, ' ').replace(/(^|[ (;,])(?:di|da|in|su|per|con|se|e|a|o|il|la|lo|le|un|al|ai|si|è|ne|due|tre|non|ma|che|i|del|dal)(?=[ ,;:.)]|$)/g, '$1 '); while ((z = r.exec(s))) S[z[0]] = 1; return S; }
+function mancano(q) { var def = {}, giusta = q.o[q.a].replace(/^[a-e]\) /, '');
+ var destra = giusta.split(/[;,](?![^()]*\)) ?| e (?=[^ ]+ [=≈<>])| con (?=[^ ]+ =)/).map(function (z) { var k = z.split(/[=≈<>≤≥]/); if (k.length > 1) Object.keys(lettere(k[0])).forEach(function (x) { def[x] = 1; }); return k.length > 1 ? k.slice(1).join(' ') : z; }).join(' ; ').replace(UNITA, '$1 ');
+ var D = lettere(q.t.replace(/[⟨⟩|]/g, ' ')); return Object.keys(lettere(destra)).filter(function (s) { return !D[s] && !def[s] && !/^[gadeπxyzt]$/.test(s); }); }
+/* lettere che si possono usare senza dirlo: T = tempo nelle dimensioni, p = quantità di moto, v quando si chiede "in funzione della velocità", k = indice della somma; nell'ultima la k è in "I = kmr²" */
+var SENZA = { 'b1-Q2': 'T', 'b3-Q17': 'p', 'b2-S3.16c': 'v', 'b6-S8.14': 'k', 'b8-S9.36b': 'k' };
+t('una lettera non definita si riconosce', mancano({ t: 'Un\'asta lunga L cade. Quanto vale la velocità?', o: ['a) v = √(3gL sin θ₀)'], a: 0 }).join() === 'θ₀' && !mancano({ t: 'Un\'asta lunga L, inclinata di θ₀, cade. Quanto vale la velocità?', o: ['a) v = √(3gL sin θ₀)'], a: 0 }).length && !mancano({ t: 'Quanto vale T?', o: ['a) T = 3 N, con k = 2 kg/s'], a: 0 }).length);
+male = []; ID.forEach(function (id) { var q = Q[id]; if (q.a === null || q.a === undefined) return; var M = mancano(q).filter(function (s) { return SENZA[id] !== s; }); if (M.length) male.push(id + ' (' + M.join(' ') + ')'); }); t('le lettere della risposta giusta sono tutte definite nel testo', !male.length, male.join('; '));
+
+/* ---------- la risposta giusta non si riconosce dalla lunghezza ---------- */
+/* formule o frasi che non si possono accorciare senza cambiarle */
+var LUNGHE = ['b3-Q9', 'b3-S4.4a', 'ex-A2-1718-1', 'b5-S7.12', 'b6-S8.23', 'ex-A4-0910-2', 'ex-A3-2223-1', 'ex-A6-2324-1', 'b7-S9.20b', 'ex-A1-1112-1'], piu = 0, meno = 0, tot = 0; male = [];
+ID.forEach(function (id) { var q = Q[id]; if (q.a === null || q.a === undefined || q.o.length < 3) return; var L = q.o.map(function (o) { return o.length; }), x = L[q.a], altre = L.filter(function (_, i) { return i !== q.a; }), M = Math.max.apply(null, altre); tot++; if (x > M) piu++; if (x < Math.min.apply(null, altre)) meno++; if (x > 1.35 * M && x - M > 12 && LUNGHE.indexOf(id) < 0) male.push(id); });
+t('nessuna risposta giusta molto più lunga delle altre', !male.length, male.join()); t('scegliere sempre la più lunga non aiuta (a caso sarebbe il 25 %)', piu / tot < 0.3, (100 * piu / tot).toFixed(1) + ' %');
+var posti = [0, 0, 0, 0]; ID.forEach(function (id) { if (Q[id].a >= 0 && Q[id].o.length === 4) posti[Q[id].a]++; }); t('la risposta giusta sta in tutte e quattro le posizioni, più o meno lo stesso numero di volte', Math.max.apply(null, posti) < 1.3 * Math.min.apply(null, posti), posti.join());
+
+/* ---------- le lettere citate nelle spiegazioni ---------- */
+/* id, lettera, l'opzione com'è scritta, valore dell'opzione, valore del caso che la spiegazione descrive (rifatto per un'altra strada) */
+var G = 9.81, S = Math.sin, C = Math.cos, q2 = Math.sqrt, INF = 1e13;
+function int(f, a, b) { var n = 2000, h = (b - a) / n, s = f(a) + f(b), i; for (i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * f(a + i * h); return s * h / 3; }
+function der(f, x) { var h = 1e-5; return (f(x + h) - f(x - h)) / (2 * h); }
+function zero(f, a, b) { for (var i = 0; i < 200; i++) { var c = (a + b) / 2; if (f(a) * f(c) <= 0) b = c; else a = c; } return (a + b) / 2; }
+function urto(p, M) { var u = (2 * M / (2 * M + p.m)), w = p.m * p.v / (2 * M + p.m); return p.v / G * u * (-w + q2(w * w + 2 * G * p.h)); }
+function rimbalzo(p, M) { var D = M + p.m * S(p.a) * S(p.a), x = p.v * (M * C(2 * p.a) + p.m * S(p.a) * S(p.a)) / D, y = p.v * M * S(2 * p.a) / D; return x / G * (y + q2(y * y + 2 * G * p.h)); }
+function appesa(p, M, k) { return p.m * G / k * (1 - Math.exp(-2 * k * p.t / (M + 2 * p.m))); }
+var CITATE = [
+ ['b4-S5.19', 'b', 'a₂ = Mg/(M tan α + 2m/tan α)', function (p) { var x = Math.tan(p.a); return p.M * G / (p.M * x + 2 * p.m / x); }, function (p) { var A = zero(function (a) { return p.M * a * Math.tan(p.a) - p.M * G + 2 * p.m * a / S(p.a) * C(p.a); }, 0, 1e4); return A; }],
+ ['b5-S6.5', 'a', 'K = ½·m₁m₂/(m₁ + m₂)·(v₁ − v₂)²', function (p) { return 0.5 * p.m * p.M / (p.m + p.M) * Math.pow(p.v - p.u, 2); }, function (p) { var c = (p.m * p.v + p.M * p.u) / (p.m + p.M); return 0.5 * p.m * Math.pow(p.v - c, 2) + 0.5 * p.M * Math.pow(p.u - c, 2); }],
+ ['b5-S6.9', 'a', 'y = √(2F/λ)·t − gt²/4', function (p) { return p.F * (q2(2 * p.F / p.m) * p.t - G * p.t * p.t / 4); }, function (p) { var y = function (s) { return q2(2 * p.F / p.m) * s - G * s * s / 4; }, v = der(y, p.t); return 0.5 * p.m * y(p.t) * v * v + 0.5 * p.m * G * y(p.t) * y(p.t); }],
+ ['b5-S6.9', 'b', 'y = √(F/λ)·t − gt²/6', function (p) { return p.F - p.m * G * (q2(p.F / p.m) * p.t - G * p.t * p.t / 6); }, function (p) { return der(function (s) { return p.m * (q2(p.F / p.m) * s - G * s * s / 6) * (q2(p.F / p.m) - G * s / 3); }, p.t); }],
+ ['ex-A5-0910-2', 'a', 'H = L(1 − mg/√(F² + m²g²))', function (p) { return p.L * (1 - p.m * G / q2(p.F * p.F + p.m * p.m * G * G)); }, function (p) { return p.L * (1 - C(Math.atan(p.F / (p.m * G)))); }],
+ ['ex-A1-2223-1c', 'b', 'F = m(V₂ − V₁)/Δt', function (p) { var m = 2 * p.F * p.t / ((p.u + p.v) * (p.u + p.v) - p.v * p.v); return m * p.u / p.t; }, function (p) { return int(function (s) { return p.F / q2(p.v * p.v + (Math.pow(p.u + p.v, 2) - p.v * p.v) * s / p.t); }, 0, p.t) / p.t; }],
+ ['ex-A1-2223-1c', 'd', 'F costante = P/V₂', function (p) { return p.F / (p.u + p.v); }, function (p) { return p.F / q2(p.v * p.v + (Math.pow(p.u + p.v, 2) - p.v * p.v) * p.t / p.t); }],
+ ['b6-S8.3b', 'd', 'l_max = mg sin α/k + √(m g sin α (2l₀ + mg sin α/k)/k)', function (p) { var x = p.m * G * S(p.a) / p.k; return x + q2(x * (2 * p.L + x)); }, function (p) { return zero(function (l) { return p.m * G * S(p.a) * (p.L + l) - 0.5 * p.k * l * l; }, 1e-9, 1e4); }],
+ ['b6-S8.14', 'a', 'Vₙ = u ln(M/(M − n m))', function (p) { return p.u * Math.log(p.M / (p.M - 0.4 * p.M)); }, function (p) { for (var s = 0, k = 1, n = 40000, m = 0.4 * p.M / n; k <= n; k++) s += m * p.u / (p.M - (k - 1) * m); return s; }],
+ ['b6-S8.18', 'a', 'I = m₂√(2gL)', function (p) { return p.m * q2(2 * G * p.L); }, function (p) { return q2(2 * G * p.L * p.m * p.m * (INF + p.m) / INF); }],
+ ['b6-S8.23', 'b', 'x₀ = (v₀/g)√(2gh)', function (p) { return p.v / G * q2(2 * G * p.h); }, function (p) { return urto(p, INF); }],
+ ['ex-A3-2223-1', 'a', 'x = (vₓ/g)(v_y + √(v_y² + 2gH)) con vₓ = v₀ cos 2α, v_y = v₀ sin 2α', function (p) { var y = p.v * S(2 * p.a); return p.v * C(2 * p.a) / G * (y + q2(y * y + 2 * G * p.h)); }, function (p) { return rimbalzo(p, INF); }],
+ ['ex-C1-2526-3', 'c', 'x = (M/(ρA)) ln(1 + ρAV₀t/M), v = V₀/(1 + ρAV₀t/M)', function (p) { return -p.k * Math.pow(p.v / (1 + p.k * p.v * p.t / p.M), 2) / p.M; }, function (p) { return der(function (s) { return der(function (r) { return p.M / p.k * Math.log(1 + p.k * p.v * r / p.M); }, s); }, p.t); }, 1e-3],
+ ['b7-S9.12', 'a', 'F = (g + a)(m₃ + 4m₁m₂/(m₁ + m₂))', function (p) { return (G + p.u) * (p.k + 4 * p.m * p.M / (p.m + p.M)); }, function (p) { var A = (G + p.u) * (p.M - p.m) / (p.m + p.M); return p.k * (G + p.u) + p.m * (G + p.u + A) + p.M * (G + p.u - A); }],
+ ['b7-S9.12', 'b', 'F = (g + a)(m₁ + m₂ + m₃)', function (p) { return (G + p.u) * (p.m + p.M + p.k); }, function (p) { return p.k * (G + p.u) + p.m * (G + p.u) + p.M * (G + p.u); }],
+ ['b7-S9.12', 'd', 'F = g(m₃(m₃ + 3(m₁ + m₂)) + 8m₁m₂)/(m₃ + 2(m₁ + m₂))', function (p) { return G * (p.k * (p.k + 3 * (p.m + p.M)) + 8 * p.m * p.M) / (p.k + 2 * (p.m + p.M)); }, function (p) { var A = G * (p.M - p.m) / (p.m + p.M + p.k / 2); return p.k * G + p.m * (G + A) + p.M * (G - A); }],
+ ['b7-S9.17', 'c', 'ω = √(6Fφ/(mD))', function (p) { return q2(6 * p.F * p.a / (p.m * p.L)); }, function (p) { return q2(2 * p.F * p.L / (p.m * p.L * p.L / 3) * p.a); }],
+ ['b7-S9.20d', 'c', 'v_cm = √(gL(sin α₀ − sin α))', function (p) { return q2(G * p.L * (S(p.a) - S(p.a / 2))); }, function (p) { return q2(2 * G * (p.L / 2 * S(p.a) - p.L / 2 * S(p.a / 2))); }],
+ ['b7-S9.22', 'a', 'cos θ = g/(ω²L)', function (p) { var w = q2(3 * G / p.L); return G / (w * w * p.L); }, function (p) { var w = q2(3 * G / p.L); return C(zero(function (z) { return G * S(z) - w * w * p.L * S(z) * C(z); }, 0.3, 1.5)); }],
+ ['ex-C1-2425-3c', 'a', 'v = (mg/k)(1 − e^(−kt/m))', function (p) { return p.m * G / p.k * (1 - Math.exp(-p.k * p.t / p.m)); }, function (p) { return appesa(p, 0, p.k); }],
+ ['ex-C1-2425-3c', 'b', 'v = (mg/k)(1 − e^(−kt/(M + m)))', function (p) { return p.m * G / p.k * (1 - Math.exp(-p.k * p.t / (p.M + p.m))); }, function (p) { return appesa(p, 2 * p.M, p.k); }],
+ ['ex-C1-2425-3c', 'd', 'v = (2mg/(M + 2m))t', function (p) { return 2 * p.m * G / (p.M + 2 * p.m) * p.t; }, function (p) { return appesa(p, p.M, 1e-6); }, 1e-4],
+ ['ex-A7-2223-2', 'a', 'V = √(3gL(√3/2))', function (p) { return q2(3 * G * p.L * q2(3) / 2); }, function (p) { return q2(p.L * p.L * p.m * G * p.L / 2 * C(Math.PI / 6) / (0.5 * p.m * p.L * p.L / 3)); }],
+ ['ex-A7-2223-2', 'b', 'V = √((ω₁L)² + (3/2)gL(2 − √3))', function (p) { return p.u * p.u + 1.5 * G * p.L * (2 - q2(3)); }, function (p) { /* energia con l'attrito che lavora il doppio, meno un (ω₁L)² */ var I = p.m * p.L * p.L / 3, w = p.u / p.L, W = p.m * G * p.L / 2 * (C(Math.PI / 6) - C(Math.PI / 3)) - 0.5 * I * w * w; return p.L * p.L * (p.m * G * p.L / 2 * C(Math.PI / 6) - 2 * W) / (0.5 * I) - p.u * p.u; }],
+ ['ex-A7-2223-2', 'c', 'V = √(2(ω₁L)² + (3/2)gL(2 − √3))', function (p) { return 2 * p.u * p.u + 1.5 * G * p.L * (2 - q2(3)); }, function (p) { var I = p.m * p.L * p.L / 3, w = p.u / p.L, W = p.m * G * p.L / 2 * (C(Math.PI / 6) - C(Math.PI / 3)) - 0.5 * I * w * w; return p.L * p.L * (p.m * G * p.L / 2 * C(Math.PI / 6) - 2 * W) / (0.5 * I); }],
+ ['ex-A7-2223-2', 'd', 'V = √(2(ω₁L)² + 3gL(2 − √3))', null, null],
+ ['b8-S9.29b', 'a', 'K = F²t²/(2(m_A + m_B))', function (p) { return p.F * p.F * p.t * p.t / (2 * (p.m + p.M)); }, function (p) { return 0.5 * (p.m + p.M) * Math.pow(p.F / (p.m + p.M) * p.t, 2); }],
+ ['b8-S9.32', 'd', 'T = ω₀R/(2μg)', function (p) { return p.u * p.L / (2 * p.mu * G); }, function (p) { return p.u / (p.mu * p.m * G * p.L / (0.5 * p.m * p.L * p.L)); }],
+ ['b8-S9.43a', 'c', 'F_A = (2/7)m₃g sin θ', function (p) { return 2 / 7 * p.m * G * S(p.a); }, function (p) { var a = 5 / 7 * G * S(p.a); return p.m * G * S(p.a) - p.m * a; }],
+ ['b8-S9.45', 'a', 'ω₂ = −ω₀R₁/R₂', function (p) { return -p.u * p.L / p.h; }, function (p) { return zero(function (w) { return p.u * p.L + w * p.h; }, -1e4, 0); }],
+ ['b8-S9.46a', 'c', 'ω₁ = ω₀ − 2μgM₂t/(RM₁), ω₂ = 2μgt/R', function (p) { return 2 * p.mu * G * p.t / p.L * (1 + 100 * p.m / p.M); }, function (p) { var c = p.mu * p.m * G * p.L; return c / (0.5 * p.m * p.L * p.L) * p.t + 100 * c / (0.5 * p.M * p.L * p.L) * p.t; }],
+ ['b8-S9.48', 'd', 't = (M + 6m)V²/(2P)', function (p) { return (p.M + 6 * p.m) * p.v * p.v / (2 * p.F); }, function (p) { var b = (p.M + 4 * p.m) * G * 1e-7; return (p.M + 6 * p.m) * int(function (v) { return v / (p.F - b * v); }, 0, p.v); }, 1e-4],
+ ['b8-S9.50', 'c', 'ÿ_cm = −(3g/4)sin²(α/2)', function () { return -0.75 * G * Math.pow(S(Math.PI / 6), 2); }, function (p) { /* primo istante: φ̈ = (3g/2L) sin φ, φ̇ = 0, y = (L/2) cos φ */ return -p.L / 2 * S(Math.PI / 6) * 1.5 * G / p.L * S(Math.PI / 6); }],
+ ['b8-S9.55', 'a', 'v = √(10g(R − r)/7), V = 0', function (p) { return q2(10 * G * p.L / 7); }, function (p) { return q2(G * p.L / (0.5 + 0.2)); }],
+ ['b8-S9.61b', 'd', 'a = 5(F cos α − (M + m)g sin α)/(7(M + m))', function (p) { return 5 * (p.F * C(p.a) - (p.M + p.m) * G * S(p.a)) / (7 * (p.M + p.m)); }, function (p) { return 5 / 7 * (p.F / (p.M + p.m) * C(p.a) - G * S(p.a)); }],
+ ['ex-C1-2223-3', 'd', 'A = mg sin α cos α/(M + m sin²α)', function (p) { return p.m * G * S(p.a) * C(p.a) / (p.M + p.m * S(p.a) * S(p.a)); }, function (p) { return zero(function (A) { return p.M * A - p.m * (G * C(p.a) - A * S(p.a)) * S(p.a); }, 0, 1e4); }],
+ ['ex-A3-2425-1a', 'a', 't* = 2J/(7μD mg)', function (p) { return 2 * p.F / (7 * p.mu * p.m * G); }, function (p) { return zero(function (s) { return p.F / p.m - p.mu * G * s - 2.5 * p.mu * G * s; }, 0, 1e6); }]
+];
+var CITA = /(?:\b(?:[Ll]a|[Aa]lla|[Dd]ella|[Nn]ella|risposta|opzione)|[;:(]) ([a-e])\)/g, seme = 20261225, rnd = function (a, b) { seme = (seme * 1103515245 + 12345) % 2147483648; return a + (b - a) * seme / 2147483648; };
+male = []; CITATE.forEach(function (r) { var q = Q[r[0]], o = q && q.o.filter(function (x) { return x.indexOf(r[1] + ') ') === 0; })[0]; if (!o || o.slice(3) !== r[2] || !new RegExp('\\b' + r[1] + '\\)').test(q.f)) male.push(r[0] + ' ' + r[1]); }); t('le opzioni citate nelle spiegazioni sono quelle controllate qui sotto', !male.length, male.join());
+male = []; ID.forEach(function (id) { var x, f = Q[id].f || ''; CITA.lastIndex = 0; while ((x = CITA.exec(f))) if (!CITATE.some(function (r) { return r[0] === id && r[1] === x[1]; }) && !/dell'appello|della scheda/.test(f.slice(x.index, x.index + 40))) male.push(id + ' ' + x[1]); }); t('ogni lettera citata in una spiegazione è controllata', !male.length, male.join());
+male = []; CITATE.forEach(function (r) { if (!r[3]) return; for (var i = 0; i < 30; i++) { var p = { m: rnd(0.5, 4), M: rnd(4, 9), a: rnd(0.2, 0.7), v: rnd(2, 9), u: rnd(1, 6), F: rnd(150, 400), t: rnd(0.1, 0.4), L: rnd(0.5, 3), h: rnd(0.5, 4), k: rnd(1, 8), mu: rnd(0.1, 0.6) }, x = r[3](p), y = r[4](p); if (!(Math.abs(x - y) <= (r[5] || 1e-5) * Math.max(1, Math.abs(y)))) { male.push(r[0] + ' ' + r[1] + ': ' + x + ' e ' + y); break; } } }); t('ognuna è davvero il caso che la spiegazione dice, con numeri a caso', !male.length, male.join('; '));
+console.log(ok + ' PASS, ' + ko + ' FAIL (' + ID.length + ' domande, ' + CITATE.length + ' lettere citate)'); if (ko) process.exit(1);
