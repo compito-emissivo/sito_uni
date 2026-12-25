@@ -3,7 +3,7 @@
  *  componi     – la sezione si compone trascinando i pezzi al loro posto, poi si scelgono i tratteggi (lab_componi.js)
  *  errore      – caccia all'errore nella sezione di un complessivo: dov'è e perché (lab_errore.js)
  *  distinta    – numeri di posizione, nomi, quantità e sigle (lab_distinta.js)
- *  particolare – quattro disegni dello stesso pezzo: quale permette davvero il montaggio?
+ *  particolare – quattro disegni dello stesso pezzo: qual è quello giusto per il gruppo? (lab_particolare.js)
  *  catene      – catene di quote: gioco risultante, con le tolleranze
  * Pezzi e sezioni in insiemi.js; prove in tests/insiemi_disegno_b11_test.js e tests/atlante_disegno_b11_test.js. */
 (function (g) {
@@ -20,21 +20,6 @@ function griglia(a, b2) { return h('div', { class: 'fis dis' }, [h('div', { clas
 function punti(st) { return h('span', { class: 'nt', style: 'margin-left:8px', text: st.punti.tot ? 'Giuste ' + st.punti.ok + ' su ' + st.punti.tot : '' }); }
 
 function esitoDi(tool, st, opts) { var f = U.esitoFn('b11', st, opts); return function (ok) { st.ex = st.ex || {}; st.ex.tool = tool; f(ok); }; }
-
-/* ================= particolare ================= */
-function toolParticolare(el, opts) {
- T.stile(); var st = U.nuovoStato(), esito = esitoDi('particolare', st, opts), fo = h('div', { class: 'carta', 'data-lente': 'clic' }), q = h('div', {}), ult = -1;
- el.appendChild(griglia([h('h3', { text: 'Il gruppo montato' }), fo, h('div', { class: 'nt', text: 'Clicca per ingrandire.' })], [q]));
- function nuova() { var k; do { k = Math.floor(Math.random() * D.PARTI.length); } while (k === ult); ult = k; var P = D.PARTI[k], I = D.trova(P[0]), o = U.mescola([0, 1, 2, 3]); st.ex = { P: P, I: I, o: o, ok: o.indexOf(0), R: o.map(function (i) { return D.particolare(I, P[1], i ? P[2][i - 1][0] : undefined); }) }; st.esito = null; st.scelta = undefined; fo.innerHTML = F.svg(disegno(D.sezione(I)), D.box(I), 6); upd(); }
- function upd() {
-  var e = st.ex, p = D.pezzo(e.I, e.P[1]); q.innerHTML = ''; q.appendChild(h('div', { style: 'font-size:16px;margin-bottom:8px', text: 'Devi fare il disegno di particolare: ' + min(p.nome) + '. Quale permette il montaggio del gruppo?' }));
-  var gr = h('div', { style: 'display:grid;gap:8px' }), B = e.R.reduce(function (a, R) { return [Math.min(a[0], R.box[0]), Math.min(a[1], R.box[1]), Math.max(a[2], R.box[2]), Math.max(a[3], R.box[3])]; }, [1e9, 1e9, -1e9, -1e9]);
-  e.R.forEach(function (R, i) { var col = st.esito ? (i === e.ok ? 'var(--ok)' : i === st.scelta ? 'var(--rv)' : 'transparent') : 'transparent', t = e.o[i] ? e.P[2][e.o[i] - 1][1] : 'Giusto. ' + e.P[3]; gr.style.gridTemplateColumns = B[2] - B[0] > 1.8 * (B[3] - B[1]) ? '1fr' : '1fr 1fr'; gr.appendChild(h('button', { class: 'carta', 'aria-label': 'disegno ' + (i + 1), style: 'padding:0;border:3px solid ' + col + ';cursor:pointer;border-radius:10px;font:inherit;text-align:left;vertical-align:top', html: F.svg(disegno(R), B, 5, 'style="display:block;width:100%;max-height:240px"') + (st.esito ? '<div style="color:#1b2233;font-size:13px;padding:0 8px 8px">' + U.esc(t) + '</div>' : ''), onclick: function () { if (st.esito) return; st.scelta = i; st.esito = { ok: i === e.ok }; esito(i === e.ok); upd(); } })); });
-  q.appendChild(gr); if (st.esito) q.appendChild(h('div', { class: 'fbk ' + (st.esito.ok ? 'si' : 'no'), text: st.esito.ok ? '✅ Giusto' : '❌ Non è quello: leggi il motivo sotto ogni disegno' }));
-  q.appendChild(h('div', { style: 'margin-top:8px' }, [h('button', { class: 'eb prim', text: 'Altro particolare', onclick: nuova }), punti(st)]));
- }
- nuova();
-}
 
 /* ================= catene di quote ================= */
 /* superfici su una retta: pun[id] = ascissa; quote { n nome, da, a, tol, di pezzo }; ris = quota risultante; pezzi per lo schizzo [nome, da, a, riga] */
@@ -92,10 +77,10 @@ var TOOLS = [
  { id: 'componi', title: 'Componi la sezione del gruppo', units: ['d11-3', 'd11-2'], largo: true, desc: 'Trascini ogni pezzo al suo posto, poi scegli tu i tratteggi: va bene ogni scelta che rispetta le regole' },
  { id: 'errore', title: 'Caccia all\'errore nel complessivo', units: ['d11-4', 'd11-3'], largo: true, desc: 'Clicca il punto sbagliato di una sezione, poi spiega perché: 33 disegni, alcuni corretti' },
  { id: 'distinta', title: 'Numeri di posizione e distinta', units: ['d11-1'], largo: true, desc: 'Numeri i pezzi in ordine di montaggio, poi nomi, quantità e sigle: la distinta come sul foglio' },
- { id: 'particolare', title: 'Dal complessivo al particolare', units: ['d11-6', 'd11-5'] },
+ { id: 'particolare', title: 'Dal complessivo al particolare', units: ['d11-6', 'd11-5'], largo: true, desc: 'Quattro disegni dello stesso pezzo: trovi quello giusto, vedi in rosso le differenze e monti nel gruppo gli altri' },
  { id: 'catene', title: 'Catene di quote', units: ['d11-7'] }
 ];
-var FN = { montaggio: function (el, o) { g.LabMontaggio.mount(el, o); }, componi: function (el, o) { g.LabComponi.mount(el, o); }, errore: function (el, o) { g.LabErrore.mount(el, o); }, distinta: function (el, o) { g.LabDistinta.mount(el, o); }, particolare: toolParticolare, catene: toolCatene };
+var FN = { montaggio: function (el, o) { g.LabMontaggio.mount(el, o); }, componi: function (el, o) { g.LabComponi.mount(el, o); }, errore: function (el, o) { g.LabErrore.mount(el, o); }, distinta: function (el, o) { g.LabDistinta.mount(el, o); }, particolare: function (el, o) { g.LabParticolare.mount(el, o); }, catene: toolCatene };
 g.AtlasDisB11 = { version: '1.0', tools: TOOLS,
  mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || FN.montaggio)(a, opts); g.DisBanco.sistema(a); },
  _core: { TOOLS: TOOLS, scena: scena, partenze: LC._core.partenze, genErrore: LE._core.genErrore, CATENE: CATENE, cammini: cammini, misura: misura, valore: valore, schizzo: schizzo, disegno: disegno, palline: palline } };

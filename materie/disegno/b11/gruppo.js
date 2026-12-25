@@ -50,10 +50,12 @@ var ricordo = {};
 /* sezione dei pezzi solo (null = tutti), pronta da mostrare: { svg, zone, mappa }; si calcola una volta sola */
 function pronta(I, solo, err) {
  var k = I.id + '/' + (solo && solo.length < I.pezzi.length ? solo.slice().sort().join() : '') + '/' + (err ? JSON.stringify(err) : ''), r = ricordo[k]; if (r) return r;
- var M = D.mappa(I, solo), q = Object.assign({}, err || {}); if (solo) q.solo = solo; return ricordo[k] = { svg: disegno(D.sezione(I, q)), mappa: M, zone: D.zone(M) };
+ var M = D.mappa(I, solo, 0, err && err.err), q = Object.assign({}, err || {}); if (solo) q.solo = solo; return ricordo[k] = { svg: disegno(D.sezione(I, q)), mappa: M, zone: D.zone(M) };
 }
 /* prepara nei momenti liberi le sezioni che serviranno, una alla volta: così l'animazione non si ferma ad aspettarle */
-function prepara(el, I, L) { var i = 0; (function uno() { if (i >= L.length || !el.isConnected) return; pronta(I, L[i++]); setTimeout(uno, 40); })(); }
+function prepara(el, I, L) { aPoco(el, L.map(function (x) { return function () { pronta(I, x); }; })); }
+/* esegue i lavori uno alla volta, lasciando respirare la pagina, finché el è nella pagina e vale() è vero */
+function aPoco(el, L, vale) { var i = 0; (function uno() { if (i >= L.length || !el.isConnected || (vale && !vale())) return; L[i++](); setTimeout(uno, 40); })(); }
 function foglio(o) {
  var el = h('div', { class: 'carta', style: 'position:relative' }), I = null, r = null;
  function metti(J, q) {
@@ -80,6 +82,6 @@ function vicini(I, id) { var T = D.blocchi(I).T; return I.pezzi.filter(function 
 function comeSezione(I, id) { var p = D.pezzo(I, id), a = I.aperti && I.aperti[id]; return !p.intero ? 'tagliato: ' + tratteggio(I, id) : 'intero: ' + p.intero.split(':')[0] + (a ? '; si apre solo attorno ' + I.apre : ''); }
 function scheda(I, id) { var p = D.pezzo(I, id); return [[p.sigla ? 'Sigla' : 'Materiale', p.sigla || p.mat], ['Quantità', String(p.q)], ['In sezione', comeSezione(I, id)], ['Tocca', fila(vicini(I, id).map(function (q) { return min(q.nome); }))]]; }
 
-g.DisGruppo = { COL: COL, colore: colore, rgb: rgb, mescola: mescola, min: min, conQ: conQ, fila: fila, scena: scena, assi: assi, tre: tre, porta: porta, disegno: disegno, pronta: pronta, prepara: prepara, foglio: foglio, tratteggio: tratteggio, vicini: vicini, comeSezione: comeSezione, scheda: scheda };
+g.DisGruppo = { COL: COL, colore: colore, rgb: rgb, mescola: mescola, min: min, conQ: conQ, fila: fila, scena: scena, assi: assi, tre: tre, porta: porta, disegno: disegno, pronta: pronta, prepara: prepara, aPoco: aPoco, foglio: foglio, tratteggio: tratteggio, vicini: vicini, comeSezione: comeSezione, scheda: scheda };
 if (typeof module !== 'undefined') module.exports = g.DisGruppo;
 })(typeof window !== 'undefined' ? window : globalThis);
