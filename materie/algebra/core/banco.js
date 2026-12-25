@@ -172,8 +172,12 @@ function rispondi(o) {
 /* o = {elenco: [{t: che cosa si fa, r: risultato (HTML o funzione), chiedi: {forma, att, etichetta}, nota}], onPasso(k, avanti): k passi già mostrati, chiusa: HTML in fondo, da: passi già aperti} */
 function passi(o) {
  stile(); var k = o.da || 0, N = o.elenco.length, lista = h('ol', { class: 'alg-ps' }), sotto = h('div'), bI = L.pulsante('◀ Indietro', function () { vai(k - 1); }), bA = L.pulsante('Avanti ▶', function () { vai(k + 1); }, { classe: 'pri' }), bT = L.pulsante('Tutti', function () { vai(N); }), dove = h('span', { class: 'lb-um' }), voce = h('div', { 'data-annuncia': '', class: 'fbk', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0' });
- function vai(n, muto) { n = Math.max(0, Math.min(N, n)); var av = n > k; k = n; mostra(); if (!muto && o.onPasso) o.onPasso(k, av); if (!muto && comandi.isConnected && comandi.scrollIntoView) comandi.scrollIntoView({ block: 'nearest', behavior: L.quieto() ? 'auto' : 'smooth' }); // i pulsanti restano a portata anche quando l'elenco si allunga
+ function vai(n, muto) { n = Math.max(0, Math.min(N, n)); var av = n > k; k = n; mostra(); if (!muto && o.onPasso) o.onPasso(k, av); if (!muto && comandi.isConnected) aPortata();
   if (!muto && av) voce.textContent = 'Passo ' + k + ': ' + lista.children[k - 1].textContent; }
+ /* scorre il meno possibile perché si vedano i pulsanti e, se ci sta, anche l'inizio dell'ultimo passo (i margini sono quelli di .alg-pc2) */
+ function aPortata() {
+  var c = comandi.getBoundingClientRect(), u = k ? lista.children[k - 1].getBoundingClientRect() : c, s = getComputedStyle(comandi), min = c.bottom - g.innerHeight + parseFloat(s.scrollMarginBottom), max = u.top - parseFloat(s.scrollMarginTop), y = Math.max(min, Math.min(max, 0)); if (Math.abs(y) > 1) g.scrollBy({ top: y, behavior: L.quieto() ? 'auto' : 'smooth' });
+ }
  function mostra() {
   lista.innerHTML = '';
   o.elenco.forEach(function (p, i) {

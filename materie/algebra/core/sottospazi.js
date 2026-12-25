@@ -1,6 +1,7 @@
 /* AlgSotto: i sottospazi di Rⁿ generati da vettori o dati da equazioni, con numeri esatti (AlgCore) e i disegni per AlgPiano e AlgSpazio.
  *   base(vs) → vettori indipendenti "puliti";  equazioni(B, n) → coefficienti delle equazioni … = 0;  daEquazioni(E, n) → base
  *   nome(B, n) → "la retta y = 2x", "il piano x + y − z = 0", "tutto R³", "solo l’origine";  scriviEq(B, n) → ["x + y − z = 0"]
+ *   con('a', nome) → "alla retta y = 2x", "a tutto R³"
  *   leggi(testo, B, n) → {ok} o {msg}: capisce equazioni, nomi (asse z, piano xy, R³, {0}) e generatori ⟨(1, 2, 3)⟩
  *   comb(vs, k), relazioni(vs), inSpan(vs, w), superflui(vs), scriviComb(k, nomi)
  *   gauss(M, k, {ridotta}) → {passi: [{mv, M, multiplo}], M, piv}   le prime k colonne hanno i pivot, le altre seguono
@@ -35,6 +36,9 @@ function nome(U, n) {
  if (!U.length) return 'solo l’origine'; if (U.length === n) return 'tutto ' + rn(n); if (n <= 3) return m.sotto(U.map(m.V), n);
  return U.length === 1 ? 'la retta generata da ' + B.fv(U[0]) : 'il sottospazio generato da ' + elenco(U.map(B.fv));
 }
+/* il nome dopo una preposizione: con('a', 'la retta y = 2x') → "alla retta y = 2x", con('a', 'tutto R³') → "a tutto R³" */
+var PREP = { a: ['alla ', 'al ', 'all’'], di: ['della ', 'del ', 'dell’'], su: ['sulla ', 'sul ', 'sull’'] };
+function con(p, s) { var q = PREP[p]; return s === 'solo l’origine' ? q[0] + 'sola origine' : /^la /.test(s) ? q[0] + s.slice(3) : /^il /.test(s) ? q[1] + s.slice(3) : /^l’/.test(s) ? q[2] + s.slice(2) : p + ' ' + s; }
 /* che cos'è, senza dire quale */
 var TIPI = { 2: ['solo l’origine', 'una retta per l’origine', 'tutto R²'], 3: ['solo l’origine', 'una retta per l’origine', 'un piano per l’origine', 'tutto R³'] };
 function leggiSotto(t, n) {
@@ -44,7 +48,7 @@ function leggiSotto(t, n) {
  if ((V0 = /^(?:retta )?asse (?:delle )?([xyz])$/.exec(nudo)) && XYZ.indexOf(V0[1]) < n) return { base: [unita(n)[XYZ.indexOf(V0[1])]] };
  if (n === 3 && (V0 = /^piano ([xyz])([xyz])$/.exec(nudo)) && V0[1] !== V0[2]) return { base: [unita(3)[XYZ.indexOf(V0[1])], unita(3)[XYZ.indexOf(V0[2])]] };
  if (s.indexOf('=') >= 0) {
-  s = s.replace(/^(la |il )?(retta|piano)( di equazion[ei])?/, ''); var P = s.split(/[;\n{}]| e |,(?=[^=]*=)/).map(function (x) { return x.trim(); }).filter(Boolean);
+  s = s.replace(/^(la |il )?(retta|bisettrice|piano)( di equazion[ei])?/, ''); var P = s.split(/[;\n{}]| e |,(?=[^=]*=)/).map(function (x) { return x.trim(); }).filter(Boolean);
   for (i = 0; i < P.length; i++) {
    var L = P[i].split('='), j; if (L.length < 2) return null;
    for (j = 1; j < L.length; j++) { var p = C.parsePiano(L[j - 1] + '=' + L[j]); if (!p || n === 2 && !C.isZ(p.n[2])) return null; if (!C.isZ(p.d)) return { msg: 'Un sottospazio passa per l’origine: nell’equazione il termine noto è 0.' }; E.push(p.n.slice(0, n)); }
@@ -129,9 +133,9 @@ function disegna(U, n, o) {
  if (U.length === 1) return [{ t: 'retta', p: z, v: F[0], c: c, s: o.s, sp: o.sp || 3.4, tr: o.tr, alfa: n === 2 ? o.alfaR : undefined }];
  if (n === 2) return [{ t: 'tutto', c: c, alfa: o.alfa || 0.15 }];
  if (U.length === 2) return [{ t: 'piano', n: vet(F[0], F[1]), d: 0, centro: z, r: o.E * LATO, c: c, s: o.s, alfa: o.alfa || 0.26 }];
- return pieno(o.E, c, o.s);
+ return pieno(o.E, c);
 }
-function pieno(E, c, s) { return cubo(E * LATO).map(function (v) { return { t: 'poligono', v: v, c: c, alfa: 0.07 }; }).concat(s ? [{ t: 'scritta', p: [E * LATO, E * LATO, E * LATO], s: s, c: c }] : []); }
+function pieno(E, c) { return cubo(E * LATO).map(function (v) { return { t: 'poligono', v: v, c: c, alfa: 0.07 }; }); }
 /* ⟨U⟩ che diventa ⟨U, v⟩: prima solo i multipli piccoli di v, poi tutti. U = base di prima; se v è già dentro non cambia niente */
 function cresce(U, v, t, n, o) {
  var r = U.length, c = o.c || VERDE, E = o.E, F = num(v), O, s, w, P, d, k; if (dentro(U, v) || t <= 0) return disegna(U, n, o); if (t >= 1) return disegna(base(U.concat([v])), n, o);
@@ -155,7 +159,7 @@ function reticolo(vs, E) {
 /* λ₁v₁ + λ₂v₂ + …, un pezzo dopo l'altro: [{a: partenza, v, b: arrivo}] (coefficienti in numeri) */
 function percorso(vs, k) { var a = vs[0].map(function () { return 0; }); return vs.map(function (v, i) { var p = num(v).map(function (x) { return x * k[i]; }), t = { a: a, v: p }; a = a.map(function (x, j) { return x + p[j]; }); t.b = a; return t; }); }
 
-g.AlgSotto = { seq: seq, num: num, ped: ped, rn: rn, nomi: nomi, unita: unita, elenco: elenco, lettere: lettere, base: base, equazioni: equazioni, daEquazioni: daEquazioni, dentro: dentro, uguali: uguali, somma: somma, interseca: interseca, eq: eq, scriviEq: scriviEq, nome: nome, TIPI: TIPI, leggi: leggi, leggiSotto: leggiSotto, ESEMPIO: ESEMPIO,
+g.AlgSotto = { seq: seq, num: num, ped: ped, rn: rn, nomi: nomi, unita: unita, elenco: elenco, lettere: lettere, base: base, equazioni: equazioni, daEquazioni: daEquazioni, dentro: dentro, uguali: uguali, somma: somma, interseca: interseca, eq: eq, scriviEq: scriviEq, nome: nome, con: con, TIPI: TIPI, leggi: leggi, leggiSotto: leggiSotto, ESEMPIO: ESEMPIO,
  comb: comb, relazioni: relazioni, scriviComb: scriviComb, inSpan: inSpan, superflui: superflui, vicino: vicino, applica: applica, gauss: gauss, conXYZ: conXYZ, insieme: insieme, passiXYZ: passiXYZ, linH: linH, casella: casella, condizioni: condizioni,
  disegna: disegna, cresce: cresce, reticolo: reticolo, percorso: percorso, LATO: LATO, _core: { ritaglia: ritaglia, cubo: cubo, sezione: sezione, lastra: lastra } };
 if (typeof module !== 'undefined') module.exports = g.AlgSotto;

@@ -557,7 +557,7 @@ function toolSomma(el, opts) {
 }
 
 var TOOLS = [
- { id: 'span', title: 'Span e indipendenza (vettori di R³: retta, piano o tutto lo spazio)', units: ['d8-4', 'd8-5', 'd8-6'] },
+ { id: 'span', title: 'Span e indipendenza', desc: 'Si trascinano i vettori e lo span cresce: retta, piano, tutto lo spazio. Coefficienti con i cursori, relazioni che si chiudono, vettori che si possono togliere, e gli esercizi della scheda 8 con Gauss animato.', largo: true, units: ['d8-4', 'd8-5', 'd8-6'] },
  { id: 'somma', title: 'Somma e intersezione di sottospazi, nucleo e immagine', units: ['d8-2', 'd8-3', 'd8-1'] },
  // nascosti: servono a rimettere "da rivedere" l'argomento giusto quando una domanda è sbagliata
  { id: 'sspan', title: 'Che cosa generano', units: ['d8-4'], nascosto: true },
@@ -571,12 +571,13 @@ var TOOLS = [
  { id: 'sker', title: 'Nucleo', units: ['d8-1'], nascosto: true },
  { id: 'sim', title: 'Immagine', units: ['d8-1'], nascosto: true }
 ];
+var nEsiti = 0;
 g.AtlasAlgB5 = {
  version: '1.0', tools: TOOLS,
  mount: function (el, opts) {
   opts = opts || {}; el.innerHTML = '';
   var a = h('div', {}), b = h('div', { style: 'margin-top:16px' });
-  if (opts.tool === 'span') { el.appendChild(a); toolSpan(a, opts); return; }
+  if (opts.tool === 'span') { el.appendChild(a); g.ALGLAB.span.mount(a, function (t, ok) { if (typeof opts.onResult === 'function') opts.onResult('atlas-b5-' + t + '-' + (++nEsiti), ok); }, opts.dati); return; }
   if (opts.tool === 'somma') { el.appendChild(a); toolSomma(a, opts); return; }
   el.appendChild(a); el.appendChild(b); toolSpan(a, opts); toolSomma(b, opts);
  },

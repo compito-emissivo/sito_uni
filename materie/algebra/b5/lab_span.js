@@ -10,7 +10,6 @@ if (!g.AlgSotto && typeof require !== 'undefined') { require('../../../js/lab/la
 var C = g.AlgCore, B = g.AlgBanco, S3 = g.AlgSpazio, P2 = g.AlgPiano, Q = g.AlgRighe, T = g.AlgSotto, L = g.Lab || {}, V = C.V, fq = B.fq, fv = B.fv, fvh = B.fvh, seq = T.seq, num = T.num;
 var CC = ['#ff9a3c', '#4ad2ff', '#c79bff', '#ff8fa8'], BIANCO = '#ffffff', ORO = '#ffd24a', VERDE = '#5fdca0', ROSA = '#ff8fa8', ABC = ['a', 'b', 'c'];
 function unisci(a, b) { for (var k in b || {}) a[k] = b[k]; return a; }
-function maiu(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function vn(j) { return 'v' + T.ped(j + 1); }
 function la(j) { return 'λ' + T.ped(j + 1); }
 function spanDi(I) { return '⟨' + (I.length ? I.map(vn).join(', ') : '∅') + '⟩'; }
@@ -87,7 +86,7 @@ var NOMI_INS = { segmento: 'X: il segmento', punti: 'X: i tre punti', cerchio: '
 /* ordine in cui si aggiungono i vettori: quello che si vuole togliere va per ultimo */
 function ordine(q) { var I = seq(q.X.length); return q.tema === 'togli' && q.via >= 0 ? I.filter(function (j) { return j !== q.via; }).concat([q.via]) : I; }
 function conta(q) { var k = q.X.length, f = Math.max(0, Math.min(k, q.f)), i = Math.min(k, Math.floor(f + 1e-9)); return { i: i, r: f - i < 1e-9 ? 0 : f - i }; }
-/* q = {n, X, tema: 'cosa' | 'togli' | 'w' | 'indip', f: quanti vettori sono già entrati, via, lam: numeri, K: esatti (null mentre si muovono), w, ins, meta, punti, fuori: p è il punto più vicino a w, cop: {span, v, p}, E, R} */
+/* q = {n, X, tema: 'cosa' | 'togli' | 'w' | 'indip', f: quanti vettori sono già entrati, via, lam: numeri, K: esatti (null mentre si muovono), w, ins, meta, punti, cop: {span, v, p}, E, R} */
 function figura(q) {
  var O = [], n = q.n, X = q.X, k = X.length, F = X.map(num), t = q.tema, cop = q.cop || {}, z = seq(n).map(function () { return 0; }), o = { E: q.E, R: q.R, c: VERDE };
  function met(e) { O.push(e); } function tutti(l) { l.forEach(met); } function freccia(v, c, s, a) { met(unisci({ t: 'vettore', v: v, c: c, s: s }, a)); }
@@ -100,13 +99,17 @@ function figura(q) {
    var s = 'v_' + (j + 1), x = Math.min(1, a.r / 0.3); if (h < a.i) freccia(F[j], CC[j], s, { sp: 4.4 }); else if (h === a.i && a.r) freccia(F[j].map(function (y) { return y * x; }), CC[j], x === 1 ? s : '', { sp: 4.4, id: s }); else freccia(F[j], CC[j], s, { sp: 2.4, tr: true, alfa: 0.6 });
   }); return O;
  }
- if (cop.p) { if (!cop.span) tutti(T.disegna(T.base(X), n, unisci({ alfa: 0.17, sp: 2.2, r: 5, forte: false }, o))); F.forEach(function (v, j) { freccia(v, CC[j], 'v_' + (j + 1), { sp: 4.4 }); }); if (t === 'w') freccia(num(q.w), BIANCO, 'w', { sp: 4, piede: n === 3 }); return O; }
+ if (cop.p) { if (!cop.span) tutti(T.disegna(T.base(X), n, unisci({ alfa: 0.17, sp: 2.2, r: 5, forte: false }, o))); F.forEach(function (v, j) { freccia(v, CC[j], 'v_' + (j + 1), { sp: 4.4 }); }); if (t === 'w') { freccia(num(q.w), BIANCO, 'w', { sp: 4, piede: n === 3 && !!cop.span }); if (!cop.span) altezza(); } return O; }
+ /* se w è fuori: il segmento che lo separa dallo span, perpendicolare allo span */
+ function altezza() {
+  if (T.dentro(T.base(X), q.w)) return false; var o = num(T.vicino(X, q.w).p), w = num(q.w), su = w.map(function (x, i) { return x - o[i]; }), lato = lung(o) > 1e-6 ? o.map(function (x) { return -x; }) : num(T.base(X)[0] || q.w);
+  met({ t: 'segmento', a: o, b: w, c: BIANCO, tr: n === 3 ? 8 : [6, 5], sp: 2.2 }); met({ t: 'punto', p: o, c: BIANCO, r: 4 }); if (T.base(X).length) met({ t: 'retto', o: o, u: lato, w: su, c: BIANCO }); return true;
+ }
  var P = T.percorso(X, q.lam), p = P[k - 1].b, vivi = P.filter(function (s) { return lung(s.v) > 1e-6; }), fermo = !!q.K; if (!cop.span) tutti(T.disegna(T.base(X), n, unisci({ alfa: t === 'indip' ? 0.1 : 0.17, sp: 2.2, r: 5, forte: false }, o)));
  F.forEach(function (v, j) { var copre = lung(P[j].a) < 1e-6 && fermo && C.eq(q.K[j], 1); if (!copre) freccia(v, CC[j], 'v_' + (j + 1), { sp: 2.8, alfa: 0.75 }); });
  P.forEach(function (s, j) { if (lung(s.v) > 1e-6) freccia(s.v, CC[j], fermo ? B.comb([[q.K[j], 'v_' + (j + 1)]]) : '', { a: s.a, sp: 5, meta: true, id: 'c' + j }); });
  if (t === 'w') {
-  var w = num(q.w), manca = w.map(function (x, i) { return x - p[i]; }), via = lung(manca) > 1e-6; freccia(w, BIANCO, 'w', { sp: 4, piede: n === 3 }); met({ t: 'punto', p: p, c: ORO, s: via ? 'p' : '', forte: !via }); if (via && vivi.length) met({ t: 'segmento', a: p, b: w, c: BIANCO, sottile: true, tr: n === 3 ? 8 : [6, 5], sp: 1.8 });
-  if (via && fermo && q.fuori && lung(p) > 1e-6) met({ t: 'retto', o: p, u: p.map(function (x) { return -x; }), w: manca, c: BIANCO });
+  var w = num(q.w), manca = lung(w.map(function (x, i) { return x - p[i]; })) > 1e-6; freccia(w, BIANCO, 'w', { sp: 4 }); met({ t: 'punto', p: p, c: ORO, s: manca ? 'p' : '', forte: !manca }); if (!altezza() && manca && vivi.length) met({ t: 'segmento', a: p, b: w, c: ORO, sottile: true, tr: n === 3 ? 8 : [6, 5], sp: 1.8 });
  }
  if (t === 'indip') {
   var chiuso = lung(p) < 1e-6 && vivi.length > 0; if (chiuso && vivi.length > 2) { var G = vivi.map(function (s) { return s.a; }); if (n === 2 || piatto(G)) met({ t: 'poligono', v: G, c: ORO, alfa: 0.2, bordo: false }); }
@@ -120,25 +123,25 @@ function piatto(G) { if (G.length < 4) return true; var u = S3.dif(G[1], G[0]), 
 function titolo(q) {
  var X = q.X, n = q.n, k = X.length, t = q.tema, c = q.cop || {}, a, j, I, U, R1 = '', R2 = '', E = [], K = q.K, S = spanDi(seq(k)), tutti = T.base(X), dip = tutti.length < k, p;
  if (t === 'cosa') {
-  a = conta(q); I = seq(a.i); if (c.span) return [S + ' = ?', '', []]; j = a.r ? a.i : a.i - 1; R1 = spanDi(I) + ' = <b>' + T.nome(T.base(X.slice(0, a.i)), n) + '</b>'; R2 = j < 0 ? 'Con nessun vettore si ottiene solo 0.' : maiu(racconto(X, n)[j]) + '.';
+  a = conta(q); I = seq(a.i); if (c.span) return [S + ' = ?', '', []]; j = a.r ? a.i : a.i - 1; R1 = spanDi(I) + ' = <b>' + T.nome(T.base(X.slice(0, a.i)), n) + '</b>'; R2 = j < 0 ? 'Con nessun vettore si ottiene solo 0.' : racconto(X, n)[j] + '.';
   if (a.i === k && k) { E.push(dip ? ['no', 'dipendenti'] : ['si', 'indipendenti']); E.push(tutti.length === n ? ['si', 'generano ' + T.rn(n)] : ['no', 'non generano ' + T.rn(n)]); }
  }
  if (t === 'togli') {
   if (q.via < 0) return [S + ' = <b>' + T.nome(tutti, n) + '</b>', 'Scegli quale vettore togliere.', []]; I = seq(k).filter(function (i) { return i !== q.via; }); U = T.base(I.map(function (i) { return X[i]; })); var fuori = q.f <= k - 1 + 1e-9, v = vn(q.via);
   if (c.span) return ['Senza ' + v + ': ' + spanDi(I) + ' = ?', '', []]; R1 = fuori ? 'Senza ' + v + ': ' + spanDi(I) + ' = <b>' + T.nome(U, n) + '</b>' : 'Con ' + v + ': ' + S + ' = <b>' + T.nome(tutti, n) + '</b>';
-  R2 = U.length === tutti.length ? (C.isNull(X[q.via]) ? v + ' = 0' : v + ' = ' + T.scriviComb(T.inSpan(I.map(function (i) { return X[i]; }), X[q.via]).k, I.map(vn))) + ': toglierlo non cambia lo span.' : maiu(v) + ' non è combinazione degli altri: senza di lui lo span è più piccolo.';
+  R2 = U.length === tutti.length ? (C.isNull(X[q.via]) ? v + ' = 0' : v + ' = ' + T.scriviComb(T.inSpan(I.map(function (i) { return X[i]; }), X[q.via]).k, I.map(vn))) + ': toglierlo non cambia lo span.' : v + ' non è combinazione degli altri: senza ' + v + ' lo span è più piccolo.';
  }
  if (t === 'w' || t === 'indip') {
-  if (c.p) return [t === 'w' ? 'w = ' + somma(k) + ' ?' : somma(k) + ' = 0 ?', '', []]; p = K && T.comb(X, K); R1 = (t === 'w' ? 'p = ' : '') + (K ? B.comb(K.map(function (x, i) { return [x, vn(i)]; }), K.every(C.isZ)) + ' = <b>' + fv(p) + '</b>' : B.comb(q.lam.map(function (x, i) { return [C.q(Math.round(x * 10), 10), vn(i)]; })).replace(/\((\d+)\/(\d+)\)/g, function (s, x, y) { return String(+x / +y).replace('.', ','); }));
+  if (c.p) return [t === 'w' ? 'w = ' + somma(k) + ' ?' : somma(k) + ' = 0 ?', c.span || t !== 'w' ? '' : T.dentro(tutti, q.w) ? 'w sta in ' + S + '.' : 'w è fuori da ' + S + ': il tratteggio dice quanto manca.', []]; p = K && T.comb(X, K); R1 = (t === 'w' ? 'p = ' : '') + (K ? B.comb(K.map(function (x, i) { return [x, vn(i)]; }), K.every(C.isZ)) + ' = <b>' + fv(p) + '</b>' : B.comb(q.lam.map(function (x, i) { return [C.q(Math.round(x * 10), 10), vn(i)]; })).replace(/\((\d+)\/(\d+)\)/g, function (s, x, y) { return String(+x / +y).replace('.', ','); }));
  }
- if (t === 'w') { var dentro = T.dentro(tutti, q.w); R2 = !K ? '' : C.veq(p, q.w) ? 'p è arrivato in w: w sta nello span.' : dentro ? 'w sta in ' + S + ': c’è una scelta dei λ che porta p in w.' : 'w è fuori da ' + S + ': p non ci arriva con nessun λ.' + (q.fuori ? ' Questo è il punto dello span più vicino.' : ''); if (!K) R2 = 'p si sposta: prima ' + la(0) + vn(0) + (k > 1 ? ', poi gli altri pezzi' : '') + '.'; }
+ if (t === 'w') { var dentro = T.dentro(tutti, q.w); R2 = !K ? '' : C.veq(p, q.w) ? 'p è arrivato in w: w sta nello span.' : dentro ? 'w sta in ' + S + ': c’è una scelta dei λ che porta p in w.' : 'w è fuori da ' + S + ': p non ci arriva con nessun λ.'; if (!K) R2 = 'p si sposta: prima ' + la(0) + vn(0) + (k > 1 ? ', poi gli altri pezzi' : '') + '.'; }
  if (t === 'indip') R2 = !K ? 'Il percorso si muove: tornerà in 0?' : K.every(C.isZ) ? 'Tutti i λ sono 0: si resta fermi. Succede con qualunque vettore, non dice niente.' : C.isNull(p) ? 'Si torna in 0 con λ non tutti nulli: sono <b>dipendenti</b>.' : dip ? 'Qui non si torna in 0, ma con altri λ sì: sono dipendenti.' : 'Non si torna in 0. Con questi vettori succede solo con tutti i λ a 0: sono <b>indipendenti</b>.';
  if (c.dice) R2 = ''; return [R1, R2, c.tag ? [] : E];
 }
 /* mezzo lato della figura */
 function grandezza(q) {
  var P = [], M = 0, n = q.n; if (q.ins === 'segmento') return 10; if (q.ins) return n === 2 ? (q.ins === 'punti' ? 4 : 3) : 2; q.X.forEach(function (v) { P.push(num(v)); }); if (q.tema === 'w' && q.w) P.push(num(q.w));
- if (q.tema === 'w' || q.tema === 'indip') [q.lam, q.arrivo].forEach(function (l) { if (l) T.percorso(q.X, l).forEach(function (s) { P.push(s.b); }); }); (q.meta || []).forEach(function (v) { P.push(num(v)); });
+ if ((q.tema === 'w' || q.tema === 'indip') && !(q.cop && q.cop.p)) [q.lam, q.arrivo].forEach(function (l) { if (l) T.percorso(q.X, l).forEach(function (s) { P.push(s.b); }); }); (q.meta || []).forEach(function (v) { P.push(num(v)); });
  P.forEach(function (p) { p.forEach(function (x) { M = Math.max(M, Math.abs(x)); }); }); return S3.semilato(Math.max(M * 1.06, n === 2 ? 4 : 3));
 }
 
@@ -160,30 +163,30 @@ var CHE = {
   var X = matrici(e.X), n = e.n, w = V(e.w), k = X.length, t = tabella(X, n, 'w', w), s = T.inSpan(X, w), S = spanDi(seq(k)), U = T.base(X), A = [
    { t: 'w sta in ' + S + ' se ' + somma(k) + ' = w ha soluzione: scrivi la matrice completa', r: 'I vettori in colonna, w a destra.', tav: stato(t, t.da), vedi: { tema: 'w', w: w } }, { t: 'Riducila a scalini', r: mosse(t.giu), tav: stato(t, t.scalini, t.giu), vedi: { tema: 'w', w: w } }];
   if (!s.dentro) {
-   var i = t.piv.length, E = T.equazioni(U, n).filter(function (a) { return !C.isZ(C.dot(a, w)); })[0], v = T.vicino(X, w);
-   return A.concat([{ t: 'Leggi la riga senza pivot', r: 'R_' + (i + 1) + ' dice 0 = ' + B.fraz(t.scalini[i][k]) + ': il sistema è impossibile, quindi w <b>non sta</b> in ' + S + '.', vedi: { tema: 'w', w: w, K: v.k, corre: true, fuori: true } },
-    { t: 'Controllo con l’equazione dello span', r: S + ' è ' + T.nome(U, n) + (T.nome(U, n).indexOf('=') < 0 ? ', dove vale ' + T.eq(E) : '') + '. In w il primo membro vale ' + B.fraz(C.dot(E, w)) + ', non 0.', vedi: { tema: 'w', w: w, K: v.k, fuori: true } }]);
+   var i = t.piv.length, E = T.equazioni(U, n).filter(function (a) { return !C.isZ(C.dot(a, w)); })[0], fuori = { tema: 'w', w: w, cop: { p: 1 } };
+   return A.concat([{ t: 'Leggi la riga senza pivot', r: 'R_' + (i + 1) + ' dice 0 = ' + B.fraz(t.scalini[i][k]) + ': il sistema è impossibile, quindi w <b>non sta</b> in ' + S + '.', vedi: fuori },
+    { t: 'Controllo con l’equazione dello span', r: S + ' è ' + T.nome(U, n) + (T.nome(U, n).indexOf('=') < 0 ? ', dove vale ' + T.eq(E) : '') + '. In w il primo membro vale ' + B.fraz(C.dot(E, w)) + ', non 0.', vedi: fuori }]);
   }
   return A.concat([{ t: 'Nessuna riga 0 = c: w <b>sta</b> nello span. Per i coefficienti continua fino alla ridotta', chiedi: { forma: 'soluzione', att: seq(n).map(function (i) { return X.map(function (v) { return v[i]; }).concat([w[i]]); }), coord: seq(k).map(la), etichetta: '(' + seq(k).map(la).join(', ') + ')' }, r: (t.su.length ? mosse(t.su) + '.<br>' : '') + 'w = <b>' + T.scriviComb(s.k) + '</b>' + (s.unico ? '.' : ', e altre scritture: c’è una colonna senza pivot, quindi quel coefficiente si sceglie a piacere (qui 0).'), tav: stato(t, t.ridotta, t.su), vedi: { tema: 'w', w: w, K: s.k, corre: true } }]);
  },
  indip: function (e) {
   var X = matrici(e.X), n = e.n, k = X.length, t = tabella(X, n, '0'), R = T.relazioni(X), p = t.piv.length, fig = function (o) { return n <= 3 ? unisci({ tema: 'indip' }, o) : null; }, senza = seq(k).filter(function (j) { return t.piv.indexOf(j) < 0; }), U = T.base(X), A = [
    { t: 'Cerca tutti i λ con ' + somma(k) + ' = 0: è un sistema omogeneo con i vettori in colonna', r: 'La colonna dei termini noti è tutta di zeri e resta così: si può non scrivere.', tav: stato(t, t.da), vedi: fig() }, { t: 'Riduci a scalini', r: mosse(t.giu), tav: stato(t, t.scalini, t.giu), vedi: fig() },
-   { t: 'C’è un pivot in ogni colonna?', r: R.length ? 'No, ' + quanti(p, k) + ': ' + (senza.length === 1 ? 'il λ della colonna ' + vn(senza[0]) + ' è libero' : 'i λ delle colonne ' + T.elenco(senza.map(vn)) + ' sono liberi') + '. C’è una soluzione non nulla: sono <b>dipendenti</b>.' : 'Sì, ' + quanti(p, k) + ': l’unica soluzione è ' + (k === 1 ? 'λ₁ = 0' : seq(k).map(la).join(' = ') + ' = 0') + '. Sono <b>indipendenti</b>.' + (p < n ? ' Però non generano ' + T.rn(n) + ': c’è una riga senza pivot.' : ''), vedi: n <= 3 && !R.length ? { tema: 'cosa', corre: true } : fig() }];
+   { t: 'C’è un pivot in ogni colonna?', r: R.length ? 'No, ' + quanti(p, k) + ': ' + (senza.length === 1 ? 'il λ della colonna ' + vn(senza[0]) + ' è libero' : 'i λ delle colonne ' + T.elenco(senza.map(vn)) + ' sono liberi') + '. C’è una soluzione non nulla: ' + (k === 1 ? 'è <b>dipendente</b>.' : 'sono <b>dipendenti</b>.') : 'Sì, ' + quanti(p, k) + ': l’unica soluzione è ' + (k === 1 ? 'λ₁ = 0. È <b>indipendente</b>.' : seq(k).map(la).join(' = ') + ' = 0. Sono <b>indipendenti</b>.') + (p < n ? ' Però non genera' + (k === 1 ? '' : 'no') + ' ' + T.rn(n) + ': ' + (n - p === 1 ? 'c’è una riga senza pivot.' : 'ci sono ' + (n - p) + ' righe senza pivot.') : ''), vedi: n <= 3 && !R.length ? { tema: 'cosa', corre: true } : fig() }];
   if (R.length) A.push({ t: 'Scrivi una relazione', chiedi: R.length === 1 && k > 1 ? { forma: 'direzione', att: R[0], coord: seq(k).map(la), etichetta: '(' + seq(k).map(la).join(', ') + ')' } : null, r: k === 1 ? '1·v₁ = 0: un coefficiente non nullo basta.' : (t.su.length ? mosse(t.su) + '.<br>' : '') + R.map(function (r) { return '<b>' + T.scriviComb(r) + ' = 0</b>'; }).join(' e ') + isola(R[0]) + '.', tav: stato(t, t.ridotta, t.su), vedi: fig({ K: R[0], corre: true }) });
-  if (n <= 3) A.push({ t: 'Che cosa generano?', chiedi: chiediSpan(U, n, spanDi(seq(k))), r: maiu(racconto(X, n).join('; ')) + '. ' + spanDi(seq(k)) + ' = <b>' + T.nome(U, n) + '</b>.', vedi: { tema: 'cosa', corre: true } }); return A;
+  if (n <= 3) A.push({ t: 'Che cosa generano?', chiedi: chiediSpan(U, n, spanDi(seq(k))), r: racconto(X, n).join('; ') + '. ' + spanDi(seq(k)) + ' = <b>' + T.nome(U, n) + '</b>.', vedi: { tema: 'cosa', corre: true } }); return A;
  },
  togli: function (e) {
   var X = matrici(e.X), n = e.n, k = X.length, t = tabella(X, n, '0'), R = T.relazioni(X), Y = T.superflui(X), U = T.base(X), si = seq(k).filter(function (j) { return Y[j]; }), no = seq(k).filter(function (j) { return !Y[j]; }), fig = { tema: 'indip' }, tutto = t.giu.concat(t.su), A = [
    { t: 'Un vettore si può togliere se è combinazione degli altri. Cerca le relazioni: vettori in colonna', r: 'È il sistema omogeneo ' + somma(k) + ' = 0.', tav: stato(t, t.da), vedi: fig }, { t: 'Riduci con Gauss', r: mosse(tutto), tav: { R: t.ridotta, k: k, nomi: t.nomi, passi: tutto, da: t.da }, vedi: fig },
    { t: 'Scrivi le relazioni', chiedi: R.length === 1 ? { forma: 'direzione', att: R[0], coord: seq(k).map(la), etichetta: '(' + seq(k).map(la).join(', ') + ')' } : null, r: R.length ? R.map(function (r) { return '<b>' + T.scriviComb(r) + ' = 0</b>'; }).join(' e ') + '.' : 'Un pivot in ogni colonna: solo λ = 0, i vettori sono indipendenti.', vedi: R.length ? { tema: 'indip', K: R[0], corre: true } : fig },
    { t: 'Chi compare con coefficiente diverso da 0?', r: si.length ? T.elenco(si.map(vn)) + ': ognuno si ricava dagli altri, quindi se ne può togliere <b>' + (si.length === 1 ? 'questo' : 'uno qualsiasi di questi') + '</b> e lo span resta ' + T.nome(U, n) + '.' : 'Nessuno: ogni vettore è indispensabile.', vedi: si.length ? { tema: 'togli', via: si[0], corre: true } : { tema: 'cosa' } }];
-  no.forEach(function (j) { var W = T.base(X.filter(function (v, i) { return i !== j; })); A.push({ t: 'E ' + vn(j) + '?', r: 'Non sta in nessuna relazione: senza ' + vn(j) + ' lo span si riduce ' + (W.length ? 'a questo: ' + T.nome(W, n) : 'a {0}') + '. <b>Non si può togliere.</b>', vedi: { tema: 'togli', via: j, corre: true } }); }); return A;
+  no.forEach(function (j) { var W = T.base(X.filter(function (v, i) { return i !== j; })); A.push({ t: 'E ' + vn(j) + '?', r: 'Non sta in nessuna relazione: senza ' + vn(j) + ' lo span si riduce ' + T.con('a', T.nome(W, n)) + '. <b>Non si può togliere.</b>', vedi: { tema: 'togli', via: j, corre: true } }); }); return A;
  },
  vuoto: function () { return [{ t: 'Quali combinazioni si fanno con nessun vettore?', r: 'Solo quella senza addendi, che per convenzione vale 0.', vedi: { tema: 'cosa', cop: { span: 1 } } }, { t: 'Allora che cos’è ⟨∅⟩?', chiedi: chiediSpan([], 2, '⟨∅⟩'), r: '⟨∅⟩ = <b>{0}</b>: solo l’origine. Non è l’insieme vuoto, perché ogni sottospazio contiene 0.', vedi: { tema: 'cosa' } }]; },
  infinito: function (e) {
   var D = { segmento: ['Il segmento contiene (1, 0): prendi v₁ = (1, 0).', 'Niente di nuovo: ogni punto (x, 0) del segmento è x·v₁.', 'Il segmento finisce in 17, i multipli no: λ può essere qualsiasi numero reale.'], punti: ['Basta v₁ = (1, 0).', 'Niente di nuovo: (2, 0) = 2v₁ e (π, 0) = πv₁.', 'Tutti i multipli di v₁, non solo i tre punti.'],
-   cerchio: ['Sul cerchio ci sono v₁ = (1, 0) e v₂ = (0, 1).'], linea1: ['Sulla retta y = 1 ci sono v₁ = (0, 1) e v₂ = (1, 1).'], piano1: ['Sul piano z = 1 ci sono v₁ = (0, 0, 1), v₂ = (1, 0, 1) e v₃ = (0, 1, 1).'], sfera: ['Sulla sfera ci sono v₁ = (1, 0, 0), v₂ = (0, 1, 0) e v₃ = (0, 0, 1).'] }[e.ins], X = matrici(e.X), U = T.base(X), n = e.n, A = [{ t: 'X è infinito o quasi: cerca in X pochi vettori che bastano', r: D[0], vedi: { tema: 'cosa', ins: e.ins, cop: { span: 1, v: 0 } } }];
+   cerchio: ['Sul cerchio ci sono v₁ = (1, 0) e v₂ = (0, 1).'], linea1: ['Sulla retta y = 1 ci sono v₁ = (0, 1) e v₂ = (1, 1).'], piano1: ['Sul piano z = 1 ci sono v₁ = (0, 0, 1), v₂ = (1, 0, 1) e v₃ = (0, 1, 1).'], sfera: ['Sulla sfera ci sono v₁ = (1, 0, 0), v₂ = (0, 1, 0) e v₃ = (0, 0, 1).'] }[e.ins], X = matrici(e.X), U = T.base(X), n = e.n, A = [{ t: 'X è infinito: cerca in X pochi vettori che bastano', r: D[0], vedi: { tema: 'cosa', ins: e.ins, cop: { span: 1, v: 0 } } }];
   if (e.ins === 'punti') A[0].t = 'Serve ogni vettore di X? Cercane pochi che bastano';
   if (D[1]) return A.concat([{ t: 'Gli altri vettori di X aggiungono qualcosa?', r: D[1], vedi: { tema: 'cosa', ins: e.ins, cop: { span: 1 } } }, { t: 'Quali combinazioni si ottengono?', chiedi: chiediSpan(U, n, '⟨X⟩'), r: D[2] + ' ⟨X⟩ = <b>' + T.nome(U, n) + '</b>.', vedi: { tema: 'cosa', ins: e.ins, corre: true } }]);
   var Z = cosa({ X: e.X, n: n }, true).slice(0, 3); Z.forEach(function (p) { p.vedi.ins = e.ins; });
@@ -241,15 +244,15 @@ function domanda(tipo) {
  var d = { tipo: tipo, n: 3, vedi: { tema: 'cosa', cop: { span: 1 } }, dopo: { tema: 'cosa', corre: true } }, X, U, S, n, c, k, w, R, x; function chiudi(o) { d.X = X; return unisci(d, o); }
  if (tipo === 'cosa') {
   n = d.n = Math.random() < 0.3 ? 2 : 3; var r = n === 2 ? uno([1, 2]) : uno([1, 2, 2, 3]); X = famiglia(n, r === 1 ? 2 : n === 3 && r === 3 ? 3 : uno([r, r + 1]), r); U = T.base(X); S = spanDi(seq(X.length));
-  return chiudi({ tool: 'sspan', testo: detti(X) + '. Che cos’è ' + S + '?', opz: T.TIPI[n], ok: r, spiega: maiu(racconto(X, n).join('; ')) + '. ' + S + ' = ' + T.nome(U, n) + '.' });
+  return chiudi({ tool: 'sspan', testo: detti(X) + '. Che cos’è ' + S + '?', opz: T.TIPI[n], ok: r, spiega: racconto(X, n).join('; ') + '. ' + S + ' = ' + T.nome(U, n) + '.' });
  }
  if (tipo === 'eq') {
-  n = d.n = Math.random() < 0.25 ? 2 : 3; X = n === 2 ? [V([uno([-3, -2, -1, 1, 2, 3]), uno([-3, -2, -1, 1, 2, 3])])] : coppia(3); U = T.base(X); S = spanDi(seq(X.length)); var E = T.equazioni(U, n)[0], t = tabella(X, n, 'xyz');
+  n = d.n = Math.random() < 0.25 ? 2 : 3; X = n === 2 ? [V([uno([-3, -2, -1, 1, 2, 3]), uno([-3, -2, -1, 1, 2, 3])])] : coppia(3); U = T.base(X); S = spanDi(seq(X.length)); var E = T.equazioni(U, n)[0], t = tabella(X, n, 'xyz'); if (!piccolo(E, 5)) return domanda(tipo);
   return chiudi({ tool: 'sspan', testo: detti(X) + '. Scrivi l’equazione di ' + S + '.', forma: 'testo', uguale: false, etichetta: S + ':', esempio: n === 2 ? 'y = 2x' : 'x + 2y − z = 0', att: function (s) { return T.leggi(s, U, n); }, sol: T.nome(U, n), spiega: 'Gauss con le lettere a destra (' + mosse(t.giu) + ') lascia una riga senza pivot: ' + T.eq(E) + '. Prova: ' + prova0(E, X) + '.' });
  }
  if (tipo === 'w') {
   var si = Math.random() < 0.5; do { X = coppia(3); c = dentroA(X, 6); } while (!c); w = c.v; if (!si) do { x = rnd(0, 2); w = c.v.map(function (y, i) { return i === x ? C.add(y, C.Q(uno([-2, -1, 1, 2]))) : y; }); } while (T.dentro(T.base(X), w)); U = T.base(X); E = T.equazioni(U, 3)[0];
-  return chiudi({ tool: 'sappart', w: w, K: si ? c.k.map(C.Q) : T.vicino(X, w).k, fuori: !si, vedi: { tema: 'w', cop: { p: 1, span: 1 } }, dopo: { tema: 'w', corre: true }, testo: detti(X) + '. w = ' + fv(w) + ' sta in ⟨v₁, v₂⟩?', opz: ['sì', 'no'], ok: si ? 0 : 1, spiega: si ? 'w = ' + T.scriviComb(c.k.map(C.Q)) + '. Si trova risolvendo λ₁v₁ + λ₂v₂ = w.' : 'Il sistema λ₁v₁ + λ₂v₂ = w è impossibile. Lo span è il piano ' + T.eq(E) + ', mentre in w il primo membro vale ' + fq(C.dot(E, w)) + '.' });
+  return chiudi({ tool: 'sappart', w: w, K: si ? c.k.map(C.Q) : null, vedi: { tema: 'w', cop: { p: 1, span: 1 } }, dopo: si ? { tema: 'w', corre: true } : { tema: 'w', cop: { p: 1 } }, testo: detti(X) + '. w = ' + fv(w) + ' sta in ⟨v₁, v₂⟩?', opz: ['sì', 'no'], ok: si ? 0 : 1, spiega: si ? 'w = ' + T.scriviComb(c.k.map(C.Q)) + '. Si trova risolvendo λ₁v₁ + λ₂v₂ = w.' : 'Il sistema λ₁v₁ + λ₂v₂ = w è impossibile. Lo span è il piano ' + T.eq(E) + ', mentre in w il primo membro vale ' + fq(C.dot(E, w)) + '.' });
  }
  if (tipo === 'coef') {
   n = d.n = Math.random() < 0.5 ? 2 : 3; do { X = coppia(n); c = dentroA(X, n === 2 ? 7 : 6); } while (!c || c.k[0] === 1 && c.k[1] === 1); w = c.v; k = c.k.map(C.Q);
@@ -267,7 +270,7 @@ function domanda(tipo) {
  /* togli: chi non si può togliere? */
  x = uno([0, 1, 1, 1, 2]); X = x === 0 ? famiglia(3, 3, 3) : x === 1 ? conMultipli() : null; if (!X) do { X = famiglia(3, 3, 2); } while (coppie(X).length); var Y = T.superflui(X), fissi = seq(3).filter(function (j) { return !Y[j]; }), via = x === 2 ? rnd(0, 2) : fissi[0]; U = T.base(X); R = T.relazioni(X)[0];
  return chiudi({ tool: 'stogli', via: via, vedi: { tema: 'cosa', cop: { span: 1 } }, dopo: { tema: 'togli', corre: true }, testo: detti(X) + '. Quali vettori sono indispensabili, cioè senza di loro lo span diventa più piccolo?', opz: ['solo v₁', 'solo v₂', 'solo v₃', 'tutti e tre', 'nessuno: se ne può togliere uno qualsiasi'], ok: x === 0 ? 3 : x === 2 ? 4 : fissi[0],
-  spiega: x === 0 ? 'Sono indipendenti: nessuno è combinazione degli altri. Per esempio senza ' + vn(via) + ' resta ' + T.nome(T.base(X.filter(function (v, j) { return j !== via; })), 3) + '.' : 'C’è la relazione ' + T.scriviComb(R) + ' = 0: ogni vettore che ci compare si ricava dagli altri. ' + (x === 2 ? 'Ci compaiono tutti, quindi se ne toglie uno qualsiasi e resta ' + T.nome(U, 3) + '.' : maiu(vn(fissi[0])) + ' non ci compare: senza di lui lo span si riduce a ' + T.nome(T.base(X.filter(function (v, j) { return j !== fissi[0]; })), 3) + '.') });
+  spiega: x === 0 ? 'Sono indipendenti: nessuno è combinazione degli altri. Per esempio senza ' + vn(via) + ' resta ' + T.nome(T.base(X.filter(function (v, j) { return j !== via; })), 3) + '.' : 'C’è la relazione ' + T.scriviComb(R) + ' = 0: ogni vettore che ci compare si ricava dagli altri. ' + (x === 2 ? 'Ci compaiono tutti, quindi se ne toglie uno qualsiasi e resta ' + T.nome(U, 3) + '.' : 'Invece ' + vn(fissi[0]) + ' non ci compare: senza ' + vn(fissi[0]) + ' lo span si riduce ' + T.con('a', T.nome(T.base(X.filter(function (v, j) { return j !== fissi[0]; })), 3)) + '.') });
 }
 /* coppie di vettori multipli tra loro; rapporto: b = k·a */
 function coppie(X) { var P = []; X.forEach(function (a, i) { X.slice(i + 1).forEach(function (b, j) { if (multipli(a, b)) P.push([i, i + 1 + j]); }); }); return P; }
@@ -295,9 +298,9 @@ var DICE = {
 /* ================================================================ interfaccia */
 /* a + bx + cx²: come si chiama un vettore quando le coordinate sono i coefficienti di un polinomio */
 function polinomio(v) { return B.comb([[v[0], ''], [v[1], 'x'], [v[2], 'x²']]); }
-var CSS = '.alg-tr.alg-ts{min-height:92px;align-items:flex-start}.alg-tr.alg-ts .alg-esi{max-width:720px;justify-content:flex-start;text-align:center}.alg-tr.alg-ts .alg-tag{justify-content:center}.alg-ts .r1{font-size:1.08rem}.alg-ts .r2{color:var(--mu)}.alg-tr.alg-tm{min-height:0;align-items:center}.alg-tr.alg-tm .alg-esi{flex:0 1 230px;text-align:left}.alg-tm .r1{min-height:2.9em;display:flex;align-items:center}' +
+var CSS = '.alg-tr.alg-ts{min-height:58px}.alg-tr.alg-ts .alg-esi{flex:1 1 auto;max-width:none;flex-flow:row wrap;align-items:center;justify-content:center;gap:0 12px;text-align:center}.alg-tr.alg-ts .alg-tag{margin:0;min-height:0;order:1}.alg-ts .r1{font-size:1.08rem}.alg-ts .r2{color:var(--mu);flex:1 1 100%;order:2;min-height:1.45em}.alg-tr.alg-tm{min-height:0;align-items:center}.alg-tr.alg-tm .alg-esi{flex:0 1 230px;text-align:left}.alg-tm .r1{min-height:2.9em;display:flex;align-items:center}' +
  '.alg-lam{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:0 20px;margin:6px 0 0}.alg-lam .lb-cur{grid-template-columns:auto minmax(70px,1fr) auto;margin:0}.alg-lam .lb-cur label{min-width:0;font-weight:700}.alg-lam .lb-cur .v{min-width:44px}.alg-vet .alg-ca{margin:4px 0}.alg-vet .r>.nm{min-width:32px}.alg-vet .r>.lb-b{margin-left:auto;padding:4px 11px}' +
- '@media(max-width:700px){.alg-tr.alg-ts .alg-esi{min-height:104px}.alg-tr.alg-tm .alg-esi{min-height:0;flex:1 1 100%;text-align:center;align-items:center}.alg-tm .r1{min-height:1.6em}.alg-lam{grid-template-columns:1fr 1fr;gap:0 14px}.alg-lam .lb-cur input[type=range]{grid-column:auto;grid-row:auto;height:44px}.alg-lam .lb-cur .v{min-width:36px}.alg-vet .alg-ca input{width:50px}}';
+ '@media(max-width:700px){.alg-tr.alg-ts .alg-esi{min-height:104px;align-content:center}.alg-tr.alg-ts .alg-tag{order:3}.alg-ts .r1{flex:1 1 100%}.alg-ts .r2{min-height:0}.alg-tr.alg-tm .alg-esi{min-height:0;flex:1 1 100%;text-align:center;align-items:center}.alg-tm .r1{min-height:1.6em}.alg-lam{grid-template-columns:1fr 1fr;gap:0 14px}.alg-lam .lb-cur input[type=range]{grid-column:auto;grid-row:auto;height:44px}.alg-lam .lb-cur .v{min-width:36px}.alg-vet .alg-ca input{width:50px}}';
 function stile() { var D = g.document; if (D && !D.getElementById('algspancss')) { var s = D.createElement('style'); s.id = 'algspancss'; s.textContent = CSS; D.head.appendChild(s); } }
 
 function mount(el, esito, dati) {
@@ -308,7 +311,7 @@ function mount(el, esito, dati) {
  var posto = h('div', { style: 'display:contents' }), info = h('div'), boxP = h('div'); b.sotto.appendChild(posto);
 
  /* ----- figura ----- */
- function riserva() { return B.riserva(b, alto, sotto); }
+ function riserva() { return B.riserva(b, alto.parentNode === b.sx ? alto : { offsetHeight: 0 }, sotto); }
  function scena(nome, file, n) { function se(f, no) { return function () { return st.q && st.q.n === n ? f() : no; }; } return { nome: nome, file: file, E: n === 2 ? 4 : 3, oggetti: se(oggetti, []), maniglie: se(maniglie, []), descrivi: se(descrivi, ''), legenda: se(legenda, []), riserva: riserva, quota: 0.36, tocco: function () { alto.style.minHeight = alto.offsetHeight + 'px'; }, fine: allarga, clic: n === 2 ? clic : null }; }
  var S = { 3: S3.vista(scena('Lo span nello spazio', 'span_3d', 3)), 2: P2.vista(scena('Lo span nel piano', 'span_2d', 2)) };
  [S[3].el, S[2].el, sotto, S[3].leg, S[2].leg].forEach(function (e) { fig.appendChild(e); });
@@ -321,20 +324,20 @@ function mount(el, esito, dati) {
  function clic(p) { if (!st.q.manoW) return; var E = ora().E; muovi('w', V(p.map(function (x) { return Math.max(-Math.floor(E), Math.min(Math.floor(E), Math.round(x))); }))); allarga(); }
  function allarga() { alto.style.minHeight = ''; if (!st.q) return; var E = grandezza(st.q); if (E > ora().E) ora().spazio(E); misura(); }
  function inquadra(subito) {
-  var q = st.q; if (!q) return; var V0 = ora(), D = [], M = [], P = q.X.map(num), U = T.base(q.X).map(num); V0.spazio(st.E0 || grandezza(q), null, subito); if (q.n === 2) return; if (U.length === 1) D.push(U[0]); if (U.length === 2) M.push(S3.vet(U[0], U[1]));
-  if (q.tema === 'togli' && q.via >= 0) { var W = T.base(q.X.filter(function (v, j) { return j !== q.via; })).map(num); if (W.length === 2 && U.length === 3) M.push(S3.vet(W[0], W[1])); } if (q.tema === 'w') P.push(num(q.w)); if (q.tema !== 'cosa' && q.tema !== 'togli') T.percorso(q.X, q.arrivo || q.lam).forEach(function (s) { P.push(s.b); }); V0.inquadra(D, M, P, subito);
+  var q = st.q; if (!q) return; var V0 = ora(), D = [], M = [], P = q.X.map(num), U = T.base(q.X).map(num); V0.spazio(st.E0 || grandezza(q), null, subito); if (q.n === 2) return; q.X.forEach(function (v) { if (!C.isNull(v)) D.push(num(v)); }); if (U.length === 2) M.push(S3.vet(U[0], U[1]));
+  if (q.tema === 'togli' && q.via >= 0) { var W = T.base(q.X.filter(function (v, j) { return j !== q.via; })).map(num); if (W.length === 2 && U.length === 3) M.push(S3.vet(W[0], W[1])); } if (q.meta && q.meta.length === 2) M.push(S3.vet(num(q.meta[0]), num(q.meta[1]))); if (q.tema === 'w') P.push(num(q.w)); if (lambda(q) && !q.cop.p) T.percorso(q.X, q.arrivo || q.lam).forEach(function (s) { P.push(s.b); }); V0.inquadra(D, M, P, subito);
  }
  function misura() { var r = riserva(); if (r !== altezza) { altezza = r; ora().misura(); } ora().ridisegna(); }
 
  /* ----- ▶ e cursori sotto la figura ----- */
  function lambda(q) { return q.tema === 'w' || q.tema === 'indip'; }
- /* dove porta ▶: i coefficienti di w (o del punto più vicino), una relazione, oppure tutti 0 */
- function meta(q) { if (q.tema === 'indip') return T.relazioni(q.X)[0] || zeri(q.X.length); var s = T.inSpan(q.X, q.w); return s.dentro ? s.k : T.vicino(q.X, q.w).k; }
+ /* dove porta ▶: i coefficienti di w (null se è fuori), una relazione, oppure tutti 0 */
+ function meta(q) { if (q.tema === 'indip') return T.relazioni(q.X)[0] || zeri(q.X.length); var s = T.inSpan(q.X, q.w); return s.dentro ? s.k : null; }
  function comandi() {
   sotto.innerHTML = ''; LC = []; cur = null; play = null; var q = st.q, M = st.modo; if (!q || M === 'prevedi' && !(st.d && st.d.chiusa) || q.tema === 'togli' && q.via < 0) return; var k = q.X.length, t = q.tema;
   if (!(M === 'sfida' && !st.vinta && lambda(q))) play = L.pulsante('', function () { if (st.corre) ferma(); else if (lambda(q)) versoK(meta(q)); else corri(); }, { classe: 'pri' });
   if (lambda(q)) {
-   var box = h('div', { class: 'alg-lam' }); if (M !== 'Guidato') q.X.forEach(function (v, j) { var c = L.cursore({ nome: la(j), min: -3, max: 3, passo: 0.5, val: q.lam[j], testo: function (x) { return st.q.K ? fq(st.q.K[j]) : String(Math.round(x * 10) / 10).replace('.', ',').replace('-', '−'); }, onch: function (x) { ferma(); var K = q.K.slice(); K[j] = C.q(Math.round(x * 2), 2); q.fuori = false; coeff(K); allarga(); } }); c.el.querySelector('label').style.color = CC[j]; LC.push(c); box.appendChild(c.el); });
+   var box = h('div', { class: 'alg-lam' }); if (M !== 'Guidato') q.X.forEach(function (v, j) { var c = L.cursore({ nome: la(j), min: -3, max: 3, passo: 0.5, val: q.lam[j], testo: function (x) { return st.q.K ? fq(st.q.K[j]) : String(Math.round(x * 10) / 10).replace('.', ',').replace('-', '−'); }, onch: function (x) { ferma(); var K = q.K.slice(); K[j] = C.q(Math.round(x * 2), 2); coeff(K); allarga(); } }); c.el.querySelector('label').style.color = CC[j]; LC.push(c); box.appendChild(c.el); });
    if (LC.length) { limiti(); sotto.appendChild(box); } if (play) sotto.appendChild(h('div', { class: 'lb-riga', style: 'justify-content:center;margin:4px 0 0' }, [play]));
   } else { cur = L.cursore({ nome: t === 'togli' ? 'Con o senza ' + vn(q.via) : 'Vettori già usati', min: t === 'togli' ? k - 1 : 0, max: k, passo: 0.02, val: q.f, testo: function (x) { return quale(x); }, onch: function (x) { ferma(); q.f = x; testata(); bottone(); ora().ridisegna(); } }); sotto.appendChild(h('div', { class: 'alg-via' }, [play, cur.el])); }
   bottone();
@@ -342,15 +345,15 @@ function mount(el, esito, dati) {
  function quale(x) { var q = st.q, a = conta({ X: q.X, f: x }), v = vn(q.via); return q.tema === 'togli' ? (a.r ? 'si toglie ' + v : a.i === q.X.length ? 'con ' + v : 'senza ' + v) : a.r ? 'entra ' + vn(a.i) : a.i ? a.i + ' su ' + q.X.length : 'nessuno'; }
  function limiti() { var q = st.q, m = Math.max(3, Math.ceil(Math.max.apply(null, q.lam.concat(q.arrivo || []).map(Math.abs)) - 1e-9)); LC.forEach(function (c) { c.limiti(-m, m); }); }
  function bottone() {
-  if (!play) return; var q = st.q, t = q.tema; play.classList.toggle('pri', !st.corre); play.textContent = st.corre ? '⏸ Ferma' : t === 'cosa' ? (q.f > 0 && q.f < q.X.length ? '▶ Continua' : '▶ Uno alla volta') : t === 'togli' ? (q.f < q.X.length && q.f > q.X.length - 1 ? '▶ Continua' : '▶ Togli ' + vn(q.via)) : t === 'w' ? (T.dentro(T.base(q.X), q.w) ? '▶ Porta p in w' : '▶ Vai più vicino che puoi') : T.relazioni(q.X).length ? '▶ Chiudi il giro' : '▶ Torna in 0';
+  if (!play) return; var q = st.q, t = q.tema; play.style.visibility = t === 'w' && !T.dentro(T.base(q.X), q.w) ? 'hidden' : ''; play.classList.toggle('pri', !st.corre); play.textContent = st.corre ? '⏸ Ferma' : t === 'cosa' ? (q.f > 0 && q.f < q.X.length ? '▶ Continua' : '▶ Uno alla volta') : t === 'togli' ? (q.f < q.X.length && q.f > q.X.length - 1 ? '▶ Continua' : '▶ Togli ' + vn(q.via)) : t === 'w' ? '▶ Porta p in w' : T.relazioni(q.X).length ? '▶ Chiudi il giro' : '▶ Torna in 0';
  }
  function ferma() { if (!st.corre) return; st.corre = false; [2, 3].forEach(function (k) { S[k].togli('via'); }); var q = st.q; if (q && !q.K) coeff(q.lam.map(function (x) { return C.q(Math.round(x * 10), 10); })); bottone(); }
  function finisci() { for (var i = 0; st.corre && i < 9; i++) ora().finisci(); }
  function coeff(K) { var q = st.q; q.K = K; q.lam = num(K); limiti(); LC.forEach(function (c, j) { c.metti(q.lam[j]); }); testata(); scritte(); ora().ridisegna(); }
  /* un coefficiente dopo l'altro, fino a K */
  function versoK(K, daZero) {
-  ferma(); var q = st.q, uguali = q.K && q.K.every(function (x, i) { return C.eq(x, K[i]); }), z = num(K), a = daZero || uguali ? zeriN(q.X.length) : q.lam.slice(), chi = seq(z.length).filter(function (i) { return Math.abs(z[i] - a[i]) > 1e-9; }), fuori = q.tema === 'w' && !T.dentro(T.base(q.X), q.w); q.arrivo = z; q.fuori = false; q.K = null; q.lam = a; limiti(); var E = grandezza(q); if (E > ora().E) ora().spazio(E); st.corre = true;
-  ora().anima(0.5 + 1.1 * chi.length, function (e) { q.lam = z.map(function (x, i) { var p = chi.indexOf(i); return p < 0 ? x : a[i] + (x - a[i]) * Math.max(0, Math.min(1, e * chi.length - p)); }); LC.forEach(function (c, j) { c.metti(q.lam[j]); }); testata(); }, function () { st.corre = false; q.fuori = fuori; coeff(K); bottone(); L.annuncia(nudo(titolo(q).slice(0, 2).join('. '))); }, 'via'); testata(); bottone();
+  ferma(); var q = st.q, uguali = q.K && q.K.every(function (x, i) { return C.eq(x, K[i]); }), z = num(K), a = daZero || uguali ? zeriN(q.X.length) : q.lam.slice(), chi = seq(z.length).filter(function (i) { return Math.abs(z[i] - a[i]) > 1e-9; }); q.arrivo = z; q.K = null; q.lam = a; limiti(); var E = grandezza(q); if (E > ora().E) ora().spazio(E); st.corre = true;
+  ora().anima(0.5 + 1.1 * chi.length, function (e) { q.lam = z.map(function (x, i) { var p = chi.indexOf(i); return p < 0 ? x : a[i] + (x - a[i]) * Math.max(0, Math.min(1, e * chi.length - p)); }); LC.forEach(function (c, j) { c.metti(q.lam[j]); }); testata(); }, function () { st.corre = false; coeff(K); bottone(); L.annuncia(nudo(titolo(q).slice(0, 2).join('. '))); }, 'via'); testata(); scritte(); bottone();
  }
  function zeriN(k) { return seq(k).map(function () { return 0; }); }
  function mettiF(f) { var q = st.q, p = conta(q); q.f = f; var a = conta(q); if (cur) cur.metti(f); if (a.i !== p.i || !a.r !== !p.r) testata(); }
@@ -365,7 +368,7 @@ function mount(el, esito, dati) {
  function carica(q) { ferma(); [2, 3].forEach(function (k) { S[k].togli('sfida'); }); if (q) { var k = q.X.length; q.cop = q.cop || {}; if (q.f === undefined) q.f = k; if (q.via === undefined) q.via = -1; if (!q.K && !q.lam) { q.K = seq(k).map(function () { return C.ONE; }); } if (q.K) q.lam = num(q.K); S[3].nomi = q.pol ? ['1', 'x', 'x²'] : null; } st.q = q; comandi(); }
  function libera() { var n = st.n, X = st.X[n], t = st.tema; st.E0 = 0; st.via = Math.min(st.via, X.length - 1); carica({ n: n, X: X, tema: t, w: st.w[n], via: t === 'togli' ? st.via : -1, f: t === 'togli' ? X.length - 1 : X.length, mano: seq(X.length), manoW: t === 'w', punti: st.punti }); }
  function muovi(j, v) {
-  var q = st.q, E = st.modo === 'esplora'; q.fuori = false; q.arrivo = null; if (j === 'w') { q.w = v; if (E) st.w[q.n] = v; if (C1.w) C1.w.metti(v); } else { q.X = q.X.map(function (x, i) { return i === j ? v : x; }); if (E) { st.X[q.n] = q.X; if (st.es[q.n] !== 'mia') { st.es[q.n] = 'mia'; if (C1.menu) C1.menu.metti('mia'); } } if (C1.v && C1.v[j]) C1.v[j].metti(v); }
+  var q = st.q, E = st.modo === 'esplora'; q.arrivo = null; if (j === 'w') { q.w = v; if (E) st.w[q.n] = v; if (C1.w) C1.w.metti(v); } else { q.X = q.X.map(function (x, i) { return i === j ? v : x; }); if (E) { st.X[q.n] = q.X; if (st.es[q.n] !== 'mia') { st.es[q.n] = 'mia'; if (C1.menu) C1.menu.metti('mia'); } } if (C1.v && C1.v[j]) C1.v[j].metti(v); }
   bottone(); testata(); scritte(); ora().ridisegna();
  }
  function tutto() { var q = st.q; [2, 3].forEach(function (k) { S[k].el.style.display = S[k].leg.style.display = q && k === q.n ? '' : 'none'; }); sotto.style.display = q ? '' : 'none'; testata(); scritte(); misura(); }
@@ -382,7 +385,7 @@ function mount(el, esito, dati) {
  function scritte() {
   if (st.modo !== 'esplora' || !st.q) return; var q = st.q, X = q.X, n = q.n, t = q.tema, R = [], nota = '', U = T.base(X), k = X.length;
   if (t === 'cosa') { R = fatti(X, n).map(function (s, j) { return [vn(j), s]; }); nota = quanti(U.length, k) + ' quando si riduce la matrice con i vettori in colonna.'; }
-  if (t === 'w') { var p = q.K && T.comb(X, q.K); if (p) R = [['p', fvh(p)], ['w − p', fvh(q.w.map(function (x, i) { return C.sub(x, p[i]); }))], ['w sta nello span?', T.dentro(U, q.w) ? 'sì, w = ' + T.scriviComb(meta(q)) : 'no']]; }
+  if (t === 'w') { var p = q.K && T.comb(X, q.K); R = [['p', p ? fvh(p) : '…'], ['w − p', p ? fvh(q.w.map(function (x, i) { return C.sub(x, p[i]); })) : '…'], ['w sta nello span?', T.dentro(U, q.w) ? 'sì, w = ' + T.scriviComb(meta(q)) : 'no']]; }
   if (t === 'indip') { R = [['relazione', T.relazioni(X).length ? relazione(X) : 'nessuna, oltre a quella con tutti i λ = 0'], ['Gauss', quanti(U.length, k)]]; if (k > n) nota = k + ' vettori di ' + T.rn(n) + ': più di ' + n + ', quindi sempre dipendenti.'; }
   if (t === 'togli') R = X.map(function (v, j) { var W = T.base(X.filter(function (x, i) { return i !== j; })); return ['senza ' + vn(j), (W.length === U.length ? 'uguale: ' : 'più piccolo: ') + T.nome(W, n)]; });
   info.innerHTML = B.dati(R) + (nota ? '<p class="lb-nt">' + nota + '</p>' : '');
@@ -421,12 +424,16 @@ function mount(el, esito, dati) {
 
  /* ----- Guidato: la matrice si riduce davvero, la figura segue ----- */
  function colonna(x, j) { return '<span style="color:' + (CC[j] || 'inherit') + '">' + x + '</span>'; }
+ /* sul telefono la figura resta in alto: la matrice va dentro il passo che la cambia, accanto ai pulsanti */
+ function colloca(i) {
+  var stretto = g.innerWidth < 860 && st.modo === 'Guidato', li = stretto && i >= 0 && PS.el.querySelectorAll('.alg-ps>li')[i]; if (li) li.appendChild(alto); else if (alto.parentNode !== b.sx) b.sx.insertBefore(alto, b.sx.firstChild); alto.style.display = stretto && !li ? 'none' : '';
+ }
  /* la matrice dopo k passi; vai = rifai le mosse dell'ultimo passo */
  function tavolo(k, vai) {
-  var s = null, nuova = false, i, e = st.e; for (i = 0; i < k; i++) if (ric[i].tav) { s = ric[i].tav; nuova = i === k - 1; } coperta = !s; for (i = 0; i < ric.length && !s; i++) s = ric[i].tav; if (cat) { cat.ferma(); cat = null; } spec = s; palco.style.display = s ? '' : 'none'; dice.innerHTML = ''; if (!s) return;
+  var s = null, nuova = false, i, qui = -1, e = st.e; for (i = 0; i < k; i++) if (ric[i].tav) { s = ric[i].tav; qui = i; nuova = i === k - 1; } coperta = !s; colloca(qui); for (i = 0; i < ric.length && !s; i++) s = ric[i].tav; if (cat) { cat.ferma(); cat = null; } spec = s; palco.style.display = s ? '' : 'none'; dice.innerHTML = ''; if (!s) return;
   var o = { nomi: s.nomi.map(function (x, j) { return s.nomi[0].charAt(0) === 'v' ? colonna(x, j) : x; }), barra: s.barra, scrivi: function (x) { return coperta ? '<span aria-label="da scrivere">?</span>' : T.casella(x, e.pol ? ABC : null); }, classe: classe, aria: 'Matrice con ' + (s.nomi[0].charAt(0) === 'v' ? 'i vettori in colonna' : 'le equazioni in riga') }, r1 = h('div', { class: 'r1' }), ci = !coperta && nuova && s.passi.length > 0;
-  if (!tav) { o.M = s.da; tav = Q.tavola(o); palco.appendChild(tav.el); } var via = ci && vai; tav.metti(via ? s.da : s.R, o); if (coperta) return; dice.appendChild(r1); if (ci) dice.appendChild(h('div', {}, [rivedi]));
-  function detto() { r1.innerHTML = s.nota ? '<span>' + s.nota + '</span>' : aScalini(s.R, s.k) && s.k ? '<span>' + (s.passi === undefined || !s.passi.length ? 'A scalini: i' : 'Fatto: i') + ' pivot sono in giallo.</span>' : ''; }
+  if (!tav) { o.M = s.da; tav = Q.tavola(o); palco.appendChild(tav.el); } var via = ci && vai; tav.segna({}); tav.metti(via ? s.da : s.R, o); if (coperta) return; dice.appendChild(r1); if (ci) dice.appendChild(h('div', {}, [rivedi]));
+  function detto() { tav.segna({}); r1.innerHTML = s.nota ? '<span>' + s.nota + '</span>' : aScalini(s.R, s.k) && s.k ? '<span>' + (s.passi === undefined || !s.passi.length ? 'A scalini: i' : 'Fatto: i') + ' pivot sono in giallo.</span>' : ''; }
   if (via) cat = Q.catena(tav, s.passi, { su: function (j) { r1.innerHTML = '<b>' + Q.scriviMossa(s.passi[j].mv) + '</b>'; }, fine: function () { detto(); } }); else detto();
  }
  function classe(i, j) {
@@ -437,14 +444,14 @@ function mount(el, esito, dati) {
  function passi() { st.e = aperto(); ric = ricetta(st.e); st.E0 = 0; boxP.innerHTML = ''; PS = B.passi({ elenco: ric, onPasso: passo }); boxP.appendChild(PS.el); passo(0, false); }
  function passo(k, av) {
   var e = st.e, p = ric[k - 1], w = (p || ric[0]).vedi, q = null, stessa = st.q && st.q.n === e.n, i; if (!w && e.n <= 3) for (i = k - 1; i >= 0 && !w; i--) w = ric[i].vedi; tavolo(k, av);
-  if (w && e.n <= 3 && e.X) { q = { n: e.n, X: matrici(e.X), tema: w.tema, w: w.w, via: w.via, K: w.K, ins: w.ins, pol: e.pol, fuori: w.fuori && !w.corre, cop: unisci({}, w.cop) }; if (!p) q.cop.span = 1; if (lambda(q) && (!w.K || !p)) q.cop.p = q.cop.span = 1; if (w.tema === 'togli') q.f = q.X.length - 1; if (w.K) q.arrivo = num(w.K); }
+  if (w && e.n <= 3 && e.X) { q = { n: e.n, X: matrici(e.X), tema: w.tema, w: w.w, via: w.via, K: w.K, ins: w.ins, pol: e.pol, cop: unisci({}, w.cop) }; if (!p) q.cop.span = 1; if (lambda(q) && (!w.K || !p) && !q.cop.p) q.cop.p = q.cop.span = 1; if (w.tema === 'togli') q.f = q.X.length - 1; if (w.K) q.arrivo = num(w.K); }
   carica(q); if (q) sotto.style.visibility = p && !q.cop.span ? '' : 'hidden'; tutto(); inquadra(!stessa); if (q && p && w.corre && av) { if (lambda(q)) versoK(w.K, true); else corri(w.tema === 'togli' ? q.X.length : 0); }
  }
 
  /* ----- Prevedi e Sfida ----- */
- function mostra(d) { st.d = d; st.E0 = 0; var w = d.chiusa ? d.dopo : d.vedi; carica({ n: d.n, X: d.X, tema: w.tema, w: d.w, via: d.via, K: d.K && d.chiusa ? d.K : null, fuori: d.fuori && d.chiusa, f: w.tema === 'togli' ? d.X.length - 1 : undefined, cop: d.chiusa ? {} : unisci({}, w.cop) }); }
+ function mostra(d) { st.d = d; st.E0 = 0; var w = d.chiusa ? d.dopo : d.vedi; carica({ n: d.n, X: d.X, tema: w.tema, w: d.w, via: d.via, K: d.K && d.chiusa ? d.K : null, f: w.tema === 'togli' ? d.X.length - 1 : undefined, cop: unisci({}, w.cop) }); }
  quiz = B.quiz({ tipi: TIPI, genera: domanda, onEsito: function (d, ok) { esito(d.tool, ok); }, mostra: function (d) { mostra(d); if (st.modo === 'prevedi') pannello(); tutto(); inquadra(true); },
-  svela: function (d) { mostra(d); pannello(); tutto(); inquadra(); if (lambda(st.q)) versoK(d.K, true); else corri(d.dopo.tema === 'togli' ? d.X.length : 0); } });
+  svela: function (d) { mostra(d); pannello(); tutto(); inquadra(); if (!d.dopo.corre) L.annuncia(descrivi()); else if (lambda(st.q)) versoK(d.K, true); else corri(d.dopo.tema === 'togli' ? d.X.length : 0); } });
  function vinta() { st.vinta = true; st.q.cop = {}; st.q.f = st.sf.scegli ? st.q.X.length - 1 : st.q.X.length; comandi(); tutto(); }
  sfide = L.sfide({ onEsito: function (i, ok) { esito(SFIDE[i].tool, ok); }, elenco: SFIDE.map(function (s) {
   return { nome: s.nome.replace(/^\d+ · /, ''), testo: s.testo, aiuto: s.aiuto, spiega: s.spiega,
@@ -456,7 +463,7 @@ function mount(el, esito, dati) {
    } };
  }) });
  function modo(M) {
-  ferma(); if (cat) { cat.ferma(); cat = null; } st.modo = M; st.sf = null; st.vinta = false; sotto.style.visibility = ''; if (M !== 'Guidato') { palco.style.display = 'none'; dice.innerHTML = ''; }
+  ferma(); if (cat) { cat.ferma(); cat = null; } st.modo = M; st.sf = null; st.vinta = false; sotto.style.visibility = ''; if (M !== 'Guidato') { palco.style.display = 'none'; dice.innerHTML = ''; colloca(-1); }
   if (M === 'prevedi') { if (!quiz.ora() || quiz.ora().chiusa) quiz.nuova(); else { mostra(quiz.ora()); pannello(); tutto(); inquadra(true); } return; } if (M === 'sfida') { sfide.apri(sfide.ora()); return; } if (M === 'Guidato') { pannello(); return; }
   pannello(); libera(); tutto(); inquadra();
  }
