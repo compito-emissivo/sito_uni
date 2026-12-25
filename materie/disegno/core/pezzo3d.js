@@ -6,7 +6,10 @@
  *         nascosti     true = parte con gli spigoli nascosti a tratti; false = senza quel pulsante
  *         nome         che cosa si vede, per chi usa un lettore di schermo
  *         barra: false nessun pulsante (figure ferme o molto piccole)
- *         sopra(x, T)  disegna altro sopra il pezzo: x = contesto 2D in px, T(punto dello spazio) → [px, py]
+ *         sopra(x, T, st, W, H)  disegna altro sopra il pezzo: x = contesto 2D in px, T(punto dello spazio) → [px, py], T.vede(punto) = non è coperto dal pezzo,
+ *                      T.l = direzione dello sguardo. Lo sfondo è trasparente: con globalCompositeOperation 'destination-over' si disegna dietro al pezzo
+ *         veli(st)     → [{ p: [punti], col: [r, g, b], a: 0–1 }] piani trasparenti (poligoni convessi) che entrano davvero nel pezzo: davanti lo velano, dietro no
+ *         cornice()    punti in più da tenere nella figura (piani, assi, punti fuori dal pezzo)
  *         onGira(st)   dopo ogni figura
  *         maniglie()   → [{ n: nome, X: punto, piano: [u, v] | retta: d (direzioni di scorrimento), vai(X), passo: 5, col, tenue }] punti da trascinare
  *                      anche in 3D; vai riceve il punto cercato e lo aggiusta (griglia, limiti); tenue = anello solo quando ci si passa sopra.
@@ -17,6 +20,7 @@
  *         scena        { punti(st), disegna(x, T, st, W, H) } figura a linee al posto del pezzo (gira(canvas, null, ...)): si inquadra sempre tutta
  *         occhio(st)   → [az, el] sguardo diverso da quello dell'utente (es. mentre i piani si aprono); limiti: { az: [a, b], el: [a, b] } }
  *  foto(solido, { az, el, w, h, frecce }) → immagine su carta bianca, per la stampa
+ *  tratto(x, T, punti, { col, w, chiusa, dietro })  linea nello spazio sopra il pezzo: continua dove si vede, dietro il pezzo a tratti e più chiara (dietro: false = niente)
  *  scritte(x, W, H, sotto) → { occupa(p, q), metti(testo, p, col, opz) }: nomi su una figura che non si coprono fra loro; sotto(r) = costo di quello che un nome
  *                 coprirebbe nel riquadro r = [x0, y0, x1, y1]
  * Tasti (gli stessi in tutto il sito): frecce = gira, Maiusc = passo grande, + e − = ingrandisci, 0 = vista iniziale, Esc = esci; qui anche
@@ -43,8 +47,8 @@ function occhio(az, el, k, c) {
  v.k = k; v.c = c; v.luce = verso(-0.45, 0.62, -0.72); v.controluce = verso(0.75, -0.25, -0.55); return v;
 }
 /* pezzo, o elenco di pezzi, pronto da dipingere: facce, centro e punti estremi (con le code delle frecce) */
-function prepara(q, frecce) {
- var L = Array.isArray(q) ? q : [{ solido: q }], P = [].concat.apply([], L.map(function (p) { return M.sagoma(p.solido); })), a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9];
+function prepara(q, frecce, altri) {
+ var L = Array.isArray(q) ? q : [{ solido: q }], P = [].concat.apply(altri || [], L.map(function (p) { return M.sagoma(p.solido); })), a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9];
  P.forEach(function (X) { for (var i = 0; i < 3; i++) { a[i] = Math.min(a[i], X[i]); b[i] = Math.max(b[i], X[i]); } });
  var o = { corpi: M.corpi(q), a: a, b: b, c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], dg: V.len(V.sub(b, a)), punti: P, frecce: [] };
  Object.keys(frecce || {}).forEach(function (n) { // freccia dal lato da cui si guarda, verso il centro della faccia
@@ -81,7 +85,7 @@ function gira(cv, sol, opz) {
  var PZ = opz.pezzi, mappa = null, frecce = opz.frecce, q = null, dato = sol, im = null, tmp = null, dita = {}, presa = null, att = false, fine = null, moto = 0, tDescr = null, passoLento = 1, box = null, B = {}, ro = null, kk = 1, TT = null, viste = opz.viste === true ? 'ABC' : opz.viste || '';
  function metti(s) { dato = s; q = null; }
  function guarda() { var a = opz.occhio ? opz.occhio(st) : [st.az, st.el]; return F.sguardo(a[0], a[1]); }
- function pezzo() { return opz.scena ? (q = inquadra()) : q || (q = prepara(dato, frecce)); }
+ function pezzo() { return opz.scena ? (q = inquadra()) : q || (q = prepara(dato, frecce, opz.cornice && opz.cornice())); }
  /* scena a linee: il centro è quello della figura vista adesso */
  function inquadra() {
   var o = guarda(), P = opz.scena.punti(st), b = [1e9, 1e9, -1e9, -1e9]; P.forEach(function (X) { var a = V.dot(X, o.r), c = V.dot(X, o.u); b = [Math.min(b[0], a), Math.min(b[1], c), Math.max(b[2], a), Math.max(b[3], c)]; });
@@ -95,10 +99,10 @@ function gira(cv, sol, opz) {
   function T(X) { var d = V.sub(X, c); return [W / 2 + k * V.dot(d, o.r), H / 2 - k * V.dot(d, o.u)]; }
   if (!opz.scena) {
    var e = veloce ? Math.min(1, dpr / 1.25 * passoLento) : 1, qw = Math.max(1, Math.round(w * e / (veloce ? Math.max(1, dpr / 1.5) : 1))), qh = Math.max(1, Math.round(qw * h / w)), a = opz.occhio ? opz.occhio(st) : [st.az, st.el]; o = occhio(a[0], a[1], k * qw / W, c);
-   Q = QUADRO = M.quadro(qw, qh, QUADRO); M.dipingi(Q, p.corpi, o); if (!im || im.width !== qw || im.height !== qh) im = new ImageData(qw, qh); M.colora(Q, im.data, { col: opz.col }); if (PZ) { mappa = M.mappa(Q, mappa); risalto(Q, im.data, Math.max(1, Math.round(2.5 * qw / W))); }
+   Q = QUADRO = M.quadro(qw, qh, QUADRO); M.dipingi(Q, p.corpi, o); if (!im || im.width !== qw || im.height !== qh) im = new ImageData(qw, qh); M.colora(Q, im.data, { col: opz.col }); if (opz.veli) M.veli(Q, im.data, opz.veli(st) || []); if (PZ) { mappa = M.mappa(Q, mappa); risalto(Q, im.data, Math.max(1, Math.round(2.5 * qw / W))); }
    if (qw === w && qh === h) x.putImageData(im, 0, 0); else { if (!tmp) tmp = D.createElement('canvas'); if (tmp.width !== qw || tmp.height !== qh) { tmp.width = qw; tmp.height = qh; } tmp.getContext('2d').putImageData(im, 0, 0); x.imageSmoothingEnabled = true; x.drawImage(tmp, 0, 0, w, h); }
   }
-  x.setTransform(w / W, 0, 0, h / H, 0, 0); if (opz.scena) opz.scena.disegna(x, T, st, W, H); else sopra(x, Q, p, W, H, T, { nascosti: st.nas, esatto: !veloce }); if (opz.sopra) opz.sopra(x, T, st); TT = T; anelli(x); if (PZ) nomiPezzi(x, W, H);
+  x.setTransform(w / W, 0, 0, h / H, 0, 0); if (opz.scena) opz.scena.disegna(x, T, st, W, H); else sopra(x, Q, p, W, H, T, { nascosti: st.nas, esatto: !veloce }); if (opz.sopra) { T.vede = vede(Q, T, W, H); T.l = o.l; x.lineCap = x.lineJoin = 'round'; opz.sopra(x, T, st, W, H); } TT = T; anelli(x); if (PZ) nomiPezzi(x, W, H);
   if (veloce && t0) { var dt = g.performance.now() - t0; if (dt > 30) passoLento = Math.max(0.45, passoLento * 0.8); else if (dt < 12) passoLento = Math.min(1, passoLento * 1.1); }
   aggiorna(); if (opz.onGira) opz.onGira(st); clearTimeout(tDescr); tDescr = setTimeout(descrivi, 450);
  }
@@ -241,6 +245,20 @@ function gira(cv, sol, opz) {
   vista: function (az, el, anima) { az0 = az; el0 = el; st.z = 1; st.cen = null; if (anima) verso(az, el); else { st.az = az; st.el = el; disegna(); } }, nascosti: function (s) { st.nas = s; disegna(); }, stato: st, quale: function (x, y) { disegna(); return M.quale(QUADRO, x * QUADRO.w / cv.clientWidth, y * QUADRO.h / cv.clientHeight); }
  };
 }
+/* X non è coperto dal pezzo: si guarda la profondità dipinta nei nove punti attorno, con mezzo millimetro di tolleranza (un punto della superficie si vede) */
+function vede(Q, T, W, H) {
+ return function (X) {
+  if (!Q) return true; var p = T(X), i = Math.floor(p[0] * Q.w / W), j = Math.floor(p[1] * Q.h / H), z = V.dot(X, Q.o.l) - 0.5, a, b;
+  for (b = j - 1; b <= j + 1; b++) for (a = i - 1; a <= i + 1; a++) if (a < 0 || b < 0 || a >= Q.w || b >= Q.h || Q.id[b * Q.w + a] < 0 || Q.z[b * Q.w + a] >= z) return true; return false;
+ };
+}
+function tratto(x, T, L, o) {
+ var A = [], B = [], ora = null, giu = null, col = o.col || '#fff'; if (o.chiusa) L = L.concat([L[0]]);
+ function passa(X, p) { var v = !T.vede || T.vede(X); if (ora && v === giu) ora.push(p); else { if (ora) ora.push(p); ora = [p]; (v ? A : B).push(ora); giu = v; } }
+ L.forEach(function (X, i) { var q = T(X), s, n, k; if (i) { s = T(L[i - 1]); n = Math.max(1, Math.ceil(Math.hypot(q[0] - s[0], q[1] - s[1]) / 4)); for (k = 1; k <= n; k++) passa(V.mad(L[i - 1], k / n, V.sub(X, L[i - 1])), [s[0] + (q[0] - s[0]) * k / n, s[1] + (q[1] - s[1]) * k / n]); } else passa(X, q); });
+ x.strokeStyle = col; x.lineWidth = o.w || 2; function segna(M) { x.beginPath(); M.forEach(function (l) { l.forEach(function (p, i) { if (i) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); }); x.stroke(); }
+ if (o.dietro !== false && B.length) { x.save(); x.globalAlpha *= 0.55; x.lineWidth *= 0.8; x.setLineDash([5, 4]); segna(B); x.restore(); } if (A.length) segna(A);
+}
 /* nomi su una figura: per ognuno si provano sedici posti attorno al punto e si tiene quello che copre meno (altri nomi, linee segnate con occupa, bordi) */
 function scritte(x, W, H, sotto) {
  var occ = []; function costo(r) { var c = Math.max(0, 4 - r[0]) + Math.max(0, r[2] - W + 4) + Math.max(0, 4 - r[1]) + Math.max(0, r[3] - H + 4), t = c * 60; occ.forEach(function (o) { var w = Math.min(r[2], o[2]) - Math.max(r[0], o[0]), h = Math.min(r[3], o[3]) - Math.max(r[1], o[1]); if (w > 0 && h > 0) t += w * h * o[4]; }); return t + (sotto ? sotto(r) : 0); }
@@ -264,6 +282,6 @@ function foto(sol, o) {
  M.dipingi(Q, p.corpi, occhio(o.az, o.el, k, p.c)); M.colora(Q, d); for (i = 0; i < d.length; i += 4) { if (!d[i + 3]) d[i] = d[i + 1] = d[i + 2] = 255; else for (var j = 0; j < 3; j++) d[i + j] = 255 - (255 - d[i + j]) * 0.5; d[i + 3] = 255; } x.putImageData(im, 0, 0);
  sopra(x, Q, p, W, H, function (X) { var e = V.sub(X, p.c); return [W / 2 + k * V.dot(e, v.r), H / 2 - k * V.dot(e, v.u)]; }, { carta: true, nascosti: o.nascosti, esatto: true }); return cv.toDataURL('image/png');
 }
-g.DisPezzo3D = { gira: gira, foto: foto, scritte: scritte, parole: parole, GIRI: GIRI, NOMI: NOMI, ICO: ICO, stile: stile, _entra: entra, _prepara: prepara, _occhio: occhio };
+g.DisPezzo3D = { gira: gira, foto: foto, tratto: tratto, scritte: scritte, parole: parole, GIRI: GIRI, NOMI: NOMI, ICO: ICO, stile: stile, _entra: entra, _prepara: prepara, _occhio: occhio };
 if (typeof module !== 'undefined') module.exports = g.DisPezzo3D;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -11,7 +11,7 @@
  * Gli spigoli sono le curve esatte di DisSolidi (intersezioni delle superfici), con la stessa prova dei quattro settori usata per le viste; i contorni
  * apparenti si calcolano a ogni figura. Uno spigolo si vede se nel suo punto non è dipinto niente che gli stia davanti.
  * API: maglia(solido) → { s, P, N, T, facce, spigoli, tondi, box, sup }; corpi(pezzi); sagoma(solido); quadro(w, h); dipingi(Q, corpi, occhio); colora(Q, dati, opz); linee(Q, opz);
- *      mappa(Q) → quale corpo si vede in ogni punto; risalta(Q, dati, mappa, accesi, opz) mette in risalto alcuni corpi.
+ *      veli(Q, dati, elenco) = piani trasparenti che entrano nel pezzo; mappa(Q) → quale corpo si vede in ogni punto; risalta(Q, dati, mappa, accesi, opz) mette in risalto alcuni corpi.
  * Prove: tests/maglia_disegno_test.js (confronto con il raggio esatto, punto per punto). */
 (function (g) {
 'use strict';
@@ -230,6 +230,19 @@ function colora(Q, dati, opz) {
  }
  return dati;
 }
+/* veli trasparenti sulla figura già colorata, davanti o dietro al pezzo punto per punto: L = [{ p: punti di un poligono piano e convesso, col: [r, g, b], a: 0–1 }].
+ * Una faccia del pezzo che sta nel piano del velo resta scoperta */
+function veli(Q, dati, L) {
+ var o = Q.o, k = o.k, cx = Q.w / 2 - k * dot(o.c, o.r), cy = Q.h / 2 + k * dot(o.c, o.u);
+ L.forEach(function (v) {
+  var A = v.p.map(function (X) { return [cx + k * dot(X, o.r), cy - k * dot(X, o.u)]; }), m = V.unit(V.cross(V.sub(v.p[1], v.p[0]), V.sub(v.p[2], v.p[0]))), ml = dot(m, o.l), d = dot(m, v.p[0]), mr = dot(m, o.r), mu = dot(m, o.u), Y = A.map(function (q) { return q[1]; }); if (Math.abs(ml) < 0.02) return;
+  for (var y = Math.max(0, Math.ceil(Math.min.apply(null, Y) - 0.5)), y1 = Math.min(Q.h - 1, Math.floor(Math.max.apply(null, Y) - 0.5)); y <= y1; y++) {
+   var a = 1e9, b = -1e9, c = y + 0.5; A.forEach(function (p, i) { var q = A[(i + 1) % A.length], x; if ((p[1] <= c) === (q[1] <= c)) return; x = p[0] + (q[0] - p[0]) * (c - p[1]) / (q[1] - p[1]); a = Math.min(a, x); b = Math.max(b, x); });
+   var x0 = Math.max(0, Math.ceil(a - 0.5)), x1 = Math.min(Q.w - 1, Math.floor(b - 0.5)), i = y * Q.w + x0, z = (d - mr * (x0 + 0.5 - cx) / k - mu * (cy - c) / k) / ml + 0.15, dz = -mr / k / ml;
+   for (; x0 <= x1; x0++, i++, z += dz) { if (z > Q.z[i]) continue; var j = 4 * i, f = dati[j + 3] / 255 * (1 - v.a), t = v.a + f; dati[j] = (v.col[0] * v.a + dati[j] * f) / t; dati[j + 1] = (v.col[1] * v.a + dati[j + 1] * f) / t; dati[j + 2] = (v.col[2] * v.a + dati[j + 2] * f) / t; dati[j + 3] = 255 * t; }
+  }
+ });
+}
 /* quale corpo si vede in ogni punto del quadro: m = 0 niente, c + 1 = corpo c; vecchia = mappa da riusare */
 function mappa(Q, vecchia) {
  var n = Q.w * Q.h, m = vecchia && vecchia.m.length >= n && vecchia.m.length < 4 * n ? vecchia.m : new Uint8Array(n), di = new Uint8Array(Q.n + 1), i;
@@ -322,6 +335,6 @@ function linee(Q, opz) {
  return { v: v, n: n };
 }
 
-g.DisMaglia = { maglia: maglia, corpi: corpi, sagoma: sagoma, spigoli: spigoli, quadro: quadro, dipingi: dipingi, colora: colora, mappa: mappa, risalta: risalta, linee: linee, quale: quale, _dist: dist, _costruisci: costruisci };
+g.DisMaglia = { maglia: maglia, corpi: corpi, sagoma: sagoma, spigoli: spigoli, quadro: quadro, dipingi: dipingi, colora: colora, mappa: mappa, risalta: risalta, veli: veli, linee: linee, quale: quale, _dist: dist, _costruisci: costruisci };
 if (typeof module !== 'undefined') module.exports = g.DisMaglia;
 })(typeof window !== 'undefined' ? window : globalThis);

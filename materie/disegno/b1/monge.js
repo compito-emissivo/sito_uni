@@ -116,7 +116,8 @@ function ombraDi(poli, ps, ang, col) { return campitura(poli, ps || 3, ang).map(
 /* posizione sul foglio letta come proiezione: in alto a sinistra π₂ (x, z), sotto π₁ (x, y), a destra π₃ (y, z) */
 function suiPiani(p) { var a = g.DISEGNI.num(Math.abs(p[0])), b = g.DISEGNI.num(Math.abs(p[1])); return p[0] <= 0 ? (p[1] >= 0 ? 'π₂: x ' + a + ', z ' + b : 'π₁: x ' + a + ', y ' + b) : p[1] >= 0 ? 'π₃: y ' + a + ', z ' + b : 'fuori dai tre piani'; }
 /* foglio cliccabile: o = { box, giu(p), muovi(p, premuto), su(p), via() }, p in mm del foglio. Da tastiera c'è la mira di js/core/disegni.js:
- * mira = le sue opzioni (passo di 5 mm se manca), oppure false con altrove = i comandi che fanno la stessa cosa */
+ * mira = le sue opzioni (passo di 5 mm se manca; dillo può restituire null: allora si legge la posizione sui tre piani), oppure false con altrove = i comandi che fanno la stessa cosa.
+ * prende(p) = sì se in p c'è qualcosa da trascinare: altrove il dito fa scorrere la pagina */
 function foglio(o) {
  var box = h('div', { class: 'carta' + (o.fermo ? '' : ' dis-att') }), svg = null, premuto = false;
  function dove(e) { var m = svg.getScreenCTM(); if (!m) return null; var q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); return [q.x, -q.y]; }
@@ -127,10 +128,11 @@ function foglio(o) {
   svg.addEventListener('pointercancel', function () { premuto = false; if (o.via) o.via(); });
   svg.addEventListener('pointerleave', function () { if (!premuto && o.via) o.via(); });
  }
- if (!o.fermo && g.DISEGNI && o.mira !== false) { var q = o.mira || {}; q.nome = o.nome; if (!q.dillo) q.dillo = suiPiani; g.DISEGNI.mira(box, q); }
+ if (!o.fermo && g.DISEGNI && o.mira !== false) { var q = o.mira || {}; q.nome = o.nome; var dl = q.dillo; q.dillo = function (p, preso) { return (dl && dl(p, preso)) || suiPiani(p); }; g.DISEGNI.mira(box, q); }
  if (o.altrove) box.setAttribute('data-altrove', o.altrove);
+ if (o.prende) box.addEventListener('touchstart', function (e) { var a = e.touches[0], p = svg && dove(a); if (e.cancelable && (e.touches.length > 1 || (p && o.prende(p)))) e.preventDefault(); }, { passive: false });
  return { el: box, disegna: function (corpo, b) {
-  b = b || o.box; if (!svg) { box.innerHTML = F.svg(corpo, b, 2); svg = box.firstChild; svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', o.nome || 'Foglio con le proiezioni'); if (o.fermo) svg.style.touchAction = 'auto'; collega(); }
+  b = b || o.box; if (!svg) { box.innerHTML = F.svg(corpo, b, 2); svg = box.firstChild; svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', o.nome || 'Foglio con le proiezioni'); if (o.fermo) svg.style.touchAction = 'auto'; else if (o.prende) svg.style.touchAction = 'pan-y'; collega(); }
   else { svg.setAttribute('viewBox', /viewBox="([^"]*)"/.exec(F.svg('', b, 2))[1]); svg.innerHTML = corpo; }
  } };
 }

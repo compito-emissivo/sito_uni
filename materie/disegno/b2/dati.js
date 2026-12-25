@@ -7,7 +7,7 @@ SITO.blocco({
  n: 2,
  titolo: 'Blocco 2 – Solidi e sezioni',
  atlante: ['AtlasDisB2'],
- nota: 'Pagine = slide 1 e slide 2 (PDF); "Es. 2" = Esercitazione 2. Parti da Taglia il solido: muovi il piano e guarda la sezione cambiare nelle tre proiezioni, in vera grandezza e nel pezzo. Poi costruisci le curve punto per punto, come si fa a mano. Le tavole si stampano in scala 1:1 con la soluzione a parte.',
+ nota: 'Pagine = slide 1 e slide 2 (PDF); "Es. 2" = Esercitazione 2. Parti da Taglia il solido: muovi il piano e guarda la sezione cambiare nelle tre proiezioni, in vera grandezza e nel pezzo. Poi costruisci le curve punto per punto e disegna tu la sezione, come si fa a mano. Le tavole si stampano in scala 1:1 con la soluzione a parte.',
  dispense: [
   { id: 'd1b', nome: 'Slide 1, parte II – Solidi', nota: 'DTI_MEC_1, p. 39–46', unita: [
    { id: 'd1b-1', nome: '1 · Solidi con la base su π₁', rif: 'p. 39–43' },

@@ -1,5 +1,6 @@
 /* Prova del pezzo in 3D (materie/disegno/core/maglia.js): la figura dipinta è confrontata punto per punto con il raggio esatto sul solido
- * (DisFoglio.colpito) e le linee con le viste esatte di DisSolidi, per pezzi fissi, a caso, tagliati e per i gruppi del Blocco 11. */
+ * (DisFoglio.colpito) e le linee con le viste esatte di DisSolidi, per pezzi fissi, a caso, tagliati e per i gruppi del Blocco 11; i piani trasparenti
+ * (veli) coprono solo quello che hanno dietro. */
 'use strict';
 var R = '../materie/disegno/core/', S = global.DisSolidi = require(R + 'solidi.js'), F = global.DisFoglio = require(R + 'foglio.js'), P = global.DisPezzi = require(R + 'pezzi.js'), M = require(R + 'maglia.js'), D = require('../materie/disegno/b11/insiemi.js'), V = S._vec;
 var ok = 0, ko = 0; function T(c, n) { if (c) ok++; else { ko++; if (ko < 25) console.log('KO ' + n); } }
@@ -59,4 +60,17 @@ var tg = S.taglia(P.sezioni[0].solido, 'A', { tratti: P.sezioni[0].sez }), chiar
 /* 5 · punti estremi: contengono tutto il pezzo, e quello tagliato ha gli stessi di quello intero */
 P.tutti.concat(P.sezioni).forEach(function (p) { var L = M.sagoma(p.solido), m = M.maglia(p.solido), a = gira(), v = F.sguardo(a[0], a[1]); [v.r, v.u].forEach(function (d) { var x = Math.max.apply(null, L.map(function (X) { return V.dot(X, d); })), y = -1e9; for (var i = 0; i < m.P.length; i += 3) y = Math.max(y, m.P[i] * d[0] + m.P[i + 1] * d[1] + m.P[i + 2] * d[2]); T(x > y - 0.6, 'sagoma di ' + p.id); }); });
 T(M.sagoma(tg).length === M.sagoma(P.sezioni[0].solido).length, 'sagoma del pezzo tagliato');
+/* 6 · veli: un piano trasparente colora solo i punti in cui sta davanti al pezzo (o dove il pezzo non c'è); confronto con il raggio esatto */
+tutti.slice(0, 18).forEach(function (q, i) {
+ var a = gira(), o = occhio(q[1], a[0], a[1]), sup = S.superfici(q[1]), b = q[1].box, C = V.mul(0.5, V.add(b[0], b[1])), m = V.unit([rnd() - 0.5, rnd() - 0.5, rnd() - 0.5]); if (Math.abs(V.dot(m, o.l)) < 0.2) m = V.unit(V.add(m, o.l));
+ var e1 = V.unit(V.cross(m, Math.abs(m[2]) < 0.8 ? [0, 0, 1] : [1, 0, 0])), e2 = V.cross(m, e1), g = V.len(V.sub(b[1], b[0])) * 0.45, P4 = [[-1, -0.8], [1, -0.6], [0.7, 0.9], [-0.9, 1]].map(function (t) { return V.mad(V.mad(C, t[0] * g, e1), t[1] * g, e2); }), dopo, male = 0, visti = [0, 0, 0], k, A2 = P4.map(function (A) { return [W / 2 + V.dot(V.sub(A, o.c), o.r) * o.k, H / 2 - V.dot(V.sub(A, o.c), o.u) * o.k]; }), lim = [0, 1].map(function (j) { var L = A2.map(function (A) { return A[j]; }); return [Math.max(0, Math.min.apply(null, L)), Math.min(j ? H : W, Math.max.apply(null, L))]; });
+ M.dipingi(Q, M.corpi(q[1]), o); M.colora(Q, d4); dopo = new Uint8ClampedArray(d4); M.veli(Q, dopo, [{ p: P4, col: [255, 0, 255], a: 0.5 }]);
+ for (k = 0; k < 220; k++) {
+  var dentro = k % 3, x = Math.floor(dentro ? lim[0][0] + rnd() * (lim[0][1] - lim[0][0] - 1) : rnd() * W), y = Math.floor(dentro ? lim[1][0] + rnd() * (lim[1][1] - lim[1][0] - 1) : rnd() * H), p = [(x + 0.5 - W / 2) / o.k + V.dot(o.c, o.r), (H / 2 - y - 0.5) / o.k + V.dot(o.c, o.u)], w = V.add(V.mul(p[0], o.r), V.mul(p[1], o.u)), t = V.dot(m, V.sub(C, w)) / V.dot(m, o.l), X = V.mad(w, t, o.l), segni = P4.map(function (A, j) { return V.dot(V.cross(V.sub(P4[(j + 1) % 4], A), V.sub(X, A)), V.cross(e1, e2)) / g; }), z = 4 * (y * W + x), c = F.colpito(sup, q[1], o, p), v = [0, 1, 2, 3].some(function (j) { return dopo[z + j] !== d4[z + j]; });
+  if (segni.some(function (u) { return Math.abs(u) < 2.5 / o.k; }) || (c && Math.abs(V.dot(c.X, o.l) - t) < 1.5) || INTORNO.some(function (r) { var e = F.colpito(sup, q[1], o, [p[0] + r[0] / o.k, p[1] - r[1] / o.k]); return !e !== !c || (c && Math.abs(V.dot(V.sub(e.X, c.X), o.l)) > 3); })) continue; /* troppo vicino a un bordo del velo o del pezzo per dire chi ha ragione */
+  var atteso = segni.every(function (u) { return u > 0; }) && (!c || t < V.dot(c.X, o.l)); visti[atteso ? (c ? 1 : 2) : 0]++; if (v !== atteso) male++;
+  else if (atteso && !(c ? Math.abs(dopo[z] - (255 + d4[z]) / 2) <= 1 && Math.abs(dopo[z + 1] - d4[z + 1] / 2) <= 1 && dopo[z + 3] === 255 : dopo[z] === 255 && dopo[z + 1] === 0 && Math.abs(dopo[z + 3] - 127.5) <= 1)) male++;
+ }
+ T(male === 0 && visti[0] > 10 && visti[1] + visti[2] > 10, 'velo su ' + q[0] + ': ' + male + ' punti sbagliati (' + visti + ')');
+});
 console.log('maglia_disegno: ' + ok + ' OK, ' + ko + ' KO'); process.exit(ko ? 1 : 0);

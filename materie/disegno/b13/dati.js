@@ -155,7 +155,7 @@ SITO.blocco({
   'b13-Q8.1': { t: 'Quale accoppiamento è nel sistema albero base?', o: ['a) P6/h5', 'b) H7/r6', 'c) H7/p6', 'd) H6/n5'], a: 0, f: 'Albero base = albero in posizione h. Gli altri hanno il foro H: foro base.' },
   'b13-Q8.2': { t: 'Quale accoppiamento è equivalente a H7/f6?', o: ['a) F6/h7', 'b) H6/f7', 'c) h7/F6', 'd) F7/h6'], a: 3, f: 'Si scambiano le lettere, i gradi restano: 7 al foro, 6 all\'albero.' },
   'b13-Q8.3': { t: 'Nel sistema foro base, con quale albero si ha interferenza se il foro è H7 e ⌀ = 25 mm?', o: ['a) k6', 'b) n6', 'c) s6', 'd) h6'], a: 2, f: 's6: +48/+35 µm, tutto sopra i +21 del foro. k6 e n6 danno accoppiamenti incerti, h6 un gioco minimo nullo.' },
-  'b13-Q8.4': { t: 'Nella stessa coppia il foro ha spesso un numero di grado in più dell\'albero. Perché?', o: ['a) Deve essere più preciso', 'b) È più difficile da lavorare', 'c) È sempre più grande', 'd) Si usura più in fretta'], a: 1, f: 'Numero più alto = tolleranza più larga: per questo H7/g6 e non H6/g7.' },
+  'b13-Q8.4': { t: 'Negli accoppiamenti come H7/g6 il foro ha di solito un grado di tolleranza in più dell\'albero: 7 contro 6. Perché?', o: ['a) Deve essere più preciso', 'b) È più difficile da lavorare', 'c) È sempre più grande', 'd) Si usura più in fretta'], a: 1, f: 'Numero più alto = tolleranza più larga: per questo H7/g6 e non H6/g7.' },
   'b13-Q9.1': { t: 'In pratica, un accoppiamento incerto che cosa diventa quasi sempre?', o: ['a) Una leggera interferenza', 'b) Un gioco abbondante', 'c) Un\'interferenza forte', 'd) Un leggero gioco'], a: 0, f: 'I pezzi tendono al massimo materiale: alberi vicini al massimo, fori vicini al minimo. Si vede nel laboratorio "Monta un lotto".' },
   'b13-Q9.2': { t: 'Albero che gira piano in una bronzina, con buona centratura. Quale accoppiamento?', o: ['a) H11/c11', 'b) H7/s6', 'c) H7/n6', 'd) H7/g6'], a: 3, f: 'È il libero stretto. H11/c11 è libero largo; s6 e n6 sono accoppiamenti stabili.' },
   'b13-Q9.3': { t: 'Mozzo da montare a caldo, senza chiavetta, per forti carichi. Quale accoppiamento?', o: ['a) H7/k6', 'b) H7/h6', 'c) H7/s6', 'd) H7/m6'], a: 2, f: 'Serve un\'interferenza sicura: nella slide H7/s6 e H7/u7 sono i bloccati a caldo.' },
@@ -210,12 +210,12 @@ SITO.blocco({
   'b13-D1.4': { t: 'Perché la tolleranza cresce con la dimensione, e perché si usano le fasce invece di un valore per ogni diametro?' },
   'b13-D1.5': { t: 'Perché in officina si usano i calibri fissi invece di misurare ogni pezzo?' },
   'ex-itinere-1a': { t: 'Un perno unisce due piastre: nella piastra superiore l\'accoppiamento è ⌀25 H7/f7. Determina i valori massimi e minimi delle quote, rappresenta le zone e discuti le condizioni di accoppiamento. Le tabelle erano fornite.' },
-  'ex-itinere-1b': { t: 'Stesso perno: nella piastra inferiore l\'accoppiamento è ⌀30 H7/r6. Determina i valori massimi e minimi delle quote, rappresenta le zone e discuti le condizioni di accoppiamento.' },
+  'ex-itinere-1b': { t: 'Un perno unisce due piastre: nella piastra inferiore l\'accoppiamento è ⌀30 H7/r6. Determina i valori massimi e minimi delle quote, rappresenta le zone e discuti le condizioni di accoppiamento. Le tabelle erano fornite.' },
   'ex-itinere2023-4': { t: 'Una boccola ha diametro esterno 24 mm. Scegli, verifica e rappresenta l\'accoppiamento ISO sul ⌀24 per ottenere un collegamento con interferenza. Dati: moltiplicatori IT5 7, IT6 10, IT7 16, IT8 25; scostamenti ES dei fori per la fascia 18–30 (µm): K6 +2, K7 +6, N6 −11, N7 −7, P6 −18, P7 −14, R6 −24, R7 −20, S6 −31, S7 −27.' },
   'ex-itinere2025-5': { t: 'Determina le condizioni di accoppiamento di ⌀50 H6/m6, con m6 = +0,025/+0,009 mm. Indica il sistema di accoppiamento e dai una rappresentazione grafica.' },
   'ex-esempio1-3': { t: 'Un albero ha diametro 90 mm con scostamenti 0/−0,015. Determina classe e scostamenti del foro perché G_max = 26 µm e I_max = 11 µm. Scrivi l\'accoppiamento ISO e disegna lo schema.' },
   'ex-vari1-4': { t: 'Supporto orientabile: nel corpo entra di lato, e deve ruotare, un albero con eccentrico ⌀20; dall\'alto entrano un perno ⌀14 e una bussola ⌀20 che scorrono. Indica un accoppiamento per ogni diametro e calcola le condizioni di quello dell\'albero.' },
   'ex-vari2-3a': { t: 'Un perno gira in una boccola. Determina le condizioni di accoppiamento ⌀25 H8/g7 tra perno e boccola.' },
-  'ex-vari2-3b': { t: 'Stessa boccola, all\'esterno: determina le condizioni di accoppiamento ⌀30 H7/p6 tra boccola e sede.' }
+  'ex-vari2-3b': { t: 'Una boccola, con dentro un perno che gira, è montata nella sua sede. Determina le condizioni di accoppiamento ⌀30 H7/p6 tra boccola e sede.' }
  }
 });
