@@ -19,7 +19,7 @@ function erroreMax(p, dt) { var E = K4().esatta(p.legge, p.c), n = Math.max(6, M
 function disegna(S, st) {
  var p = st.p, M = st.M, q = stato(p, M, st.t), s2 = S.stretta, x = S.x, cop = st.cop, i, R = s2 ? { a: 44, b: 112, w: 330, h: 236 } : { a: 246, b: 26, w: 596, h: 410 };
  // il corpo che cade, con le forze (soluzione esatta)
- var cx = s2 ? 58 : 96, cy = s2 ? 50 : 262, rb = s2 ? 13 : 22, scorre = st.t * 60, kf = (s2 ? 34 : 128) / GR; x.save(); x.beginPath(); if (s2) x.rect(S.x0, S.y0, 390 - S.x0, 100); else x.rect(S.x0, S.y0, 196 - S.x0, S.y1 - S.y0); x.clip(); x.strokeStyle = 'rgba(190,210,255,.28)'; x.lineWidth = 2; for (i = 0; i < 16; i++) { var lx = s2 ? 14 + (i * 53) % 96 : 14 + (i * 67) % 172, l = 8 + 40 * (cop ? 0 : q.ve / M.E.vt), hh = s2 ? 100 : S.H, ly = ((i * 97 - scorre * (cop ? 0 : 0.3 + 2 * q.ve / M.E.vt)) % (hh + 40) + hh + 40) % (hh + 40) - 20; x.beginPath(); x.moveTo(lx, ly); x.lineTo(lx, ly + l); x.stroke(); } x.restore();
+ var cx = s2 ? 58 : 96, cy = s2 ? 50 : 262, rb = s2 ? 13 : 22, scorre = st.t * 60, kf = (s2 ? 34 : 128) / GR; x.save(); x.beginPath(); if (s2) x.rect(S.x0, S.y0, 390 - S.x0, 100); else x.rect(S.x0, 94, 196 - S.x0, S.y1 - 94); x.clip(); x.strokeStyle = 'rgba(190,210,255,.28)'; x.lineWidth = 2; for (i = 0; i < 16; i++) { var lx = s2 ? 14 + (i * 53) % 96 : 14 + (i * 67) % 172, l = 8 + 40 * (cop ? 0 : q.ve / M.E.vt), hh = s2 ? 100 : S.H, ly = ((i * 97 - scorre * (cop ? 0 : 0.3 + 2 * q.ve / M.E.vt)) % (hh + 40) + hh + 40) % (hh + 40) - 20; x.beginPath(); x.moveTo(lx, ly); x.lineTo(lx, ly + l); x.stroke(); } x.restore();
  F.palla(S, cx, cy, rb, F.C.uno);
  if (!cop) { F.vettore(S, cx, cy, 0, -GR * kf, 'mg', F.C.peso); if (q.res * kf > 2) F.vettore(S, cx, cy, 0, q.res * kf, 'aria', F.C.attrito); }
  S.scrivi(p.legge === 'lineare' ? 'dv/dt = g − c·v' : 'dv/dt = g − c·v²', s2 ? 122 : 18, s2 ? 28 : 34, { d: 15, p: 700 }); S.scrivi('c = ' + n3(p.c) + (p.legge === 'lineare' ? ' s⁻¹' : ' m⁻¹'), s2 ? 122 : 18, s2 ? 48 : 58, { d: 13, c: '#b8c1e3' });
@@ -43,6 +43,15 @@ function disegna(S, st) {
  if (p.legge === 'lineare' && p.c * p.dt > 2) F.stato(S, 'c·Δt > 2: Eulero esplode', '#ff9aa6', { x: R.a + (s2 ? 70 : 190), y: R.b + 24 }); else if (M.v.some(function (v) { return v > M.E.vt * (1 + 1e-9); })) F.stato(S, s2 ? 'supera la velocità limite' : 'passo troppo lungo: supera la velocità limite', '#ffb56b', { x: R.a + (s2 ? 96 : 150), y: R.b + 24 });
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(4, 'eulero', [
+ { id: 'b4-Q8', nome: 'velocità dopo un tempo τ', par: { legge: 'lineare', c: 2.5, dt: 0.1 }, nota: 'c = b/m = 2,5 s⁻¹, velocità limite mg/b = 3,92 m/s. A t = τ = 0,4 s la curva azzurra è al 63%: 2,48 m/s.' },
+ { id: 'b4-Q9', nome: 'metà della velocità limite', par: { legge: 'quadratica', c: 0.00613125, dt: 0.5 }, nota: 'Limite 40 m/s: k/m = g/40² = 0,00613 m⁻¹. La curva azzurra passa per 20 m/s a 2,24 s.' },
+ { id: 'b4-Q17', nome: 'due passi da 0,1 s', par: { legge: 'lineare', c: 1, dt: 0.1 }, nota: 'Primo passo: 9,81·0,1 = 0,981 m/s. Secondo: 0,981 + (9,81 − 0,981)·0,1 = 1,86 m/s. Porta il tempo a 0,2 s.' },
+ { id: 'b4-Q18', nome: 'dimezzare il passo', par: { legge: 'lineare', c: 1, dt: 0.5 }, nota: 'Con Δt = 0,5 s l’errore più grande è 1,16 m/s, con 0,25 s è 0,505: circa la metà. Lo leggi in «errore massimo».' },
+ { id: 'ex-A1-2122-1b', nome: 'biglia frenata da −γV: velocità verticale', par: { legge: 'lineare', c: 0.5, dt: 0.4 }, nota: 'È la velocità verticale della biglia, V_y = (mg/γ)(1 − e^(−γt/m)), con γ/m = 0,5 s⁻¹: la curva azzurra.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'eulero', nome: 'Caduta con resistenza dell’aria: soluzione esatta e metodo di Eulero', file: 'metodo-di-eulero',
@@ -50,11 +59,11 @@ function mount(el, rep, dati) {
   par: { legge: 'lineare', c: 1, dt: 0.5 }, larga: [860, 490], stretta: [390, 392], rifai: ['legge'],
   modello: modello, durata: function (p, M) { return M.T; }, disegna: disegna,
   vincola: function (p, k) { if (k === 'legge') { p.c = p.legge === 'lineare' ? 1 : 0.05; p.dt = p.legge === 'lineare' ? 0.5 : 0.7; } },
-  compiti: [{ id: 'ex-A1-2122-1b', nome: 'Appello 2021/22, es. 1: biglia frenata da −γV', par: { legge: 'lineare', c: 0.5, dt: 0.4 }, nota: 'È la velocità verticale della biglia, V_y = (mg/γ)(1 − e^(−γt/m)), con γ/m = 0,5 s⁻¹: la curva azzurra.' }],
+  compiti: COMPITI,
   vedi: [['esatta', 'Soluzione esatta'], ['passo', 'Passo in corso'], ['tutta', 'Spezzata intera']],
   comandi: function (C, st) {
    var li = st.p.legge === 'lineare'; return [C.gruppo('Legge e passo', [C.scelta('legge', { nome: 'Resistenza', riga: true, opzioni: [['lineare', 'proporzionale a v'], ['quadratica', 'proporzionale a v²']] }),
-    li ? C.cur('c', { nome: 'c = γ/m', min: 0.1, max: 3, passo: 0.05, unita: 's⁻¹', dec: 2 }) : C.cur('c', { nome: 'c = k/m', min: 0.005, max: 0.3, passo: 0.005, unita: 'm⁻¹', dec: 3 }), C.cur('dt', { nome: 'passo Δt', min: 0.01, max: 6, log: true, cifre: 3, unita: 's', numero: true })])];
+    li ? C.cur('c', { nome: 'c = γ/m', min: 0.1, max: 3, passo: 0.05, unita: 's⁻¹', dec: 2 }) : C.cur('c', { nome: 'c = k/m', min: 0.005, max: 0.3, passo: 0.005, unita: 'm⁻¹', testo: function (v) { return n3(v); } }), C.cur('dt', { nome: 'passo Δt', min: 0.01, max: 6, log: true, cifre: 3, unita: 's', numero: true })])];
   },
   maniglie: function (S, st, A) {
    var z = S.car0, p = st.p; if (!z || st.t > 0) return [];
@@ -85,6 +94,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab4 = g.FisLab4 || {}; g.FisLab4.eulero = { mount: mount, _core: { modello: modello, stato: stato, erroreMax: erroreMax } };
+g.FisLab4 = g.FisLab4 || {}; g.FisLab4.eulero = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato, erroreMax: erroreMax } };
 if (typeof module !== 'undefined') module.exports = g.FisLab4.eulero;
 })(typeof window !== 'undefined' ? window : globalThis);
