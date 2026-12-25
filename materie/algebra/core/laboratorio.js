@@ -33,12 +33,12 @@ function monta(el, esito, dati, c) {
  var h = L.h, DIM = dimensioni(c.esempi), st = { modo: 'esplora', n: c.esempi[0].n, es: {}, d: {}, tema: c.temi ? c.temi[0][0] : null, eg: c.esercizi[0].id, parte: c.calc ? c.calc[0][0] : null, q: null, e: null, dom: null, sf: null, vinta: false, corre: false, E0: null }, RQ = c.due ? [0, 1] : [0];
  DIM.forEach(function (n) { var e = c.esempi.filter(function (x) { return x.n === n; })[0]; st.es[n] = e.id; st.d[n] = c.prendi(e); }); unisci(st, c.stato);
  var b = B.banco(el, { intro: c.intro, modi: ['esplora', 'Guidato', 'prevedi', 'sfida'], modo: 'esplora', onModo: modo }), testa = B.testata(b), alto = testa.el, fig = h('div', { class: 'alg-figk' }), sotto = h('div', { class: 'alg-cmk' }), posto = h('div', { style: 'display:contents' }), info = h('div'), boxP = h('div');
- var PS = null, ric = [], CU = [], K = null, play = null, menuE = null, altezza = 0, quiz, sfide, S = RQ.map(function () { return {}; }), TT = []; b.sx.appendChild(fig); b.sotto.appendChild(posto);
+ var PS = null, ric = [], CU = [], K = null, play = null, menuE = null, altezza = 0, quiz, sfide, S = RQ.map(function () { return {}; }), TT = [], giro = null; b.sx.appendChild(fig); b.sotto.appendChild(posto);
  var matrice = Q.guida({ b: b, testa: testa, scrivi: function (x) { return c.casella(x, st.e); }, colore: c.colore, attiva: function () { return st.modo === 'Guidato'; }, passi: function () { return PS.el; } });
  var Z = { st: st, b: b, S: S, info: info, ora: ora, agg: agg, carica: function (e, w) { carica(c.quadro(e, w)); tutto(); }, corri: corri, ferma: ferma, libera: function () { libera(); tutto(); inquadra(); }, pannello: pannello, inquadra: inquadra, allarga: allarga, dove: dove, menuEsempi: menuEsempi, sezioneTema: sezioneTema, calcola: calcola, mia: mia, passi: passi, comandi: comandi };
 
  /* ----- figura ----- */
- function riserva() { return B.riserva(b, alto.parentNode === b.sx ? alto : { offsetHeight: 0 }, sotto); }
+ function riserva() { return B.riserva(b, alto.parentNode === b.sx ? alto : { offsetHeight: 0 }, sotto) + (c.due ? 26 : 0); }
  function se(f, n, l, no) { return function () { return st.q && lato(st.q, l) === n ? f(l) : no; }; }
  function tutte(f) { RQ.forEach(function (l) { [2, 3].forEach(function (n) { if (S[l][n]) f(S[l][n], l, n); }); }); }
  (function () {
@@ -55,11 +55,16 @@ function monta(el, esito, dati, c) {
  })();
  function ora(l) { return S[l || 0][lato(st.q || st, l || 0)]; }
  function viste(f) { RQ.forEach(function (l) { f(ora(l), l); }); }
- function oggetti(l) { var q = st.q, V = ora(l); q.E = V.E; q.R = V.R; return c.figura(q, l); }
+ /* due figure nello spazio: girando una gira anche l'altra, così si confrontano */
+ function insieme(q) { return !!RQ[1] && lato(q, 0) === 3 && lato(q, 1) === 3; }
+ function oggetti(l) {
+  var q = st.q, V = ora(l), W; q.E = V.E; q.R = V.R; if (insieme(q) && (!giro || V.st.yaw !== giro[0] || V.st.pitch !== giro[1])) { giro = [V.st.yaw, V.st.pitch]; W = ora(1 - l); if (W.st.yaw !== giro[0] || W.st.pitch !== giro[1]) { W.st.yaw = giro[0]; W.st.pitch = giro[1]; W.ridisegna(); } } return c.figura(q, l);
+ }
  function maniglie(l) { return st.corre || !c.maniglie ? [] : c.maniglie(st.q, Z, l) || []; }
  function descrivi(l) { return nudo(c.descrivi(st.q, l)); }
  function allarga() { alto.style.minHeight = ''; if (!st.q) return; viste(function (V, l) { var E = c.grandezza(st.q, l); if (E > V.E) V.spazio(E); }); misura(); }
- function inquadra(subito) { var q = st.q; if (!q) return; viste(function (V, l) { V.spazio(st.E0 && st.E0[l] || c.grandezza(q, l), null, subito); if (lato(q, l) === 3) { var G = c.guarda ? c.guarda(q, l) : {}; V.inquadra(G.dir || [], G.nor || [], G.punti || [], subito); } }); }
+ function inquadra(subito) { var q = st.q; if (!q) return; viste(function (V, l) { V.spazio(st.E0 && st.E0[l] || c.grandezza(q, l), null, subito); if (lato(q, l) === 3) { var G = guarda(l), H = insieme(q) ? guarda(1 - l) : { dir: [], nor: [] }, a = l ? [H, G] : [G, H]; V.inquadra(a[0].dir.concat(a[1].dir), a[0].nor.concat(a[1].nor), G.punti, subito); } }); }
+ function guarda(l) { var G = c.guarda ? c.guarda(st.q, l) : {}; return { dir: G.dir || [], nor: G.nor || [], punti: G.punti || [] }; }
  function misura() { var r = riserva(), nuova = r !== altezza; altezza = r; viste(function (V) { if (nuova) V.misura(); V.ridisegna(); }); }
 
  /* ----- ▶ e cursori sotto la figura ----- */

@@ -12,7 +12,7 @@ SITO.blocco({
  id: 'b5',
  n: 5,
  titolo: 'Blocco 5 – Spazi e sottospazi vettoriali',
- atlante: ['AtlasAlgB5'],
+ atlante: ['AtlasAlgB5', 'AtlasAlgB5N'],
  nota: 'Pagine = appunti LaTeX di Edoardo; definizioni, esempi e proposizioni controllati sulle note di D\'Adderio (p. 40–50). Negli appunti le parti su generatori e indipendenza (§8.5–8.6) erano ricostruite: coincidono con le note del prof, che però definisce l\'indipendenza per un insieme di vettori distinti (negli appunti: per una lista). Le schede non hanno soluzioni: le risposte sono calcolate in modo esatto dal codice oppure giustificate con un controesempio che i test ricontrollano. "Dimensione" e "base" sono della settimana 9: qui si parla di retta, piano, tutto lo spazio.',
  dispense: [
   { id: 'd7', nome: 'Settimana 7 – Spazi vettoriali, trasformazioni lineari, sottospazi', nota: 'Appunti p. 56–63 · D\'Adderio p. 40–43', unita: [
