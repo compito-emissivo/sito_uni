@@ -3,7 +3,7 @@
  *  costruisci – la curva punto per punto con i piani paralleli o con le generatrici (lab_punti.js)
  *  sezione    – la sezione da disegnare sul Tavolo (lab_sezione.js)
  *  puntosup   – punto su una superficie: data una proiezione, trovare le altre (lab_superficie.js)
- *  unavista   – vera grandezza della sezione di un cilindro da una vista sola (tipo tavola 2)
+ *  unavista   – vera grandezza della sezione di un cilindro da una vista sola, tipo tavola 2 (lab_vera.js)
  *  inclinati  – solidi inclinati in tre posizioni e scelta della pianta giusta
  *  tavole     – tavole a mano da stampare in scala 1:1
  * Coordinate delle slide (x a sinistra, y verso chi guarda, z in alto); il piano di taglio è perpendicolare a π2: { Q: [u, z], al }.
@@ -11,51 +11,9 @@
 (function (g) {
 'use strict';
 var req = typeof require !== 'undefined' ? require : null;
-var S = g.DisSolidi || req('../core/solidi.js'), F = g.DisFoglio || req('../core/foglio.js'), D = g.DisMonge || req('../b1/monge.js'), U = g.FisUI || req('../../fisica/core/ui.js'), T = g.DisTagli || req('./tagli.js'), LT = g.LabTaglia || req('./lab_taglia.js'), LP = g.LabPunti || req('./lab_punti.js'), LS = g.LabSezione || req('./lab_sezione.js'), LU = g.LabSuperficie || req('./lab_superficie.js');
+var S = g.DisSolidi || req('../core/solidi.js'), F = g.DisFoglio || req('../core/foglio.js'), D = g.DisMonge || req('../b1/monge.js'), U = g.FisUI || req('../../fisica/core/ui.js'), T = g.DisTagli || req('./tagli.js'), LT = g.LabTaglia || req('./lab_taglia.js'), LP = g.LabPunti || req('./lab_punti.js'), LS = g.LabSezione || req('./lab_sezione.js'), LU = g.LabSuperficie || req('./lab_superficie.js'), LV = g.LabVera || req('./lab_vera.js');
 var h = U.h, V = S._vec, PI = Math.PI, GR = PI / 180, C = D.COL, ROSSO = T.ROSSO, BLU = T.BLU, CAT = T.CAT, BT = T.BT, f1 = T.f1, regolare = T.regolare, piramide = T.piramide, solido = T.solido, tagliato = T.tagliato, semi2 = T.semi2, raggio = T.raggio, corda = T.corda;
 var involucro = T.involucro, sezione = T.sezione, angGen = T.angGen, curva = T.curva, p3 = T.p3, fronte = T.fronte, sopra = T.sopra, tre = T.tre, tracce = T.tracce, proiezioni = T.proiezioni, disegnaSezione = T.disegnaSezione, ingombro = T.ingombro, cerchioSvg = T.cerchioSvg, punto2 = T.punto2, motivo = T.motivo, TD = LT.TAVOLE, TOLL = 2.5;
-
-/* ================= Vera grandezza da una vista sola =================
- * cilindro orizzontale di raggio r e lunghezza L, centro (0, 0); piano A-A per il centro, inclinato di al sull'asse. La figura vera sta su un
- * asse parallelo alla traccia, a distanza off; per il punto a distanza s dal centro la semicorda è √(r² − (s·sin al)²). */
-function semicorda(e, s) { var t = s * Math.sin(e.al); return Math.sqrt(Math.max(0, e.r * e.r - t * t)); }
-function genVista() { var r = 5 * U.rnd(4, 6), al = U.pick([40, 45, 50, 55, 60]) * GR, k = Math.sin(al); return { r: r, L: 120, al: al, off: 30 + Math.ceil((r + r) / 5) * 5, st: U.mescola([0, 0.6, -0.6, 0.8, -0.8]).slice(0, 3).map(function (f) { return f * r / k; }) }; }
-function suVera(e, s, y) { var c = Math.cos(e.al), k = Math.sin(e.al); return [s * c - (e.off + y) * k, s * k + (e.off + y) * c]; }
-function disegnaVista(e) { // vista di fronte con assi, traccia A-A e frecce
- var a = e.L / 2, r = e.r, t = r / Math.sin(e.al) + 12, c = Math.cos(e.al), k = Math.sin(e.al), s = D.spezzata([[-a, -r], [a, -r], [a, r], [-a, r]], '#1b2233', 0.7, true) + D.seg([-a - 5, 0], [a + 5, 0], '#1b2233', 0.35, '8 1 0.5 1') + D.seg([-t * c, -t * k], [t * c, t * k], BLU, 0.35, '8 1 0.5 1');
- [-1, 1].forEach(function (q) { var A = [q * t * c, q * t * k], B = [q * (t - 6) * c, q * (t - 6) * k], T = [A[0] - 9 * k, A[1] + 9 * c]; s += D.seg(A, B, BLU, 0.9) + D.seg(T, A, BLU, 0.4) + '<path d="M' + A[0] + ' ' + (-A[1]) + 'L' + (A[0] - 3 * k - c) + ' ' + (-(A[1] + 3 * c - k)) + 'L' + (A[0] - 3 * k + c) + ' ' + (-(A[1] + 3 * c + k)) + 'Z" fill="' + BLU + '"/>' + D.scritta([A[0] + 2.5 * k + (q > 0 ? 1 : -3), A[1] - 4 * c], 'A', BLU, 5); }); return s;
-}
-function ellisseVera(e, n) { var H = e.r / Math.sin(e.al), o = [], i; for (i = 0; i < n; i++) { var f = 2 * PI * i / n; o.push([H * Math.cos(f), e.r * Math.sin(f)]); } return o; }
-function boxVista(e) { var q = ellisseVera(e, 72).map(function (p) { return suVera(e, p[0], p[1]); }), t = e.r / Math.sin(e.al) + 14, y = t * Math.sin(e.al) + 8; return [Math.min(-e.L / 2 - 6, Math.min.apply(null, q.map(function (p) { return p[0]; })) - 4), -y, e.L / 2 + 6, Math.max(y, Math.max.apply(null, q.map(function (p) { return p[1]; })) + 4)]; }
-function toolVista(el, opts) {
- D.stile(); var st = { n: 0, aiuto: true, punti: { ok: 0, tot: 0 } }, cur = null, dx = h('div', {}), fo = D.foglio({ box: BT, nome: 'Foglio: vera grandezza da una vista', giu: muovi, muovi: muovi, su: clic, via: function () { cur = null; disegna(); }, mira: mira() });
- el.appendChild(h('div', { class: 'fis dis' }, [h('div', { class: 'grid' }, [h('div', { class: 'pan' }, [h('h3', { text: 'Sezione A-A da una vista sola' }), fo.el]), h('div', { class: 'pan' }, [dx])])]));
- /* da tastiera ci si muove come con le squadre: lungo la traccia e in perpendicolare alla traccia */
- function mira() {
-  function sh(p) { var c = Math.cos(st.e.al), k = Math.sin(st.e.al); return [p[0] * c + p[1] * k, -p[0] * k + p[1] * c]; } function xy(q) { var c = Math.cos(st.e.al), k = Math.sin(st.e.al); return [q[0] * c - q[1] * k, q[0] * k + q[1] * c]; }
-  return { tasti: 'P = va sul punto P · ↑ ↓ = perpendicolare alla traccia di 1 mm, ← → = lungo la traccia (Maiusc = 10) · Invio = mette il punto', punti: function () { return st.fine ? [] : [xy([st.e.st[st.j], 0]).concat('P')]; },
-   muovi: function (p, dx, dy, grande) { var q = sh(p), k = grande ? 10 : 1, H = st.e.off + 2 * st.e.r; return xy([Math.max(-60, Math.min(60, q[0] + dx * k)), Math.max(-H, Math.min(H, q[1] + dy * k))]); }, dillo: function (p) { var q = sh(p); return 'a ' + f1(Math.abs(q[1])) + ' mm dalla traccia, a ' + f1(Math.abs(q[0])) + ' mm dal centro'; } };
- }
- function muovi(p) { if (st.fine) return; cur = p; disegna(); }
- function nuova() { st.e = genVista(); st.b = boxVista(st.e); st.j = 0; st.err = 0; st.qui = 0; st.fine = false; st.msg = null; cur = null; upd(); }
- function clic(p) { if (st.fine) return; cur = null; var e = st.e, s = e.st[st.j], w = semicorda(e, s), q = Math.min(D.dist(p, suVera(e, s, w)), D.dist(p, suVera(e, s, -w))); if (q <= TOLL) { st.msg = ['si', '✅ Giusto: semicorda ' + f1(w) + ' mm, e c\'è anche il simmetrico.']; avanti(); } else { st.err++; if (++st.qui >= 2) { st.msg = ['no', '❌ Fuori di ' + f1(q) + ' mm. La semicorda è ' + f1(w) + ' mm: il punto lo metto io.']; avanti(); } else st.msg = ['no', '❌ Fuori di ' + f1(q) + ' mm. Stai sulla perpendicolare alla traccia, a distanza dall\'asse della figura uguale alla semicorda rossa.']; } upd(); }
- function avanti() { st.qui = 0; st.j++; if (st.j >= st.e.st.length) { st.fine = true; var ok = !st.err; st.punti.tot++; if (ok) st.punti.ok++; if (opts.onResult) opts.onResult('atlas-b2-unavista-' + (++st.n), ok); } }
- function disegna() {
-  var e = st.e, b = st.b, H = e.r / Math.sin(e.al), s = '<rect x="' + (b[0] - 50) + '" y="' + (-b[3] - 50) + '" width="' + (b[2] - b[0] + 100) + '" height="' + (b[3] - b[1] + 100) + '" fill="#f6f4ec"/>' + disegnaVista(e) + cerchioSvg([0, 0], e.r, '#c04bd6', 0.4), A = suVera(e, -H - 5, 0), B = suVera(e, H + 5, 0); s += D.seg(A, B, '#5a6480', 0.3, '8 1 0.5 1');
-  [-H, H].forEach(function (z) { var p = [z * Math.cos(e.al), z * Math.sin(e.al)]; s += D.seg(p, suVera(e, z, 0), D.RICH, 0.25) + D.punto(suVera(e, z, 0), '#1b2233', 1); });
-  e.st.forEach(function (z, j) { var p = [z * Math.cos(e.al), z * Math.sin(e.al)], w = semicorda(e, z), ora = !st.fine && j === st.j; if (j < st.j || st.fine) { s += D.seg(p, suVera(e, z, w), D.RICH, 0.25); [w, -w].forEach(function (y) { s += D.punto(suVera(e, z, y), ROSSO, 1.1); }); } if (ora) { s += D.punto(p, ROSSO, 1.2) + D.scritta([p[0] + 2, p[1] - 5], 'P', ROSSO); if (st.aiuto) s += D.seg([0, p[1]], [w, p[1]], ROSSO, 0.9) + D.seg([-w, p[1]], [0, p[1]], ROSSO, 0.3) + D.seg(p, suVera(e, z, e.r + 6), D.GIUSTO, 0.3, '2 1'); } });
-  if (st.fine) { var P = ellisseVera(e, 90).map(function (q) { return suVera(e, q[0], q[1]); }); s += D.ombraDi(P, 3, e.al / GR + 45, D.GIUSTO) + D.spezzata(P, D.GIUSTO, 0.8, true); }
-  if (cur && !st.fine) s += cerchioSvg(cur, 1.6, C[1], 0.5) + D.punto(cur, C[1], 0.4); fo.disegna(s, b);
- }
- function upd() {
-  disegna(); var e = st.e; dx.innerHTML = ''; dx.appendChild(h('div', { style: 'font-size:16px;line-height:1.5;margin-bottom:8px', text: 'Cilindro ⌀' + 2 * e.r + ' lungo ' + e.L + ' mm, piano A-A a ' + f1(e.al / GR) + '° dall\'asse, perpendicolare al foglio. ' + (st.fine ? 'Sezione completa.' : 'Punto ' + (st.j + 1) + ' di 3: metti il punto della sezione in vera grandezza che corrisponde a P.') }));
-  if (!st.fine) dx.appendChild(h('ol', { class: 'com', style: 'padding-left:20px;font-size:14px;line-height:1.5;color:var(--mu)' }, ['Ribalta sul foglio la sezione retta del cilindro: è il cerchio viola.', 'Alla quota di P la corda del cerchio dice quanto è largo il cilindro in quel punto.', 'Dalla traccia manda la perpendicolare per P: la figura vera ha l\'asse parallelo alla traccia.', 'Su quella perpendicolare riporta la semicorda, da una parte e dall\'altra dell\'asse.'].map(function (t) { return h('li', { text: t }); })));
-  if (st.msg) dx.appendChild(h('div', { class: 'fbk ' + st.msg[0], text: st.msg[1] })); if (st.fine) { var H = e.r / Math.sin(e.al); dx.appendChild(h('div', { class: 'kv', html: U.kvHtml([['Asse minore', '⌀ = ' + f1(2 * e.r) + ' mm'], ['Asse maggiore', '⌀/sin ' + f1(e.al / GR) + '° = ' + f1(2 * H) + ' mm'], ['Area', f1(PI * e.r * H) + ' mm²'], ['Errori', String(st.err)]]) })); }
-  var ai = h('input', { type: 'checkbox' }); ai.checked = st.aiuto; ai.onchange = function () { st.aiuto = ai.checked; disegna(); }; dx.appendChild(h('label', { class: 'nt', style: 'display:flex;gap:8px;align-items:center;margin:8px 0' }, [ai, 'Mostra la costruzione']));
-  dx.appendChild(h('div', {}, [h('button', { class: 'eb' + (st.fine ? ' prim' : ''), text: 'Altro cilindro', onclick: nuova }), h('span', { class: 'nt', style: 'margin-left:8px', text: st.punti.tot ? 'Senza errori ' + st.punti.ok + ' su ' + st.punti.tot : '' })]));
- }
- nuova();
-}
 
 /* ================= Solidi inclinati =================
  * tipo + b (inclinazione della base su π1, attorno a un asse perpendicolare a π2) + c (rotazione attorno alla verticale) */
@@ -98,7 +56,7 @@ function toolInclinati(el, opts) {
 }
 
 /* ================= tavole a mano ================= */
-var P5 = { r: 25, L: 120, al: 40 * GR, off: 75 }, P7 = { t: 'prisma', b: 30, c: 45 };
+var P5 = LV._core.COMPITI['b2-P1.5'].e, semicorda = LV._core.semicorda, suVera = LV._core.suVera, ellisseVera = LV._core.ellisseVera, boxVista = LV._core.boxVista, disegnaVista = LV._core.disegnaVista, P7 = { t: 'prisma', b: 30, c: 45 };
 function nudo(b) { return function () { return D.sfondo(b, { nudo: true, assi: false }); }; }
 function numeri(id) {
  var T = TD[id], z = T && sezione(T.d, T.pl), i = z && ingombro(z), P = z && z.map(function (q) { return p3(T.pl, q); });
@@ -122,16 +80,16 @@ var TOOLS = [
  { id: 'costruisci', title: 'La curva punto per punto', units: ['d2-4', 'd2-2', 'd2-5'], largo: true, desc: 'Il piano ausiliario scorre e la curva nasce sotto i tuoi occhi, nello spazio e sul foglio. Poi i punti li trovi tu.', compiti: LP.FISSE },
  { id: 'sezione', title: 'Disegna tu la sezione', units: ['d2-1', 'd2-2', 'd2-4', 'd2-5'], largo: true, desc: 'Sul Tavolo da disegno: dal taglio nella vista di fronte trovi la sezione in pianta e da sinistra, con misure sempre nuove.', compiti: LS.TAVOLE },
  { id: 'puntosup', title: 'Punto su una superficie', units: ['d1b-1', 'd2-4'], largo: true, desc: 'Fai scorrere P sul solido e guarda come si muovono le tre proiezioni; poi, data una, trovi le altre due.', compiti: LU.COMPITI },
- { id: 'unavista', title: 'Vera grandezza da una vista sola', units: ['d2-6'] },
+ { id: 'unavista', title: 'Vera grandezza da una vista sola', units: ['d2-6'], largo: true, desc: 'P scorre sulla traccia A-A, la corda si legge nel cerchio e la sezione gira nello spazio fino alla vera grandezza.', compiti: LV.COMPITI },
  { id: 'inclinati', title: 'Solidi inclinati: tre posizioni', units: ['d1b-2'] },
  { id: 'tavole', title: 'Tavole a mano da stampare', units: ['d2-1', 'd2-4', 'd2-6'] },
  { id: 'tcur', title: 'Che curva è?', units: ['d2-3'], nascosto: true }, { id: 'tlat', title: 'Lati della sezione', units: ['d2-1'], nascosto: true }, { id: 'tmis', title: 'Misure della sezione', units: ['d2-2'], nascosto: true }, { id: 'incl', title: 'Pianta di un solido inclinato', units: ['d1b-2'], nascosto: true }
 ];
-var FN = { taglia: LT.mount, costruisci: LP.mount, sezione: LS.mount, puntosup: LU.mount, unavista: toolVista, inclinati: toolInclinati, tavole: function (el) { D.tavole(el, TAVOLE, testi); } };
+var FN = { taglia: LT.mount, costruisci: LP.mount, sezione: LS.mount, puntosup: LU.mount, unavista: LV.mount, inclinati: toolInclinati, tavole: function (el) { D.tavole(el, TAVOLE, testi); } };
 g.AtlasDisB2 = {
  version: '1.0', tools: TOOLS,
  mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || LT.mount)(a, opts); g.DisBanco.sistema(a); },
- _core: { CAT: CAT, solido: solido, tagliato: tagliato, sezione: sezione, corda: corda, curva: curva, semi2: semi2, raggio: raggio, angGen: angGen, genTaglio: LT._core.domanda, genCurva: LP._core.genCurva, scarto: LP._core.scarto, genPunto: LU._core.genPunto, chiede: LU._core.chiede, genVista: genVista, semicorda: semicorda, suVera: suVera, ellisseVera: ellisseVera, inclinato: inclinato, INC: INC, genInclinato: genInclinato, firma: firma, trePosizioni: trePosizioni, TAVOLE: TAVOLE, TD: TD, P5: P5, P7: P7, TOOLS: TOOLS }
+ _core: { CAT: CAT, solido: solido, tagliato: tagliato, sezione: sezione, corda: corda, curva: curva, semi2: semi2, raggio: raggio, angGen: angGen, genTaglio: LT._core.domanda, genCurva: LP._core.genCurva, scarto: LP._core.scarto, genPunto: LU._core.genPunto, chiede: LU._core.chiede, genVista: LV._core.genVista, semicorda: semicorda, suVera: suVera, ellisseVera: ellisseVera, inclinato: inclinato, INC: INC, genInclinato: genInclinato, firma: firma, trePosizioni: trePosizioni, TAVOLE: TAVOLE, TD: TD, P5: P5, P7: P7, TOOLS: TOOLS }
 };
 if (typeof module !== 'undefined') module.exports = g.AtlasDisB2;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -117,7 +117,7 @@ function linee(c, b) { return c.linee.map(function (l) { return [1, 2, 3].map(fu
 /* ================= laboratorio ================= */
 function mount(el, opts) {
  var K = g.DisBanco, L = g.Lab, st = { k: 'cono', met: 'cer', modo: 'esplora', n: 0, ok: 0, tot: 0, e: null }, d, P, viste, cur = null, tira = 0, attesa = 0, metEl;
- var toll = g.matchMedia && g.matchMedia('(pointer: coarse)').matches ? 3.5 : 2.5, NOMI = Object.keys(CAT).map(function (k) { return [k, CAT[k][0]]; }), IDC = Object.keys(COMPITI);
+ var toll = T.toll(), NOMI = Object.keys(CAT).map(function (k) { return [k, CAT[k][0]]; }), IDC = Object.keys(COMPITI);
  D.stile(); var B = K.banco(el, { modi: ['esplora', TU], onModo: modo }), mk = L.menu({ nome: 'Solido', opzioni: [{ gruppo: 'Solidi', opzioni: NOMI }, { gruppo: 'Dalle domande', opzioni: IDC.map(function (i) { return [i, COMPITI[i].nome]; }) }], val: st.k, onch: function (k) { solido(k); upd(); } });
  var metB = h('div', {}), lato = L.scelta({ nome: 'P sta', opzioni: [['1', 'davanti'], ['0', 'dietro']], val: '1', onch: function (v) { if ((v === '1') === (siVede(d, P, 2) === false)) P = gemello(d, P); upd(); } }), vede = h('div', { class: 'nt', style: 'margin:0 0 10px' }), nota = h('div', { class: 'nt' }), passi = h('div', {});
  var cv = h('canvas', {}), spazio = h('div', { class: 'dis-resta' }, [cv]);
