@@ -385,5 +385,6 @@ function mount(el, esito, dati) {
 
 g.ALGLAB = g.ALGLAB || {};
 g.ALGLAB.gauss = { mount: mount, _core: { stile: stile, nomi: nomi, scriviMossa: scriviMossa, etichetta: etichetta, equazione: equazione, pivot: pivot, annulla: annulla, proponi: proponi, prossima: prossima, conta: conta, geometria: geometria, ricetta: ricetta, scriviW: scriviW, centroW: centroW, grandezza: grandezza, figura: figura, prisma: prisma, comune: comune, SISTEMI: SISTEMI, sistema: sistema, leggi: leggi, domanda: domanda, TIPI: TIPI, SFIDE: SFIDE, scalini: scalini, ridotta: ridotta, perche: perche, frazioni: frazioni, RIGA: RIGA } };
+if (g.AlgLab) g.AlgLab.compiti('AtlasAlgB4', 'gauss', 'b4', SISTEMI, ['sc', 'imp', 'S5.1c-3']);
 if (typeof module !== 'undefined') module.exports = g.ALGLAB.gauss;
 })(typeof window !== 'undefined' ? window : globalThis);

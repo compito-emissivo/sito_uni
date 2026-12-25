@@ -15,7 +15,8 @@
  *     sfide [{nome, tool, testo, aiuto, spiega, e, vedi, mano, fine: e della soluzione, vediFine, prova(q) → [ok, che cosa manca], mostra(q, Z), campi(Z)}], vinta(q)
  *   Due figure affiancate (dominio e codominio): c.due(q, l) → scritta sopra il riquadro l (0 = dominio, 1 = codominio) e q.n = 10·t + s, per esempio 32 = da R³ a R².
  *     Allora nome = [{2, 3}, {2, 3}] e figura, legenda, descrivi, grandezza, guarda, maniglie(q, Z, l) e clic(q, p, Z, l) ricevono anche il riquadro; Z.ora(l) = la sua vista. AlgLab.lato(q, l) = dimensione di quel riquadro.
- *   AlgLab.compiti(modulo, strumento, voci) scrive nell'atlante quali domande del sito si aprono in quello strumento: [id | {id, dati}].
+ *   AlgLab.compiti(modulo, strumento, blocco, esercizi, no) scrive nell'atlante quali domande del sito si aprono in quello strumento: tutti gli esercizi [{id} | id | {id: domanda, apre: esercizio}] tranne quelli elencati in no,
+ *     che esistono solo nel laboratorio. "S8.4a" → b5-S8.4a; gli id che cominciano con "ex-" o con un blocco restano come sono. Vedi tests/compiti_algebra_test.js.
  *   Z = {st, info, ora(): vista in uso, agg(): riscrive tutto, carica(e, w), corri([{dur, fa(f, q), prima(q)}], fine), ferma(), libera(), pannello(), inquadra(), mia(): i dati non sono più quelli dell'esempio,
  *        dove(), menuEsempi(), sezioneTema([elementi]), calcola(parte), allarga(), passi(): rifà la ricetta con i dati nuovi, comandi(): rifà ▶ e cursori} */
 (function (g) {
@@ -27,7 +28,10 @@ function dimensioni(E) { return [2, 3, 22, 32, 23, 33].filter(function (n) { ret
 /* dimensione della figura nel riquadro l */
 function lato(q, l) { return q.n > 9 ? (l ? q.n % 10 : Math.floor(q.n / 10)) : q.n; }
 var NOMI = { 2: 'piano R²', 3: 'spazio R³', 22: 'R² → R²', 32: 'R³ → R²', 23: 'R² → R³', 33: 'R³ → R³' };
-function compiti(modulo, strumento, voci) { ((g[modulo] || {}).tools || []).forEach(function (t) { if (t.id === strumento) t.compiti = (t.compiti || []).concat(voci); }); }
+function compiti(modulo, strumento, blocco, E, no) {
+ var V = E.map(function (e) { return e.id ? e : { id: e }; }).filter(function (e) { return (no || []).indexOf(e.id) < 0; }).map(function (e) { var id = /^(ex|b\d)-/.test(e.id) ? e.id : blocco + '-' + e.id; return e.apre ? { id: id, dati: e.apre } : id; });
+ ((g[modulo] || {}).tools || []).forEach(function (t) { if (t.id === strumento) t.compiti = (t.compiti || []).concat(V); });
+}
 
 function monta(el, esito, dati, c) {
  var h = L.h, DIM = dimensioni(c.esempi), st = { modo: 'esplora', n: c.esempi[0].n, es: {}, d: {}, tema: c.temi ? c.temi[0][0] : null, eg: c.esercizi[0].id, parte: c.calc ? c.calc[0][0] : null, q: null, e: null, dom: null, sf: null, vinta: false, corre: false, E0: null }, RQ = c.due ? [0, 1] : [0];

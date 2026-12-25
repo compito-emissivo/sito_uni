@@ -446,5 +446,6 @@ function altro(X, n) {
 
 g.ALGLAB = g.ALGLAB || {};
 g.ALGLAB.span = { mount: mount, _core: { ESEMPI: ESEMPI, ESERCIZI: ESERCIZI, esercizio: esercizio, esempio: esempio, matrici: matrici, unoAllaVolta: unoAllaVolta, racconto: racconto, relazione: relazione, figura: figura, titolo: titolo, grandezza: grandezza, conta: conta, ordine: ordine, INS: INS, ricetta: ricetta, CALC: CALC, TIPI: TIPI, domanda: domanda, SFIDE: SFIDE, TEMI: TEMI, altro: altro } };
+if (g.AlgLab) g.AlgLab.compiti('AtlasAlgB5', 'span', 'b5', ESERCIZI, ['linea1']);
 if (typeof module !== 'undefined') module.exports = g.ALGLAB.span;
 })(typeof window !== 'undefined' ? window : globalThis);

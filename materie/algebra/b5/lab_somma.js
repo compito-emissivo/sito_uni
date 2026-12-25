@@ -323,5 +323,6 @@ function mount(el, esito, dati) {
 
 g.ALGLAB = g.ALGLAB || {};
 g.ALGLAB.somma = { mount: mount, _core: { sotto: sotto, ESEMPI: ESEMPI, ESERCIZI: ESERCIZI, esercizio: esercizio, esempio: esempio, quadro: quadro, aggiorna: aggiorna, parti: parti, primo: primo, figura: figura, legenda: legenda, titolo: titolo, descrivi: descrivi, grandezza: grandezza, guarda: guarda, tappe: tappe, onda: onda, ricetta: ricetta, CALC: CALC, TIPI: TIPI, domanda: domanda, coppiaDi: coppiaDi, SFIDE: SFIDE, TEMI: TEMI } };
+if (g.AlgLab) g.AlgLab.compiti('AtlasAlgB5', 'somma', 'b5', ESERCIZI, ['tab1']);
 if (typeof module !== 'undefined') module.exports = g.ALGLAB.somma;
 })(typeof window !== 'undefined' ? window : globalThis);

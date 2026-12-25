@@ -410,5 +410,6 @@ function mount(el, esito, dati) {
 
 g.ALGLAB = g.ALGLAB || {};
 g.ALGLAB.parametro = { mount: mount, _core: { poli: poli, fatt: fatt, radici: radici, ev: ev, evM: evM, dec: dec, equazione: equazione, rf: rf, generale: generale, scriviF: scriviF, scriviGen: scriviGen, applica: applica, scriviMossa: scriviMossa, etichetta: etichetta, pivotK: pivotK, risolvi: risolvi, leggiValori: leggiValori, leggiPoli: leggiPoli, leggiEsito: leggiEsito, nomeEsito: nomeEsito, qualunque: qualunque, ricetta: ricetta, tabella: tabella, posizione: posizione, solF: solF, centro: centro, grandezza: grandezza, strada: strada, SISTEMI: SISTEMI, sistema: sistema, leggi: leggi, TIPI: TIPI, domanda: domanda, SFIDE: SFIDE, sistemaSfida: sistemaSfida, esitoK: esitoK } };
+if (g.AlgLab) g.AlgLab.compiti('AtlasAlgB4', 'parametro', 'b4', SISTEMI, ['k22', 'kret', 'kpar', 'kpri', 'kdop', 'M113']);
 if (typeof module !== 'undefined') module.exports = g.ALGLAB.parametro;
 })(typeof window !== 'undefined' ? window : globalThis);

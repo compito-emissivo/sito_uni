@@ -469,5 +469,6 @@ function mount(el, esito, dati) {
 
 g.ALGLAB = g.ALGLAB || {};
 g.ALGLAB.trasforma = { mount: mount, _core: { ESEMPI: ESEMPI, ESERCIZI: ESERCIZI, esercizio: esercizio, esempio: esempio, S5: S5, S6: S6, leggi: leggi, strada: strada, grandezza: grandezza, figura: figura, ricetta: ricetta, CALC: CALC, TIPI: TIPI, domanda: domanda, SFIDE: SFIDE, FIG: FIG, TEMI: TEMI, leggiLuogo: leggiLuogo, chiediFormula: chiediFormula, esitoFig: esitoFig, scriviPre: scriviPre, detto: detto, fattori: fattori, schiacciata: schiacciata, rigaPer: rigaPer } };
+if (g.AlgLab) g.AlgLab.compiti('AtlasAlgB4', 'trasforma', 'b4', ESERCIZI, ['cic', 'x90']);
 if (typeof module !== 'undefined') module.exports = g.ALGLAB.trasforma;
 })(typeof window !== 'undefined' ? window : globalThis);

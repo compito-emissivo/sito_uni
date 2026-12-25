@@ -69,7 +69,7 @@ function aggiorna(q) {
  if (q.Y) q.Pre = preimmagine(q.M, q.Y); return q;
 }
 function quadro(e, w, coperto) {
- var q = { n: e.n, M: w.M ? righe(w.M) : e.M, Z: e.Z, Y: e.Y, tema: w.tema, cop: unisci({}, w.cop), f: 1, fase: '', mano: w.mano, ab: w.ab, v0: w.v0 ? V(w.v0) : null, meta: w.meta ? V(w.meta) : null, ob: w.ob ? { l: w.ob.l, X: T.base(w.ob.X.map(V)) } : null }; if (coperto) q.cop = { R: 1, p: 1 }; q.K = V(w.v || e.v); q.v = num(q.K); return aggiorna(q);
+ var q = { n: e.n, M: w.M ? righe(w.M) : e.M, Z: e.Z, Y: e.Y, tema: w.tema, cop: unisci({}, w.cop), f: 1, fase: '', mano: w.mano, ab: w.ab, v0: w.v0 ? V(w.v0) : null, conKer: w.conKer, meta: w.meta ? V(w.meta) : null, ob: w.ob ? { l: w.ob.l, X: T.base(w.ob.X.map(V)) } : null }; if (coperto) q.cop = { R: 1, p: 1 }; q.K = V(w.v || e.v); q.v = num(q.K); return aggiorna(q);
 }
 /* p + ⟨X⟩: è tutta l'intersezione fra rette e piani che non passano per l'origine */
 function nomeAff(p, X, n) {
@@ -105,12 +105,12 @@ function figura(q, l) {
   fr(p, l && zp ? ORO : BIANCO, l ? 'A(v)' : 'v'); return O;
  }
  if (t === 'im') {
-  if (!l) { T.percorso(T.unita(n), q.v).forEach(function (s, j) { if (lung(s.v) > 1e-9 && !c.p) met({ t: 'segmento', a: s.a, b: s.b, c: COL[j], sp: 3 }); }); if (corre) punti(); if (!c.p) fr(p, BIANCO, 'v'); return O; }
+  if (!l) { if (q.conKer) sub(q.Ker, ORO, 'Ker(A)'); T.percorso(T.unita(n), q.v).forEach(function (s, j) { if (lung(s.v) > 1e-9 && !c.p) met({ t: 'segmento', a: s.a, b: s.b, c: COL[j], sp: 3 }); }); if (corre) punti(); if (!c.p) fr(p, BIANCO, 'v'); return O; }
   if (!c.R && !corre) sub(q.Im, VERDE, 'Im(A)', { alfa: n === 2 ? 0.13 : 0.22, r: 7 }); if (corre) punti(); if (!c.p) { T.percorso(q.X, q.v).forEach(function (s, j) { if (lung(s.v) > 1e-9) met({ t: 'segmento', a: s.a, b: s.b, c: COL[j], sp: 2.4, tr: n === 3 ? 8 : [6, 5] }); }); fr(p, BIANCO, 'A(v)'); } return O;
  }
  if (t === 'az') { if (!l) sub(q.Z.base, CZ, 'Z'); else if (!c.R) sub(q.AZ, CZ, 'A(Z)'); if (!c.p) fr(p, BIANCO, l ? 'A(z)' : 'z'); return O; }
  if (t === 'fis') { if (!c.R) sub(q.Fix, ORO, 'punti fissi'); if (!c.p) fr(p, BIANCO, l ? 'A(v)' : 'v'); return O; }
- var dentro = !fuoriY(q, av(q.M, q.K || esatti(q.v))) && !!q.K; if (l) { if (q.Y.punto) met({ t: 'punto', p: num(q.Y.punto), c: CY, s: 'b', r: 7, forte: true }); else sub(q.Y.base, CY, 'Y'); }
+ var dentro = !fuoriY(q, av(q.M, q.K || esatti(q.v))) && !!q.K; if (l) { if (q.Y.punto && !c.R && q.Im.length < n) sub(q.Im, VERDE, 'Im(A)', { alfa: 0.12, tr: true, sp: 2 }); if (q.Y.punto) met({ t: 'punto', p: num(q.Y.punto), c: CY, s: 'b', r: 7, forte: true }); else sub(q.Y.base, CY, 'Y'); }
  else if (!c.R && !corre && !q.Pre.vuota) tutti(aff(q.Pre.p, q.Pre.X, n, E, CY, 'A⁻¹(' + (q.Y.punto ? 'b' : 'Y') + ')')); if (corre) punti(); if (!c.p) fr(p, dentro ? CY : BIANCO, l ? 'A(v)' : 'v'); return O;
  /* i punti del dominio già passati e le loro immagini, senza ripetere quelle che cadono nello stesso posto */
  function punti() {
@@ -123,9 +123,9 @@ function figura(q, l) {
 function legenda(q, l) {
  var R = [], c = q.cop, t = q.tema, n = lato(q, l), sf = q.mano; if (q.ob && q.ob.l === l) R.push([BIANCO, tipo(q.ob.X, n), 'obiettivo: ' + T.nome(q.ob.X, n)]);
  if (t === 'ker') { if (!l) { if (!c.R) R.push([ORO, tipo(q.Ker, n), 'Ker(A)']); if (!c.p && !c.R && q.Ker.length && q.Ker.length < n && q.K && !T.dentro(q.Ker, q.K)) R.push([ORO, 'tratteggio', 'v + Ker(A)']); } else if (!c.R) R.push([ORO, 'punto', '0, dove finisce tutto Ker(A)']); }
- if (t === 'im') { if (l) { if (!c.R) R.push([VERDE, tipo(q.Im, n), 'Im(A)']); } else if (!c.p) R.push([BIANCO, 'retta', 'v']); }
+ if (t === 'im') { if (l) { if (!c.R) R.push([VERDE, tipo(q.Im, n), 'Im(A)']); } else { if (q.conKer) R.push([ORO, tipo(q.Ker, n), 'Ker(A)']); if (!c.p) R.push([BIANCO, 'retta', 'v']); } }
  if (t === 'az') { if (!l) R.push([CZ, tipo(q.Z.base, n), 'Z: ' + q.Z.t]); else if (!c.R) R.push([CZ, tipo(q.AZ, n), 'A(Z)']); }
- if (t === 'pre') { if (l) R.push(q.Y.punto ? [CY, 'punto', 'b = ' + fv(q.Y.punto)] : [CY, tipo(q.Y.base, n), 'Y: ' + q.Y.t]); else if (!c.R && !q.Pre.vuota) R.push([CY, tipo(q.Pre.X, n), 'A⁻¹(' + (q.Y.punto ? 'b' : 'Y') + ')']); }
+ if (t === 'pre') { if (l) { R.push(q.Y.punto ? [CY, 'punto', 'b = ' + fv(q.Y.punto)] : [CY, tipo(q.Y.base, n), 'Y: ' + q.Y.t]); if (q.Y.punto && !c.R && q.Im.length < n) R.push([VERDE, q.Im.length > 1 ? 'piano' : 'tratteggio', 'Im(A)']); } else if (!c.R && !q.Pre.vuota) R.push([CY, tipo(q.Pre.X, n), 'A⁻¹(' + (q.Y.punto ? 'b' : 'Y') + ')']); }
  if (t === 'fis' && !c.R) R.push([ORO, tipo(q.Fix, n), 'punti fissi']); if (q.v0) R.push([VIOLA, 'retta', l ? 'A(v₀) = ' + fv(av(q.M, q.v0)) : 'v₀ = ' + fv(q.v0)]); if (l && q.meta) R.push([VIOLA, 'retta', 'b = ' + fv(q.meta)]);
  return R;
 }
@@ -136,7 +136,7 @@ function titolo(q) {
   R1 = c.R ? 'Ker(A) = ?' : 'Ker(A) = <b>' + T.nome(q.Ker, n) + '</b>'; if (!c.p) { R2 = q.fase === 'dentro' ? 'v si muove dentro Ker(A): A(v) resta fermo in 0.' : q.fase === 'accanto' ? 'v si muove lungo v + Ker(A): A(v) non cambia.' : !w ? 'v si muove nel dominio.' : pari() + (C.isNull(w) ? ': v sta in Ker(A).' : ': v non sta in Ker(A).');
    if (w && !q.fase && !c.R && !C.isNull(w) && q.Ker.length && q.Ker.length < n) R2 += ' Tutti i punti di v + Ker(A) finiscono lì.'; if (q.v0 && w && !C.isNull(w)) R2 = pari() + ', ' + 'A(v₀) = ' + fv(av(q.M, q.v0)) + '.'; }
  }
- if (t === 'im') { R1 = c.R ? 'Im(A) = ?' : 'Im(A) = <b>' + T.nome(q.Im, s) + '</b>'; if (corre) R2 = 'Ogni v del dominio va in A(v): tutte le immagini insieme sono Im(A).'; else if (!c.p) R2 = w ? 'A(v) = ' + T.scriviComb(q.K, nc(n)) + ' = ' + fv(w) + (q.meta ? (C.veq(w, q.meta) ? ' = b.' : ', non ancora b.') : ': i numeri di v sono i coefficienti delle colonne.') : 'v si muove nel dominio.'; }
+ if (t === 'im') { R1 = c.R ? 'Im(A) = ?' : 'Im(A) = <b>' + T.nome(q.Im, s) + '</b>'; if (corre) R2 = 'Ogni v del dominio va in A(v): tutte le immagini insieme sono Im(A).'; else if (q.conKer) R2 = 'Ker(A) = ' + T.nome(q.Ker, n) + '.'; else if (!c.p) R2 = w ? 'A(v) = ' + T.scriviComb(q.K, nc(n)) + ' = ' + fv(w) + (q.meta ? (C.veq(w, q.meta) ? ' = b.' : ', non ancora b.') : ': i numeri di v sono i coefficienti delle colonne.') : 'v si muove nel dominio.'; }
  if (t === 'az') { R1 = c.R ? 'A(Z) = ?' : 'A(Z) = <b>' + T.nome(q.AZ, s) + '</b>'; if (!c.p) R2 = q.fase || !w ? 'z percorre Z e A(z) percorre A(Z).' : 'z = ' + fv(q.K) + ' sta in Z, quindi ' + pari() + ' sta in A(Z).'; if (!c.R) E = q.AZ.length < q.Z.base.length ? [['no', 'Z contiene vettori di Ker(A), che finiscono in 0']] : []; }
  if (t === 'pre') {
   x = q.Y.punto ? 'b' : 'Y'; R1 = c.R || corre ? 'A⁻¹(' + x + ') = ?' : 'A⁻¹(' + x + ') = <b>' + nomePre(q) + '</b>'; if (corre) R2 = 'Per ogni v si guarda se A(v) ' + (q.Y.punto ? 'è b' : 'sta in Y') + ': quelli azzurri ci finiscono.'; else if (!c.p && w) { var a = fuoriY(q, w); R2 = pari() + (a ? (a.punto ? ', non b: v non sta in A⁻¹(b).' : ' non sta in Y: lì ' + T.eq(a.a).replace(' = 0', '') + ' vale ' + fq(C.dot(a.a, w)) + ', non 0.') : q.Y.punto ? ', cioè b: v sta in A⁻¹(b).' : ' sta in Y: v sta in A⁻¹(Y).'); }
@@ -260,7 +260,7 @@ var SFIDE = [
   prova: function (q) { var b = q.Y.punto; return q.Pre.vuota ? [false, 'b = ' + fv(b) + ' non sta in Im(A): il sistema av = b è impossibile.'] : q.X.some(function (c) { return T.dentro([c], b); }) ? [false, C.isNull(b) ? 'b = 0 non vale: è un multiplo di tutte e due le colonne.' : 'b è un multiplo di una colonna: cercane un altro.'] : [true]; }, va: function (q) { q.Y = leggiY('(1, 1, 3)', 3); aggiorna(q); } },
  { nome: '5 · Il nucleo che vuoi tu', tool: 'sker', e: dati({ n: 22, M: [[2, 0], [1, 1]], v: [1, 1] }), vedi: { tema: 'ker', cop: { p: 1, dice: 1 }, mano: { c: [1] }, ob: { l: 0, X: [[1, 1]] } }, fine: dati({ n: 22, M: [[2, -2], [1, -1]], v: [1, 1] }), testo: 'c₁ = (2, 1) è fissa. Sposta la seconda colonna c₂, a destra, in modo che Ker(A) sia la retta y = x, bianca a sinistra.', aiuto: '(1, 1) deve finire in 0, e A(1, 1) = c₁ + c₂.', spiega: 'c₂ = −c₁ = (−2, −1): così A(t, t) = tc₁ + tc₂ = 0. Una relazione fra le colonne è un vettore del nucleo.',
   prova: function (q) { return T.uguali(q.Ker, q.ob.X) ? [true] : [false, 'Ker(A) adesso è ' + T.nome(q.Ker, 2) + ', e A(1, 1) = ' + fv(av(q.M, V([1, 1]))) + '.']; }, va: function (q) { vaiM(q, [[2, 1], [-2, -1]]); } },
- { nome: '6 · Schiaccia tutto su una retta', tool: 'sim', e: dati({ n: 32, M: [[1, 0, 2], [2, 1, 4]], v: [1, 1, 1] }), vedi: { tema: 'im', cop: { p: 1, dice: 1 }, mano: { c: [1] } }, fine: dati({ n: 32, M: [[1, -1, 2], [2, -2, 4]], v: [1, 1, 1] }), testo: 'A: R³ → R². c₁ = (1, 2) e c₃ = (2, 4) sono fisse. Sposta c₂, senza metterla in 0, in modo che Im(A) sia solo una retta.', aiuto: 'Im(A) è generata dalle tre colonne: devono stare tutte sulla stessa retta.', spiega: 'c₂ deve essere un multiplo di (1, 2), per esempio (−1, −2). Allora Im(A) è la retta y = 2x e Ker(A) diventa un piano.',
+ { nome: '6 · Schiaccia tutto su una retta', tool: 'sim', e: dati({ n: 32, M: [[1, 0, 2], [2, 1, 4]], v: [1, 1, 1] }), vedi: { tema: 'im', cop: { p: 1, dice: 1 }, mano: { c: [1] }, conKer: 1 }, fine: dati({ n: 32, M: [[1, -1, 2], [2, -2, 4]], v: [1, 1, 1] }), testo: 'A: R³ → R². c₁ = (1, 2) e c₃ = (2, 4) sono fisse. Sposta c₂, senza metterla in 0, in modo che Im(A) sia solo una retta.', aiuto: 'Im(A) è generata dalle tre colonne: devono stare tutte sulla stessa retta.', spiega: 'c₂ deve essere un multiplo di (1, 2), per esempio (−1, −2). Allora Im(A) è la retta y = 2x e Ker(A) diventa un piano.',
   prova: function (q) { return C.isNull(q.X[1]) ? [false, 'c₂ = 0 non vale: scegline una diversa da 0.'] : q.Im.length === 1 ? [true] : [false, 'c₂ non sta sulla retta delle altre due: Im(A) è ancora tutto R².']; }, va: function (q) { vaiM(q, [[1, 2], [-1, -2], [2, 4]]); } },
  { nome: '7 · La preimmagine che vuoi tu', tool: 'sker', e: dati({ n: 33, M: PXY, Y: { gen: [[1, 0, 1]] }, v: [1, 1, 1] }), vedi: { tema: 'pre', cop: { p: 1, dice: 1 }, mano: { y: 1 }, ob: { l: 0, X: [[1, -1, 0], [0, 0, 1]] } }, fine: dati({ n: 33, M: PXY, Y: { gen: [[1, -1, 0]] }, v: [1, 1, 1] }), testo: 'A(x, y, z) = (x, y, 0) e Y = ⟨y₁⟩. Sposta y₁, a destra, in modo che A⁻¹(Y) sia il piano x + y = 0, bianco a sinistra.', aiuto: 'I punti del piano x + y = 0 finiscono in (x, −x, 0): Y deve contenerli.', spiega: 'y₁ = (1, −1, 0) o un suo multiplo. Se y₁ esce dal piano z = 0, in Y ci arriva solo lo 0 e A⁻¹(Y) si riduce a Ker(A), l’asse z.',
   prova: function (q) { return T.uguali(q.Pre.X, q.ob.X) ? [true] : [false, 'A⁻¹(Y) adesso è ' + T.nome(q.Pre.X, 3) + '.']; }, va: function (q) { q.Y = T.sotto({ gen: [[1, -1, 0]] }, 3); aggiorna(q); } }
@@ -327,7 +327,7 @@ function mount(el, esito, dt) {
    if (!l && a.v && !q.cop.p && q.tema !== 'az') mettiV(x, Z); if (l && a.b && q.tema === 'pre' && q.Y.punto) mettiY(puntoY(x), Z);
   },
   comandi: function (q, Z) {
-   var t = q.tema; if (t === 'im' && q.meta) return null; if (t === 'im' || t === 'pre') return q.cop.R && !(Z.st.modo === 'sfida') ? null : { fila: true, svela: true, play: function () { return t === 'im' ? '▶ Riempi Im(A)' : '▶ Cerca chi ci arriva'; }, vai: va, cursori: [{ nome: 'v già provati', min: 0, max: 1, passo: 0.02, val: function (x) { return x.f; }, testo: function (x) { return x <= 0 ? 'nessuno' : x >= 1 ? 'tutti' : Math.round(100 * x) + '%'; }, metti: function (x, y) { x.f = y; } }] };
+   var t = q.tema; if (t === 'im' && q.meta || (t === 'im' || t === 'pre') && Z.st.modo === 'sfida' && !Z.st.vinta) return null; if (t === 'im' || t === 'pre') return q.cop.R ? null : { fila: true, svela: true, play: function () { return t === 'im' ? '▶ Riempi Im(A)' : '▶ Cerca chi ci arriva'; }, vai: va, cursori: [{ nome: 'v già provati', min: 0, max: 1, passo: 0.02, val: function (x) { return x.f; }, testo: function (x) { return x <= 0 ? 'nessuno' : x >= 1 ? 'tutti' : Math.round(100 * x) + '%'; }, metti: function (x, y) { x.f = y; } }] };
    return q.cop.p || q.cop.R && Z.st.modo !== 'sfida' ? null : { svela: true, fila: t === 'az', play: function (x) { return tappeDi(x, 3).length ? (t === 'ker' ? '▶ Muovi v lungo Ker(A)' : t === 'az' ? '▶ Percorri Z' : '▶ Muovi v fra i punti fissi') : ''; }, vai: va, cursori: t === 'az' ? cursoriZ(q) : [] };
   },
   parti: function (q, w, Z) { va(q, Z); },
@@ -355,5 +355,6 @@ g.ALGLAB = g.ALGLAB || {};
 g.ALGLAB.nucleo = { mount: mount, _core: { leggiY: leggiY, dati: dati, ESEMPI: ESEMPI, ESERCIZI: ESERCIZI, esercizio: esercizio, esempio: esempio, quadro: quadro, aggiorna: aggiorna, preimmagine: preimmagine, nomeAff: nomeAff, nuvola: nuvola, figura: figura, legenda: legenda, titolo: titolo, descrivi: descrivi, grandezza: grandezza, guarda: guarda, tappe: tappe, tappeDi: tappeDi, onda: onda, ricetta: ricetta, CALC: CALC, TIPI: TIPI, domanda: domanda, rMat: rMat, SFIDE: SFIDE, TEMI: TEMI } };
 g.AtlasAlgB5N = { version: '1.0', tools: [{ id: 'nucleo', title: 'Nucleo, immagine e preimmagini', desc: 'Dominio e codominio uno accanto all’altro: muovi v e guarda dove va A(v). Si vede chi finisce in 0, dove si arriva, l’immagine di un sottospazio e chi finisce dentro Y. Appunti e scheda 7 passo per passo.', largo: true, units: ['d8-1'] }],
  mount: function (el, opts) { opts = opts || {}; var k = 0; return mount(el, function (t, ok) { if (opts.onResult) opts.onResult('atlas-b5-' + t + '-' + (++k), ok); }, opts.dati); }, _core: g.ALGLAB.nucleo._core };
+g.AlgLab.compiti('AtlasAlgB5N', 'nucleo', 'b5', ESERCIZI);
 if (typeof module !== 'undefined') module.exports = g.ALGLAB.nucleo;
 })(typeof window !== 'undefined' ? window : globalThis);
