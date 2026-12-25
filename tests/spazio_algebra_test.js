@@ -64,6 +64,8 @@ male = 0; var bassi = 0; for (i = 0; i < 400; i++) { var Cd = cam(i % 2), p0 = [
 t('trascinaPunto arriva nel punto indicato', male === 0 && bassi > 20, male + ' errori, ' + bassi + ' con vista bassa');
 male = 0; for (i = 0; i < 300; i++) { var Cr = cam(i % 2), p2 = v3(3), v2 = v3(2), t0 = a(-2, 2), s2 = Cr.px([p2[0] + v2[0] * t0, p2[1] + v2[1] * t0, p2[2] + v2[2] * t0]), tt = K.trascinaSuRetta(Cr, p2, v2, s2[0], s2[1]); if (tt === null || Math.abs(tt - t0) > 1e-5) male++; }
 t('trascinaSuRetta trova il parametro giusto', male === 0, male);
+male = 0; var viste = 0; for (i = 0; i < 400; i++) { var Cp = cam(i % 2), up = v3(3), wp = v3(3), ap = a(-2, 2), bp = a(-2, 2), sp = Cp.px([0, 1, 2].map(function (k) { return ap * up[k] + bp * wp[k]; })), ab = K.trascinaSuPiano(Cp, up, wp, sp[0], sp[1]); if (ab) { viste++; if (Math.abs(ab[0] - ap) > 1e-5 || Math.abs(ab[1] - bp) > 1e-5) male++; } }
+t('trascinaSuPiano trova le coordinate del punto sul piano ⟨u, w⟩', male === 0 && viste > 300, male + ' errori su ' + viste);
 male = 0; for (i = 0; i < 300; i++) { var Cf = cam(true), F1 = K.assiFrecce(Cf), z0 = Cf.px([0, 0, 0]), e1 = [0, 0, 0], e2 = [0, 0, 0]; e1[F1.destra[0]] = F1.destra[1]; e2[F1.su[0]] = F1.su[1]; if (Cf.px(e1)[0] < z0[0] || F1.destra[0] === F1.su[0]) male++; if (Cf.w[2] > 0.2 && Cf.px(e2)[1] > z0[1] + 1e-9) male++; }
 t('frecce: destra va a destra, su va in su', male === 0, male);
 t('arrotonda resta nella griglia e nei limiti', K.arrotonda(7.3, 1, 5) === 5 && K.arrotonda(-1.26, 0.5, 5) === -1.5 && K.arrotonda(-9, 1, 4.5) === -4);

@@ -8,7 +8,7 @@
  *   {t:'griglia', o, u, w, c, alfa, sp, lim}   le rette o + i·u + λw e o + λu + j·w: tutte quelle che si vedono, oppure con |i|, |j| ≤ lim
  *   {t:'tutto', c, alfa}   tutto il piano       {t:'angolo', o, u, w, r, c, s, giro: true}  con giro va da u a w in senso antiorario, anche oltre 180°
  *   {t:'retto', o, u, w, l, c}                  {t:'scritta', p, s, c}
- * Maniglie: {id, nome, p, metti(p), passo: 1, lim, valore}, oppure con su: {p, v} (sta su una retta: metti(t)). fine(id): lo spostamento è finito.
+ * Maniglie: {id, nome, p, metti(p), passo: 1, lim, valore}, oppure con su: {p, v} (sta su una retta: metti(t)), o con sul: {u, w} e ab: [a, b] (il punto au + bw: metti([a, b])). fine(id): lo spostamento è finito.
  * Il fondo si trascina, la rotella ingrandisce (dopo un clic), 0 rimette la vista iniziale; clic(p): clic in un punto senza trascinare.
  * Provato in tests/piano_algebra_test.js. */
 (function (g) {
@@ -137,7 +137,7 @@ function vista(o) {
    if (dentro) Q.cifra(S, nomi[a], a ? f + 13 : w - 14, a ? w + 14 : f - 14, { d: 16, p: 700, c: css(mista(c, BIANCO, 0.25)) });
   }); x.restore();
  }
- function posMan(m) { return m.su ? som(m.su.p, per(m.su.v, m.t)) : m.p; }
+ function posMan(m) { return m.su ? som(m.su.p, per(m.su.v, m.t)) : m.sul ? som(per(m.sul.u, m.ab[0]), per(m.sul.w, m.ab[1])) : m.p; }
  function maniglia(m) {
   var x = S.x, q = cam.px(posMan(m)), su = S.scelta === m.id || S.sopra === m.id; x.save(); if (su) { x.fillStyle = 'rgba(255,210,74,.2)'; x.beginPath(); x.arc(q[0], q[1], 16, 0, 7); x.fill(); } x.strokeStyle = su ? ORO : 'rgba(255,255,255,.72)'; x.lineWidth = su ? 2.4 : 1.6; x.beginPath(); x.arc(q[0], q[1], 11.5, 0, 7); x.stroke();
   if (m.su) { var d = ver(m.su.v); [1, -1].forEach(function (s) { x.save(); punta(x, [q[0] + d[0] * s * 23, q[1] - d[1] * s * 23], [d[0] * s, -d[1] * s], 9, su ? ORO : 'rgba(255,255,255,.85)'); x.restore(); }); } x.restore();
@@ -147,9 +147,10 @@ function vista(o) {
   aggiorna(); return (o.maniglie ? o.maniglie(V) || [] : []).filter(Boolean).map(function (m) {
    var q = cam.px(posMan(m)), ps = m.passo || 1, dxy = [0, 0]; function lim(v) { return m.lim ? limita(v, -m.lim, m.lim) : v; } function fine() { if (o.fine) o.fine(m.id); }
    function vai(p) { p = p.map(function (v) { return Z._core.arrotonda(lim(v), ps, m.lim || 1e6); }); if (p[0] !== m.p[0] || p[1] !== m.p[1]) { m.p = p; m.metti(p); } } function vaiT(t) { t = limita(Math.round(t / ps) * ps, m.da === undefined ? -20 : m.da, m.a === undefined ? 20 : m.a); if (t !== m.t) { m.t = t; m.metti(t); } }
-   return { id: m.id, nome: m.nome, x: q[0], y: q[1], r: 17, segno: 0, valore: m.valore || function () { return m.su ? Z.scriviNum(m.t) : scriviPunto(m.p); }, fine: fine, inizio: function (X, Y) { V.attiva = m.id; dxy = [X - q[0], Y - q[1]]; if (o.tocco) o.tocco(m.id); },
-    muovi: function (X, Y) { var p = cam.inv(X - dxy[0], Y - dxy[1]); if (m.su) vaiT(sca(dif(p, m.su.p), m.su.v) / sca(m.su.v, m.su.v)); else vai(p); },
-    passo: function (dx, dy, grande) { var k = ps * (grande ? 2 : 1); V.attiva = m.id; if (m.su) vaiT(m.t + (sca([dx, -dy], m.su.v) > 0 || !sca([dx, -dy], m.su.v) && (dx || -dy) > 0 ? k : -k)); else vai([m.p[0] + dx * k, m.p[1] - dy * k]); fine(); } };
+   function vaiAB(c) { c = c.map(function (x) { return Z._core.arrotonda(lim(x), ps, m.lim || 1e6); }); if (c[0] !== m.ab[0] || c[1] !== m.ab[1]) { m.ab = c; m.metti(c); } }
+   return { id: m.id, nome: m.nome, x: q[0], y: q[1], r: 17, segno: 0, valore: m.valore || function () { return m.su ? Z.scriviNum(m.t) : scriviPunto(posMan(m)); }, fine: fine, inizio: function (X, Y) { V.attiva = m.id; dxy = [X - q[0], Y - q[1]]; if (o.tocco) o.tocco(m.id); },
+    muovi: function (X, Y) { var p = cam.inv(X - dxy[0], Y - dxy[1]); if (m.su) vaiT(sca(dif(p, m.su.p), m.su.v) / sca(m.su.v, m.su.v)); else if (m.sul) vaiAB([det(p, m.sul.w) / det(m.sul.u, m.sul.w), det(m.sul.u, p) / det(m.sul.u, m.sul.w)]); else vai(p); },
+    passo: function (dx, dy, grande) { var k = ps * (grande ? 2 : 1); V.attiva = m.id; if (m.su) vaiT(m.t + (sca([dx, -dy], m.su.v) > 0 || !sca([dx, -dy], m.su.v) && (dx || -dy) > 0 ? k : -k)); else if (m.sul) vaiAB([m.ab[0] + dx * k, m.ab[1] - dy * k]); else vai([m.p[0] + dx * k, m.p[1] - dy * k]); fine(); } };
   });
  }
  V.intera = function (dur) { var z = V.st.zoom, c = V.st.c.slice(); V.anima(dur === undefined ? 0.5 : dur, function (f) { V.st.zoom = z + (1 - z) * f; V.st.c = tra(c, V.C, f); }, null, 'camera'); };
