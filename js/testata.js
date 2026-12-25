@@ -61,7 +61,7 @@ var aa = el('si-aa'), pan = el('si-aspetto');
 var SCELTE = [['righe', 'Righe più distanti'], ['contrasto', 'Contrasto più alto'], ['fermo', 'Niente animazioni'], ['tasti', 'Tasti rapidi (A–E, S, R, /, ?)'], ['piani', 'Piani completi nella pagina Oggi']];
 function scriviPannello() {
  var o = g.ASPETTO.get(), T = g.ASPETTO.TESTO;
- pan.innerHTML = '<div class="si-riga"><span>Grandezza del testo</span><button type="button" class="b" data-v="-1" aria-label="A−, testo più piccolo"' + (o.testo === T[0] ? ' disabled' : '') + '>A−</button><output aria-live="polite">' + o.testo + '%</output><button type="button" class="b" data-v="1" aria-label="A+, testo più grande"' + (o.testo === T[T.length - 1] ? ' disabled' : '') + '>A+</button></div>' +
+ pan.innerHTML = '<div class="si-riga"><span>Grandezza del testo</span><span class="si-mis"><button type="button" class="b" data-v="-1" aria-label="A−, testo più piccolo"' + (o.testo === T[0] ? ' disabled' : '') + '>A−</button><output aria-live="polite">' + o.testo + '%</output><button type="button" class="b" data-v="1" aria-label="A+, testo più grande"' + (o.testo === T[T.length - 1] ? ' disabled' : '') + '>A+</button></span></div>' +
   SCELTE.map(function (x) { return '<label class="si-riga"><input type="checkbox" data-s="' + x[0] + '"' + (o[x[0]] ? ' checked' : '') + '> ' + x[1] + '</label>'; }).join('') +
   '<div class="si-riga"><button type="button" class="b" data-a="aiuto">Elenco dei tasti</button><button type="button" class="b" data-a="azzera">Valori di partenza</button></div>';
 }
