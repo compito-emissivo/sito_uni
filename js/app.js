@@ -136,14 +136,25 @@ function btns(k) {
 function opzione(o, i) { return (/^[a-e]\) /.test(o) ? '' : 'abcde'[i] + ') ') + SITO.testo(o); }
 /* dopo la risposta: non solo il colore, anche una scritta su quella giusta e su quella scelta */
 function segno(i, giusta, scelta) { return i === giusta ? ' <span class="si-segno">✓ giusta</span>' : i === scelta ? ' <span class="si-segno">✗ la tua</span>' : ''; }
+/* laboratori già pronti con i numeri di una domanda: ogni strumento elenca in `compiti` gli id delle voci che sa aprire ('b1-Q11', oppure { id, dati } se l'indirizzo del laboratorio è un altro).
+ * Si cercano in tutti i blocchi della materia. Il collegamento compare solo dopo la risposta, perché il laboratorio mostra il risultato. */
+var PRONTI = null;
+function nelLab(v) {
+ if (!PRONTI) {
+  PRONTI = {};
+  SITO.materie.forEach(function (m) { m.blocchi.forEach(function (b) { moduli(b).forEach(function (A) { A.tools.forEach(function (t) { if (!t.nascosto) (t.compiti || []).forEach(function (c) { var k = m.id + '/' + (c.id || c); (PRONTI[k] = PRONTI[k] || []).push({ a: linkLab(b, t) + '/' + encodeURIComponent(c.dati || c.id || c), t: t.title }); }); }); }); }); });
+ }
+ var L = PRONTI[v.key] || [];
+ return !L.length ? '' : '<div class="si-nellab">' + L.map(function (x) { return '<a class="b" href="#' + x.a + '">' + ico('🔬') + 'Aprilo nel laboratorio con questi numeri' + (L.length > 1 ? ': ' + esc(x.t) : '') + '</a>'; }).join('') + '</div>';
+}
 /* Spiegazione di un quiz (dopo la risposta) e risposta svolta di una domanda aperta (coperta finché non la si apre) */
 function spiega(b, id) {
  var q = b.quesiti[id], t = [q.f, b.risposte[id]].filter(Boolean).join('\n');
  return t ? '<div class="spiega"><b>Spiegazione</b>' + SITO.testo(t.charAt(0).toUpperCase() + t.slice(1)) + '</div>' : '';
 }
-function svolta(b, id, k) {
- var r = b.risposte[id];
- return r ? '<details class="sol" data-k="sol-' + k + '"><summary>Mostra la risposta <i aria-hidden="true">▸</i></summary><div class="spiega">' + SITO.testo(r) + '</div></details>' : '';
+function svolta(b, v) {
+ var r = b.risposte[v.id];
+ return r ? '<details class="sol" data-k="sol-' + v.key + '"><summary>Mostra la risposta <i aria-hidden="true">▸</i></summary><div class="spiega">' + SITO.testo(r) + '</div>' + nelLab(v) + '</details>' : '';
 }
 /* testo di una domanda: titolo in evidenza, ogni punto a) b) c) su una riga con in risalto quello della voce, note in fondo */
 function testoDi(v, b, t) {
@@ -159,7 +170,7 @@ function testoDi(v, b, t) {
 }
 function corpo(v) {
  var b = bloccoDi(v), q = b.quesiti[v.id], tx = b.testi[v.id], k = v.key;
- if (tx) return '<div class="ex">' + testoDi(v, b, tx.t) + '<div class="pg" style="margin-top:6px">Risposta aperta: rispondi a libro chiuso' + (b.risposte[v.id] ? ', confronta con la risposta svolta e valuta tu' : ', poi valuta tu') + ' con i pulsanti qui sotto.</div>' + svolta(b, v.id, k) + '</div>';
+ if (tx) return '<div class="ex">' + testoDi(v, b, tx.t) + '<div class="pg" style="margin-top:6px">Risposta aperta: rispondi a libro chiuso' + (b.risposte[v.id] ? ', confronta con la risposta svolta e valuta tu' : ', poi valuta tu') + ' con i pulsanti qui sotto.</div>' + svolta(b, v) + '</div>';
  if (!q) return '';
  var s = SEL[k], fatto = s !== undefined && q.a !== null, h = '<div class="ex">' + testoDi(v, b, q.t) + '<div class="opts" role="group" aria-label="Risposte">';
  q.o.forEach(function (o, i) {
@@ -168,11 +179,11 @@ function corpo(v) {
   h += '<button class="' + c + '" ' + (fatto ? 'disabled' : '') + ' onclick="App.answer(\'' + k + '\',' + i + ')">' + opzione(o, i) + (fatto ? segno(i, q.a, s) : '') + '</button>';
  });
  h += '</div>';
- if (q.a === null) h += '<div class="warn">Correzione non attivata: ' + SITO.testo(q.f || '') + '. Rispondi a mente e valuta tu.</div>' + svolta(b, v.id, k);
+ if (q.a === null) h += '<div class="warn">Correzione non attivata: ' + SITO.testo(q.f || '') + '. Rispondi a mente e valuta tu.</div>' + svolta(b, v);
  else if (fatto) {
   var ok = s === q.a;
   h += '<div class="fb ' + (ok ? 'okk' : 'no') + '">' + (ok ? ico('✅') + 'Corretta' : ico('❌') + 'Sbagliata · risposta giusta: ' + 'abcde'[q.a] + ')') + '</div><button class="b" onclick="App.retry(\'' + k + '\')">Riprova</button>';
-  h += spiega(b, v.id);
+  h += spiega(b, v.id) + nelLab(v);
  }
  return h + '</div>';
 }
@@ -338,7 +349,7 @@ function vTutte() {
   var sotto = s.ok + ' di ' + s.n + ' sicure' + (s.rv ? ' · <span class="si-rv">' + s.rv + ' da rivedere</span>' : '') + (P && P.fase === 'studio' && P.mancano ? ' · circa ' + quanti(P.alGiorno, 'voce', 'voci') + ' al giorno' : '');
   return '<div class="si-mat"><div class="si-mat-n"><a href="#m/' + m.id + '">' + ico(icona(m)) + esc(breve(m)) + '</a><span class="pg">' + quando(m) + '</span></div>' +
    '<div class="si-mat-p">' + barra(s) + '<span class="pg">' + sotto + '</span></div>' + linkContinua(m) +
-   (P ? '<details class="si-piano" data-k="piano-' + m.id + '"><summary class="si-ap">' + FR + 'Piano blocco per blocco</summary>' + corpoPiano(m, P) + '</details>' : '') + '</div>';
+   (P ? '<details class="si-piano" data-k="piano-' + m.id + '"><summary class="si-ap">' + FR + 'Piano blocco per blocco<span class="si-voce"> di ' + esc(breve(m)) + '</span></summary>' + corpoPiano(m, P) + '</details>' : '') + '</div>';
  }).join('') + '</div>';
 }
 /* "esame il 13 gennaio · 20 giorni" */
@@ -476,8 +487,8 @@ function linkLab(b, t) { return 'm/' + b.materia + '/' + b.id + '/vis/' + t.id; 
 function collegati(m, b, u) {
  var L = strumentiDi(b, u), F = window.Formulario && window.FORMULARI[m.id] ? window.FORMULARI[m.id].formule.filter(function (f) { return f.b === b.n && f.u === u; }) : [];
  if (!L.length && !F.length) return '';
- return '<div class="si-coll">' + L.map(function (t) { return '<a class="b" href="#' + linkLab(b, t) + '">' + ico('🔬') + esc(t.title) + '</a>'; }).join('') +
-  F.map(function (f) { return '<a class="b" href="#formule/' + m.id + '/' + f.id + '">' + ico('📐') + f.t + '</a>'; }).join('') + '</div>';
+ return '<div class="si-coll">' + L.map(function (t) { return '<a class="b" href="#' + linkLab(b, t) + '">' + ico('🔬') + '<span class="si-voce">Laboratorio: </span>' + esc(t.title) + '</a>'; }).join('') +
+  F.map(function (f) { return '<a class="b" href="#formule/' + m.id + '/' + f.id + '">' + ico('📐') + '<span class="si-voce">Formula: </span>' + f.t + '</a>'; }).join('') + '</div>';
 }
 /* pulsanti "precedente" e "successivo" con il nome di dove portano */
 function avantiIndietro(che, pr, su) {
@@ -762,13 +773,13 @@ function vRapidoCarta() {
   });
   h += '</div>';
   if (s !== null) {
-   h += '<div class="fb ' + (s === q.a ? 'okk' : 'no') + '">' + (s === q.a ? ico('✅') + 'Corretta' : ico('❌') + 'Sbagliata · giusta: ' + 'abcde'[q.a] + ')') + '</div>' + spiega(b, v.id) +
+   h += '<div class="fb ' + (s === q.a ? 'okk' : 'no') + '">' + (s === q.a ? ico('✅') + 'Corretta' : ico('❌') + 'Sbagliata · giusta: ' + 'abcde'[q.a] + ')') + '</div>' + spiega(b, v.id) + nelLab(v) +
     '<button class="go" onclick="App.rapAvanti()">' + (RAP.i + 1 < RAP.mazzo.length ? 'Avanti' : 'Fine') + '</button><div class="si-errore"><button class="b" onclick="App.annulla()">' + ico('↺') + 'Ho cliccato per sbaglio: annulla la risposta</button></div>' + tipoErrore(v, true, s !== q.a);
   }
  } else {
   h += '<div class="rq">' + SITO.testo(q ? q.t : tx.t) + '</div>';
   if (q) h += '<div class="opts">' + q.o.map(function (o, i) { return '<div class="opt" style="cursor:default">' + opzione(o, i) + '</div>'; }).join('') + '</div><div class="warn">Correzione non attivata: ' + SITO.testo(q.f || '') + '.</div>';
-  h += '<div class="mu" style="margin:8px 0">Rispondi a mente (o su un foglio), poi valuta tu.</div>' + svolta(b, v.id, c.key) + '<div class="due"><button class="go ok" onclick="App.rapAuto(\'ok\')">' + ico('✓') + 'Sicura</button><button class="go rv" onclick="App.rapAuto(\'rv\')">' + ico('?') + 'Da rivedere</button></div>' +
+  h += '<div class="mu" style="margin:8px 0">Rispondi a mente (o su un foglio), poi valuta tu.</div>' + svolta(b, v) + '<div class="due"><button class="go ok" onclick="App.rapAuto(\'ok\')">' + ico('✓') + 'Sicura</button><button class="go rv" onclick="App.rapAuto(\'rv\')">' + ico('?') + 'Da rivedere</button></div>' +
    '<button class="go alt" onclick="App.rapAuto(null)">Salta</button>';
  }
  return h + '</div>';
