@@ -29,8 +29,8 @@ function solido(d) {
  var m = [0, 1].map(function (i) { return b.reduce(function (s, p) { return s + p[i]; }, 0) / b.length; }), R = 2 * Math.max.apply(null, b.map(function (p) { return Math.hypot(p[0] - m[0], p[1] - m[1]); })) + 20;
  return piramide(b.map(function (p) { return [p[0], p[1], 0]; }), [-d.apice[0], -d.apice[1], d.h], S.scatola(m[0] - R, m[1] - R, 0, 2 * R, 2 * R, d.h + 10));
 }
-/* solido senza la parte sopra il piano (con α = 90°: senza la parte a sinistra) */
-function tagliato(d, pl) { var n = [-Math.sin(pl.al), 0, Math.cos(pl.al)], t = S.semispazio(n, n[0] * pl.Q[0] + n[2] * pl.Q[1]); t.sup[0].taglio = true; return S.meno(solido(d), t); }
+/* solido senza la parte sopra il piano (con α = 90°: senza la parte a sinistra); liscio = faccia tagliata senza tratteggio */
+function tagliato(d, pl, liscio) { var n = [-Math.sin(pl.al), 0, Math.cos(pl.al)], t = S.semispazio(n, n[0] * pl.Q[0] + n[2] * pl.Q[1]); if (!liscio) t.sup[0].taglio = true; return S.meno(solido(d), t); }
 /* quadrato della semilarghezza (lungo y) del solido di rotazione nel punto (u, z) della vista di fronte */
 function semi2(d, u, z) { var e = u + d.c[0], r = d.k === 'cil' ? d.r : d.k === 'cono' ? d.r * (1 - z / d.h) : 0; return d.k === 'sfera' ? d.r * d.r - e * e - (z - d.z0) * (z - d.z0) : r * r - e * e; }
 function raggio(d, z) { return d.k === 'cil' ? d.r : d.k === 'cono' ? d.r * (1 - z / d.h) : Math.sqrt(Math.max(0, d.r * d.r - (z - d.z0) * (z - d.z0))); }
@@ -121,8 +121,9 @@ var BT = [-88, -74, 74, 82];
  *  solido    pezzo da dipingere (intero o tagliato)
  *  m         lato dei piani di proiezione, mm (lato(d) lo sceglie)
  *  viste     { 1: R, 2: R, 3: R } viste del motore da disegnare sui piani; se manca, i piani restano vuoti
- *  pl        piano di taglio: velo azzurro dentro il triedro, con le sue tracce; buco = sezione [[s, y], ...] dove il velo non copre
- *  via       solido intero di cui si vede, chiara, la parte tolta
+ *  pl        piano di taglio: velo azzurro dentro il triedro, con le sue tracce
+ *  via       solido intero di cui si vede, chiara, la parte tolta dal piano pl (o dal piano viaPl)
+ *  veli      [{ p: [P, ...], col: '#rrggbb', a }] altri piani trasparenti (poligoni convessi), con il bordo dello stesso colore
  *  linee     [{ p: [P, ...], col, w, chiusa, dietro, riemp }] nello spazio
  *  figure    [{ i: piano, p: [[u, v], ...], col, w, chiusa, riemp, tratti }] sui piani, nelle coordinate del foglio
  *  punti     [{ P, n: nome, col, r, su: piani su cui si vede la proiezione con la linea che ci arriva }]
@@ -150,19 +151,24 @@ function tolta(d, pl, l) {
 }
 function spazio(cv, dati, opz) {
  opz = opz || {}; var P3 = g.DisPezzo3D, d = dati(), tre;
+ function rgb(c) { return [1, 3, 5].map(function (i) { return parseInt(c.slice(i, i + 2), 16); }); }
+ /* piani trasparenti nelle coordinate del motore: quello di taglio e gli altri */
+ function piani() {
+  var I = d.pl && nelTriedro(d.pl, d.m), o = I ? [{ p: [[I[0], 0], [I[1], 0], [I[1], d.m], [I[0], d.m]].map(function (q) { return D.mot(p3(d.pl, q)); }), col: [110, 180, 255], a: 0.24, orlo: TAGLIO }] : [];
+  return o.concat((d.veli || []).map(function (v) { return { p: v.p.map(D.mot), col: rgb(v.col), a: v.a || 0.22, orlo: v.col }; }));
+ }
  function angoli(m) { return [[0, 0, 0], [-m, 0, 0], [-m, -m, 0], [0, -m, 0], [0, 0, m], [-m, 0, m], [0, -m, m]]; }
  function sopra(x, T, st, W, H) {
-  var m = d.m, l = T.l, dietro = { 1: l[2] < -0.02, 2: l[1] > 0.02, 3: l[0] > 0.02 }, Z = P3.scritte(x, W, H), pl = d.pl, su = pl && V.dot(l, [-Math.sin(pl.al), 0, Math.cos(pl.al)]) < 0, I = pl && nelTriedro(pl, m);
-  function via(A, col, w, o) { o = o || {}; var Q = A.map(T); x.beginPath(); Q.forEach(function (q, i) { if (i) x.lineTo(q[0], q[1]); else x.moveTo(q[0], q[1]); }); if (o.chiusa) x.closePath(); if (o.buco) o.buco.map(T).forEach(function (q, i) { if (i) x.lineTo(q[0], q[1]); else x.moveTo(q[0], q[1]); }); if (o.riemp) { x.fillStyle = o.riemp; x.fill('evenodd'); } if (col) { x.strokeStyle = col; x.lineWidth = w || 1; x.setLineDash(o.tratti || []); x.stroke(); x.setLineDash([]); } if (o.occupa) Q.forEach(function (q, i) { if (i) Z.occupa(Q[i - 1], q); }); }
-  function velo() { if (!I) return; var R = [[I[0], 0], [I[1], 0], [I[1], m], [I[0], m]].map(function (q) { return D.mot(p3(pl, q)); }); via(R, null, 0, { chiusa: true, riemp: su ? 'rgba(110,180,255,0.20)' : 'rgba(110,180,255,0.30)', buco: su && d.buco && d.buco.map(function (q) { return D.mot(p3(pl, q)); }) }); via(R, TAGLIO, 1.4, { chiusa: true }); }
-  /* davanti: velo (se si guarda da sopra il piano), parte tolta, linee, punti e nomi */
-  if (d.via && pl) { x.globalAlpha = 0.5; tolta(d.via, pl, l).forEach(function (p) { via(p, '#cdd6ee', 1.1); }); x.globalAlpha = 1; } if (su) velo();
+  var m = d.m, l = T.l, dietro = { 1: l[2] < -0.02, 2: l[1] > 0.02, 3: l[0] > 0.02 }, Z = P3.scritte(x, W, H), pl = d.pl, I = pl && nelTriedro(pl, m);
+  function via(A, col, w, o) { o = o || {}; var Q = A.map(T); x.beginPath(); Q.forEach(function (q, i) { if (i) x.lineTo(q[0], q[1]); else x.moveTo(q[0], q[1]); }); if (o.chiusa) x.closePath(); if (o.riemp) { x.fillStyle = o.riemp; x.fill(); } if (col) { x.strokeStyle = col; x.lineWidth = w || 1; x.setLineDash(o.tratti || []); x.stroke(); x.setLineDash([]); } if (o.occupa) Q.forEach(function (q, i) { if (i) Z.occupa(Q[i - 1], q); }); }
+  /* davanti: parte tolta, bordi dei piani, linee, punti e nomi */
+  if (d.via) { x.globalAlpha = 0.5; tolta(d.via, d.viaPl || pl, l).forEach(function (p) { P3.tratto(x, T, p, { col: '#cdd6ee', w: 1.1, dietro: false }); }); x.globalAlpha = 1; } piani().forEach(function (v) { P3.tratto(x, T, v.p, { col: v.orlo, w: 1.4, chiusa: true, dietro: false }); });
   (d.linee || []).forEach(function (q) { var A = q.p.map(D.mot); if (q.riemp) via(A, null, 0, { chiusa: true, riemp: q.riemp }); P3.tratto(x, T, A, q); A.forEach(function (X, i) { if (i) Z.occupa(T(A[i - 1]), T(X)); }); });
   (d.punti || []).forEach(function (p) { (p.su || []).forEach(function (i) { if (dietro[i]) P3.tratto(x, T, [D.mot(p.P), pannello(i, D.pr(p.P, i))], { col: 'rgba(255,255,255,.75)', w: 1.1 }); }); });
   (d.punti || []).forEach(function (p) { var X = D.mot(p.P), q = T(X), c = T.vede(X); x.beginPath(); x.arc(q[0], q[1], p.r || 4, 0, 2 * PI); x.fillStyle = p.col || '#ffd24a'; x.globalAlpha = c ? 1 : 0.6; x.fill(); x.globalAlpha = 1; x.lineWidth = 1.2; x.strokeStyle = '#0b1020'; x.stroke(); Z.occupa(q, null, 2); });
   (d.punti || []).forEach(function (p) { (p.su || []).forEach(function (i) { if (!dietro[i]) return; var q = T(pannello(i, D.pr(p.P, i))); x.beginPath(); x.arc(q[0], q[1], 3.4, 0, 2 * PI); x.fillStyle = LUCE[i]; x.fill(); if (p.n) Z.metti(p.n + '_' + i, q, LUCE[i]); }); if (p.n) Z.metti(p.n, T(D.mot(p.P)), p.col || '#ffd24a', { px: 15 }); });
   /* dietro al pezzo: ogni cosa finisce sotto a quello che c'è già, quindi prima le più vicine */
-  x.globalCompositeOperation = 'destination-over'; if (!su) velo();
+  x.globalCompositeOperation = 'destination-over';
   (d.figure || []).forEach(function (f) { if (dietro[f.i]) via(f.p.map(function (q) { return pannello(f.i, q); }), f.col, f.w, f); });
   if (I && pl) { [[2, [I[0], 0], [I[1], 0]], pl.Q[1] + I[0] * Math.sin(pl.al) < 0.01 && [1, [I[0], 0], [I[0], m]], Math.abs(pl.Q[0] + I[1] * Math.cos(pl.al)) < 0.01 && [3, [I[1], 0], [I[1], m]]].forEach(function (t) { if (t && dietro[t[0]]) via([D.mot(p3(pl, t[1])), D.mot(p3(pl, t[2]))], TAGLIO, 2.6); }); }
   [1, 2, 3].forEach(function (i) {
@@ -176,7 +182,7 @@ function spazio(cv, dati, opz) {
    Z.metti('π_' + i, A.filter(function (q) { return q[0] < W - 215 || q[1] < H - 72; })[0] || A[0], LUCE[i], { px: 15, lontano: 0 });
   });
  }
- tre = P3.gira(cv, d.solido, { az: opz.az === undefined ? 0.62 : opz.az, el: opz.el === undefined ? 0.4 : opz.el, nome: opz.nome || 'Il solido davanti ai tre piani di proiezione', sopra: sopra, cornice: function () { return angoli(d.m).concat((d.attorno || []).map(D.mot)); }, maniglie: opz.maniglie, onGira: opz.onGira });
+ tre = P3.gira(cv, d.solido, { az: opz.az === undefined ? 0.62 : opz.az, el: opz.el === undefined ? 0.4 : opz.el, nome: opz.nome || 'Il solido davanti ai tre piani di proiezione', sopra: sopra, veli: piani, cornice: function () { return angoli(d.m).concat((d.attorno || []).map(D.mot)); }, maniglie: opz.maniglie, onGira: opz.onGira });
  return { aggiorna: function (veloce) { d = dati(); tre.solido(d.solido, veloce); }, stato: tre.stato };
 }
 /* linee di una vista del motore come spezzate: [{ t: 'v' | 'n', p: [[u, v], ...] }], senza assi */

@@ -8,6 +8,7 @@
  *         barra: false nessun pulsante (figure ferme o molto piccole)
  *         sopra(x, T, st, W, H)  disegna altro sopra il pezzo: x = contesto 2D in px, T(punto dello spazio) → [px, py], T.vede(punto) = non è coperto dal pezzo,
  *                      T.l = direzione dello sguardo. Lo sfondo è trasparente: con globalCompositeOperation 'destination-over' si disegna dietro al pezzo
+ *         veli(st)     → [{ p: [punti], col: [r, g, b], a: 0–1 }] piani trasparenti (poligoni convessi) che entrano davvero nel pezzo: davanti lo velano, dietro no
  *         cornice()    punti in più da tenere nella figura (piani, assi, punti fuori dal pezzo)
  *         onGira(st)   dopo ogni figura
  *         maniglie()   → [{ n: nome, X: punto, piano: [u, v] | retta: d (direzioni di scorrimento), vai(X), passo: 5, col, tenue }] punti da trascinare
@@ -98,7 +99,7 @@ function gira(cv, sol, opz) {
   function T(X) { var d = V.sub(X, c); return [W / 2 + k * V.dot(d, o.r), H / 2 - k * V.dot(d, o.u)]; }
   if (!opz.scena) {
    var e = veloce ? Math.min(1, dpr / 1.25 * passoLento) : 1, qw = Math.max(1, Math.round(w * e / (veloce ? Math.max(1, dpr / 1.5) : 1))), qh = Math.max(1, Math.round(qw * h / w)), a = opz.occhio ? opz.occhio(st) : [st.az, st.el]; o = occhio(a[0], a[1], k * qw / W, c);
-   Q = QUADRO = M.quadro(qw, qh, QUADRO); M.dipingi(Q, p.corpi, o); if (!im || im.width !== qw || im.height !== qh) im = new ImageData(qw, qh); M.colora(Q, im.data, { col: opz.col }); if (PZ) { mappa = M.mappa(Q, mappa); risalto(Q, im.data, Math.max(1, Math.round(2.5 * qw / W))); }
+   Q = QUADRO = M.quadro(qw, qh, QUADRO); M.dipingi(Q, p.corpi, o); if (!im || im.width !== qw || im.height !== qh) im = new ImageData(qw, qh); M.colora(Q, im.data, { col: opz.col }); if (opz.veli) M.veli(Q, im.data, opz.veli(st) || []); if (PZ) { mappa = M.mappa(Q, mappa); risalto(Q, im.data, Math.max(1, Math.round(2.5 * qw / W))); }
    if (qw === w && qh === h) x.putImageData(im, 0, 0); else { if (!tmp) tmp = D.createElement('canvas'); if (tmp.width !== qw || tmp.height !== qh) { tmp.width = qw; tmp.height = qh; } tmp.getContext('2d').putImageData(im, 0, 0); x.imageSmoothingEnabled = true; x.drawImage(tmp, 0, 0, w, h); }
   }
   x.setTransform(w / W, 0, 0, h / H, 0, 0); if (opz.scena) opz.scena.disegna(x, T, st, W, H); else sopra(x, Q, p, W, H, T, { nascosti: st.nas, esatto: !veloce }); if (opz.sopra) { T.vede = vede(Q, T, W, H); T.l = o.l; x.lineCap = x.lineJoin = 'round'; opz.sopra(x, T, st, W, H); } TT = T; anelli(x); if (PZ) nomiPezzi(x, W, H);

@@ -82,6 +82,9 @@ var COMPITI = [
  ['b2-Q7.3', 'Sfera, piano a 60°', sfera(25, 15, 60), 'La sezione ha raggio 20 mm come nel testo: qui viene da una sfera di raggio 25 e un piano a 15 mm dal centro.']
 ].map(function (c) { return { id: c[0], nome: c[1], d: c[2].d, pl: c[2].pl, nota: c[3] }; }).concat(Object.keys(TAVOLE).map(function (id) { var t = TAVOLE[id]; return { id: id, nome: t.titolo, d: t.d, pl: t.pl, nota: 'Misure della tavola a mano ' + id.slice(-1) + '.' }; }));
 
+/* foglio abbastanza grande per il solido d */
+function riquadro(d) { var t = Object.keys(TAVOLE).filter(function (i) { return TAVOLE[i].d === d; })[0]; if (t) return TAVOLE[t].box; var x = largo(d), y = d.k === 'poly' ? Math.max.apply(null, d.base.map(function (p) { return p[1]; })) : d.c[1] + d.r; return [Math.min(BT[0], -x[1] - 18), Math.min(BT[1], -y - 9), Math.max(BT[2], y + 9), Math.max(BT[3], T.alto(d) + 12)]; }
+
 /* ================= sfide ================= */
 /* s = { d, pl }: '' quando la richiesta è soddisfatta, altrimenti che cosa manca */
 function adesso(s) { var c = curva(s.d, s.pl); return c ? 'Adesso la sezione è: ' + c.nome + '.' : 'Adesso il piano non incontra il solido.'; }
@@ -135,7 +138,7 @@ function mount(el, opts) {
 
  var tre = T.spazio(cv, function () {
   var d = st.d, z = sezione(d, st.pl), m = T.lato(d), sol = T.solido(d), f = st.rib * PI / 2; if (st.cop) return { solido: sol, m: m };
-  var c = { solido: z ? T.tagliato(d, st.pl) : sol, m: m, pl: st.pl, buco: z, via: z ? d : null, viste: st.viste, figure: [], linee: [] };
+  var c = { solido: z ? T.tagliato(d, st.pl) : sol, m: m, pl: st.pl, via: z ? d : null, viste: st.viste, figure: [], linee: [] };
   if (z) { T.proiezioni(d, st.pl, z).forEach(function (P, i) { c.figure.push({ i: i + 1, p: P, col: '#ff7b7b', w: 2, chiusa: true, riemp: D.area(P) > 0.5 ? 'rgba(255,110,110,0.35)' : null }); }); if (st.rib > 0) { var R = z.map(function (q) { var X = D.rib(st.pl, q[0], q[1], f); return [-X[0], -X[1], X[2]]; }); c.linee.push({ p: R, chiusa: true, col: '#7be0a5', w: 2.4, riemp: 'rgba(90,220,150,0.28)' }); c.attorno = R; } else c.linee.push({ p: z.map(function (q) { return T.p3(st.pl, q); }), chiusa: true, col: '#ff6b6b', w: 2.2 }); }
   return c;
  }, { nome: 'Il solido tagliato davanti ai tre piani di proiezione', maniglie: tira });
@@ -144,8 +147,7 @@ function mount(el, opts) {
  function apri(k, pl) { // solido dell'elenco, compito con le sue misure, o { d, pl } di una domanda
   var c = typeof k === 'string' && compito(k); st.k = typeof k === 'string' ? k : ''; st.d = c ? c.d : st.k ? CAT[k][1] : k.d; nota.textContent = c ? c.nota : ''; nota.style.display = c ? '' : 'none'; st.pl = pl || (c ? normale(c.d, c.pl) : st.k ? piano(st.d, 30, Math.round(mezza(st.d))) : normale(k.d, k.pl)); st.box = riquadro(st.d); if (st.k) mk.metti(st.k); st.rib = 0; corsa.zero(); upd();
  }
- /* foglio abbastanza grande per il solido; con la sezione ribaltata si allarga quanto serve */
- function riquadro(d) { var t = Object.keys(TAVOLE).filter(function (i) { return TAVOLE[i].d === d; })[0]; if (t) return TAVOLE[t].box; var x = largo(d), y = d.k === 'poly' ? Math.max.apply(null, d.base.map(function (p) { return p[1]; })) : d.c[1] + d.r; return [Math.min(BT[0], -x[1] - 18), Math.min(BT[1], -y - 9), Math.max(BT[2], y + 9), Math.max(BT[3], T.alto(d) + 12)]; }
+ /* con la sezione ribaltata il foglio si allarga quanto serve */
  function allargato(z) { var b = st.box.slice(), k = st.rib; if (!k || !z) return b; z.forEach(function (q) { var p = D.ribaltato(st.pl, q[0], q[1]); b = [Math.min(b[0], p[0] - 6), b[1], b[2], Math.max(b[3], p[1] + 6)]; }); k = Math.min(1, k * 1.6); return b.map(function (v, i) { return st.box[i] + (v - st.box[i]) * k; }); }
  function foglio(z) {
   var d = st.d, b = allargato(z), s = D.sfondo(b), so = T.solido(d);
@@ -182,6 +184,6 @@ function mount(el, opts) {
  if (compito(opts.dati)) { var c = compito(opts.dati); st.k = c.id; st.pl = normale(c.d, c.pl); } else if (CAT[opts.dati]) { st.k = opts.dati; st.pl = null; } guida('esplora');
 }
 
-g.LabTaglia = { mount: mount, COMPITI: COMPITI, TAVOLE: TAVOLE, _core: { RIPIDO: RIPIDO, asse: asse, mezza: mezza, normale: normale, scatta: scatta, inclina: inclina, limiti: limiti, valore: valore, porta: porta, piano: piano, rapide: rapide, domanda: domanda, TIPI: TIPI, SFIDE: SFIDE } };
+g.LabTaglia = { mount: mount, COMPITI: COMPITI, TAVOLE: TAVOLE, riquadro: riquadro, _core: { RIPIDO: RIPIDO, asse: asse, mezza: mezza, normale: normale, scatta: scatta, inclina: inclina, limiti: limiti, valore: valore, porta: porta, piano: piano, rapide: rapide, domanda: domanda, TIPI: TIPI, SFIDE: SFIDE } };
 if (typeof module !== 'undefined') module.exports = g.LabTaglia;
 })(typeof window !== 'undefined' ? window : globalThis);
