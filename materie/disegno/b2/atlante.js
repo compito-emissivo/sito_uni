@@ -4,59 +4,25 @@
  *  sezione    – la sezione da disegnare sul Tavolo (lab_sezione.js)
  *  puntosup   – punto su una superficie: data una proiezione, trovare le altre (lab_superficie.js)
  *  unavista   – vera grandezza della sezione di un cilindro da una vista sola, tipo tavola 2 (lab_vera.js)
- *  inclinati  – solidi inclinati in tre posizioni e scelta della pianta giusta
+ *  inclinati  – solidi inclinati in tre posizioni, vertice per vertice, e scelta della pianta giusta (lab_inclinati.js)
  *  tavole     – tavole a mano da stampare in scala 1:1
  * Coordinate delle slide (x a sinistra, y verso chi guarda, z in alto); il piano di taglio è perpendicolare a π2: { Q: [u, z], al }.
  * Calcoli delle sezioni e figura nello spazio: tagli.js (DisTagli). */
 (function (g) {
 'use strict';
 var req = typeof require !== 'undefined' ? require : null;
-var S = g.DisSolidi || req('../core/solidi.js'), F = g.DisFoglio || req('../core/foglio.js'), D = g.DisMonge || req('../b1/monge.js'), U = g.FisUI || req('../../fisica/core/ui.js'), T = g.DisTagli || req('./tagli.js'), LT = g.LabTaglia || req('./lab_taglia.js'), LP = g.LabPunti || req('./lab_punti.js'), LS = g.LabSezione || req('./lab_sezione.js'), LU = g.LabSuperficie || req('./lab_superficie.js'), LV = g.LabVera || req('./lab_vera.js');
+var S = g.DisSolidi || req('../core/solidi.js'), F = g.DisFoglio || req('../core/foglio.js'), D = g.DisMonge || req('../b1/monge.js'), U = g.FisUI || req('../../fisica/core/ui.js'), T = g.DisTagli || req('./tagli.js'), LT = g.LabTaglia || req('./lab_taglia.js'), LP = g.LabPunti || req('./lab_punti.js'), LS = g.LabSezione || req('./lab_sezione.js'), LU = g.LabSuperficie || req('./lab_superficie.js'), LV = g.LabVera || req('./lab_vera.js'), LI = g.LabInclinati || req('./lab_inclinati.js');
 var h = U.h, V = S._vec, PI = Math.PI, GR = PI / 180, C = D.COL, ROSSO = T.ROSSO, BLU = T.BLU, CAT = T.CAT, BT = T.BT, f1 = T.f1, regolare = T.regolare, piramide = T.piramide, solido = T.solido, tagliato = T.tagliato, semi2 = T.semi2, raggio = T.raggio, corda = T.corda;
 var involucro = T.involucro, sezione = T.sezione, angGen = T.angGen, curva = T.curva, p3 = T.p3, fronte = T.fronte, sopra = T.sopra, tre = T.tre, tracce = T.tracce, proiezioni = T.proiezioni, disegnaSezione = T.disegnaSezione, ingombro = T.ingombro, cerchioSvg = T.cerchioSvg, punto2 = T.punto2, motivo = T.motivo, TD = LT.TAVOLE, TOLL = 2.5;
 
-/* ================= Solidi inclinati =================
- * tipo + b (inclinazione della base su π1, attorno a un asse perpendicolare a π2) + c (rotazione attorno alla verticale) */
-var INC = { cubo: ['Cubo', 4, 30 * Math.SQRT2 / 2, 30, 45], prisma: ['Prisma esagonale', 6, 18, 42, 30], piramide: ['Piramide quadrata', 4, 24, 50, 45], cilindro: ['Cilindro', 0, 17, 40, 0], cono: ['Cono', 0, 20, 45, 0] };
-function inclinato(tipo, b, c) {
- var q = INC[tipo], n = q[1], r = q[2], H = q[3]; function giro(P) { var x = P[0] * Math.cos(b) + P[2] * Math.sin(b), z = -P[0] * Math.sin(b) + P[2] * Math.cos(b); return [x * Math.cos(c) - P[1] * Math.sin(c), x * Math.sin(c) + P[1] * Math.cos(c), z]; }
- var e1 = giro([1, 0, 0]), e2 = giro([0, 1, 0]), e3 = giro([0, 0, 1]), alza = n ? 0 : r * Math.abs(Math.sin(b)), pol = n ? regolare(n, 0, 0, r, q[4] * GR) : null, base; if (n) { base = pol.map(function (p) { return giro([p[0], p[1], 0]); }); alza = -Math.min.apply(null, base.map(function (P) { return P[2]; })); } var o = [0, 0, alza];
- if (!n) return tipo === 'cilindro' ? S.cilindro(o, e3, r, H) : S.cono(o, e3, r, 0, H); var T = { o: o, e1: e1, e2: e2, e3: e3 };
- if (tipo !== 'piramide') return S.prisma(pol, T, 0, H); return piramide(base.map(function (P) { return V.add(P, o); }), V.add(o, V.mul(H, e3)), S.prisma([[-80, -80], [80, -80], [80, 80], [-80, 80]], T, 0, H + 10));
-}
-function norma(R, f) { // vista spostata nell'origine; f = −1: specchiata
- f = f || 1; var b = R.box, x0 = f > 0 ? b[0] : -b[2], y0 = b[1]; function p(q) { return [f * q[0] - x0, q[1] - y0]; } return { linee: R.linee.map(function (l) { return { a: p(l.a), b: p(l.b), tipo: l.tipo }; }), archi: R.archi.map(function (c) { return { c: p(c.c), r: c.r, a0: f > 0 ? c.a0 : PI - c.a1, a1: f > 0 ? c.a1 : PI - c.a0, intero: c.intero, tipo: c.tipo }; }), curve: R.curve.map(function (c) { return { p: c.p.map(p), tipo: c.tipo }; }), box: [0, 0, b[2] - b[0], b[3] - b[1]] };
-}
-function firma(R) { return R.linee.map(function (l) { return l.tipo + [l.a, l.b].map(function (p) { return p.map(function (x) { return Math.round(x); }).join(); }).sort().join(';'); }).sort().join('|'); }
-function scambia(R) { var o = norma(R), b = [], i; o.linee.forEach(function (l) { b.push(l.a, l.b); }); var J = involucro(b); function bordo(l) { return J.some(function (p, i) { var q = J[(i + 1) % J.length]; return S._geo.distSeg(l.a, p, q) < 0.05 && S._geo.distSeg(l.b, p, q) < 0.05; }); } o.linee.forEach(function (l) { if (!bordo(l)) l.tipo = l.tipo === 'v' ? 'n' : 'v'; }); return o; }
-function genInclinato() {
- for (;;) { var t = U.pick(['cubo', 'prisma', 'piramide']), b = 5 * U.rnd(4, 11) * GR, c = 5 * U.rnd(2, 8) * GR * U.pick([1, -1]), R = S.vista(inclinato(t, b, c), 'B'), F4 = [norma(R)], k = [scambia(R), norma(R, -1), norma(S.vista(inclinato(t, PI / 2 - b, c), 'B')), scambia(S.vista(inclinato(t, b, -c), 'B')), norma(S.vista(inclinato(t, b, 0), 'B'))]; k.forEach(function (x) { if (F4.length < 4 && F4.every(function (y) { return firma(y) !== firma(x); })) F4.push(x); }); if (F4.length === 4) return { t: t, b: b, c: c, fig: F4 }; }
-}
 /* le tre posizioni affiancate, fronte sopra la linea di terra e pianta sotto (come nelle slide 1, p. 44–46) */
 function trePosizioni(t, b, c, quante) {
  var s = '', x = 0, su = 0, giu = 0; [[0, 0], [b, 0], [b, c]].slice(0, quante || 3).forEach(function (q) { var K = inclinato(t, q[0], q[1]), A = S.vista(K, 'A', { senzaAssi: true }), B = S.vista(K, 'B', { senzaAssi: true }), dx = x - A.box[0]; s += F.vista(A, [dx, 0]) + F.vista(B, [dx, -45]); var i; [A.box[0], A.box[2]].forEach(function (u) { s += D.seg([dx + u, 0], [dx + u, -45], D.RICH, 0.2); }); su = Math.max(su, A.box[3]); giu = Math.min(giu, B.box[1] - 45); x += A.box[2] - A.box[0] + 14; });
  s += D.seg([-6, 0], [x - 8, 0], '#1b2233', 0.5) + D.scritta([-6, 1.2], 'LT', '#5a6480', 3.4); return { svg: s, box: [-7, giu - 3, x - 7, su + 4] };
 }
-function toolInclinati(el, opts) {
- D.stile(); var st = U.nuovoStato(), esito = U.esitoFn('b2', st, opts), t = 'prisma', b = 30, c = 35, gir = null, att = null, fo = D.foglio({ box: BT, fermo: true, nome: 'Tre posizioni del solido' }), cv = h('canvas', { class: 'tred' }), q = h('div', { class: 'qbox' }), pos = h('div', { class: 'nt' });
- function presto() { if (!att) att = g.requestAnimationFrame(function () { att = null; upd(); }); }
- var sel = U.selettore(Object.keys(INC).map(function (k) { return [k, INC[k][0]]; }), t, function (v) { t = v; upd(); }), cb = U.cursore('Inclinazione base', 0, 90, 5, b, '°', function (v) { b = v; presto(); }), cc = U.cursore('Rotazione', -90, 90, 5, c, '°', function (v) { c = v; presto(); });
- el.appendChild(h('div', { class: 'fis dis' }, [h('div', { class: 'grid' }, [h('div', { class: 'pan' }, [h('h3', { text: 'Un solido, tre posizioni' }), h('div', { class: 'riga' }, [h('label', { text: 'Solido' }), sel]), cb, cc, fo.el, pos]), h('div', { class: 'pan' }, [cv, h('div', { class: 'nt', text: 'Il solido nella terza posizione. La freccia A è la vista di fronte, la B quella dall\'alto.' }), h('h3', { text: '★ Prevedi e verifica', style: 'margin-top:14px' }), q])])]));
- function nuova() { st.ex = genInclinato(); st.ex.tool = 'incl'; var o = U.mescola([0, 1, 2, 3]); st.ex.o = o; st.ex.ok = o.indexOf(0); st.esito = null; st.scelta = undefined; upd(); }
- function upd() {
-  var T = trePosizioni(t, b * GR, c * GR); fo.disegna('<rect x="-100" y="-300" width="700" height="600" fill="#f6f4ec"/>' + T.svg, T.box); pos.textContent = 'Da sinistra: base su π₁; base inclinata e asse parallelo a π₂; tutto ruotato attorno alla verticale. Dalla 1 alla 2 la vista di fronte gira senza deformarsi e la pianta si ricostruisce; dalla 2 alla 3 gira la pianta e restano uguali le quote.';
-  var K = inclinato(t, b * GR, c * GR); if (!gir) gir = F.gira3D(cv, K, { frecce: { A: true, B: true }, az: 0.5, el: 0.5 }); gir.solido(K); q.innerHTML = ''; var e = st.ex;
-  if (!e) { q.appendChild(h('div', { class: 'nt', text: 'Ti do la vista di fronte di un solido inclinato e ruotato: scegli la sua pianta, con le linee nascoste giuste.' })); q.appendChild(h('button', { class: 'eb prim', style: 'margin-top:8px', text: 'Quale pianta è giusta?', onclick: nuova })); return; }
-  var A = S.vista(inclinato(e.t, e.b, e.c), 'A', { senzaAssi: true }), bx = A.box; q.appendChild(h('div', { style: 'font-size:16px;line-height:1.45;margin-bottom:8px', text: INC[e.t][0] + ', vista di fronte. Quale pianta le corrisponde?' })); q.appendChild(h('div', { class: 'carta', style: 'max-width:230px;margin-bottom:8px', html: F.svg(F.vista(A, [0, 0]), bx, 4, 'style="display:block;width:100%;max-height:190px"') }));
-  var gr = h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px' }), la = Math.max.apply(null, e.fig.map(function (f) { return Math.max(f.box[2], f.box[3]); })); e.o.forEach(function (k, i) { var f = e.fig[k], y = f.box, m = la / 2, col = st.esito ? (i === e.ok ? 'var(--ok)' : i === st.scelta ? 'var(--rv)' : 'transparent') : 'transparent'; gr.appendChild(h('button', { class: 'carta', 'aria-label': 'pianta ' + (i + 1), style: 'padding:0;border:3px solid ' + col + ';cursor:pointer;background:#f6f4ec;border-radius:10px', html: F.svg(F.vista(f, [0, 0]), [y[2] / 2 - m, y[3] / 2 - m, y[2] / 2 + m, y[3] / 2 + m], 4, 'style="display:block;width:100%"'), onclick: function () { if (st.esito) return; st.scelta = i; st.esito = { ok: i === e.ok }; esito(i === e.ok); upd(); } })); }); q.appendChild(gr);
-  if (st.esito) { q.appendChild(h('div', { class: 'fbk ' + (st.esito.ok ? 'si' : 'no'), text: st.esito.ok ? '✅ Giusto' : '❌ Quella giusta è bordata di verde' })); q.appendChild(h('div', { class: 'nt', style: 'color:var(--tx)', text: 'Dall\'alto si vedono gli spigoli delle facce più in alto: controlla sulla vista di fronte la quota di ogni vertice. Il contorno esterno è sempre in vista. Le altre piante hanno linee nascoste scambiate, sono specchiate o hanno un\'altra inclinazione.' })); }
-  q.appendChild(h('div', { style: 'margin-top:8px' }, [h('button', { class: 'eb prim', text: 'Altro solido', onclick: nuova }), h('button', { class: 'eb', text: 'Esci dalle domande', onclick: function () { st.ex = null; st.esito = null; upd(); } }), h('span', { class: 'nt', style: 'margin-left:8px', text: st.punti.tot ? 'Giuste ' + st.punti.ok + ' su ' + st.punti.tot : '' })]));
- }
- upd();
-}
 
 /* ================= tavole a mano ================= */
-var P5 = LV._core.COMPITI['b2-P1.5'].e, semicorda = LV._core.semicorda, suVera = LV._core.suVera, ellisseVera = LV._core.ellisseVera, boxVista = LV._core.boxVista, disegnaVista = LV._core.disegnaVista, P7 = { t: 'prisma', b: 30, c: 45 };
+var P5 = LV._core.COMPITI['b2-P1.5'].e, semicorda = LV._core.semicorda, suVera = LV._core.suVera, ellisseVera = LV._core.ellisseVera, boxVista = LV._core.boxVista, disegnaVista = LV._core.disegnaVista, inclinato = LI._core.inclinato, P7 = { t: 'prisma', b: 30, c: 45 };
 function nudo(b) { return function () { return D.sfondo(b, { nudo: true, assi: false }); }; }
 function numeri(id) {
  var T = TD[id], z = T && sezione(T.d, T.pl), i = z && ingombro(z), P = z && z.map(function (q) { return p3(T.pl, q); });
@@ -81,15 +47,15 @@ var TOOLS = [
  { id: 'sezione', title: 'Disegna tu la sezione', units: ['d2-1', 'd2-2', 'd2-4', 'd2-5'], largo: true, desc: 'Sul Tavolo da disegno: dal taglio nella vista di fronte trovi la sezione in pianta e da sinistra, con misure sempre nuove.', compiti: LS.TAVOLE },
  { id: 'puntosup', title: 'Punto su una superficie', units: ['d1b-1', 'd2-4'], largo: true, desc: 'Fai scorrere P sul solido e guarda come si muovono le tre proiezioni; poi, data una, trovi le altre due.', compiti: LU.COMPITI },
  { id: 'unavista', title: 'Vera grandezza da una vista sola', units: ['d2-6'], largo: true, desc: 'P scorre sulla traccia A-A, la corda si legge nel cerchio e la sezione gira nello spazio fino alla vera grandezza.', compiti: LV.COMPITI },
- { id: 'inclinati', title: 'Solidi inclinati: tre posizioni', units: ['d1b-2'] },
+ { id: 'inclinati', title: 'Solidi inclinati: tre posizioni', units: ['d1b-2'], largo: true, desc: 'Il solido si inclina e poi ruota: una vista gira, l\'altra nasce vertice per vertice. Poi la costruisci tu e scegli gli spigoli nascosti.', compiti: LI.COMPITI },
  { id: 'tavole', title: 'Tavole a mano da stampare', units: ['d2-1', 'd2-4', 'd2-6'] },
  { id: 'tcur', title: 'Che curva è?', units: ['d2-3'], nascosto: true }, { id: 'tlat', title: 'Lati della sezione', units: ['d2-1'], nascosto: true }, { id: 'tmis', title: 'Misure della sezione', units: ['d2-2'], nascosto: true }, { id: 'incl', title: 'Pianta di un solido inclinato', units: ['d1b-2'], nascosto: true }
 ];
-var FN = { taglia: LT.mount, costruisci: LP.mount, sezione: LS.mount, puntosup: LU.mount, unavista: LV.mount, inclinati: toolInclinati, tavole: function (el) { D.tavole(el, TAVOLE, testi); } };
+var FN = { taglia: LT.mount, costruisci: LP.mount, sezione: LS.mount, puntosup: LU.mount, unavista: LV.mount, inclinati: LI.mount, tavole: function (el) { D.tavole(el, TAVOLE, testi); } };
 g.AtlasDisB2 = {
  version: '1.0', tools: TOOLS,
  mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || LT.mount)(a, opts); g.DisBanco.sistema(a); },
- _core: { CAT: CAT, solido: solido, tagliato: tagliato, sezione: sezione, corda: corda, curva: curva, semi2: semi2, raggio: raggio, angGen: angGen, genTaglio: LT._core.domanda, genCurva: LP._core.genCurva, scarto: LP._core.scarto, genPunto: LU._core.genPunto, chiede: LU._core.chiede, genVista: LV._core.genVista, semicorda: semicorda, suVera: suVera, ellisseVera: ellisseVera, inclinato: inclinato, INC: INC, genInclinato: genInclinato, firma: firma, trePosizioni: trePosizioni, TAVOLE: TAVOLE, TD: TD, P5: P5, P7: P7, TOOLS: TOOLS }
+ _core: { CAT: CAT, solido: solido, tagliato: tagliato, sezione: sezione, corda: corda, curva: curva, semi2: semi2, raggio: raggio, angGen: angGen, genTaglio: LT._core.domanda, genCurva: LP._core.genCurva, scarto: LP._core.scarto, genPunto: LU._core.genPunto, chiede: LU._core.chiede, genVista: LV._core.genVista, semicorda: semicorda, suVera: suVera, ellisseVera: ellisseVera, inclinato: inclinato, INC: LI._core.INC, genInclinato: LI._core.genInclinato, firma: LI._core.firma, trePosizioni: trePosizioni, TAVOLE: TAVOLE, TD: TD, P5: P5, P7: P7, TOOLS: TOOLS }
 };
 if (typeof module !== 'undefined') module.exports = g.AtlasDisB2;
 })(typeof window !== 'undefined' ? window : globalThis);
