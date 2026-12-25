@@ -19,7 +19,7 @@ const PASSA = { 'perno/rosetta': 1, 'rosetta/vite': 1, 'albero/rosetta': 1, 'alb
 
 L.CATENE.forEach(K => {
  for (let giro = 0; giro < 60; giro++) {
-  const c = K.fa(rnd, giro === 0), N = K.id; c.id = K.id; const W = L.cammini(c), s = W[0], V = L.valore(c, s), P = L.percorso(c, s);
+  const c = K.fa(rnd), N = K.id; c.id = K.id; const W = L.cammini(c), s = W[0], V = L.valore(c, s), P = L.percorso(c, s);
   /* quote senza catene chiuse: ogni nuova quota unisce due gruppi di superfici ancora separati */
   const capo = {}; const su = k => capo[k] === undefined || capo[k] === k ? k : su(capo[k]); let chiusa = false; c.quote.forEach(q => { const a = su(q[1]), b = su(q[2]); if (a === b) chiusa = true; capo[a] = b; }); t(N + ' nessuna catena chiusa tra le quote', !chiusa);
   t(N + ' una strada sola', W.length === 1 && Object.keys(s).length === MANO[N].split(' ').length);
@@ -60,10 +60,20 @@ L.CATENE.forEach(K => {
  t(id + ' ' + w + ' non si monta: minimo negativo', V.v - V.t < 0 && /non si monta/.test(D.svg)); t(id + ' ' + w + ' due zone rosse', B.length === 2 && B.every(b => b[2] > 1));
  t(id + ' ' + w + ' rosso solo dove due pezzi si coprono', B.every(b => [0.15, 0.5, 0.85].every(u => [0.15, 0.5, 0.85].every(v => c.pezzi.filter(p => dentro(c, p, D.X, b[0] + b[2] * u, (y0 - b[1] - b[3] * v) / D.B.ky, w < 560)).length === 2)))); t(id + ' ' + w + ' numeri', !/NaN|undefined/.test(D.svg));
 }));
-/* i due esercizi del corso hanno le misure della slide */
-{ const A = L.trova('perno'), a = A.fa(rnd, true), B = L.trova('traversa'), b = B.fa(rnd, true), va = L.valore(a, L.cammini(a)[0]), vb = L.valore(b, L.cammini(b)[0]), mis = (c, n) => L.misura(c, L.quota(c, n));
- t('Esercitazione 7: interasse 130', va.v === 130 && mis(a, 'R') === 8 && mis(a, 'T') === 2 && mis(a, 'S₁') === 10 && mis(a, 'I₁') === 4 && mis(a, 'L') === 88 && mis(a, 'I₂') === 4 && mis(a, 'S₂') === 10 && mis(a, 'D') === 24);
- t('Esercitazione 7: traversa 96, da 95,6 a 96,4', vb.v === 96 && Math.abs(vb.t - 0.4) < 1e-9 && mis(b, 'B') === 120 && mis(b, 'E₁') === 5 && mis(b, 'S₁') === 10 && mis(b, 'I₁') === 3);
- const R = require('fs').readFileSync(__dirname + '/../materie/disegno/b11/risposte.js', 'utf8'); t('le risposte P2.2 e P2.3 dicono gli stessi numeri', /b11-P2\.2'[^\n]*130 mm/.test(R) && /b11-P2\.3'[^\n]*da 95,6 a 96,4 mm/.test(R)); }
+/* le domande che si aprono nel laboratorio: misure prese dal loro testo, risultato uguale alla risposta del sito */
+global.SITO = undefined; require('../js/core/registro.js'); require('../materie/disegno/materia.js'); require('../materie/disegno/b11/dati.js'); require('../materie/disegno/b11/risposte.js');
+const LAB = require('../materie/disegno/b11/lab_catene.js'), A = require('../materie/disegno/b11/atlante.js'), D = require('../materie/disegno/b11/insiemi.js'), b = SITO.byMateria.disegno.blocchi.find(x => x.id === 'b11');
+const LETTE = { // id: [espressione sul testo, quote nell'ordine in cui compaiono i numeri (null = non è una quota)]
+ 'b11-P2.2': [/spessa (\d+) .* profonda (\d+) .* ⌀(\d+)\. .* lunga (\d+) entra per (\d+) mm; .* entra per (\d+) mm .* spessa (\d+)\. .* sono (\d+) mm/, ['S₁', 'T', 'R', 'L', 'I₁', 'I₂', 'S₂', 'D']],
+ 'b11-P2.3': [/lunga (\d+) riceve due traverse spesse (\d+), ciascuna a (\d+) mm .* per (\d+) mm per parte.* ± ([\d,]+), i 5 e i 10 mm ± ([\d,]+) e i 3 mm ± (\d+,\d+)/, ['B', 'S₁', 'E₁', 'I₁', '±B', '±S₁', '±I₁']],
+ 'b11-Q7.2': [/A = ([\d,]+) ± ([\d,]+), mozzo B = ([\d,]+) ± ([\d,]+), due rosette C = ([\d,]+) ± ([\d,]+)/, ['A', '±A', 'B', '±B', 'C₁', '±C₁']],
+ 'b11-Q7.4': [/lunga (\d+), piastra spessa (\d+), rosetta (\d+)\. Il foro cieco è profondo (\d+)/, ['L', 'S', 'R', 'F']] };
+const RIS = { 'b11-P2.2': V => ['= ' + L.num(V.v) + ' mm, come nella slide'], 'b11-P2.3': V => ['= ' + L.num(V.v) + ' mm, come nella slide', 'da ' + L.num(V.v - V.t) + ' a ' + L.num(V.v + V.t) + ' mm'], 'b11-Q7.2': V => [') ' + L.num(V.v - V.t) + ' mm'], 'b11-Q7.4': V => [') ' + L.num(V.v) + ' mm'] };
+t('stesso elenco di domande', Object.keys(LAB.ESERCIZI).sort().join() === Object.keys(LETTE).sort().join() && A.tools.find(x => x.id === 'catene').compiti.join() === Object.keys(LAB.ESERCIZI).join());
+Object.keys(LAB.ESERCIZI).forEach(id => {
+ const [caso, v] = LAB.ESERCIZI[id], c = L.trova(caso).fa(rnd, v), V = L.valore(c, L.cammini(c)[0]), T = (b.quesiti[id] || b.testi[id]).t, m = LETTE[id][0].exec(T), sua = b.quesiti[id] ? b.quesiti[id].o[b.quesiti[id].a] : b.risposte[id];
+ t(id + ' testo riconosciuto', !!m, T); if (m) LETTE[id][1].forEach((n, i) => { const x = num(m[i + 1]), q = L.quota(c, n.replace('±', '')), y = n[0] === '±' ? q[3] : L.misura(c, q); t(id + ' ' + n + ' come nel testo', Math.abs(y - (n === 'R' && id === 'b11-P2.2' ? x / 2 : x)) < 1e-9, y + ' / ' + x); });
+ t(id + ' risultato come nella risposta', RIS[id](V).every(x => sua.indexOf(x) >= 0), sua + ' / ' + RIS[id](V).join()); });
+t('le sei tavole aprono il loro gruppo', A.tools[0].compiti.length === 6 && A.tools[0].compiti.every(x => b.testi[x.id] && b.testi[x.id].t.indexOf('"' + D.trova(x.dati).nome + '"') > 0));
 t('sei casi con id e nome diversi', L.CATENE.length === 6 && new Set(L.CATENE.map(k => k.id)).size === 6 && new Set(L.CATENE.map(k => k.nome)).size === 6);
 console.log('lab_catene_disegno: ' + ok + ' OK, ' + ko + ' KO'); process.exit(ko ? 1 : 0);

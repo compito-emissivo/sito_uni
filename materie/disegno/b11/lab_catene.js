@@ -3,6 +3,7 @@
  *  CATENE   casi con misure a caso; pun[nome] = ascissa vera di ogni superficie, quote [nome, da, a, tolleranza], ris = [nome, da, a] quota cercata,
  *           pezzi { n: nome, ct: verso del tratteggio (0 = intero), p: contorni con vertici [x, y] }. Una x è il nome di una superficie, [nome, pixel in più] oppure
  *           [nome, nome, frazione]: così il disegno segue le superfici anche quando le quote cambiano. fisse[nome] = [PC, telefono]: pixel fino alla superficie dopo
+ *           fa(rnd, v): le misure che ci sono in v non sono a caso (ESERCIZI: quelle di una domanda del sito)
  *           gioco = che cosa succede se la quota cercata è negativa (assente: non è un gioco), urto = [y0, y1, limite] altezze dove i due pezzi si coprono
  *  Lo schizzo non è in scala: gli spessori piccoli e il gioco sono allargati (base), l'ordine delle superfici è quello vero.
  * Prove: tests/lab_catene_disegno_test.js. */
@@ -19,8 +20,8 @@ function sotto(P) { return P.map(function (q) { return [q[0], -q[1]]; }); }
 
 /* ================= casi ================= */
 var CATENE = [
- { id: 'forcella', nome: 'Ruota nella forcella', fa: function (r) {
-  var C = rn(r, 2, 5), B = rn(r, 30, 50), J = rn(r, 2, 8) / 10, W = rn(r, 10, 15), P = { p0: -W - 6, f0: -W, a: 0, b: C, c: C + B, d: 2 * C + B, e: 2 * C + B + J, f1: 2 * C + B + J + W, p1: 2 * C + B + J + W + 8, r0: C + B / 2 - 8, r1: C + B / 2 + 8 }, ru = [['b', 7], ['c', 7], ['c', 15], ['r1', 15], ['r1', 36], ['r0', 36], ['r0', 15], ['b', 15]];
+ { id: 'forcella', nome: 'Ruota nella forcella', fa: function (r, v) {
+  v = v || {}; var C = v.C || rn(r, 2, 5), B = v.B || rn(r, 30, 50), J = v.J || rn(r, 2, 8) / 10, W = rn(r, 10, 15), P = { p0: -W - 6, f0: -W, a: 0, b: C, c: C + B, d: 2 * C + B, e: 2 * C + B + J, f1: 2 * C + B + J + W, p1: 2 * C + B + J + W + 8, r0: C + B / 2 - 8, r1: C + B / 2 + 8 }, ru = [['b', 7], ['c', 7], ['c', 15], ['r1', 15], ['r1', 36], ['r0', 36], ['r0', 15], ['b', 15]];
   return { d: 'La ruota gira tra i due bracci della forcella, con una rosetta per parte. Quanto gioco J resta a destra?', pun: P, radice: 'a', segue: { r0: 'b', r1: 'b', p0: 'a', p1: 'a' }, gioco: 'La ruota con le due rosette è più larga della forcella: non entra.', urto: [7, 14],
    pezzi: [{ n: 'forcella', ct: 135, p: [[['f0', 7], ['a', 7], ['a', 44], ['e', 44], ['e', 7], ['f1', 7], ['f1', 56], ['f0', 56]], ret('f0', 'a', -20, -7), ret('e', 'f1', -20, -7)], et: ['f0', 'a', 0.5, 50] }, { n: 'ruota', ct: 45, p: [ru, sotto(ru)], et: ['r0', 'r1', 0.5, 27] },
     { n: 'perno', ct: 0, p: [[['p0', -13], ['f0', -13], ['f0', -7], ['p1', -7], ['p1', 7], ['f0', 7], ['f0', 13], ['p0', 13]]], et: ['f1', 'p1', 0.6, 3] }, { n: 'rosetta', ct: 0, p: [ret('a', 'b', -14, 14)], et: ['a', 'b', 0.5, 10] }, { n: 'rosetta', ct: 0, p: [ret('c', 'd', -14, 14)], et: ['c', 'd', 0.5, 10] }],
@@ -32,8 +33,8 @@ var CATENE = [
    pezzi: [{ n: 'forcella', ct: 135, p: [su, ret('a', 'b', -24, -9), ret('c', 'd', -24, -9)], et: ['b', 'c', 0.5, 39] }, { n: 'perno', ct: 0, p: [[['h', -17], ['a', -17], ['a', -9], ['e', -9], ['e', -6], ['f', -6], ['f', -9], ['g', -9], ['g', 9], ['f', 9], ['f', 6], ['e', 6], ['e', 9], ['a', 9], ['a', 17], ['h', 17]]], et: ['b', 'c', 0.2, 4] }, { n: 'anello', ct: -1, p: [ret('e', 'f', 6, 15), ret('e', 'f', -15, -6)], et: ['e', 'f', 0.5, 13] }],
    assi: [[['h', -8], 0, ['g', 8], 0]], nomi: { h: 'faccia esterna della testa', a: 'faccia tra testa e forcella', b: 'faccia interna del braccio sinistro', c: 'faccia interna del braccio destro', d: 'faccia esterna del braccio destro', e: 'fianco della gola, dove appoggia l\'anello', g: 'estremità del perno' },
    quote: [['G', 'a', 'e', 0.1], ['S₁', 'a', 'b', 0.1], ['I', 'b', 'c', 0.1], ['S₂', 'c', 'd', 0.1], ['P', 'a', 'g', 0.3], ['T', 'h', 'a', 0.2]], ris: ['J', 'd', 'e'] }; } },
- { id: 'vite', nome: 'Vite nel foro cieco', fa: function (r) {
-  var R = rn(r, 1, 3), S = rn(r, 10, 20), A = rn(r, 12, 20), J = rn(r, 2, 5), P = { t: -R - 7, a: -R, b: 0, c: S, d: S + A, e: S + A + J, f: S + A + J + 12 };
+ { id: 'vite', nome: 'Vite nel foro cieco', fa: function (r, v) {
+  v = v || {}; var R = v.R || rn(r, 1, 3), S = v.S || rn(r, 10, 20), A = v.A || rn(r, 12, 20), J = v.J || rn(r, 2, 5), P = { t: -R - 7, a: -R, b: 0, c: S, d: S + A, e: S + A + J, f: S + A + J + 12 };
   return { d: 'La vite stringe il coperchio sulla base, con una rosetta sotto la testa. Quanto spazio J resta tra la punta della vite e il fondo del foro cieco?', pun: P, radice: 'c', segue: {}, gioco: 'La vite tocca il fondo prima di stringere il coperchio.', urto: [0, 7.5],
    pezzi: [{ n: 'coperchio', ct: 45, p: [ret('b', 'c', 11, 40), ret('b', 'c', -40, -11)], et: ['b', 'c', 0.5, 32] }, { n: 'base', ct: 135, p: [[['c', 7.5], ['e', 7.5], [['e', 7], 0], ['e', -7.5], ['c', -7.5], ['c', -40], ['f', -40], ['f', 40], ['c', 40]]], et: ['c', 'f', 0.7, 32] },
     { n: 'vite', ct: 0, p: [[['t', -15], ['a', -15], ['a', -9], ['d', -9], ['d', 9], ['a', 9], ['a', 15], ['t', 15]]], et: ['t', 'a', 0.4, 11] }, { n: 'rosetta', ct: 0, p: [ret('a', 'b', -18, 18)], et: ['a', 'b', 0.5, 15] }],
@@ -48,17 +49,17 @@ var CATENE = [
    fini: [['e', 7.5, 'f', 7.5], ['e', -7.5, 'f', -7.5]], grosse: [['d', 8.5, 'e', 8.5], ['d', -8.5, 'e', -8.5]], assi: [[['s0', -8], 0, ['f', 8], 0]],
    nomi: { s: 'faccia sinistra dello spallamento', a: 'faccia tra spallamento e mozzo', b: 'fine della sede', c: 'faccia tra mozzo e rosetta', d: 'faccia tra rosetta e dado', e: 'faccia esterna del dado' },
    quote: [['B', 'a', 'c', 0.1], ['S', 'a', 'b', 0.1], ['R', 'c', 'd', 0.1], ['D', 'd', 'e', 0.2], ['G', 's', 'a', 0.3]], ris: ['J', 'b', 'c'] }; } },
- { id: 'perno', nome: 'Interasse perno e tirante', corso: 'Esercitazione 7, p. 5 e 16', fa: function (r, corso) {
-  var R = corso ? 8 : rn(r, 6, 10), T = corso ? 2 : rn(r, 1, 3), S1 = corso ? 10 : rn(r, 9, 14), I1 = corso ? 4 : rn(r, 3, 5), L = corso ? 88 : rn(r, 60, 100, 4), I2 = corso ? 4 : rn(r, 3, 5), S2 = corso ? 10 : rn(r, 9, 14), D = corso ? 24 : rn(r, 18, 30, 2);
-  var p = R, q = p - T, e = q + S1, t1 = e - I1, t2 = t1 + L, u = t2 - I2, v = u + S2, w = v + D, P = { o0: -R, o: 0, q: q, p: p, t1: t1, r: e, u: u, t2: t2, v: v, w: w, w1: w + 6 };
+ { id: 'perno', nome: 'Interasse perno e tirante', corso: 'b11-P2.2', fa: function (r, v) {
+  v = v || {}; var R = v.R || rn(r, 6, 10), T = v.T || rn(r, 1, 3), S1 = v.S1 || rn(r, 9, 14), I1 = v.I1 || rn(r, 3, 5), L = v.L || rn(r, 60, 100, 4), I2 = v.I2 || rn(r, 3, 5), S2 = v.S2 || rn(r, 9, 14), D = v.D || rn(r, 18, 30, 2);
+  var p = R, q = p - T, e = q + S1, t1 = e - I1, t2 = t1 + L, u = t2 - I2, f = u + S2, w = f + D, P = { o0: -R, o: 0, q: q, p: p, t1: t1, r: e, u: u, t2: t2, v: f, w: w, w1: w + 6 };
   return { d: 'Il perno appoggia nella scanalatura della prima barra; la traversa entra un po\' in tutte e due le barre. Quanto vale l\'interasse J tra perno e tirante?', pun: P, radice: 'o', segue: { o0: 'o', w1: 'w' }, fisse: { o0: [58, 36], o: [36, 22], q: [22, 14], w: [42, 24] },
    pezzi: [{ n: 'perno', ct: 45, tondi: [['o', 'o', 'p']], et: ['o0', 'o', 0.6, 0] }, { n: 'barra', ct: 135, p: [[['q', 44], ['r', 44], ['r', 11], ['t1', 11], ['t1', -11], ['r', -11], ['r', -44], ['q', -44], ['q', -29], ['p', -29], ['p', 29], ['q', 29]]], et: ['q', 'r', 0.6, 38] }, { n: 'traversa', ct: 45, p: [ret('t1', 't2', -11, 11)], et: ['t1', 't2', 0.5, 4] },
     { n: 'barra', ct: 135, p: [[['u', 44], ['v', 44], ['v', -44], ['u', -44], ['u', -11], ['t2', -11], ['t2', 11], ['u', 11]]], et: ['u', 'v', 0.6, 38] }, { n: 'tirante', ct: 135, tondi: [['w', 'w', 'w1']], et: ['w', 'w1', 0.4, 0] }],
    assi: [[['o0', -8], 0, 'q', 0], ['o', -30, 'o', 30], ['v', 0, ['w1', 8], 0], ['w', -24, 'w', 24]], giu: { o: 0, w: 0 },
    nomi: { o: 'centro del perno', p: 'fondo della scanalatura, dove tocca il perno', q: 'faccia esterna della prima barra', r: 'faccia interna della prima barra', t1: 'estremità sinistra della traversa', u: 'faccia interna della seconda barra', t2: 'estremità destra della traversa', v: 'faccia esterna della seconda barra', w: 'centro del tirante' },
    quote: [['R', 'o', 'p', 0.05], ['T', 'q', 'p', 0.05], ['S₁', 'q', 'r', 0.05], ['I₁', 't1', 'r', 0.05], ['L', 't1', 't2', 0.1], ['I₂', 'u', 't2', 0.05], ['S₂', 'u', 'v', 0.05], ['D', 'v', 'w', 0.1]], ris: ['J', 'o', 'w'] }; } },
- { id: 'traversa', nome: 'Traversa tra due piastre', corso: 'Esercitazione 7, p. 6', fa: function (r, corso) {
-  var B = corso ? 120 : rn(r, 100, 160, 10), E = corso ? 5 : rn(r, 4, 8), S = corso ? 10 : rn(r, 8, 14), I = corso ? 3 : rn(r, 2, 4), k = corso ? 45 : rn(r, 40, 50, 5), P = { a: 0, b: E, i: E + S - I, c: E + S, k: k, f: B - E - S, j: B - E - S + I, g: B - E, h: B };
+ { id: 'traversa', nome: 'Traversa tra due piastre', corso: 'b11-P2.3', fa: function (r, v) {
+  v = v || {}; var B = v.B || rn(r, 100, 160, 10), E = v.E || rn(r, 4, 8), S = v.S || rn(r, 8, 14), I = v.I || rn(r, 2, 4), k = rn(r, 40, 50, 5), P = { a: 0, b: E, i: E + S - I, c: E + S, k: k, f: B - E - S, j: B - E - S + I, g: B - E, h: B };
   return { d: 'Due piastre stanno in piedi su una barra; la traversa interna entra un po\' in tutte e due. Quanto deve essere lunga?', pun: P, radice: 'a', segue: {},
    pezzi: [{ n: 'barra', ct: 45, p: [ret('a', ['k', -7], -44, -28), ret(['k', 7], 'h', -44, -28)], et: ['k', 'f', 0.5, -36] }, { n: 'piastra', ct: 135, p: [[['b', -28], ['c', -28], ['c', 2], ['i', 2], ['i', 20], ['c', 20], ['c', 42], ['b', 42]]], et: ['b', 'c', 0.4, 34] }, { n: 'piastra', ct: 135, p: [[['f', -28], ['g', -28], ['g', 42], ['f', 42], ['f', 20], ['j', 20], ['j', 2], ['f', 2]]], et: ['f', 'g', 0.6, 34] }, { n: 'traversa', ct: 45, p: [ret('i', 'j', 2, 20)], et: ['i', 'j', 0.5, 14] }],
    grosse: [[['k', -7], -28, ['k', 7], -28], [['k', -7], -44, ['k', 7], -44]], assi: [['k', -52, 'k', -20]], giu: { k: -46 },
@@ -66,6 +67,11 @@ var CATENE = [
    quote: [['B', 'a', 'h', 0.1], ['E₁', 'a', 'b', 0.05], ['S₁', 'b', 'c', 0.05], ['I₁', 'i', 'c', 0.05], ['I₂', 'f', 'j', 0.05], ['S₂', 'f', 'g', 0.05], ['E₂', 'g', 'h', 0.05], ['F', 'a', 'k', 0.1]], ris: ['L', 'i', 'j'] }; } }
 ];
 TINTE.piastra = '#cfead2';
+/* domande del sito che si aprono qui con i loro numeri: [caso, misure, da dove vengono, le tolleranze sono nella domanda] */
+var ESERCIZI = {
+ 'b11-P2.2': ['perno', { R: 8, T: 2, S1: 10, I1: 4, L: 88, I2: 4, S2: 10, D: 24 }, 'dell\'Esercitazione 7, p. 5 e 16'], 'b11-P2.3': ['traversa', { B: 120, E: 5, S: 10, I: 3 }, 'dell\'Esercitazione 7, p. 6'],
+ 'b11-Q7.2': ['forcella', { C: 2.3, B: 45, J: 0.4 }, 'della domanda 7.2', true], 'b11-Q7.4': ['vite', { R: 2, S: 15, A: 13, J: 7 }, 'della domanda 7.4']
+};
 function trova(id) { return CATENE.filter(function (K) { return K.id === id; })[0]; }
 
 /* ================= conti ================= */
@@ -213,8 +219,9 @@ function mount(el, opts) {
  var pas = h('div'); L.passi(pas, ['Segna la quota che cerchi e le due facce che la chiudono.', 'Parti da una faccia e arriva all\'altra: ogni quota ti porta da una faccia a un\'altra, e dove due pezzi si toccano la faccia è la stessa.', '+ per le quote percorse verso destra, − per quelle verso sinistra.', 'Nominale: la somma con i segni. Tolleranza: la somma di tutte le tolleranze, senza segni.', 'Massimo e minimo: nominale più e meno la tolleranza. Se il gioco minimo è negativo, qualche gruppo non si monta.']);
  B.dx.appendChild(L.gruppo('Come si fa nel compito', [pas], { chiuso: true }));
 
- function apri(k) {
-  if (!k) k = CATENE[0]; var primo = k.corso && !st.visti[k.id]; st.visti[k.id] = true; st.mazzo = st.mazzo.filter(function (x) { return x !== k; }); c = k.fa(Math.random, primo); c.id = k.id; c.nome = k.nome; c.corso = primo ? k.corso : ''; giusti = cammini(c)[0]; V = valore(c, giusti);
+ /* k = caso; es = domanda da cui prendere le misure (i casi del corso la prima volta usano le loro) */
+ function apri(k, es) {
+  es = ESERCIZI[es || (!st.visti[k.id] && k.corso)]; st.visti[k.id] = true; st.mazzo = st.mazzo.filter(function (x) { return x !== k; }); c = k.fa(Math.random, es && es[1]); c.id = k.id; c.nome = k.nome; c.corso = es ? 'Le misure sono quelle ' + es[2] + (es[3] ? '.' : '; le tolleranze sono un esempio nostro.') : ''; giusti = cammini(c)[0]; V = valore(c, giusti);
   st.fase = 'via'; st.via = []; st.sbagli = 0; st.msg = null; st.segni = {}; st.dev = {}; st.nuvola = null; st.scritti = null; mg.opzioni(voci(), k.id); tutto();
  }
  function prossima() { if (!st.mazzo.length) st.mazzo = G.mescola(CATENE).filter(function (k) { return k.id !== c.id; }); apri(st.mazzo[st.mazzo.length - 1]); K.inVista(q.testo, 8); }
@@ -230,7 +237,7 @@ function mount(el, opts) {
   if (fatta) { if (fatta === st.via[st.via.length - 1]) return indietro(); st.msg = { ok: false, t: 'Da ' + nome + ' sei già passato.' }; return tutto(); }
   if (!v) { st.sbagli++; st.msg = { ok: false, t: nome + ' non parte da dove sei. I suoi estremi: ' + c.nomi[u[1]] + '; ' + c.nomi[u[2]] + '.' }; return tutto(); }
   st.via.push({ n: nome, da: p, a: v, s: u[1] === p ? 1 : -1 }); var fine = v === c.ris[2], cieca = !fine && !c.quote.some(function (x) { return x[0] !== nome && !st.via.some(function (y) { return y.n === x[0]; }) && passo(x, v); });
-  if (cieca) st.sbagli++; if (fine) { st.fase = 'segni'; st.msg = { ok: true, t: 'Catena chiusa: sei passato da una faccia all\'altra di ' + c.ris[0] + ' con ' + st.via.length + ' quote.' }; } else st.msg = cieca ? { ok: false, t: 'Vicolo cieco: da qui (' + c.nomi[v] + ') non parte nessun\'altra quota. Torna indietro.' } : null;
+  if (cieca) st.sbagli++; if (fine) { st.fase = 'segni'; st.msg = { ok: true, t: 'Catena chiusa: sei passato da un estremo all\'altro di ' + c.ris[0] + ' con ' + st.via.length + ' quote.' }; } else st.msg = cieca ? { ok: false, t: 'Vicolo cieco: da qui (' + c.nomi[v] + ') non parte nessun\'altra quota. Torna indietro.' } : null;
   tutto(); if (fine) K.inVista(q.fare, 0);
  }
  function indietro() { st.via.pop(); st.msg = null; tutto(); }
@@ -250,9 +257,9 @@ function mount(el, opts) {
  function esitoRiga(m) { return h('div', { class: 'fbk ' + (m.ok ? 'si' : 'no'), style: 'margin:8px 0', text: (m.ok ? '✅ ' : '❌ ') + m.t }); }
  function upd() {
   var t = q.testo, f = q.fare, F = st.fase, r = c.ris[0]; t.innerHTML = f.innerHTML = ''; st.vivi = null;
-  t.appendChild(h('p', { class: 'dom', style: 'margin-bottom:4px', text: c.d })); if (c.corso && F === 'via') t.appendChild(paragrafo('Misure e disegno sono quelli della ' + c.corso.replace('E', 'e') + '; le tolleranze sono un esempio nostro.'));
+  t.appendChild(h('p', { class: 'dom', style: 'margin-bottom:4px', text: c.d })); if (c.corso && F === 'via') t.appendChild(paragrafo(c.corso));
   if (F === 'via') {
-   t.appendChild(paragrafo('Parti dalla linea arancio, la faccia sinistra di ' + r + ', e clicca una quota dopo l\'altra fino alla faccia destra.')); if (st.msg) f.appendChild(esitoRiga(st.msg));
+   t.appendChild(paragrafo('Parti dall\'estremo sinistro di ' + r + ', in arancio, e clicca una quota dopo l\'altra fino all\'estremo destro.')); if (st.msg) f.appendChild(esitoRiga(st.msg));
    f.appendChild(h('p', { style: 'margin:6px 0;font-size:15px', text: 'Sei qui: ' + c.nomi[dove()] + '.' })); var b = L.pulsante('↶ Togli l\'ultima', indietro); b.disabled = !st.via.length; f.appendChild(h('div', { class: 'lb-riga' }, [b, L.pulsante('Fammi vedere un passo', aiuto)]));
   }
   if (F === 'segni') {
@@ -291,9 +298,9 @@ function mount(el, opts) {
  }
  fo.addEventListener('click', function (e) { var x = e.target.closest ? e.target.closest('[data-q]') : null; if (x) { var nome = x.getAttribute('data-q'), tast = g.document.activeElement === x; tocca(nome); if (tast) { var y = fo.querySelector('[data-q="' + nome + '"]') || q.fare.querySelector('button'); if (y) y.focus({ preventScroll: true }); } } });
  if (g.ResizeObserver) new g.ResizeObserver(function () { if (c && fo.isConnected && Math.abs(fo.clientWidth - ult) > 1) figura(); }).observe(fo);
- var ini = trova(opts.dati); st.mazzo = G.mescola(CATENE); apri(ini || st.mazzo[st.mazzo.length - 1]);
+ var es = ESERCIZI[opts.dati]; st.mazzo = G.mescola(CATENE); apri(trova(es ? es[0] : opts.dati) || st.mazzo[st.mazzo.length - 1], es && opts.dati);
 }
 
-g.LabCatene = { mount: mount, _core: { CATENE: CATENE, trova: trova, cammini: cammini, misura: misura, valore: valore, quota: quota, passo: passo, percorso: percorso, spostamenti: spostamenti, giocoCon: giocoCon, estremo: estremo, aCaso: aCaso, formula: formula, diagnosi: diagnosi, base: base, righe: righe, schiera: schiera, largo: largo, disegna: disegna, schizzo: schizzo, num: num } };
+g.LabCatene = { mount: mount, ESERCIZI: ESERCIZI, _core: { CATENE: CATENE, trova: trova, cammini: cammini, misura: misura, valore: valore, quota: quota, passo: passo, percorso: percorso, spostamenti: spostamenti, giocoCon: giocoCon, estremo: estremo, aCaso: aCaso, formula: formula, diagnosi: diagnosi, base: base, righe: righe, schiera: schiera, largo: largo, disegna: disegna, schizzo: schizzo, num: num } };
 if (typeof module !== 'undefined') module.exports = g.LabCatene;
 })(typeof window !== 'undefined' ? window : globalThis);
