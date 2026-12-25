@@ -328,7 +328,7 @@ function mount(el, esito, dati) {
   /* solidi e liquidi in file sul fondo */
   var X = G.x + 6, righeB = [], riga = [], hr = 0, hs = 0; basso.forEach(function (b) { var m = Mol.misura(b[0]), w = 2 * m[0] * r + 2; if (X + w > G.x + G.w - 4 && riga.length) { righeB.push([riga, hr]); hs += hr; riga = []; hr = 0; X = G.x + 6; } riga.push([b[0], X + w / 2, m[1]]); X += w; hr = Math.max(hr, 2 * m[1] * r + 2); }); if (riga.length) { righeB.push([riga, hr]); hs += hr; }
   var f = cop ? 0.5 : Math.max((hs + 6) / G.h, 0.9 * gas / vm, 0.05), p = Math.max(1, Math.ceil(vm / 5)), T = []; if (!cop) for (i = p; i <= vm; i += p) T.push([0.9 * i / vm, String(i), true]);
-  var z = O.cilindro(S, { x: G.x, y: G.y, w: G.w, h: G.h, f: f, asta: l ? 34 : 22, tetto: l ? 44 : 34, tacche: T }); if (!cop) S.scrivi(l ? 'mol di gas' : 'mol gas', G.x + G.w + (l ? 6 : 4), G.y + G.h * 0.1 - (l ? 14 : 12), { d: 12, c: C.mu });
+  var z = O.cilindro(S, { x: G.x, y: G.y, w: G.w, h: G.h, f: f, asta: l ? 34 : 22, tetto: l ? 44 : 34, tacche: T }); if (!cop) S.scrivi(l ? 'mol di gas' : 'mol', G.x + G.w + (l ? 6 : 4), G.y + G.h * 0.1 - (l ? 14 : 12), { d: 12, c: C.mu });
   if (cop) { S.scrivi('?', G.x + G.w / 2, G.y + G.h * 0.76, { a: 'center', b: 'middle', d: l ? 60 : 40, p: 700, c: CG }); return z; }
   if (liq) { x.save(); x.fillStyle = 'rgba(80,150,240,.34)'; x.fillRect(G.x + 2, G.y + G.h - hs - 1, G.w - 4, hs); x.restore(); }
   var yy = G.y + G.h - 1; righeB.forEach(function (R) { R[0].forEach(function (u) { Mol.unita(S, u[0], u[1], yy - R[1] / 2, r); }); yy -= R[1]; });
@@ -406,6 +406,7 @@ function mount(el, esito, dati) {
  var boxC = h('div', { style: 'display:contents' }), pE = L.scelta({ nome: 'Che cosa guardi', riga: true, opzioni: [['bil', 'Bilancia'], ['moli', 'Moli, grammi, volumi'], ['form', 'Formazione']], val: 'bil', onch: function (e) { vai(e, {}); } });
  function uni(n) { var o = []; while (n--) o.push(K.fr(1)); return o; }
  function vai(e, q) {
+  S.scivola();
   st.e = e; pE.metti(e); geo = {}; st.f = 1; st.n0 = null; st.r0 = 0; st.passo = 0; st.tr = -1; st.corre = false; st.qf = null; S.animabile(e === 'moli' && !st.cop);
   if (e === 'bil') { st.q = q.q || trova(q.id || 'Q3.15'); st.c = q.c || uni(st.q.sp.length); st.d = inclina(stato(st.q, st.c)); }
   if (e === 'moli') { st.R = q.R || rea(q.id || 'v-nh3'); st.N = q.N || 2; st.k = q.k || 0; }

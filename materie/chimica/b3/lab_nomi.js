@@ -380,6 +380,7 @@ function mount(el, esito, dati) {
  /* ----- comandi ----- */
  var boxC = h('div', { style: 'display:contents' }), pE = L.scelta({ nome: 'Che cosa costruisci', riga: true, opzioni: [['ioni', 'Ioni'], ['ossigeni', 'Ossigeni'], ['molecole', 'Molecole']], val: 'ioni', onch: function (e) { st.compito = null; vai(e, {}); } });
  function vai(e, q) {
+  S.scivola();
   st.e = e; pE.metti(e); geo = {}; st.tr = null; st.msg = ''; st.entra = null; st.tiro = false; st.f = 1; st.ob = q.ob || null;
   if (e === 'ioni') { st.c = cat(q.c || 'Fe3'); st.a = an(q.a || 'SO4'); st.nc = q.nc || 1; st.na = q.na || 1; st.mx = massimo(); }
   if (e === 'ossigeni') { st.el = q.el || 'Cl'; var R = FAM[st.el].righe; st.o = q.o === undefined ? R[R.length > 3 ? 3 : R.length - 1][0] : q.o; st.h = q.h || 0; }

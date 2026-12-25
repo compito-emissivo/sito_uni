@@ -358,6 +358,7 @@ function mount(el, esito, dati) {
  /* ----- comandi ----- */
  var boxC = h('div', { style: 'display:contents' }), pE = L.scelta({ nome: 'Che cosa guardi', riga: true, opzioni: [['coppie', 'Elettroni'], ['somma', 'Somma'], ['scala', 'Scala']], val: 'coppie', onch: function (e) { st.compito = null; vai(e, {}); } });
  function vai(e, q) {
+  S.scivola();
   st.e = e; pE.metti(e); geo = {}; st.presa = -1; S.velocita = 1;
   if (e === 'coppie') { st.s = str(q.s || 'H2O'); st.v = st.s.b.map(function () { return 's'; }); if (q.dopo) st.v = q.dopo === 'fc' ? formaliDi(st.s) : noxDi(st.s); subito(); }
   if (e === 'somma') { st.f = q.f || 'K2Cr2O7'; st.c = conto(st.f); st.X = 0; st.libero = true; if (st.c.ok) { var G = st.c.gruppi, s0 = 0, lo = Math.min(0, st.c.q), hi = Math.max(0, st.c.q); G.forEach(function (k) { s0 += k.n * k.v.n / k.v.d; lo = Math.min(lo, s0); hi = Math.max(hi, s0); }); geo.lo = Math.round(lo - 3); geo.hi = Math.round(hi + 3); geo.noti = somma(G.slice(0, -1)).n; if (q.fatto || st.c.parti || st.c.elemento) st.X = Math.round(G[G.length - 1].v.n / G[G.length - 1].v.d * G[G.length - 1].n); } }

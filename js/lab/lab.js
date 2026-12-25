@@ -435,10 +435,10 @@ function scena(o) {
  if (o.daCapo) { bDa = pulsante('↺ Da capo', function () { o.daCapo(S); ridisegna(); }); barra.appendChild(bDa); }
  /* laboratori dove solo alcuni esperimenti si muovono: S.animabile(false) toglie ▶, velocità e «da capo» finché non serve */
  S.animabile = function (si) { S.bloccata = !si; [bPlay, bV, bDa].forEach(function (b) { if (b) b.hidden = !si; }); if (!si && S.viva) S.ferma(false); };
- /* movimento breve dopo un comando (una coppia che scivola, una barra che cresce): fa(f) con f da 0 a 1 in ms millisecondi, anche quando ▶ non c'è. Una nuova ferma quella in corso; con le animazioni ridotte si va subito alla fine */
+ /* movimento breve dopo un comando (una coppia che scivola, una barra che cresce): fa(f) con f da 0 a 1 in ms millisecondi, anche quando ▶ non c'è. Una nuova ferma quella in corso, S.scivola() la ferma e basta (da chiamare quando si cambia esperimento); con le animazioni ridotte si va subito alla fine */
  var scivolo = null;
  S.scivola = function (ms, fa, fine) {
-  if (scivolo) scivolo.via = true; scivolo = null; if (quieto() || !cv.isConnected) { fa(1); ridisegna(); if (fine) fine(); return; }
+  if (scivolo) scivolo.via = true; scivolo = null; if (!fa) return; if (quieto() || !cv.isConnected) { fa(1); ridisegna(); if (fine) fine(); return; }
   var io = scivolo = { t0: 0 }; g.requestAnimationFrame(function giro(t) { if (io.via || !cv.isConnected) return; io.t0 = io.t0 || t; var f = limita((t - io.t0) / ms, 0, 1); fa(f * f * (3 - 2 * f)); ridisegna(); if (f < 1) g.requestAnimationFrame(giro); else { scivolo = null; if (fine) fine(); } });
  };
  S.spazio = h('span', { class: 'sp' }); barra.appendChild(S.spazio);
