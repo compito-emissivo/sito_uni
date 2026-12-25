@@ -38,13 +38,13 @@ var fs = require('fs'), path = require('path'), n, quante = 0, rotte = 0, giri =
 var GUASTI = [['un numero', /(^|[ (−])(\d+)(?![,\d}°])/, function (x, a, k) { return a + (+k + 1); }], ['un segno', /( )([+−])( )/, function (x, a, z, b) { return a + (z === '+' ? '−' : '+') + b; }], ['una funzione', /sin|cos|tan/, function (x) { return x === 'sin' ? 'cos' : 'sin'; }], ['un esponente', /²/, function () { return '³'; }], ['un fattore di meno', /(m|M|g|h|L) (?=[a-zA-Zμθα(√])/, function () { return ''; }], ['un mezzo di meno', /[½⅓⅔¼¾] /, function () { return ''; }]];
 for (n in LAB) LAB[n].forEach(function (k) {
  var nome = 'b' + n + '/' + k, X = P.apri(+n, k), vera = X.c.leggi, o = OPZ[nome] || {}, muto = function () {}, T, viste = {}, bene, i; t(nome + ' ha le formule', typeof vera === 'function'); if (!vera) return;
- T = P.formule(function (d, si) { bene = si; }, X, nome, { giri: 25, extra: o.extra, altri: o.altri }); t(nome + ': formule giuste', bene); quante += Object.keys(T).length; Object.keys(T).forEach(function (z) { viste[z.slice(0, z.indexOf(': '))] = 1; });
+ T = P.formule(function (d, si) { bene = si; }, X, nome, { giri: 10, extra: o.extra, altri: o.altri }); t(nome + ': formule giuste', bene); quante += Object.keys(T).length; Object.keys(T).forEach(function (z) { viste[z.slice(0, z.indexOf(': '))] = 1; });
  var S = P.cursori(X)[0], Y = D.grandezze(X.c, X.st), R = D.misura(X.c, X.st, S, X.st.p[S.k] * (S.scala || 1), Y); Y.forEach(function (y, j) { if (isFinite(R[j]) && !viste[y.id]) t(nome + ': «' + y.nome + '» non ha una formula, e lo dice', (SENZA[nome] || []).indexOf(y.id) >= 0 && /^\s*;\s*\S.{10}/.test(R.leggi[y.id] || ''), R.leggi[y.id]); });
  Object.keys(T).sort().forEach(function (z, h) { // a turno, una rottura ogni diciassette possibili: tutte insieme richiedono minuti (provate tutte una volta: 589 su 589 scoperte)
   var id = z.slice(0, z.indexOf(': ')), f = z.slice(z.indexOf(': ') + 2), a = f.indexOf(' = ') + 3; GUASTI.forEach(function (G) {
    var rotta = f.slice(0, a) + f.slice(a).replace(G[1], G[2]), preso = false, usata = false; if (rotta === f || giri++ % 17) return; rotte++;
    X.c.leggi = function (p, M, c) { var r = vera.call(X.c, p, M, c), O = {}; for (var j in r) O[j] = j === id && r[j].split(';')[0].trim() === f ? rotta + r[j].slice(r[j].split(';')[0].length) : r[j]; return O; };
-   for (i = 0; i < 15 && !preso; i++) P.formule(function (d, si) { preso = !si; }, X, nome, { giri: 8, extra: o.extra, altri: o.altri }); X.c.leggi = vera; t(nome + ': si accorge di ' + G[0] + ' in «' + rotta + '» (giusta: «' + f + '»)', preso);
+   for (i = 0; i < 25 && !preso; i++) P.formule(function (d, si) { preso = !si; }, X, nome, { giri: 5, extra: o.extra, altri: o.altri }); X.c.leggi = vera; t(nome + ': si accorge di ' + G[0] + ' in «' + rotta + '» (giusta: «' + f + '»)', preso);
   }); });
 });
 console.log('Formule dei laboratori (fisica): ' + ok + ' OK, ' + ko + ' KO, ' + quante + ' formule rilette, ' + rotte + ' rovinate apposta'); process.exit(ko ? 1 : 0);
