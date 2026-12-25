@@ -7,7 +7,7 @@
  *     libera(st) → w                come si guardano i dati in Esplora (q.mano si mette qui)
  *     figura(q) → oggetti, titolo(q) → [frase, spiegazione, [[classe, etichetta]]], legenda(q), descrivi(q), grandezza(q) → mezzo lato, guarda(q) → {dir, nor, punti} per la vista 3D
  *     maniglie(q, Z), clic(q, p, Z)
- *     comandi(q, Z) → {play(q) → scritta o '', vai(q), svela: ▶ dà la soluzione della sfida, cursori: [{nome, colore, min, max, passo, val(q), testo(x, q), metti(q, x), limiti(q)}], fila: cursore accanto a ▶}
+ *     comandi(q, Z) → {play(q) → scritta o '', vai(q), svela: ▶ dà la soluzione della sfida, cursori: [{nome, colore, min, max, passo, val(q), testo(x, q), metti(q, x), limiti(q)}], fila: cursori accanto a ▶, uno o due}
  *     parti(q, w, Z)                fa partire l'animazione del passo o della vista (w.corre)     ferma(q): sistema i valori quando un'animazione si interrompe
  *     temi [[id, nome]], dice {id: spiegazione}, pannelli(Z) → [elementi] in Esplora, scritte(q) → HTML dei conti accanto alla figura
  *     esercizi [{id, gr, nome, testo, ...}], calc [[id, nome]], nomeMia, campi(Z) → [elementi] per "con i miei dati", ricetta(e) → passi {t, r, chiedi, tav, vedi: w | null}, colore(nome, j), casella(x, e)
@@ -72,7 +72,8 @@ function monta(el, esito, dati, c) {
   sotto.innerHTML = ''; CU = []; play = K = null; var q = st.q, M = st.modo, box; if (!q || !c.comandi || M === 'prevedi' && !(st.dom && st.dom.chiusa)) return; K = c.comandi(q, Z); if (!K) return;
   if (K.play && !(M === 'sfida' && !st.vinta && K.svela)) play = L.pulsante('', function () { if (st.corre) ferma(); else if (K.play(st.q)) K.vai(st.q, Z); }, { classe: 'pri' });
   (K.cursori || []).forEach(function (k) { var u = L.cursore({ nome: k.nome, min: k.min, max: k.max, passo: k.passo, val: k.val(q), testo: function (x) { return k.testo ? k.testo(x, st.q) : String(Math.round(x * 100) / 100).replace('.', ',').replace('-', '−'); }, onch: function (x) { ferma(); k.metti(st.q, x); agg(); } }); if (k.colore) u.el.querySelector('label').style.color = k.colore; CU.push({ k: k, u: u }); });
-  if (K.fila && CU.length) sotto.appendChild(h('div', { class: 'alg-via' }, [play, CU[0].u.el])); else { if (CU.length) { box = h('div', { class: 'alg-lam' + (CU.some(function (x) { return x.k.nome.length > 8; }) ? ' lungo' : '') }, CU.map(function (x) { return x.u.el; })); sotto.appendChild(box); } if (play) sotto.appendChild(h('div', { class: 'lb-riga', style: 'justify-content:center;margin:4px 0 0' }, [play])); } aggiornaCursori(); bottone();
+  if (CU.length) box = h('div', { class: 'alg-lam' + (CU.some(function (x) { return x.k.nome.length > 8; }) ? ' lungo' : '') }, CU.map(function (x) { return x.u.el; }));
+  if (K.fila && CU.length) sotto.appendChild(h('div', { class: 'alg-via' + (CU.length > 1 ? ' piu' : '') }, [play, CU.length > 1 ? box : CU[0].u.el])); else { if (box) sotto.appendChild(box); if (play) sotto.appendChild(h('div', { class: 'lb-riga', style: 'justify-content:center;margin:4px 0 0' }, [play])); } aggiornaCursori(); bottone();
  }
  function aggiornaCursori() { CU.forEach(function (x) { if (x.k.limiti) { var a = x.k.limiti(st.q); x.u.limiti(a[0], a[1]); } x.u.metti(x.k.val(st.q)); }); }
  function bottone() { if (!play) return; var t = st.corre ? '⏸ Ferma' : K.play(st.q); play.style.visibility = t ? '' : 'hidden'; play.classList.toggle('pri', !st.corre); play.textContent = t || play.textContent || '▶'; }

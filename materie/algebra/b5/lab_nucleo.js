@@ -235,11 +235,11 @@ function domanda(tipo) {
   return chiudi(unisci({ tool: 'sker', testo: mappa(e.M) + ' Trova un v con A(v) = ' + fv(b) + '.', forma: 'soluzione', att: e.M.map(function (q, i) { return q.concat([b[i]]); }), sol: fvh(sol.x0), etichetta: 'v', spiega: spi }, w));
  }
  if (tipo === 'az') {
-  do { r = uno([1, 2, 2, 3]); do { F = rForma(r); } while (F[0] === 2 && Math.random() < 0.6); M = rMat(F[0], F[1], r); K = ker(M); if (F[0] === 3 && Math.random() < 0.6) X = { eq: [K.length && Math.random() < 0.5 ? T.equazioni([K[0]], 3)[rnd(0, 1)] : rV(3, 2)] }; else X = { gen: [K.length && Math.random() < 0.35 ? K[0] : rV(F[0], 2)] }; if (!piccoli((X.eq || X.gen)[0], 5)) X = null; } while (!X); fai({ Z: X }); var AZ = T.base(T.genDi(e.Z).map(function (z) { return av(e.M, z); })), G = T.genDi(e.Z);
+  do { r = uno([1, 2, 2, 3]); do { F = rForma(r); } while (F[0] === 2 && Math.random() < 0.6); M = rMat(F[0], F[1], r); K = ker(M); if (F[0] === 3 && Math.random() < 0.6) X = { eq: [K.length && Math.random() < 0.5 ? T.equazioni([K[0]], 3)[rnd(0, 1)] : C.primitivo(rV(3, 2))] }; else X = { gen: [K.length && Math.random() < 0.35 ? K[0] : rV(F[0], 2)] }; if (!piccoli((X.eq || X.gen)[0], 5)) X = null; } while (!X); fai({ Z: X }); var AZ = T.base(T.genDi(e.Z).map(function (z) { return av(e.M, z); })), G = T.genDi(e.Z);
   return chiudi({ tool: 'sim', testo: mappa(e.M) + ' Z ' + (e.Z.eq ? 'è il piano ' + e.Z.t : '= ' + e.Z.t) + '. Che cos’è A(Z)?', opz: T.TIPI[s], ok: AZ.length, spiega: (e.Z.eq ? 'Z = ' + T.scriviGen(G) + '. ' : '') + G.map(function (z) { return di(z) + ' = ' + fv(av(e.M, z)); }).join(', ') + ': A(Z) è ' + T.nome(AZ, s) + '.', vedi: { tema: 'az', cop: { R: 1, p: 1 } }, dopo: { tema: 'az', corre: true }, parte: 'az' });
  }
  /* pre: Y dato da un'equazione, che diventa un'equazione vera sulle incognite del dominio */
- var P, a; do { r = uno([1, 2, 2, 3]); F = rForma(r); M = rMat(F[0], F[1], r); a = rV(F[1], 2); x = C.trasposta(M).map(function (c) { return C.dot(a, c); }); } while (C.isNull(x) || !piccoli(x, 9) || a.filter(function (y) { return !C.isZ(y); }).length < 2); fai({ Y: { eq: [a] } }); P = preimmagine(e.M, e.Y).X;
+ var P, a; do { r = uno([1, 2, 2, 3]); F = rForma(r); M = rMat(F[0], F[1], r); a = C.primitivo(rV(F[1], 2)); x = C.trasposta(M).map(function (c) { return C.dot(a, c); }); } while (C.isNull(x) || !piccoli(x, 9) || a.filter(function (y) { return !C.isZ(y); }).length < 2); fai({ Y: { eq: [a] } }); P = preimmagine(e.M, e.Y).X;
  return chiudi({ tool: 'sker', testo: mappa(e.M) + ' Y è ' + (s === 2 ? 'la retta ' : 'il piano ') + e.Y.t + '. Scrivi l’equazione di A⁻¹(Y).', forma: 'testo', uguale: false, etichetta: 'A⁻¹(Y):', esempio: t === 2 ? 'x − 2y = 0' : 'x + 2y − z = 0', att: function (q) { return T.leggi(q, P, t); }, sol: T.nome(P, t), spiega: 'Al posto delle coordinate di Y metti quelle di A' + xyz(t) + ' = ' + formula(e.M) + ': ' + T.eq(a) + ' diventa ' + T.eq(x) + '.', vedi: { tema: 'pre', cop: { R: 1, p: 1 } }, dopo: { tema: 'pre', corre: true }, parte: 'pre' });
 }
 
@@ -328,7 +328,7 @@ function mount(el, esito, dt) {
   },
   comandi: function (q, Z) {
    var t = q.tema; if (t === 'im' && q.meta) return null; if (t === 'im' || t === 'pre') return q.cop.R && !(Z.st.modo === 'sfida') ? null : { fila: true, svela: true, play: function () { return t === 'im' ? '▶ Riempi Im(A)' : '▶ Cerca chi ci arriva'; }, vai: va, cursori: [{ nome: 'v già provati', min: 0, max: 1, passo: 0.02, val: function (x) { return x.f; }, testo: function (x) { return x <= 0 ? 'nessuno' : x >= 1 ? 'tutti' : Math.round(100 * x) + '%'; }, metti: function (x, y) { x.f = y; } }] };
-   return q.cop.p || q.cop.R && Z.st.modo !== 'sfida' ? null : { svela: true, fila: t === 'az' && q.Z.B.length === 1, play: function (x) { return tappeDi(x, 3).length ? (t === 'ker' ? '▶ Muovi v lungo Ker(A)' : t === 'az' ? '▶ Percorri Z' : '▶ Muovi v fra i punti fissi') : ''; }, vai: va, cursori: t === 'az' ? cursoriZ(q) : [] };
+   return q.cop.p || q.cop.R && Z.st.modo !== 'sfida' ? null : { svela: true, fila: t === 'az', play: function (x) { return tappeDi(x, 3).length ? (t === 'ker' ? '▶ Muovi v lungo Ker(A)' : t === 'az' ? '▶ Percorri Z' : '▶ Muovi v fra i punti fissi') : ''; }, vai: va, cursori: t === 'az' ? cursoriZ(q) : [] };
   },
   parti: function (q, w, Z) { va(q, Z); },
   ferma: function (q) { q.fase = ''; q.scia = null; if (q.tema === 'az') { q.ab = q.Z.B.length ? arr(num(T.inSpan(q.Z.B, T.vicino(q.Z.B, esatti(q.v)).p).k)) : []; aggiorna(q); } else if (!q.K) { q.v = arr(q.v); q.K = esatti(q.v); } },
