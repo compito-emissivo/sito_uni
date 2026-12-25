@@ -8,7 +8,7 @@
 'use strict';
 var req = typeof require !== 'undefined' ? require : null;
 var S = g.DisSolidi || req('../core/solidi.js'), T = g.DisTagli || req('./tagli.js'), LT = g.LabTaglia || req('./lab_taglia.js'), D = g.DisMonge || req('../b1/monge.js'), U = g.FisUI || req('../../fisica/core/ui.js');
-var h = U.h, GR = T.GR, f1 = T.f1, VERDE = D.GIUSTO, CHIARO = '#7be0a5', ROSSO = T.ROSSO, TOLL = 2.5, TU = 'Costruiscila tu';
+var h = U.h, GR = T.GR, f1 = T.f1, VERDE = D.GIUSTO, CHIARO = '#7be0a5', ROSSO = T.ROSSO, TOLL = T.toll(), TU = 'Costruiscila tu';
 var TIPI = [['ell', 'Cono: ellisse'], ['par', 'Cono: parabola'], ['ipe', 'Cono: iperbole'], ['cil', 'Cilindro: ellisse'], ['sfera', 'Sfera: cerchio']], SIMILE = { 'b2-P1.3': 'par', 'b2-P1.4': 'ipe', 'b2-P1.6': 'sfera' }, FISSE = Object.keys(SIMILE), SULTAVOLO = { ell: 'cono', par: 'conopar', ipe: 'conoipe', cil: 'cil', sfera: 'sfera30' };
 
 /* ================= calcoli ================= */
