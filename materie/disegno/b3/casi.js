@@ -1,6 +1,7 @@
 /* Disegno tecnico · Blocco 3: catalogo delle compenetrazioni (DisCasi) e metodi per trovarne i punti.
  * Ogni caso: { id, nome, dim [X, Y, Z], solido (DisSolidi, spigolo dell'ingombro in (0, 0, 0)) oppure viste {A, B, C} calcolate qui,
- *   metodi: { piani | frontali | sfere | generatrici }, chiave: vista in cui si riporta la curva, fonte, dati }.
+ *   metodi: { piani | frontali | sfere | generatrici }, chiave: vista in cui si riporta la curva, fonte, dati,
+ *   due: [primo solido, secondo] = che solidi sono e con che misure, per i conti a parole (incontro.js) }.
  * Ogni metodo: { par: [min, max, passo], nome, etichetta, leggi: vista in cui il punto si legge, riporta: vista in cui si riporta,
  *   punti(k) → [[X, Y, Z], ...], ausiliari(k) → { A: [...], B: [...], C: [...] } elementi di costruzione (coordinate della vista) }.
  * I punti sono calcolati con la geometria del metodo (sezioni piane, cerchi sulle sfere, generatrici), non con il motore delle viste:
@@ -61,7 +62,7 @@ function conoCil(o) {
  var cx = o.L / 2, cy = Math.max(o.rb, o.r), dim = [o.L, 2 * cy, o.h], rz = function (z) { return o.rb * (1 - z / o.h); };
  var sol = S.unione(S.cono([cx, cy, 0], Z, o.rb, 0, o.h), S.cilindro([0, cy, o.z], X, o.r, o.L));
  var lim = Math.max(o.r, (rz(o.z)) * o.h / Math.hypot(o.h, o.rb));
- return Object.assign({ dim: dim, solido: sol, chiave: 'A', metodi: {
+ return Object.assign({ dim: dim, solido: sol, chiave: 'A', due: [{ k: 'cono', art: 'il cono', c: [cx, cy], r: o.rb, h: o.h, z0: 0 }, { k: 'co', art: 'il cilindro', asse: 'x', m: cy, z: o.z, r: o.r }], metodi: {
   piani: pianiZ(dim, [o.z - o.r, o.z + o.r, 1], function (k) { return [{ c: [cx, cy], r: rz(k) }, striscia('y', cy - w(o.r, k - o.z), cy + w(o.r, k - o.z), 0, o.L)]; }),
   sfere: sfere(dim, [cx, cy, o.z], { a: DZ, r0: rz(o.z), m: o.rb / o.h, h: [-o.z, o.h - o.z] }, { a: DX, r0: o.r, m: 0, h: [-o.L / 2, o.L / 2] }, [Math.ceil(lim * 2) / 2, Math.floor(o.Rmax * 2) / 2, 0.5]),
   generatrici: generatrici([cx, cy, o.h], [cx, cy, 0], o.rb, function (P) { return Math.hypot(P[1] - cy, P[2] - o.z) - o.r; }, 'C', 'A', o.gen || [0, 90, 5]) } }, o.info);
@@ -72,12 +73,14 @@ var CASI = [
  (function () { // prisma triangolare orizzontale (asse Y) e prisma verticale a base quadrata ruotata di 45°
   var dim = [60, 90, 70], cx = 35, cy = 45, a = 25, tri = [[0, 35], [45, 10], [45, 60]], q = [[cx - a, cy], [cx, cy - a], [cx + a, cy], [cx, cy + a]];
   return { id: 'prismi', nome: 'Due prismi', dim: dim, chiave: 'C', fonte: 'come nelle slide 3, p. 8–11', dati: 'Prisma verticale a base quadrata (diagonale 50 mm, spigoli verso chi guarda) alto 70 mm; prisma triangolare orizzontale lungo 90 mm.',
+   due: [{ k: 'pv', art: 'il prisma verticale', c: [cx, cy], a: a }, { k: 'tri', art: 'il prisma triangolare' }],
    solido: S.unione(S.prisma(q, 'z', 0, 70), S.prisma(tri, 'y', 0, 90)),
    metodi: { piani: pianiZ(dim, [10, 60, 1], function (k) { return [poligono(q), striscia('x', Math.abs(k - 35) * 1.8, 45, 0, 90)]; }, 'C') } };
  })(),
  (function () { // prisma verticale a base quadrata ruotata e cilindro orizzontale (asse Y)
   var dim = [60, 90, 70], cx = 30, cy = 45, a = 30, q = [[cx - a, cy], [cx, cy - a], [cx + a, cy], [cx, cy + a]], r = 20, zc = 40;
   return { id: 'prismacil', nome: 'Prisma e cilindro', dim: dim, chiave: 'C', fonte: 'come nelle slide 3, p. 15–18', dati: 'Prisma verticale a base quadrata (diagonale 60 mm) alto 70 mm; cilindro orizzontale ⌀40 lungo 90 mm, asse a 40 mm dalla base.',
+   due: [{ k: 'pv', art: 'il prisma', c: [cx, cy], a: a }, { k: 'co', art: 'il cilindro', asse: 'y', m: cx, z: zc, r: r }],
    solido: S.unione(S.prisma(q, 'z', 0, 70), S.cilindro([cx, 0, zc], Y, r, 90)),
    metodi: { piani: pianiZ(dim, [20, 60, 1], function (k) { return [poligono(q), striscia('x', cx - w(r, k - zc), cx + w(r, k - zc), 0, 90)]; }, 'C') } };
  })(),
@@ -86,12 +89,14 @@ var CASI = [
   var pir = S.inter(S.scatola(0, 5, 0, 50, 50, 90), semi([1, 0]), semi([-1, 0]), semi([0, 1]), semi([0, -1]));
   function semi(d) { var n = [-d[0], -d[1], -25 / 90]; return S.semispazio(n, n[0] * cx + n[1] * cy + n[2] * 90); }
   return { id: 'piramide', nome: 'Piramide e cilindro (prova 2025)', dim: dim, chiave: 'C', fonte: 'prova in itinere di febbraio 2025, esercizio 2', esame: true, dati: 'Piramide retta a base quadrata di lato 50 mm, alta 90 mm; cilindro ⌀36 lungo 60 mm, asse orizzontale a 40 mm dalla base, centrato sulla piramide.',
+   due: [{ k: 'pir', art: 'la piramide', c: [cx, cy], l: 50, h: 90 }, { k: 'co', art: 'il cilindro', asse: 'y', m: cx, z: zc, r: r }],
    solido: S.unione(pir, S.cilindro([cx, 0, zc], Y, r, 60)),
    metodi: { piani: pianiZ(dim, [22, 58, 1], function (k) { return [poligono([[cx - a(k), cy - a(k)], [cx + a(k), cy - a(k)], [cx + a(k), cy + a(k)], [cx - a(k), cy + a(k)]]), striscia('x', cx - w(r, k - zc), cx + w(r, k - zc), 0, 60)]; }, 'C') } };
  })(),
  (function () { // matita (Esercitazione 4): prisma esagonale di lato 30 alto 50, cono raggio 30 con base a quota 30, alto 80
   var h3 = 30 * Math.sqrt(3) / 2, dim = [60, 2 * h3, 110], cx = 30, cy = h3, E = esagono(cx, cy, 30), rz = function (z) { return 30 * (110 - z) / 80; };
   return { id: 'matita', nome: 'Matita: cono e prisma esagonale', dim: dim, chiave: 'A', fonte: 'come nell\'Esercitazione 4, p. 17–27', dati: 'Prisma esagonale di lato 30 mm; cono di raggio 30 mm con la base a quota 30 e il vertice a quota 110.',
+   due: [{ k: 'esa', art: 'il prisma esagonale', c: [cx, cy], l: 30, ap: h3 }, { k: 'cono', art: 'il cono', c: [cx, cy], r: 30, h: 80, z0: 30 }],
    solido: S.inter(S.prisma(E, 'z', 0, 120), S.unione(S.cono([cx, cy, 30], Z, 30, 0, 80), S.cilindro([cx, cy, 0], Z, 45, 30, { asse: null }))),
    metodi: { piani: pianiZ(dim, [30, 40.5, 0.5], function (k) { return [{ c: [cx, cy], r: rz(k) }, poligono(E)]; }),
     generatrici: generatrici([cx, cy, 110], [cx, cy, 30], 30, function (P) { var m = -1e9; for (var i = 0; i < 6; i++) { var t = PI / 6 + i * PI / 3; m = Math.max(m, (P[0] - cx) * Math.cos(t) + (P[1] - cy) * Math.sin(t) - h3); } return m; }, 'B', 'A', [0, 180, 5]) } };
@@ -99,6 +104,7 @@ var CASI = [
  (function () { // testa esagonale smussata: prisma con chiave 46, cono di smusso con semiapertura 60° (faccia superiore a quota 30)
   var ch = 23, l = ch * 2 / Math.sqrt(3), dim = [2 * l, 46, 30], cx = l, cy = ch, E = esagono(cx, cy, l), t30 = Math.tan(PI / 6), z0 = 30 + (ch - 1) * t30; // sul cono r = (z0 − z)/tan 30°; a quota 30 r = 22
   return { id: 'dado', nome: 'Testa di vite smussata', dim: dim, chiave: 'A', fonte: 'come nelle slide 3, p. 20 e nell\'Esercitazione 4, p. 28–30', dati: 'Prisma esagonale con chiave 46 mm, alto 30 mm; smusso conico a 30° che sulla faccia superiore lascia un cerchio ⌀44.',
+   due: [{ k: 'esa', art: 'il prisma esagonale', c: [cx, cy], l: l, ap: ch }, { k: 'smu', art: 'il cono dello smusso', c: [cx, cy], r: ch - 1, z: 30 }],
    solido: S.inter(S.prisma(E, 'z', 0, 30), S.cono([cx, cy, z0 - 50], Z, 50 / t30, 0, 50, { asse: { c: [cx, cy, 0], a: Z, h: 30, r: l } })),
    metodi: { piani: pianiZ(dim, [30 + (ch - 1 - l) * t30, 30 - t30, 0.1], function (k) { return [{ c: [cx, cy], r: (z0 - k) / t30 }, poligono(E)]; }) } };
  })(),
@@ -107,6 +113,7 @@ var CASI = [
  (function () { // cilindri ad assi incidenti
   var dim = [90, 50, 70], R = 25, r = 15, zc = 35;
   return { id: 'cilindri', nome: 'Due cilindri, assi incidenti', dim: dim, chiave: 'A', fonte: 'come nelle slide 3, p. 21–28', dati: 'Cilindro verticale ⌀50 alto 70 mm; cilindro orizzontale ⌀30 lungo 90 mm; assi perpendicolari e incidenti a 35 mm dalla base.',
+   due: [{ k: 'cv', art: 'il cilindro verticale', c: [45, 25], r: R }, { k: 'co', art: 'il cilindro orizzontale', asse: 'x', m: 25, z: zc, r: r }],
    solido: S.unione(S.cilindro([45, 25, 0], Z, R, 70), S.cilindro([0, 25, zc], X, r, 90)),
    metodi: { piani: pianiZ(dim, [20, 50, 1], function (k) { return [{ c: [45, 25], r: R }, striscia('y', 25 - w(r, k - zc), 25 + w(r, k - zc), 0, 90)]; }),
     sfere: sfere(dim, [45, 25, zc], { a: DZ, r0: R, m: 0, h: [-35, 35] }, { a: DX, r0: r, m: 0, h: [-45, 45] }, [25, 29, 0.5]) } };
@@ -114,18 +121,21 @@ var CASI = [
  (function () { // cilindri ad assi sghembi
   var dim = [90, 50, 70], R = 25, r = 12, zc = 35, ye = 12;
   return { id: 'sghembi', nome: 'Due cilindri, assi sghembi', dim: dim, chiave: 'A', fonte: 'come nelle slide 3, p. 22–23', dati: 'Cilindro verticale ⌀50 alto 70 mm; cilindro orizzontale ⌀24 lungo 90 mm, asse a 35 mm dalla base e spostato di 13 mm verso chi guarda rispetto all\'asse verticale.',
+   due: [{ k: 'cv', art: 'il cilindro verticale', c: [45, 25], r: R }, { k: 'co', art: 'il cilindro orizzontale', asse: 'x', m: ye, z: zc, r: r }],
    solido: S.unione(S.cilindro([45, 25, 0], Z, R, 70), S.cilindro([0, ye, zc], X, r, 90)),
    metodi: { piani: pianiZ(dim, [23, 47, 1], function (k) { return [{ c: [45, 25], r: R }, striscia('y', ye - w(r, k - zc), ye + w(r, k - zc), 0, 90)]; }) } };
  })(),
  (function () { // Tavola 3: semicono forato da un cilindro inclinato di 30°
   var dim = [30, 60, 70], c = Math.cos(PI / 6), s = 0.5, P0 = [0, 30, 25], r = 12.5;
   return { id: 'semicono', nome: 'Semicono forato a 30° (tavola 3)', dim: dim, chiave: 'C', fonte: 'tavola 3, Esercitazione 3, p. 20', foro: true, dati: 'Metà destra di un cono con base ⌀60, alto 70 mm, tagliato dal piano dell\'asse; foro passante ⌀25 con asse inclinato di 30° sull\'orizzontale, che passa per il punto dell\'asse a 25 mm dalla base.',
+   due: [{ k: 'cono', art: 'il cono', c: [0, 30], r: 30, h: 70, z0: 0 }, { k: 'foro', art: 'il foro', r: r }],
    solido: S.meno(S.inter(S.cono([0, 30, 0], Z, 30, 0, 70), S.scatola(0, -5, -5, 40, 70, 80)), S.cilindro([-20 * c, 30, 25 - 20 * s], [c, 0, s], r, 80, { asse: { c: [-8 * c, 30, 25 - 8 * s], a: [c, 0, s], h: 36, r: r } })),
    metodi: { sfere: Object.assign(sfere(dim, P0, { a: DZ, r0: 45 * 3 / 7, m: 3 / 7, h: [-25, 45] }, { a: [c, s], r0: r, m: 0, h: [0, 60] }, [17.75, 23, 0.25], function (P) { return P[0] >= -1e-6; }), { riporta: 'C' }) } };
  })(),
  (function () { // prova in itinere 2023, esercizio 1: quarto di sfera SR55, foro ⌀50 a 45° per il centro
   var R = 55, r = 25, dim = [55, 110, 55], q = Math.SQRT1_2;
   return { id: 'sfera', nome: 'Quarto di sfera forato (prova 2023)', dim: dim, chiave: 'C', fonte: 'prova in itinere 2023, esercizio 1', esame: true, foro: true, dati: 'Quarto di sfera SR55 (faccia piana verticale a destra, faccia piana orizzontale sotto); foro passante ⌀50 con asse a 45° che passa per il centro della sfera.',
+   due: [{ k: 'sfe', art: 'la sfera', y: 55, r: R }, { k: 'foro', art: 'il foro', y: 55, r: r }],
    solido: S.meno(S.inter(S.sfera([55, 55, 0], R), S.scatola(-5, -5, 0, 60, 120, 60)), S.cilindro([55 + 40 * q, 55, -40 * q], [-q, 0, q], r, 120, { asse: { c: [55 + 8 * q, 55, -8 * q], a: [-q, 0, q], h: 70, r: r } })),
    metodi: { frontali: { nome: 'Piani paralleli al frontale', etichetta: 'Distanza dal davanti', par: [30, 80, 1], leggi: 'A', riporta: 'C', sez: function (k) {
       var d = w(r, k - 55), C = { c: [55, 0], r: w(R, k - 55) }, L = [1, -1].map(function (s) { var p = [55 + s * d * q, s * d * q]; return [p, [p[0] - 80 * q, p[1] + 80 * q]]; }); return [C, { s: L }, { s: [[[55, 0], [55, C.r]], [[55 - C.r, 0], [55, 0]]] }]; },
@@ -143,7 +153,7 @@ var CASI = [
    C: { linee: [l(-50, 0, 0, 0), l(-50, 0, -50, 25), l(0, 0, 0, 25), l(-50, 15, 0, 15), l(-45, 40, -45, 60), l(-5, 40, -5, 60), l(-45, 60, -5, 60)], archi: [{ c: [-70, 40], r: 25, a0: -a45, a1: 0, tipo: 'v' }, { c: [20, 40], r: 25, a0: PI, a1: PI + a45, tipo: 'v' }], curve: [], assi: [l(-25, -3, -25, 63, 'a')] }
   };
   V.A.box = [0, 0, 90, 60]; V.B.box = [0, 0, 90, 50]; V.C.box = [-50, 0, 0, 60];
-  return { id: 'raccordo', nome: 'Raccordo tra base e cilindro', dim: dim, chiave: 'A', fonte: 'come nell\'Esercitazione 4, p. 2–16', viste: V, rho: rho, dati: 'Base 90 × 50 × 15 mm; cilindro ⌀40 al centro, altezza totale 60 mm; raccordo R25 tra la base e il cilindro.',
+  return { id: 'raccordo', nome: 'Raccordo tra base e cilindro', dim: dim, chiave: 'A', fonte: 'come nell\'Esercitazione 4, p. 2–16', viste: V, rho: rho, due: [{ k: 'fac', art: 'la base', c: [45, 25], d: 25 }, { k: 'rac', art: 'il raccordo', c: [45, 25], r: 25, R: 45, z: 40 }], dati: 'Base 90 × 50 × 15 mm; cilindro ⌀40 al centro, altezza totale 60 mm; raccordo R25 tra la base e il cilindro.',
    metodi: { piani: pianiZ(dim, [15, 25, 0.5], function (k) { return [{ c: [45, 25], r: rho(k) }, { s: [[[0, 0], [90, 0]], [[0, 50], [90, 50]]] }]; }) } };
  })()
 ];
@@ -180,6 +190,7 @@ function cilCil(o) {
  var cx = o.L / 2, cy = Math.max(o.R, o.e + o.r), ye = cy - o.e, dim = [o.L, cy + Math.max(o.R, o.r - o.e), o.H];
  return { id: ['cc', o.R, o.r, o.L, o.H, o.z, o.e].join('-'), nome: o.e ? 'Due cilindri, assi sghembi' : 'Due cilindri, assi incidenti', dim: dim, chiave: 'A', fonte: 'misure a caso',
   dati: 'Cilindro verticale ⌀' + 2 * o.R + ' alto ' + o.H + ' mm; cilindro orizzontale ⌀' + 2 * o.r + ' lungo ' + o.L + ' mm, asse a ' + o.z + ' mm dalla base' + (o.e ? ' e spostato di ' + o.e + ' mm verso chi guarda rispetto all\'asse verticale.' : ', incidente con quello verticale.'),
+  due: [{ k: 'cv', art: 'il cilindro verticale', c: [cx, cy], r: o.R }, { k: 'co', art: 'il cilindro orizzontale', asse: 'x', m: ye, z: o.z, r: o.r }],
   solido: S.unione(S.cilindro([cx, cy, 0], Z, o.R, o.H), S.cilindro([0, ye, o.z], X, o.r, o.L)),
   metodi: { piani: pianiZ(dim, [o.z - o.r, o.z + o.r, 1], function (k) { return [{ c: [cx, cy], r: o.R }, striscia('y', ye - w(o.r, k - o.z), ye + w(o.r, k - o.z), 0, o.L)]; }) } };
 }
@@ -187,6 +198,7 @@ function cilCil(o) {
 function prismaCil(o) {
  var cx = o.a, cy = o.L / 2, q = [[0, cy], [cx, cy - o.a], [2 * o.a, cy], [cx, cy + o.a]], dim = [2 * o.a, o.L, o.H];
  return { id: ['pc', o.a, o.r, o.L, o.H, o.z].join('-'), nome: 'Prisma e cilindro', dim: dim, chiave: 'C', fonte: 'misure a caso', dati: 'Prisma verticale a base quadrata (diagonale ' + 2 * o.a + ' mm, uno spigolo verso chi guarda) alto ' + o.H + ' mm; cilindro orizzontale ⌀' + 2 * o.r + ' lungo ' + o.L + ' mm, asse a ' + o.z + ' mm dalla base.',
+  due: [{ k: 'pv', art: 'il prisma', c: [cx, cy], a: o.a }, { k: 'co', art: 'il cilindro', asse: 'y', m: cx, z: o.z, r: o.r }],
   solido: S.unione(S.prisma(q, 'z', 0, o.H), S.cilindro([cx, 0, o.z], Y, o.r, o.L)),
   metodi: { piani: pianiZ(dim, [o.z - o.r, o.z + o.r, 1], function (k) { return [poligono(q), striscia('x', cx - w(o.r, k - o.z), cx + w(o.r, k - o.z), 0, o.L)]; }, 'C') } };
 }

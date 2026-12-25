@@ -9,6 +9,9 @@
  *         sopra(x, T, st, W, H)  disegna altro sopra il pezzo: x = contesto 2D in px, T(punto dello spazio) → [px, py], T.vede(punto) = non è coperto dal pezzo,
  *                      T.l = direzione dello sguardo. Lo sfondo è trasparente: con globalCompositeOperation 'destination-over' si disegna dietro al pezzo
  *         veli(st)     → [{ p: [punti], col: [r, g, b], a: 0–1 }] piani trasparenti (poligoni convessi) che entrano davvero nel pezzo: davanti lo velano, dietro no
+ *                      oppure { sfera: [centro, raggio], col, a }
+ *         vetro(st)    → solido (o elenco di pezzi) che si vede in trasparenza davanti al pezzo: la parte tolta da un taglio
+ *         col(corpo, faccia, f)  → [r, g, b] colore di una faccia (f.S = la sua superficie); niente = quello del pezzo
  *         cornice()    punti in più da tenere nella figura (piani, assi, punti fuori dal pezzo)
  *         onGira(st)   dopo ogni figura
  *         maniglie()   → [{ n: nome, X: punto, piano: [u, v] | retta: d (direzioni di scorrimento), vai(X), passo: 5, col, tenue }] punti da trascinare
@@ -79,7 +82,7 @@ function parole(az, el) {
 }
 function vistaGiusta(az, el) { var n = null; Object.keys(GIRI).forEach(function (k) { if (Math.abs(el - GIRI[k][1]) < 0.02 && Math.abs(Math.sin((az - GIRI[k][0]) / 2)) < 0.01) n = k; }); return n; }
 
-var QUADRO = null; // una memoria sola per tutte le figure: ogni figura si dipinge per intero in una volta
+var QUADRO = null, VETRO = null; // una memoria sola per tutte le figure: ogni figura si dipinge per intero in una volta
 function gira(cv, sol, opz) {
  opz = opz || {}; var az0 = opz.az === undefined ? 0.6 : opz.az, el0 = opz.el === undefined ? 0.5 : opz.el, st = { az: az0, el: el0, z: 1, cen: null, nas: !!opz.nascosti, mano: false };
  var PZ = opz.pezzi, mappa = null, frecce = opz.frecce, q = null, dato = sol, im = null, tmp = null, dita = {}, presa = null, att = false, fine = null, moto = 0, tDescr = null, passoLento = 1, box = null, B = {}, ro = null, kk = 1, TT = null, viste = opz.viste === true ? 'ABC' : opz.viste || '';
@@ -99,10 +102,11 @@ function gira(cv, sol, opz) {
   function T(X) { var d = V.sub(X, c); return [W / 2 + k * V.dot(d, o.r), H / 2 - k * V.dot(d, o.u)]; }
   if (!opz.scena) {
    var e = veloce ? Math.min(1, dpr / 1.25 * passoLento) : 1, qw = Math.max(1, Math.round(w * e / (veloce ? Math.max(1, dpr / 1.5) : 1))), qh = Math.max(1, Math.round(qw * h / w)), a = opz.occhio ? opz.occhio(st) : [st.az, st.el]; o = occhio(a[0], a[1], k * qw / W, c);
-   Q = QUADRO = M.quadro(qw, qh, QUADRO); M.dipingi(Q, p.corpi, o); if (!im || im.width !== qw || im.height !== qh) im = new ImageData(qw, qh); M.colora(Q, im.data, { col: opz.col }); if (opz.veli) M.veli(Q, im.data, opz.veli(st) || []); if (PZ) { mappa = M.mappa(Q, mappa); risalto(Q, im.data, Math.max(1, Math.round(2.5 * qw / W))); }
+   Q = QUADRO = M.quadro(qw, qh, QUADRO); M.dipingi(Q, p.corpi, o); if (!im || im.width !== qw || im.height !== qh) im = new ImageData(qw, qh); M.colora(Q, im.data, { col: opz.col }); if (opz.veli) M.veli(Q, im.data, opz.veli(st) || []); var vt = opz.vetro && opz.vetro(st), lv = null; if (vt) { M.dipingi(VETRO = M.quadro(qw, qh, VETRO), M.corpi(vt), o); M.vetro(Q, im.data, VETRO, 0.2); lv = M.linee(VETRO).v; } if (PZ) { mappa = M.mappa(Q, mappa); risalto(Q, im.data, Math.max(1, Math.round(2.5 * qw / W))); }
    if (qw === w && qh === h) x.putImageData(im, 0, 0); else { if (!tmp) tmp = D.createElement('canvas'); if (tmp.width !== qw || tmp.height !== qh) { tmp.width = qw; tmp.height = qh; } tmp.getContext('2d').putImageData(im, 0, 0); x.imageSmoothingEnabled = true; x.drawImage(tmp, 0, 0, w, h); }
   }
-  x.setTransform(w / W, 0, 0, h / H, 0, 0); if (opz.scena) opz.scena.disegna(x, T, st, W, H); else sopra(x, Q, p, W, H, T, { nascosti: st.nas, esatto: !veloce }); if (opz.sopra) { T.vede = vede(Q, T, W, H); T.l = o.l; x.lineCap = x.lineJoin = 'round'; opz.sopra(x, T, st, W, H); } TT = T; anelli(x); if (PZ) nomiPezzi(x, W, H);
+  x.setTransform(w / W, 0, 0, h / H, 0, 0); if (lv) { x.lineCap = x.lineJoin = 'round'; x.strokeStyle = 'rgba(214,224,250,.5)'; x.lineWidth = 1.1; ritaglia(x, lv, W / Q.w); x.stroke(); }
+  if (opz.scena) opz.scena.disegna(x, T, st, W, H); else sopra(x, Q, p, W, H, T, { nascosti: st.nas, esatto: !veloce }); if (opz.sopra) { T.vede = vede(Q, T, W, H); T.l = o.l; x.lineCap = x.lineJoin = 'round'; opz.sopra(x, T, st, W, H); } TT = T; anelli(x); if (PZ) nomiPezzi(x, W, H);
   if (veloce && t0) { var dt = g.performance.now() - t0; if (dt > 30) passoLento = Math.max(0.45, passoLento * 0.8); else if (dt < 12) passoLento = Math.min(1, passoLento * 1.1); }
   aggiorna(); if (opz.onGira) opz.onGira(st); clearTimeout(tDescr); tDescr = setTimeout(descrivi, 450);
  }

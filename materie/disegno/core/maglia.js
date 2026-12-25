@@ -11,7 +11,7 @@
  * Gli spigoli sono le curve esatte di DisSolidi (intersezioni delle superfici), con la stessa prova dei quattro settori usata per le viste; i contorni
  * apparenti si calcolano a ogni figura. Uno spigolo si vede se nel suo punto non è dipinto niente che gli stia davanti.
  * API: maglia(solido) → { s, P, N, T, facce, spigoli, tondi, box, sup }; corpi(pezzi); sagoma(solido); quadro(w, h); dipingi(Q, corpi, occhio); colora(Q, dati, opz); linee(Q, opz);
- *      veli(Q, dati, elenco) = piani trasparenti che entrano nel pezzo; mappa(Q) → quale corpo si vede in ogni punto; risalta(Q, dati, mappa, accesi, opz) mette in risalto alcuni corpi.
+ *      veli(Q, dati, elenco) = piani (o sfere) trasparenti che entrano nel pezzo; vetro(Q, dati, Q2, a) = quello che sta davanti in Q2 si vede in trasparenza; mappa(Q) → quale corpo si vede in ogni punto; risalta(Q, dati, mappa, accesi, opz) mette in risalto alcuni corpi.
  * Prove: tests/maglia_disegno_test.js (confronto con il raggio esatto, punto per punto). */
 (function (g) {
 'use strict';
@@ -235,6 +235,7 @@ function colora(Q, dati, opz) {
 function veli(Q, dati, L) {
  var o = Q.o, k = o.k, cx = Q.w / 2 - k * dot(o.c, o.r), cy = Q.h / 2 + k * dot(o.c, o.u);
  L.forEach(function (v) {
+  if (v.sfera) return bolla(Q, dati, v, k, cx, cy);
   var A = v.p.map(function (X) { return [cx + k * dot(X, o.r), cy - k * dot(X, o.u)]; }), m = V.unit(V.cross(V.sub(v.p[1], v.p[0]), V.sub(v.p[2], v.p[0]))), ml = dot(m, o.l), d = dot(m, v.p[0]), mr = dot(m, o.r), mu = dot(m, o.u), Y = A.map(function (q) { return q[1]; }); if (Math.abs(ml) < 0.02) return;
   for (var y = Math.max(0, Math.ceil(Math.min.apply(null, Y) - 0.5)), y1 = Math.min(Q.h - 1, Math.floor(Math.max.apply(null, Y) - 0.5)); y <= y1; y++) {
    var a = 1e9, b = -1e9, c = y + 0.5; A.forEach(function (p, i) { var q = A[(i + 1) % A.length], x; if ((p[1] <= c) === (q[1] <= c)) return; x = p[0] + (q[0] - p[0]) * (c - p[1]) / (q[1] - p[1]); a = Math.min(a, x); b = Math.max(b, x); });
@@ -242,6 +243,18 @@ function veli(Q, dati, L) {
    for (; x0 <= x1; x0++, i++, z += dz) { if (z > Q.z[i]) continue; var j = 4 * i, f = dati[j + 3] / 255 * (1 - v.a), t = v.a + f; dati[j] = (v.col[0] * v.a + dati[j] * f) / t; dati[j + 1] = (v.col[1] * v.a + dati[j + 1] * f) / t; dati[j + 2] = (v.col[2] * v.a + dati[j + 2] * f) / t; dati[j + 3] = 255 * t; }
   }
  });
+}
+/* la parte davanti di una sfera trasparente v.sfera = [centro, raggio]: più coprente verso il bordo, così si capisce che è tonda */
+function bolla(Q, dati, v, k, cx, cy) {
+ var o = Q.o, c = v.sfera[0], r = v.sfera[1], px = cx + k * dot(c, o.r), py = cy - k * dot(c, o.u), zc = dot(c, o.l), R = k * r, y0 = Math.max(0, Math.ceil(py - R - 0.5)), y1 = Math.min(Q.h - 1, Math.floor(py + R - 0.5));
+ for (var y = y0; y <= y1; y++) {
+  var b = y + 0.5 - py, w = Math.sqrt(Math.max(0, R * R - b * b)), x = Math.max(0, Math.ceil(px - w - 0.5)), x1 = Math.min(Q.w - 1, Math.floor(px + w - 0.5));
+  for (; x <= x1; x++) { var a = x + 0.5 - px, s = Math.sqrt(Math.max(0, R * R - a * a - b * b)) / R, i = y * Q.w + x; if (zc - s * r > Q.z[i]) continue; var q = Math.min(0.85, v.a * (0.55 + 2.2 * (1 - s) * (1 - s))), j = 4 * i, f = dati[j + 3] / 255 * (1 - q), t = q + f; for (var n = 0; n < 3; n++) dati[j + n] = (v.col[n] * q + dati[j + n] * f) / t; dati[j + 3] = 255 * t; }
+ }
+}
+/* quello che è dipinto in Q2 e sta davanti a Q diventa vetro sopra la figura già colorata (a = quanto copre) */
+function vetro(Q, dati, Q2, a) {
+ for (var i = 0, n = Q.w * Q.h; i < n; i++) { if (Q2.id[i] < 0 || Q2.z[i] > Q.z[i] - 0.15) continue; var j = 4 * i, m = 0.45 + 0.55 * Q2.lu[i], f = dati[j + 3] / 255 * (1 - a), t = a + f; dati[j] = (205 * m * a + dati[j] * f) / t; dati[j + 1] = (220 * m * a + dati[j + 1] * f) / t; dati[j + 2] = (255 * m * a + dati[j + 2] * f) / t; dati[j + 3] = 255 * t; }
 }
 /* quale corpo si vede in ogni punto del quadro: m = 0 niente, c + 1 = corpo c; vecchia = mappa da riusare */
 function mappa(Q, vecchia) {
@@ -318,7 +331,7 @@ function linee(Q, opz) {
    }
    chiudi();
   }
-  M.spigoli.forEach(function (e) { segui(e.p, e.f, 0.02, e.S, e.T); });
+  M.spigoli.forEach(function (e) { if (!e.S.liscia || e.S.liscia !== e.T.liscia) segui(e.p, e.f, 0.02, e.S, e.T); }); // superfici tangenti: lo spigolo non c'è
   /* contorni apparenti: solo dove la superficie è davvero la buccia del pezzo */
   M.tondi.forEach(function (i) {
    var F = M.facce[i].S; G.contorni(F, l, M.box).forEach(function (cv) {
@@ -335,6 +348,6 @@ function linee(Q, opz) {
  return { v: v, n: n };
 }
 
-g.DisMaglia = { maglia: maglia, corpi: corpi, sagoma: sagoma, spigoli: spigoli, quadro: quadro, dipingi: dipingi, colora: colora, mappa: mappa, risalta: risalta, veli: veli, linee: linee, quale: quale, _dist: dist, _costruisci: costruisci };
+g.DisMaglia = { maglia: maglia, corpi: corpi, sagoma: sagoma, spigoli: spigoli, quadro: quadro, dipingi: dipingi, colora: colora, mappa: mappa, risalta: risalta, veli: veli, vetro: vetro, linee: linee, quale: quale, _dist: dist, _costruisci: costruisci };
 if (typeof module !== 'undefined') module.exports = g.DisMaglia;
 })(typeof window !== 'undefined' ? window : globalThis);
