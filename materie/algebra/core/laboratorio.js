@@ -14,7 +14,7 @@
  *     tipi, domanda(tipo) → d = {tool, testo, opz/ok o forma/att..., spiega, e, vedi, dopo, parte}
  *     sfide [{nome, tool, testo, aiuto, spiega, e, vedi, mano, fine: e della soluzione, vediFine, prova(q) → [ok, che cosa manca], mostra(q, Z), campi(Z)}], vinta(q)
  *   Due figure affiancate (dominio e codominio): c.due(q, l) → scritta sopra il riquadro l (0 = dominio, 1 = codominio) e q.n = 10·t + s, per esempio 32 = da R³ a R².
- *     Allora nome = [{2, 3}, {2, 3}] e figura, legenda, descrivi, grandezza, guarda, maniglie(q, Z, l) e clic(q, p, Z, l) ricevono anche il riquadro; Z.ora(l) = la sua vista. AlgLab.lato(q, l) = dimensione di quel riquadro.
+ *     Allora nome = [{2, 3}, {2, 3}], vista = [{2, 3}, {2, 3}] se i riquadri hanno opzioni diverse, dove = {nome, nomi: {22: '...'}} cambia le scritte della scelta, e figura, legenda, descrivi, grandezza, guarda, maniglie(q, Z, l) e clic(q, p, Z, l) ricevono anche il riquadro; Z.ora(l) = la sua vista. AlgLab.lato(q, l) = dimensione di quel riquadro.
  *   AlgLab.compiti(modulo, strumento, blocco, esercizi, no) scrive nell'atlante quali domande del sito si aprono in quello strumento: tutti gli esercizi [{id} | id | {id: domanda, apre: esercizio}] tranne quelli elencati in no,
  *     che esistono solo nel laboratorio. "S8.4a" → b5-S8.4a; gli id che cominciano con "ex-" o con un blocco restano come sono. Vedi tests/compiti_algebra_test.js.
  *   Z = {st, info, ora(): vista in uso, agg(): riscrive tutto, carica(e, w), corri([{dur, fa(f, q), prima(q)}], fine), ferma(), libera(), pannello(), inquadra(), mia(): i dati non sono più quelli dell'esempio,
@@ -53,12 +53,13 @@ function monta(el, esito, dati, c) {
    var box = coppia, lg = c.due ? h('div') : fig; LG.push(lg); if (c.due) coppia.appendChild(box = h('div', { class: 'alg-rq' }, [TT[l] = h('p', { class: 'alg-rt' })]));
    [2, 3].forEach(function (n) {
     if (!c.esempi.some(function (e) { return lato(e, l) === n; })) return; var V = S[l][n] = (n === 2 ? P2 : S3).vista(unisci({ nome: (c.nome[l] || c.nome)[n], file: c.file + (c.due ? (l ? '_codominio_' : '_dominio_') : '_') + n + 'd', E: n === 2 ? 4 : 3, quota: 0.36, riserva: riserva, oggetti: se(oggetti, n, l, []), maniglie: se(maniglie, n, l, []), descrivi: se(descrivi, n, l, ''), legenda: se(function () { return c.legenda(st.q, l); }, n, l, []),
-     tocco: function () { alto.style.minHeight = alto.offsetHeight + 'px'; }, fine: allarga, clic: n === 2 && c.clic ? function (p) { if (st.q && !st.corre) c.clic(st.q, p, Z, l); } : null }, c.vista && c.vista[n])); box.appendChild(V.el);
+     tocco: function () { alto.style.minHeight = alto.offsetHeight + 'px'; }, fine: allarga, clic: n === 2 && c.clic ? function (p) { if (st.q && !st.corre) c.clic(st.q, p, Z, l); } : null }, vistaDi(l, n))); box.appendChild(V.el);
    });
   });
   if (c.due) { fig.appendChild(coppia); grandi = L.pulsante('Figure più grandi, una sotto l’altra', function () { var si = coppia.classList.toggle('alta'); grandi.textContent = si ? 'Figure affiancate' : 'Figure più grandi, una sotto l’altra'; tutte(function (V) { V.misura(); }); }); fig.appendChild(h('div', { class: 'alg-gr' }, [grandi])); }
   fig.appendChild(sotto); tutte(function (V, l) { LG[l].appendChild(V.leg); }); if (c.due) fig.appendChild(h('div', { class: 'alg-leg2' }, LG));
  })();
+ function vistaDi(l, n) { var v = Array.isArray(c.vista) ? c.vista[l] : c.vista; return v && v[n]; }
  function ora(l) { return S[l || 0][lato(st.q || st, l || 0)]; }
  function viste(f) { RQ.forEach(function (l) { f(ora(l), l); }); }
  /* due figure nello spazio: girando una gira anche l'altra, così si confrontano */
@@ -105,7 +106,7 @@ function monta(el, esito, dati, c) {
  /* ----- pannelli ----- */
  function mia() { if (st.es[st.n] === 'mia') return; st.es[st.n] = 'mia'; if (menuE) menuE.metti('mia'); }
  function scelto() { if (st.modo === 'Guidato') { pannello(); return; } pannello(); libera(); tutto(); inquadra(); }
- function dove() { return DIM.length < 2 ? null : L.scelta({ nome: c.due ? 'Da dove a dove va A' : 'Dimensione', riga: true, opzioni: DIM.map(function (n) { return [n, NOMI[n]]; }), val: st.n, onch: function (n) { st.n = +n; scelto(); } }).el; }
+ function dove() { return DIM.length < 2 ? null : L.scelta({ nome: c.dove ? c.dove.nome : c.due ? 'Da dove a dove va A' : 'Dimensione', riga: true, opzioni: DIM.map(function (n) { return [n, (c.dove ? c.dove.nomi : NOMI)[n]]; }), val: st.n, onch: function (n) { st.n = +n; scelto(); } }).el; }
  function menuEsempi() {
   var n = st.n; menuE = L.menu({ nome: 'Esempio', opzioni: c.esempi.filter(function (e) { return e.n === n; }).map(function (e) { return [e.id, e.nome]; }).concat([['mia', c.nomeMia || 'i miei dati']]), val: st.es[n], onch: function (id) { st.es[n] = id; if (id === 'mia') return; st.d[n] = c.prendi(c.esempi.filter(function (e) { return e.id === id; })[0]); scelto(); if (st.modo === 'esplora' && c.parti) c.parti(st.q, c.libera(st), Z); } }); return menuE.el;
  }

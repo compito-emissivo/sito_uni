@@ -344,103 +344,6 @@ var PRESET_COORD = [
  ['s91d', 'Scheda 9, es. 1d (non base): (1, −2, −1), (1, −1, 0), (2, 0, 2)', 3, ['1 -2 -1', '1 -1 0', '2 0 2'], '1 1 1'],
  ['m61', 'Maffei 6.1: w₁, w₂, w₃ = (1, 1, 1), (1, 1, 0), (1, −1, 0)', 3, ['1 1 1', '1 1 0', '1 -1 0'], '0 2 1']
 ];
-function toolCoordinate(el, opts) {
- var st = { dim: 2, vs: [V([1, 1]), V([1, 0])], v: V([3, 1]), griglia: true, percorso: true, ex: null, n: 0, punti: { ok: 0, tot: 0 } };
- var root = h('div', { class: 'av6' }); root.appendChild(h('style', { text: CSS }));
- var cv = h('canvas', {}), vbox = h('div', {}), ierr = h('div', { class: 'err' }), mostraBox = h('div', { class: 'riga' });
- var psel = h('select', {});
- psel.onchange = function () { var P = PRESET_COORD.filter(function (x) { return x[0] === psel.value; })[0]; if (!P) return; impostaDim(P[2]); st.vs = P[3].map(function (s) { return C.parseVettore(s, P[2]); }); st.v = C.parseVettore(P[4], P[2]); esci(); costruisci(); upd(); };
- var bDim = h('button', { class: 'eb', onclick: function () { impostaDim(st.dim === 2 ? 3 : 2); st.vs = st.dim === 2 ? [V([1, 1]), V([1, 0])] : [V([1, 1, 0]), V([1, -1, 0]), V([0, 0, 1])]; st.v = st.dim === 2 ? V([3, 1]) : V([-1, 2, 3]); esci(); costruisci(); upd(); } });
- var viste = h('span', {});
- var kv = h('div', { class: 'kv' }), tags = h('div', {}), dati = h('div', {}, [kv, tags]), qbox = h('div', { class: 'qbox' }), tipiBox = h('div', {});
- var nota = h('p', { class: 'nt' });
- var left = h('div', { class: 'pan' }, [h('h3', { text: 'Basi e coordinate · trascina le punte o scrivi le coordinate' }), cv, h('div', { class: 'riga' }, [bDim, viste]), mostraBox, nota,
-  h('div', { class: 'riga' }, [psel]), vbox, ierr]);
- var right = h('div', { class: 'pan' }, [h('h3', { text: 'Dati (esatti)' }), dati, h('h3', { text: '★ Prevedi e verifica', style: 'margin-top:14px' }), tipiBox, qbox]);
- root.appendChild(h('div', { class: 'grid' }, [left, right])); el.appendChild(root);
- var vw = g.AlgVista3D.crea(cv, { L: 4, dim: 2 });
- function aperta() { return !!(st.ex && !st.esito); }
- function esci() { st.ex = null; st.esito = null; costruisci(); upd(); }
- function impostaDim(n) { if (st.dim === n) return; st.dim = n; vw.imposta({ dim: n }); if (n === 3) vw.vista('3d'); }
- function daFloat(P) { return P.slice(0, st.dim).map(function (x) { return C.q(Math.round(x * 2), 2); }); }
- [0, 1, 2].forEach(function (i) {
-  vw.maniglie.push({ get: function () { return F3(st.vs[i]); }, set: function (P) { st.vs[i] = daFloat(P); upd(true); }, fine: function () { costruisci(); upd(); }, col: COLE[i], attiva: function () { return i < st.dim && !aperta(); } });
- });
- vw.maniglie.push({ get: function () { return F3(st.v); }, set: function (P) { st.v = daFloat(P); upd(true); }, fine: function () { costruisci(); upd(); }, col: COLV, attiva: function () { return !aperta() || (st.ex && st.ex.tipo === 'base'); } });
- function costruisci() {
-  psel.innerHTML = ''; psel.appendChild(h('option', { value: '', text: 'Esempi delle note, degli appunti e delle schede…' }));
-  PRESET_COORD.forEach(function (x) { psel.appendChild(h('option', { value: x[0], text: x[1] })); });
-  psel.disabled = aperta();
-  bDim.textContent = st.dim === 2 ? 'Passa a R³' : 'Passa a R²'; bDim.disabled = aperta();
-  viste.innerHTML = ''; if (st.dim === 3) [['3d', 'Vista 3D'], ['xy', 'dall\'alto'], ['xz', 'di fronte']].forEach(function (x) { viste.appendChild(h('button', { class: 'eb', text: x[1], onclick: function () { vw.vista(x[0]); } })); });
-  vbox.innerHTML = '';
-  st.vs.forEach(function (v, i) {
-   var inp = h('input', { type: 'text', value: strVett(v) }); inp.disabled = aperta();
-   inp.onchange = function () { var x = leggiVett(inp.value, st.dim); if (!x) { ierr.textContent = 'e' + ped(i + 1) + ': scrivi ' + st.dim + ' coordinate, es. ' + (st.dim === 2 ? '1 −1/2' : '1 0 −2') + '.'; return; } ierr.textContent = ''; st.vs[i] = x; upd(); };
-   vbox.appendChild(h('div', { class: 'riga vrow' }, [h('label', { html: '<span class="leg" style="background:' + COLE[i] + '"></span>e' + ped(i + 1) + ' =' }), inp]));
-  });
-  var iv = h('input', { type: 'text', value: strVett(st.v) }); iv.disabled = aperta();
-  iv.onchange = function () { var x = leggiVett(iv.value, st.dim); if (!x) { ierr.textContent = 'v: scrivi ' + st.dim + ' coordinate.'; return; } ierr.textContent = ''; st.v = x; upd(); };
-  vbox.appendChild(h('div', { class: 'riga vrow' }, [h('label', { html: '<span class="leg" style="background:' + COLV + '"></span>v =' }), iv]));
-  mostraBox.innerHTML = '';
-  [['griglia', st.dim === 2 ? 'griglia della base' : 'scatola delle coordinate'], ['percorso', 'percorso x₁e₁ + …']].forEach(function (x) {
-   mostraBox.appendChild(h('button', { class: 'eb' + (st[x[0]] ? ' on' : ''), text: x[1], onclick: function () { st[x[0]] = !st[x[0]]; costruisci(); upd(); } }));
-  });
-  nota.textContent = st.dim === 2 ? 'In viola la griglia fatta di multipli interi di e₁ ed e₂: ogni incrocio è un punto con coordinate intere nella base. Le coordinate di v si leggono contando i passi lungo e₁ (arancio) e poi lungo e₂ (azzurro). Se e₁, e₂ sono sulla stessa retta la griglia si schiaccia: non è una base.'
-   : 'Il percorso tratteggiato va da 0 a x₁e₁, poi aggiunge x₂e₂ e x₃e₃ e arriva a v. Con la vista 3D si ruota trascinando lo sfondo. Se i tre vettori stanno in un piano non sono una base.';
-  tipiBox.innerHTML = '';
-  [['base', 'Sono una base?'], ['coord', 'Coordinate di v']].concat(st.dim === 2 ? [['leggi', 'Leggi sulla griglia']] : []).forEach(function (x) { tipiBox.appendChild(h('button', { class: 'eb', text: x[1], onclick: function () { nuova(x[0]); } })); });
- }
- vw.disegna(function (D) {
-  var n = st.dim, vs = st.vs, info = baseInfo(vs, n), cop = aperta(), tipo = st.ex && st.ex.tipo, c = info.base ? coordinate(vs, st.v) : null;
-  var mostraGriglia = st.griglia && (!cop || tipo === 'leggi'), mostraPerc = st.percorso && !cop;
-  if (n === 2) {
-   if (info.base && mostraGriglia) { grigliaBase(D, vw, F3(vs[0]), F3(vs[1]), 'rgba(192,132,252,0.45)'); grigliaBase(D, vw, F3(vs[1]), F3(vs[0]), 'rgba(192,132,252,0.45)'); }
-   if (!info.base && !cop && info.rank === 1) { var dir = vs.filter(function (v) { return !C.isNull(v); })[0]; D.retta([0, 0, 0], F3(dir), 'rgba(255,107,107,0.8)', 'tutto sulla retta: non è una base', true); }
-  } else if (!cop) {
-   if (!info.base && info.rank === 2) { var nn = C.cross(vs[0], vs[1]); if (C.isNull(nn)) nn = C.cross(vs[0], vs[2]); if (C.isNull(nn)) nn = C.cross(vs[1], vs[2]); D.piano(F3(nn), 0, '#ff6b6b', 'i tre vettori stanno in un piano'); }
-   if (info.base && c && st.griglia) { // parallelepipedo delle coordinate: lati x₁e₁, x₂e₂, x₃e₃
-    var a = C.vscale(c[0], vs[0]), b = C.vscale(c[1], vs[1]), d = C.vscale(c[2], vs[2]), O = [V([0, 0, 0])];
-    var P = [O[0], a, b, d, C.vadd(a, b), C.vadd(a, d), C.vadd(b, d), C.vadd(C.vadd(a, b), d)].map(F3);
-    [[0, 1], [0, 2], [0, 3], [1, 4], [1, 5], [2, 4], [2, 6], [3, 5], [3, 6], [4, 7], [5, 7], [6, 7]].forEach(function (e2) { D.segmento(P[e2[0]], P[e2[1]], 'rgba(192,132,252,0.35)', 1); });
-   }
-  }
-  vs.forEach(function (v, i) { if (!C.isNull(v)) D.vettore([0, 0, 0], F3(v), COLE[i], 'e' + ped(i + 1)); else D.punto([0, 0, 0], COLE[i], 'e' + ped(i + 1) + ' = 0', 5); });
-  if (!(cop && tipo === 'base')) {
-   D.vettore([0, 0, 0], F3(st.v), COLV, 'v', 2.2);
-   if (c && mostraPerc) { var Pp = [0, 0, 0]; c.forEach(function (x, i) { var Q = F3(C.vscale(x, vs[i])), N = [Pp[0] + Q[0], Pp[1] + Q[1], Pp[2] + Q[2]]; D.segmento(Pp, N, COLE[i], 2, true); if (!C.isZ(x)) D.testo([(Pp[0] + N[0]) / 2, (Pp[1] + N[1]) / 2, (Pp[2] + N[2]) / 2], fq(x) + 'e' + ped(i + 1), COLE[i]); Pp = N; }); }
-  }
- });
- function upd(soloDisegno) {
-  if (!soloDisegno) {
-   var n = st.dim, vs = st.vs, info = baseInfo(vs, n), r = [];
-   r.push(['base di ' + Rn(n) + '?', (info.base ? 'sì: ' : 'no: ') + info.motivo]);
-   if (info.base) {
-    var c = coordinate(vs, st.v), fc = formulaCoordinate(vs);
-    r.push(['coordinate di v', fv(c) + ', cioè v = ' + c.map(function (x, i) { return fq(x) + '·e' + ped(i + 1); }).join(' + ').replace(/\+ −/g, '− ')]);
-    r.push(['formula generale', fc.map(function (riga, i) { return 'x' + ped(i + 1) + ' = ' + strLin(riga); }).join(',  ') + '  (coordinate di (' + VAR.slice(0, n).join(', ') + '))']);
-    if (n === 2) r.push(['ordine opposto', 'nella base (e₂, e₁) le coordinate di v sono ' + fv([c[1], c[0]]) + ': il vettore è lo stesso, cambia la scrittura']);
-    r.push(['come si calcola', 'si risolve il sistema x₁e₁ + … + x' + ped(n) + 'e' + ped(n) + ' = v (vettori della base in colonna); la soluzione è unica perché la base genera ed è indipendente (Prop. 9.9)']);
-   } else r.push(['coordinate', 'non definite: servono una base (generano tutto e sono indipendenti)']);
-   kv.innerHTML = kvHtml(r);
-   tags.innerHTML = ''; [['genera ' + Rn(n), info.rank === n], ['indipendenti', info.rank === vs.length], ['base', info.base]].forEach(function (z) { tags.appendChild(h('span', { class: 'tag ' + (z[1] ? 'si' : 'no'), text: (z[1] ? '✓ ' : '✗ ') + z[0] })); });
-   dati.classList.toggle('veil', aperta());
-   pannelloDomanda(qbox, st, st.ex, esito, function () { costruisci(); upd(); }, function (e, txt) { return verificaVettore(txt, e.c); });
-   if (st.ex && aperta() && st.ex.tipo === 'coord') qbox.insertBefore(h('div', { class: 'nt', style: 'margin-bottom:6px', text: 'Base: ' + st.ex.vs.map(function (v, i) { return 'e' + ped(i + 1) + ' = ' + fv(v); }).join(', ') }), qbox.firstChild.nextSibling);
-   piedeDomanda(qbox, st, nuova, esci);
-  }
-  vw.ridisegna();
- }
- function esito(ok) { st.punti.tot++; if (ok) st.punti.ok++; if (typeof opts.onResult === 'function') opts.onResult('atlas-b6-' + st.ex.tool + '-' + (++st.n), ok); }
- function nuova(tp) {
-  var e = genCoord(tp, st.dim); if (!e || !e.vs) return;
-  st.ex = e; st.esito = null; st.scelta = undefined; st.ultimaRisposta = '';
-  st.vs = e.vs.slice(); if (e.v) st.v = e.v;
-  costruisci(); upd();
- }
- costruisci(); upd();
-}
-
 /* ======== V10b · Nucleo, immagine e rango–nullità ======== */
 var PRESET_DIM = [
  ['pxy', 'Note, Es. 1.1(1): proiezione sul piano xy', ['1 0 0', '0 1 0', '0 0 0']],
@@ -674,7 +577,7 @@ function toolMatrice(el, opts) {
 }
 
 var TOOLS = [
- { id: 'coordinate', title: 'Basi e coordinate (griglia della base in R², percorso in R³)', units: ['d9-4', 'd9-1', 'd9-3'] },
+ { id: 'coordinate', title: 'Basi e coordinate', desc: 'A sinistra i vettori, a destra le coordinate: muovi v o cambia la base e guarda che cosa succede ai numeri. Con le basi di R², di R³ e di un piano, e con gli insiemi che basi non sono. Appunti, scheda 9 e Maffei passo per passo.', largo: true, units: ['d9-4', 'd9-1', 'd9-3'] },
  { id: 'dimensione', title: 'Nucleo, immagine e rango–nullità (con il cubo che si schiaccia)', units: ['d10-2', 'd10-3'] },
  { id: 'matrice', title: 'Matrice di una trasformazione nelle basi E e F', units: ['d10-5', 'd10-4'] },
  // nascosti: servono a rimettere "da rivedere" l'argomento giusto quando una domanda è sbagliata
@@ -692,9 +595,10 @@ g.AtlasAlgB6 = {
  version: '1.0', tools: TOOLS,
  mount: function (el, opts) {
   opts = opts || {}; el.innerHTML = '';
-  var fn = { coordinate: toolCoordinate, dimensione: toolDimensione, matrice: toolMatrice }[opts.tool];
+  if (opts.tool === 'coordinate') { var nn = 0; return g.ALGLAB.coordinate.mount(el, function (t, ok) { if (opts.onResult) opts.onResult('atlas-b6-' + t + '-' + (++nn), ok); }, opts.dati); }
+  var fn = { dimensione: toolDimensione, matrice: toolMatrice }[opts.tool];
   if (fn) { var a = h('div', {}); el.appendChild(a); fn(a, opts); return; }
-  ['coordinate', 'dimensione', 'matrice'].forEach(function (k, i) { var d = h('div', { style: i ? 'margin-top:16px' : '' }); el.appendChild(d); ({ coordinate: toolCoordinate, dimensione: toolDimensione, matrice: toolMatrice })[k](d, opts); });
+  ['dimensione', 'matrice'].forEach(function (k, i) { var d = h('div', { style: i ? 'margin-top:16px' : '' }); el.appendChild(d); ({ dimensione: toolDimensione, matrice: toolMatrice })[k](d, opts); });
  },
  _core: { leggiVett: leggiVett, leggiMatrice: leggiMatrice, baseInfo: baseInfo, coordinate: coordinate, formulaCoordinate: formulaCoordinate, strLin: strLin, infoMatrice: infoMatrice,
   matriceBasi: matriceBasi, rangoMax: rangoMax, minDimW: minDimW, minInter: minInter, verificaVettore: verificaVettore, verificaMatrice: verificaMatrice, verificaNumero: verificaNumero,

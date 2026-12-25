@@ -9,6 +9,7 @@
  *   tabella(vs, n, che, w), sistema(E, n), stato(t, R, mosse)   matrici degli esercizi guidati, con le mosse già divise fra scalini e ridotta
  *   sotto(x, n) → {t: testo, eq | gen: come è stato dato, base, B}; genDi(S), eqDi(S); passiGen(S, 'U', vedi), passiEq(S, 'U', vedi), riduci(t, vedi) = pezzi di ricetta già scritti
  *   disegna(B, n, o), cresce(B, v, t, n, o)   origine, retta, piano o tutto lo spazio; lo span che si allarga quando si aggiunge v (t da 0 a 1)
+ *   disegnaAff(p, B, n, o), nomeAff(p, B, n)   lo stesso per p + ⟨B⟩, che può non passare per l'origine
  * Provato in tests/sottospazi_algebra_test.js. */
 (function (g) {
 'use strict';
@@ -191,6 +192,15 @@ function disegna(U, n, o) {
  if (U.length === 2) return [{ t: 'piano', n: vet(F[0], F[1]), d: 0, centro: z, r: o.E * LATO, c: c, s: o.s, alfa: o.alfa || 0.26 }];
  return pieno(o.E, c);
 }
+/* p + ⟨X⟩: punto, retta, piano o tutto, anche se non passa per l'origine; o come disegna */
+function disegnaAff(p, X, n, o) {
+ var P = num(p), k = X.length, d; if (!k) return [{ t: 'punto', p: P, c: o.c, s: o.s, r: 7, forte: true }]; if (k === 1) return [{ t: 'retta', p: P, v: num(X[0]), c: o.c, s: o.s, sp: o.sp || 3.4, tr: o.tr }]; if (k === n) return disegna(X, n, { E: o.E, c: o.c, alfa: 0.13 });
+ d = vet(num(X[0]), num(X[1])); return [{ t: 'piano', n: d, d: sca(d, P), centro: P, r: o.E * LATO, c: o.c, s: o.s, alfa: o.alfa || 0.24 }];
+}
+/* e come si chiama: "il punto (1, 2)", "la retta x + 2y = 3", "la retta (1, 1, 0) + t(0, 0, 1)" */
+function nomeAff(p, X, n) {
+ var a; if (dentro(X, p)) return nome(X, n); if (!X.length) return 'il punto ' + B.fv(p); if (X.length === n - 1) { a = equazioni(X, n)[0]; return (n === 2 ? 'la retta ' : 'il piano ') + B.equazione(a, C.dot(a, p)); } return 'la retta ' + B.fv(p) + ' + t' + B.fv(X[0]);
+}
 function pieno(E, c) { return cubo(E * LATO).map(function (v) { return { t: 'poligono', v: v, c: c, alfa: 0.07 }; }); }
 /* ⟨U⟩ che diventa ⟨U, v⟩: prima solo i multipli piccoli di v, poi tutti. U = base di prima; se v è già dentro non cambia niente. L'elenco ha s = fin dove si è arrivati (±s·v); o.base: false = non ridisegna ⟨U⟩ */
 function cresce(U, v, t, n, o) {
@@ -219,6 +229,6 @@ g.AlgSotto = { seq: seq, num: num, ped: ped, rn: rn, nomi: nomi, unita: unita, e
  comb: comb, relazioni: relazioni, scriviComb: scriviComb, inSpan: inSpan, superflui: superflui, vicino: vicino, applica: applica, gauss: gauss, conXYZ: conXYZ, insieme: insieme, passiXYZ: passiXYZ, linH: linH, casella: casella, condizioni: condizioni,
  sotto: sotto, scriviGen: scriviGen, condiz: condiz, interi: interi, liberi: liberi, soluzioni: soluzioni, genDi: genDi, eqDi: eqDi, riduci: riduci, passiGen: passiGen, passiEq: passiEq,
  tabella: tabella, sistema: sistema, stato: stato, scriviMosse: scriviMosse, chiedi: chiedi, quanti: quanti,
- disegna: disegna, cresce: cresce, reticolo: reticolo, percorso: percorso, LATO: LATO, _core: { ritaglia: ritaglia, cubo: cubo, sezione: sezione, lastra: lastra } };
+ disegna: disegna, disegnaAff: disegnaAff, nomeAff: nomeAff, cresce: cresce, reticolo: reticolo, percorso: percorso, LATO: LATO, _core: { ritaglia: ritaglia, cubo: cubo, sezione: sezione, lastra: lastra } };
 if (typeof module !== 'undefined') module.exports = g.AlgSotto;
 })(typeof window !== 'undefined' ? window : globalThis);

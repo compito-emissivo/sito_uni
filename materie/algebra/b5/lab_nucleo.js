@@ -7,7 +7,7 @@
 (function (g) {
 'use strict';
 if (!g.AlgLab && typeof require !== 'undefined') { require('../../../js/lab/lab.js'); require('../core/esatto.js'); require('../core/spazio.js'); require('../core/piano.js'); require('../core/righe.js'); require('../core/banco.js'); require('../core/mappe.js'); require('../core/sottospazi.js'); require('../core/laboratorio.js'); }
-var C = g.AlgCore, B = g.AlgBanco, S3 = g.AlgSpazio, T = g.AlgSotto, m = g.AlgMappe, L = g.Lab || {}, V = C.V, fq = B.fq, fv = B.fv, fvh = B.fvh, seq = T.seq, num = T.num, stato = T.stato, mosse = T.scriviMosse, unisci = g.AlgLab.unisci, lato = g.AlgLab.lato;
+var C = g.AlgCore, B = g.AlgBanco, S3 = g.AlgSpazio, T = g.AlgSotto, m = g.AlgMappe, L = g.Lab || {}, V = C.V, fq = B.fq, fv = B.fv, fvh = B.fvh, seq = T.seq, num = T.num, stato = T.stato, mosse = T.scriviMosse, nomeAff = T.nomeAff, unisci = g.AlgLab.unisci, lato = g.AlgLab.lato;
 var ORO = '#ffd24a', VERDE = '#5fdca0', CZ = '#ff9a3c', CY = '#4ad2ff', VIOLA = '#c79bff', BIANCO = '#ffffff', GRIGIO = '#8a93b3', COL = m.COLONNE;
 function zero(n) { return seq(n).map(function () { return 0; }); }
 function lung(v) { return Math.sqrt(v.reduce(function (s, x) { return s + x * x; }, 0)); }
@@ -71,10 +71,6 @@ function aggiorna(q) {
 function quadro(e, w, coperto) {
  var q = { n: e.n, M: w.M ? righe(w.M) : e.M, Z: e.Z, Y: e.Y, tema: w.tema, cop: unisci({}, w.cop), f: 1, fase: '', mano: w.mano, ab: w.ab, v0: w.v0 ? V(w.v0) : null, conKer: w.conKer, meta: w.meta ? V(w.meta) : null, ob: w.ob ? { l: w.ob.l, X: T.base(w.ob.X.map(V)) } : null }; if (coperto) q.cop = { R: 1, p: 1 }; q.K = V(w.v || e.v); q.v = num(q.K); return aggiorna(q);
 }
-/* p + ⟨X⟩: è tutta l'intersezione fra rette e piani che non passano per l'origine */
-function nomeAff(p, X, n) {
- var a; if (T.dentro(X, p)) return T.nome(X, n); if (!X.length) return 'il punto ' + fv(p); if (X.length === n - 1) { a = T.equazioni(X, n)[0]; return (n === 2 ? 'la retta ' : 'il piano ') + B.equazione(a, C.dot(a, p)); } return 'la retta ' + fv(p) + ' + t' + fv(X[0]);
-}
 function nomePre(q) { var P = q.Pre, n = lato(q, 0); return P.vuota ? '∅' : nomeAff(P.p, P.X, n); }
 /* A(v) sta in Y? Se no, la prima equazione che non torna */
 function fuoriY(q, w) { if (q.Y.punto) return C.veq(w, q.Y.punto) ? null : { punto: true }; var a = T.equazioni(q.Y.base, w.length).filter(function (x) { return !C.isZ(C.dot(x, w)); })[0]; return a ? { a: a } : null; }
@@ -86,10 +82,7 @@ function nuvola(t, cresce) {
 }
 
 /* ---------------------------------------------------------------- figure: l = 0 dominio, l = 1 codominio */
-function aff(p, X, n, E, c, s, a) {
- var P = num(p), k = X.length, d; a = a || {}; if (!k) return [{ t: 'punto', p: P, c: c, s: s, r: 7, forte: true }]; if (k === 1) return [{ t: 'retta', p: P, v: num(X[0]), c: c, s: s, sp: a.sp || 3.4, tr: a.tr }]; if (k === n) return T.disegna(X, n, { E: E, c: c, alfa: 0.13 });
- d = S3.vet(num(X[0]), num(X[1])); return [{ t: 'piano', n: d, d: S3.sca(d, P), centro: P, r: E * T.LATO, c: c, s: s, alfa: a.alfa || 0.24 }];
-}
+function aff(p, X, n, E, c, s, a) { return T.disegnaAff(p, X, n, unisci({ E: E, c: c, s: s }, a)); }
 function figura(q, l) {
  var O = [], n = lato(q, l), t = q.tema, c = q.cop, E = q.E, z = zero(n), p = l ? avN(q.F, q.v) : q.v, zp = lung(p) < 1e-9, corre = q.f > 0 && q.f < 1;
  function met(e) { O.push(e); } function tutti(a) { a.forEach(met); } function sub(X, col, s, a) { tutti(T.disegna(X, n, unisci({ E: E, R: q.R, c: col, s: s, alfa: 0.24, alfaR: 1, sp: 3.4, r: 6, forte: false }, a))); }
