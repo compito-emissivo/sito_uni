@@ -84,7 +84,7 @@ function mount(el, rep, dati) {
   },
   maniglie: function (S, st, A) {
    var z = S.car0, p = st.p; if (!z) return [];
-   if (p.modo === 'lasciato') return [A.man({ par: 'th0', nome: 'pallina, angolo', x: z.X, y: z.Y, r: z.rb + 8, segno: 0, val: function (x, y) { return Math.abs(Math.atan2(x - z.cx, y - z.cy)) / RAD; }, passo: 1, min: 0, max: 90, unita: '°', dec: 0 })];
+   if (p.modo === 'lasciato') return [A.man({ par: 'th0', nome: 'pallina, angolo', x: z.X, y: z.Y, r: z.rb + 8, segno: 0, val: function (x, y) { return Math.abs(Math.atan2(x - z.cx, y - z.cy)) / RAD; }, passo: 1, min: 0, max: 90, unita: '°', dec: 1 })];
    var kv = S.stretta ? 7 : 12; return st.t > 0 ? [] : [A.man({ par: 'v0', nome: 'velocità di lancio', x: z.X + Math.max(p.v0 * kv, 24), y: z.Y, verso: 'x', val: function (x) { return (x - z.X) / kv; }, passo: 0.05, min: 0, max: 15, unita: 'm/s', dec: 2 })];
   },
   letture: [{ id: 'th', nome: 'angolo dal basso', unita: '°' }, { id: 'v', nome: 'velocità', unita: 'm/s' }, { id: 'h', nome: 'altezza h', unita: 'm' }, { id: 'T', nome: 'tensione', unita: 'N' }, { id: 'e', nome: 'come va a finire' }],

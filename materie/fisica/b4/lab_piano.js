@@ -55,7 +55,7 @@ function disegna(S, st) {
  if (!s2) F.pannello(S, a - 16, 24, w + 32, 34 + 3 * (13 + S.dim(13) * 1.95) + 4); F.barre(S, a, s2 ? 14 : 58, w, righe, { max: mx, coperto: st.cop, h: s2 ? 9 : 13 });
  if (!st.cop) { var fr = r.fermo && !st.T ? 'resta fermo' : q.fermo ? 'si è fermato e resta lì' : q.v > 1e-9 ? 'sale' : q.v < -1e-9 ? 'scende' : r.Fnet > 0 ? 'parte in salita' : 'scivola giù'; if (s2) F.stato(S, fr, r.fermo && !st.T || q.fermo ? '#8df0c0' : '#ffd24a', { x: 14, y: 26 }); else S.scrivi(fr, a, 46, { d: 15, p: 700, c: r.fermo && !st.T || q.fermo ? '#8df0c0' : '#ffd24a' }); } else if (!s2) S.scrivi('attrito', a, 46, { d: 15, p: 700 });
  var tot = Math.max(stato(p, M, 0).K + stato(p, M, 0).U, stato(p, M, M.T).K + stato(p, M, M.T).U + stato(p, M, M.T).Q); // scala fissa per tutto il moto
- if (st.T || st.cop) F.nastro(S, s2 ? 14 : 622, s2 ? 306 : 226, s2 ? 362 : 210, [{ nome: 'K', v: q.K, col: F.E.K }, { nome: 'U', v: q.U, col: F.E.U, righe: true }, { nome: 'calore', v: q.Q, col: F.E.Q }], { titolo: st.cop || !p.F ? 'energia' : 'energia (da F ' + (q.W < 0 ? '−' : '+') + n3(Math.abs(q.W)) + ' J)', coperto: st.cop, tot: tot, h: s2 ? 18 : 24 });
+ if (st.T || st.cop) F.nastro(S, s2 ? 14 : 622, s2 ? 306 : 226, s2 ? 362 : 210, [{ nome: 'K', v: q.K, col: F.E.K }, { nome: 'U', v: q.U, col: F.E.U, righe: true }, { nome: 'calore', v: q.Q, col: F.E.Q }], { titolo: st.cop || !p.F ? 'energia' : 'energia (da F ' + (q.W > 1e-9 ? '+' : '') + n3(q.W) + ' J)', coperto: st.cop, tot: tot, h: s2 ? 18 : 24 });
  else S.scrivi(s2 ? 'niente si muove: nessun lavoro, nessun calore' : 'fermo: nessun lavoro', s2 ? 14 : 622, s2 ? 324 : 240, { d: 13, c: '#b8c1e3' });
 }
 

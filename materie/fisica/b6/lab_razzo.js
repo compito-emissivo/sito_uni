@@ -84,7 +84,7 @@ function mount(el, rep, dati) {
     { id: 'q', par: 'q', nome: 'fiamma: gas al secondo', x: z.cx, y: z.pf + z.fl + 12, verso: 'y', muovi: function (x, y) { var s = S.stretta; A.imposta('q', parseFloat(F.lim((y - 12 - z.pf - (s ? 10 : 18)) / (s ? 26 : 34) * p.M0 * GR / p.u, 0.5, 3000).toPrecision(3))); }, passo: function (dx, dy, gr) { A.imposta('q', parseFloat(F.lim(p.q * Math.pow(1.03, (dx + dy) * (gr ? 5 : 1)), 0.5, 3000).toPrecision(3))); }, valore: function () { return n3(p.q) + ' kg/s'; } }];
   },
   letture: [{ id: 'S', nome: 'spinta', unita: 'N' }, { id: 'tb', nome: 'gas finito dopo', unita: 's' }, { id: 'vf', nome: 'v a gas finito', unita: 'm/s' }, { id: 'a0', nome: 'a alla partenza', unita: 'm/s²' }, { id: 'af', nome: 'a alla fine', unita: 'm/s²' }],
-  valori: function (st) { var M = st.M, R = M.R, p = st.p; return { S: g.Lab.num(R.spinta), tb: n3(R.tb), vf: n3(M.fine.v), a0: M.t0 > 0 ? '0' : n3(R.a0), af: M.mai ? '0' : n3(R.af) }; },
+  valori: function (st) { var M = st.M, R = M.R, p = st.p; return { S: n3(R.spinta), tb: n3(R.tb), vf: n3(M.fine.v), a0: M.t0 > 0 ? '0' : n3(R.a0), af: M.mai ? '0' : n3(R.af) }; },
   conti: function (st) {
    var p = st.p, M = st.M, R = M.R; return [
     ['in un attimo dt', 'escono q·dt kg a velocità u verso il basso: la quantità di moto che si portano via dà la spinta u·q = <b>' + n3(R.spinta) + ' N</b>'],

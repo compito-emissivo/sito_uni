@@ -93,7 +93,7 @@ function disegna(S, st) {
  [q.x, q.v, q.a].forEach(function (y, k) { F.palla(S, tx, m[k].Y(y), s2 ? 4.5 : 5.5, COLO[nomi[k]]); if (!(st.t > 0)) return; var tt = n3(y) + (k ? k > 1 ? ' m/s²' : ' m/s' : ' m'), l = S.largo(tt, { d: 13, p: 700 }) + 14, dx = tx + l + 6 > G.a + G.w; S.scrivi(tt, tx + (dx ? -10 : 10), F.lim(m[k].Y(y) - 9, G.R[k].b + d * 2 + 6, G.R[k].b + G.R[k].h - 5), { a: dx ? 'right' : 'left', d: 13, p: 700, c: COLO[nomi[k]], f: 'rgba(9,13,30,.84)' }); });
  // riga dei conti: aree con segno, spostamento e strada
  if (st.vedi.area) {
-  var ya = G.R[1].b + G.R[1].h + (s2 ? 19 : 21), due = M.neg > 1e-9 * M.s, o = { d: 13, p: 700, c: '#dfe7ff' }, tot = n3(Math.abs(M.dx) < 1e-9 * (M.s + 1e-9) ? 0 : M.dx) + ' m', td = (s2 ? 'Δx = ' : 'tra t₁ e t₂:  spostamento Δx = ') + (due ? n3(M.pos) + ' − ' + n3(M.neg) + ' = ' : '') + tot, ts = 'strada ' + (due && !s2 ? '= ' + n3(M.pos) + ' + ' + n3(M.neg) + ' = ' : '') + n3(M.s) + ' m';
+  var ya = G.R[1].b + G.R[1].h + (s2 ? 22 : 23), due = M.neg > 1e-9 * M.s, o = { d: 13, p: 700, c: '#dfe7ff' }, tot = n3(Math.abs(M.dx) < 1e-9 * (M.s + 1e-9) ? 0 : M.dx) + ' m', td = (s2 ? 'Δx = ' : 'tra t₁ e t₂:  spostamento Δx = ') + (due ? n3(M.pos) + ' − ' + n3(M.neg) + ' = ' : '') + tot, ts = 'strada ' + (due && !s2 ? '= ' + n3(M.pos) + ' + ' + n3(M.neg) + ' = ' : '') + n3(M.s) + ' m';
   if (S.largo(td, o) + S.largo(ts, o) + 40 > G.w) td = 'Δx = ' + tot; S.scrivi(td, G.a + 14, ya, o); S.scrivi(ts, G.a + G.w - 14, ya, { a: 'right', d: 13, p: 700, c: '#dfe7ff' });
  }
 }

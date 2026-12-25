@@ -138,7 +138,7 @@ function mount(el, rep, dati) {
    return K;
   },
   letture: [{ id: 'v', nome: 'rapidità v', unita: 'm/s' }, { id: 'a', nome: 'accelerazione', unita: 'm/s²' }, { id: 'rho', nome: 'raggio ρ', unita: 'm' }, { id: 'dir', nome: 'direzione di v', unita: '°' }],
-  valori: function (st) { var q = stato(st.p, st.M, st.t); return { v: n3(q.I.v), a: n3(q.I.a), rho: !q.u ? '—' : isFinite(q.I.rho) && q.I.rho < 1e5 ? n3(q.I.rho) : 'va dritto', dir: q.u ? n3(Math.abs(q.dir) < 5e-3 ? 0 : q.dir) : '—' }; },
+  valori: function (st) { var q = stato(st.p, st.M, st.t); return { v: n3(q.I.v), a: n3(q.I.a), rho: !q.u ? '—' : isFinite(q.I.rho) && q.I.rho < 1e5 ? n3(q.I.rho) : ['va dritto', '', ''], dir: q.u ? n3(Math.abs(q.dir) < 5e-3 ? 0 : q.dir) : '—' }; },
   contiVivi: true, conti: function (st) {
    var p = st.p, M = st.M, q = stato(p, M, st.t), I = q.I, id = p.id, K = [];
    if (id === 'strada') { var g2 = M.th(st.t) / RAD; K.push(['rapidità', 'v = v₀ + aₜt = ' + n3(p.u) + ' + (' + n3(p.at) + ')·' + n3(st.t) + ' = <b>' + n3(I.v) + ' m/s</b>'], ['quanto ha girato', 'dθ/dt = aₙ/v' + (Math.abs(p.at) < 1e-9 ? ' ⇒ θ = aₙt/v = ' : ' ⇒ θ = (aₙ/aₜ) ln(v/v₀) = ') + '<b>' + n3(g2) + '°</b>']); }

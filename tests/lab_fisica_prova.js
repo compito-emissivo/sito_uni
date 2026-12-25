@@ -5,7 +5,7 @@
 var path = require('path'), R = path.join(__dirname, '..');
 global.FisNum = require(R + '/materie/fisica/core/num.js'); global.FisUI = require(R + '/materie/fisica/core/ui.js');
 require(R + '/js/lab/lab.js'); require(R + '/js/lab/grafico.js'); require(R + '/js/lab/oggetti.js');
-var F = require(R + '/materie/fisica/core/lab.js'), seme = 20270212, BRUTTO = /NaN|undefined|\bnull\b|Infinity|\[object/;
+var F = require(R + '/materie/fisica/core/lab.js'), seme = 20270212, BRUTTO = /NaN|undefined|\bnull\b|Infinity|\[object|·10⁻[¹²³][⁰¹²³⁴⁵⁶⁷⁸⁹]|(^|[^\d,])−0(,0+)?(?![\d,])/; // anche i resti di arrotondamento (1,3·10⁻¹⁵) e i "meno zero"
 function caso() { seme = (seme * 16807) % 2147483647; return seme / 2147483647; }
 function copia(o) { return JSON.parse(JSON.stringify(o)); }
 
@@ -141,7 +141,7 @@ function controlli(t, n, tool, o) {
   t(nome + ': sfida ' + (k + 1) + ' «' + z.nome + '» parte da risolvere e «Mostrami come» la risolve', !prima.ok && dopo.ok && !bad.length && !!z.aiuto && !!z.spiega && !!z.testo && !BRUTTO.test([testoPrima, dopo.testo, z.spiega, z.aiuto].join(' ')), 'prima: ' + testoPrima + ' dopo: ' + (dopo.testo || '') + ' ' + bad.join(' ')); bad = [];
  });
  if (c.compiti) { var V = voci(), noti = {}; c.compiti.forEach(function (q) {
-   st.fissi = []; st.p = copia(c.par); for (var k in q.par) { if (!(k in c.par)) segna(['parametro ' + k]); st.p[k] = q.par[k]; } st.t = 0; X.modello(); segna(fuori(X)); segna(guarda(X, false)); A.tempo(st.T); segna(guarda(X, true)); if (noti[q.id]) segna(['due volte ' + q.id]); noti[q.id] = 1;
+   st.fissi = []; st.p = copia(c.par); for (var k in q.par) { if (!(k in c.par)) segna(['parametro ' + k]); st.p[k] = q.par[k]; } for (k in q.vedi || {}) if (!(c.vedi || []).some(function (v) { return v[0] === k; })) segna(['non si può mostrare ' + k]); st.t = 0; X.modello(); segna(fuori(X)); segna(guarda(X, false)); A.tempo(st.T); segna(guarda(X, true)); if (noti[q.id]) segna(['due volte ' + q.id]); noti[q.id] = 1;
    t(nome + ': i dati di «' + q.nome + '» (' + q.id + ') si aprono, stanno nei comandi e l’esercizio esiste', !bad.length && !!V[q.id], bad.join(' ')); bad = []; });
   t(nome + ': l’atlante del blocco conosce gli stessi esercizi', JSON.stringify(me.compiti) === JSON.stringify(c.compiti.map(function (q) { return q.id; })), JSON.stringify(me.compiti)); }
  return X;

@@ -14,7 +14,7 @@
  *   conti(st) → [[nome, formula con i numeri]] (contiVivi: true se dipendono anche dall'istante), grafici: [{titolo, nome, x, y, alto, dati(st) → {serie, segni, x, y}, istante(st) → {punti, segni}}],
  *   domande: [[tipo, nome]], genera(tipo) → domanda, daDomanda(e, p) → p, svela(e, p) → p mostrati solo dopo la risposta (se quelli della
  *   domanda la rivelerebbero), momento(e, st) → istante in cui fermarsi dopo la risposta,
- *   sfide(A, st) → elenco di Lab.sfide, compiti: COMPITI = F.esercizi(n, 'strumento', [{id della voce, nome, par, nota}]), scritto prima di mount:
+ *   sfide(A, st) → elenco di Lab.sfide, compiti: COMPITI = F.esercizi(n, 'strumento', [{id della voce, nome, par, nota, vedi: {che cosa mostrare o nascondere}}]), scritto prima di mount:
  *   dati di esercizi veri, apribili dall'indirizzo; gli id vanno anche in tools[...].compiti dell'atlante, per chi mostra la domanda }
  * st = { p, M, T, t, cop (domanda senza risposta: niente risultati nella figura), vedi, modo, ex, fissi } */
 (function (g) {
@@ -143,11 +143,11 @@ F.stato = function (S, t, col, o) { o = o || {}; var d = S.dim(15), X = o.x === 
 /* nastro dell'energia: pezzi colorati uno in fila all'altro, lunghi quanto valgono; il totale è la lunghezza intera.
  * parti = [{nome, v, col, testo}], o = {tot, titolo, h, coperto, unita: 'J'}; restituisce l'altezza occupata */
 F.nastro = function (S, a, b, w, parti, o) {
- o = o || {}; var x = S.x, l = L(), hh = o.h || 20, d = S.dim(13), y = b, u = o.unita || 'J'; if (o.titolo) { S.scrivi(o.titolo, a, y + d * 0.8, { d: 13, c: l.COL.mu }); y += d * 1.35; }
+ o = o || {}; var x = S.x, l = L(), hh = o.h || 20, d = S.dim(13), y = b, u = o.unita || 'J', som = parti.reduce(function (z, p) { return z + Math.abs(p.v); }, 0); if (o.titolo) { S.scrivi(o.titolo, a, y + d * 0.8, { d: 13, c: l.COL.mu }); y += d * 1.35; }
  x.save(); x.fillStyle = 'rgba(159,180,255,.13)'; S.tondo(a, y, w, hh, 5); x.fill(); x.save(); x.clip();
  if (!o.coperto) pezziNastro(parti, w, o.tot).forEach(function (r, i) { x.fillStyle = parti[i].col; x.fillRect(a + r[0], y, r[1], hh); if (parti[i].righe && r[1] > 3) { x.save(); x.beginPath(); x.rect(a + r[0], y, r[1], hh); x.clip(); x.strokeStyle = 'rgba(8,12,28,.45)'; x.lineWidth = 2; x.beginPath(); for (var q = a + r[0] - hh; q < a + r[0] + r[1]; q += 8) { x.moveTo(q, y + hh); x.lineTo(q + hh, y); } x.stroke(); x.restore(); } if (r[1] > 1 && i) S.riga(a + r[0], y, a + r[0], y + hh, 'rgba(8,12,28,.8)', 1.5); }); else S.scrivi('?', a + w / 2, y + hh / 2, { a: 'center', b: 'middle', d: 15, p: 700, c: l.COL.mu });
  x.restore(); S.tondo(a, y, w, hh, 5); x.strokeStyle = 'rgba(220,230,255,.55)'; x.lineWidth = 1.2; x.stroke(); x.restore(); y += hh + d * 1.15; var X = a;
- parti.forEach(function (p) { var t = p.nome + ' ' + (o.coperto ? '?' : (p.testo || l.num(p.v)) + ' ' + u), lw = S.largo(t, { d: 13, p: 600 }) + 32; if (X > a && X + lw - 14 > a + w) { X = a; y += d * 1.4; } x.fillStyle = p.col; x.fillRect(X, y - d * 0.72, 11, 11 * Math.max(1, d / 13)); S.scrivi(t, X + 16, y, { d: 13, p: 600 }); X += lw; });
+ parti.forEach(function (p) { var t = p.nome + ' ' + (o.coperto ? '?' : (p.testo || F.n(Math.abs(p.v) < 1e-9 * som ? 0 : p.v)) + ' ' + u), lw = S.largo(t, { d: 13, p: 600 }) + 32; if (X > a && X + lw - 14 > a + w) { X = a; y += d * 1.4; } x.fillStyle = p.col; x.fillRect(X, y - d * 0.72, 11, 11 * Math.max(1, d / 13)); S.scrivi(t, X + 16, y, { d: 13, p: 600 }); X += lw; });
  return y + d * 0.4 - b;
 };
 /* barre orizzontali sulla stessa scala, una sotto l'altra; righe = [{nome, v, col, testo}], o = {max, h, coperto, limite: v}; restituisce l'altezza occupata */
@@ -165,7 +165,7 @@ F.barre = function (S, a, b, w, righe, o) {
 F.bilancio = function (S, a, b, w, o) {
  var x = S.x, l = L(), d = S.dim(13), y = b, hh = o.h || 13, mx = o.max || 1e-12, u = o.unita || 'N', X = a, V = []; if (o.titolo) { S.scrivi(o.titolo, a, y + d * 0.9, { d: 14, p: 800, c: o.col }); if (o.testo) S.scrivi(o.testo, a + S.largo(o.titolo, { d: 14, p: 800 }) + 11, y + d * 0.9, { d: 14, p: 600 }); if (o.dx) S.scrivi(o.dx, a + w, y + d * 0.9, { a: 'right', d: 13, p: 700, c: o.colDx || '#c3ccec' }); y += d * 1.35; }
  [o.sopra, o.sotto].forEach(function (R) { var X = a; R.forEach(function (z) { var lw = z.v / mx * w; if (V.every(function (q) { return q.n !== z.n; })) V.push(z); if (lw < 0.4) return; x.fillStyle = z.righe ? '#ffffff' : z.c; x.fillRect(X, y, lw, hh); if (z.righe) { x.save(); x.beginPath(); x.rect(X, y, lw, hh); x.clip(); x.strokeStyle = 'rgba(8,12,28,.55)'; x.lineWidth = 2; x.beginPath(); for (var e = X - hh; e < X + lw; e += 7) { x.moveTo(e, y + hh); x.lineTo(e + hh, y); } x.stroke(); x.restore(); } S.riga(X, y, X, y + hh, '#0b1020', 1.4); X += lw; }); y += hh + 2; });
- y += d * 0.95; V.forEach(function (z) { var t = z.n + ' ' + l.num(z.v) + ' ' + u + (z.dopo || ''), lw = S.largo(t, { d: 13, p: 600 }); if (X > a && X + 14 + lw > a + w) { X = a; y += d * 1.35; } x.fillStyle = z.righe ? '#ffffff' : z.c; x.fillRect(X, y - d * 0.72, 10, 10); if (z.righe) S.riga(X, y - d * 0.72 + 10, X + 10, y - d * 0.72, '#0b1020', 2); S.scrivi(t, X + 14, y, { d: 13, p: 600 }); X += lw + 26; });
+ y += d * 0.95; V.forEach(function (z) { var t = z.n + ' ' + F.n(z.v) + ' ' + u + (z.dopo || ''), lw = S.largo(t, { d: 13, p: 600 }); if (X > a && X + 14 + lw > a + w) { X = a; y += d * 1.35; } x.fillStyle = z.righe ? '#ffffff' : z.c; x.fillRect(X, y - d * 0.72, 10, 10); if (z.righe) S.riga(X, y - d * 0.72 + 10, X + 10, y - d * 0.72, '#0b1020', 2); S.scrivi(t, X + 14, y, { d: 13, p: 600 }); X += lw + 26; });
  return y - b;
 };
 /* punti a intervalli di tempo uguali fino all'istante t; pos(t) → [X, Y]; o = {col, r, linea: false per i soli punti, da} */
@@ -211,7 +211,7 @@ F.monta = function (el, rep, dati, c) {
   gruppo: l.gruppo, riga: function (K) { return h('div', { class: 'lb-riga' }, K); }, nota: function (t) { return h('p', { class: 'fl-nota', html: t }); }, pulsante: l.pulsante };
  function cambiato(k) { st.compito = ''; if (c.vincola) c.vincola(st.p, k); if ((c.rifai || []).indexOf(k) >= 0) comandi(); rifai((c.tengono || []).indexOf(k) >= 0); }
  function sincronizza() { for (var k in cur) cur[k].forEach(function (x) { x.metti(typeof st.p[k] === 'number' ? st.p[k] * x.scala : st.p[k]); x.attivo(!fisso(k)); }); if (mCompiti) { mCompiti.metti(st.compito); scriviNota(); } }
- var boxM, boxC = h('div', { style: 'display:contents' }), boxG = h('div', { style: 'display:contents' }), boxV = h('div', { style: 'display:contents' }), boxK, mCompiti = null, nCompiti = null;
+ var boxM, boxC = h('div', { style: 'display:contents' }), boxG = h('div', { style: 'display:contents' }), boxV = h('div', { style: 'display:contents' }), boxK, mCompiti = null, nCompiti = null, prima = null; // prima: che cosa era in vista prima di un esercizio che lo cambia
  function scriviNota() { if (!nCompiti) return; var q = (c.compiti || []).filter(function (x) { return x.id === st.compito; })[0], x = q && voce(q.id); nCompiti.innerHTML = ''; nCompiti.style.display = q ? '' : 'none'; if (!q) return; nCompiti.appendChild(h('span', { text: q.nota + ' ' })); if (x && x.v.u) nCompiti.appendChild(h('a', { href: '#m/fisica/' + x.b.id + '/disp/' + x.v.u + '/' + q.id, text: 'Vai all’esercizio' })); }
  function comandi() {
   cur = {}; boxC.innerHTML = ''; mCompiti = null; var K = [];
@@ -290,7 +290,7 @@ F.monta = function (el, rep, dati, c) {
   if (m === 'sfida') { var Z = l.sfide({ elenco: c.sfide(A, st), onEsito: function (i, ok) { if (rep) rep(ok, c.id); } }); boxM.appendChild(Z.el); Z.apri(0); return; }
   comandi(); rifai();
  }
- function apriCompito(id) { var q = c.compiti.filter(function (x) { return x.id === id; })[0]; if (!q) return false; st.p = unisci(copia(c.par), q.par); st.compito = id; comandi(); rifai(); l.annuncia('Caricati i dati di ' + titolo(q)); return true; }
+ function apriCompito(id) { var q = c.compiti.filter(function (x) { return x.id === id; })[0]; if (!q) return false; st.p = unisci(copia(c.par), q.par); unisci(st.vedi, prima || {}); prima = q.vedi ? copia(st.vedi) : null; unisci(st.vedi, q.vedi || {}); st.compito = id; comandi(); rifai(); l.annuncia('Caricati i dati di ' + titolo(q)); return true; }
  A.sfida = function (p, o) { return function () { st.p = copia(c.par); A.metti(p || {}, { fissi: (o && o.fissi) || [], vedi: o && o.vedi }); }; };
  (c.grafici || []).forEach(function (d) { var G = l.grafico({ titolo: d.titolo, nome: d.nome || d.titolo, alto: d.alto, x: d.x || { nome: '', min: 0, max: 1 }, y: d.y || { nome: '' }, serie: [], tabella: d.tabella, onx: d.onx ? function (x) { d.onx(x, st, A); } : null, cifre: d.cifre, etichette: d.etichette, legenda: d.legenda }); Gr.push({ g: G, d: d, segni: [] }); (d.sotto ? B.sx : boxG).appendChild(G.el); });
  modello(); if (!(dati && c.compiti && apriCompito(dati))) { comandi(); rifai(); }
@@ -307,8 +307,9 @@ F.apri = function (el, opts, n, TOOLS) {
 
 F._core = { ritmo: ritmo, testoRitmo: testoRitmo, mappa: mappa, alPasso: alPasso, pezziNastro: pezziNastro, passoTraccia: passoTraccia, sigla: sigla };
 F.passoTraccia = passoTraccia; F.lim = lim; F.copia = copia;
-/* numeri: come Lab.num, ma i resti di arrotondamento (sotto 1e-9) diventano 0; dp = decimali da scrivere sulle tacche di passo p */
-F.n = function (x, c) { return L().num(Math.abs(x) < 1e-9 ? 0 : x, c); };
+/* numeri: come Lab.num, ma i resti di arrotondamento (sotto 1e-9) diventano 0 e le metà esatte vanno in su come sulla carta (4,905 → 4,91, anche se
+ * il computer tiene 4,90499999…); dp = decimali da scrivere sulle tacche di passo p */
+F.n = function (x, c) { return L().num(Math.abs(x) < 1e-9 ? 0 : x * (1 + 1e-12), c); };
 F.dp = function (p) { return Math.max(0, -Math.floor(Math.log10(p) + 1e-9)); };
 g.FisLab = F;
 if (typeof module !== 'undefined') module.exports = F;

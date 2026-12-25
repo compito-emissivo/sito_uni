@@ -32,13 +32,14 @@ function disegna(S, st) {
  // piano (v, F) con l'iperbole F·v = P e il rettangolo di area P
  var R = s2 ? { a: 46, b: 164, w: 326, h: 128 } : { a: 84, b: 236, w: 716, h: 208 }, Fmax = p.P / Math.max(p.v0, vmax * 0.12) * 1.12, m = F.mappa({ a: R.a, b: R.b, w: R.w, h: R.h, x0: 0, x1: vmax * 1.06, y0: 0, y1: Fmax, uguale: false }), mk = Fmax >= 2e3; S.car0 = { m: m, R: R, Fmax: Fmax, vmax: vmax };
  F.griglia(S, m, { x0: R.a, x1: R.a + R.w, y0: R.b, y1: R.b + R.h, n: s2 ? 5 : 9, numeri: false }); var pv = g.Lab.passoComodo(vmax, s2 ? 5 : 9), pf = g.Lab.passoComodo(Fmax, 4), sc = mk ? 1e3 : 1, nd = F.dp(pf / sc);
- for (i = 0; i * pv <= vmax * 1.06; i++) S.scrivi(g.Lab.dec(i * pv, F.dp(pv)), m.X(i * pv), R.b + R.h + S.dim(12) + 5, { a: 'center', d: 12, c: '#b8c1e3' }); for (i = 1; i * pf <= Fmax; i++) S.scrivi(g.Lab.dec(i * pf / sc, nd), R.a - 7, m.Y(i * pf), { a: 'right', b: 'middle', d: 12, c: '#b8c1e3' });
- S.scrivi('v (m/s)', R.a + R.w, R.b + R.h - 8, { a: 'right', d: 13, p: 600, c: F.C.v }); S.scrivi('F (' + (mk ? 'kN' : 'N') + ')', R.a + 8, R.b + S.dim(13), { d: 13, p: 600, c: '#8df0c0' }); S.riga(R.a, R.b, R.a, R.b + R.h, '#9db0ee', 1.6); S.riga(R.a, R.b + R.h, R.a + R.w, R.b + R.h, '#9db0ee', 1.6);
+ var ye = R.b + R.h + S.dim(12) + 5, lv = S.largo('v (m/s)', { d: 13, p: 600 }); for (i = 0; m.X(i * pv) < R.a + R.w - lv - 14; i++) S.scrivi(g.Lab.dec(i * pv, F.dp(pv)), m.X(i * pv), ye, { a: 'center', d: 12, c: '#b8c1e3' }); for (i = 1; i * pf <= Fmax; i++) S.scrivi(g.Lab.dec(i * pf / sc, nd), R.a - 7, m.Y(i * pf), { a: 'right', b: 'middle', d: 12, c: '#b8c1e3' });
+ S.scrivi('v (m/s)', R.a + R.w, ye, { a: 'right', d: 13, p: 600, c: F.C.v }); S.scrivi('F (' + (mk ? 'kN' : 'N') + ')', R.a, R.b - 7, { a: 'center', d: 13, p: 600, c: '#8df0c0' }); S.riga(R.a, R.b, R.a, R.b + R.h, '#9db0ee', 1.6); S.riga(R.a, R.b + R.h, R.a + R.w, R.b + R.h, '#9db0ee', 1.6);
  if (st.cop) { S.scrivi('F · v = P', R.a + R.w / 2, R.b + R.h / 2, { a: 'center', d: 15, c: '#b8c1e3' }); return; }
- if (isFinite(q.F)) { x.save(); x.fillStyle = 'rgba(60,207,142,.24)'; x.strokeStyle = '#3ccf8e'; x.lineWidth = 1.6; var yF = Math.max(R.b, m.Y(q.F)); x.fillRect(R.a, yF, m.X(q.v) - R.a, R.b + R.h - yF); x.strokeRect(R.a, yF, m.X(q.v) - R.a, R.b + R.h - yF); x.restore(); }
+ var yF = Math.max(R.b, isFinite(q.F) ? m.Y(q.F) : R.b); if (isFinite(q.F)) { x.save(); x.fillStyle = 'rgba(60,207,142,.24)'; x.strokeStyle = '#3ccf8e'; x.lineWidth = 1.6; x.fillRect(R.a, yF, m.X(q.v) - R.a, R.b + R.h - yF); x.strokeRect(R.a, yF, m.X(q.v) - R.a, R.b + R.h - yF); x.restore(); }
  x.save(); x.beginPath(); x.rect(R.a, R.b, R.w, R.h); x.clip(); x.strokeStyle = '#ffd24a'; x.lineWidth = 2.6; x.beginPath(); for (i = 0; i <= 200; i++) { var v = p.P / Fmax + (vmax * 1.06 - p.P / Fmax) * i / 200; if (i) x.lineTo(m.X(v), m.Y(p.P / v)); else x.moveTo(m.X(v), m.Y(p.P / v)); } x.stroke(); x.restore();
- if (st.vedi.rett && q.v > 0) S.scrivi('area F·v = P = ' + kW(p.P), Math.max(R.a + 8, Math.min(m.X(q.v) / 2 + R.a / 2, R.a + R.w * 0.36)), R.b + R.h - (s2 ? 12 : 18), { a: m.X(q.v) - R.a > (s2 ? 170 : 200) ? 'center' : 'left', d: 14, p: 700, c: '#c9f7e0', f: 'rgba(9,13,30,.55)' });
- if (isFinite(q.F) && q.F <= Fmax) { x.save(); x.fillStyle = '#fff'; x.beginPath(); x.arc(m.X(q.v), m.Y(q.F), 6, 0, 7); x.fill(); x.restore(); S.scrivi(newton(q.F), m.X(q.v) + 11, m.Y(q.F) - 8, { d: 14, p: 700, f: 'rgba(9,13,30,.6)' }); }
+ if (st.vedi.rett && q.v > 0) { var ar = 'area F·v = P = ' + kW(p.P), oa = { d: 14, p: 700, c: '#c9f7e0' }, wr = m.X(q.v) - R.a, hr = R.b + R.h - yF; // dentro il rettangolo se ci sta, se no in alto a destra, dove la curva non passa mai
+  if (wr > S.largo(ar, oa) + 20 && hr > S.dim(14) + 12) { oa.a = 'center'; oa.b = 'middle'; S.scrivi(ar, R.a + wr / 2, yF + hr / 2, oa); } else { oa.a = 'right'; S.scrivi(ar, R.a + R.w - 4, R.b + S.dim(14) + 2, oa); } }
+ if (isFinite(q.F) && q.F <= Fmax) { x.save(); x.fillStyle = '#fff'; x.beginPath(); x.arc(m.X(q.v), m.Y(q.F), 6, 0, 7); x.fill(); x.restore(); var tf = newton(q.F), bordo = m.X(q.v) + 15 + S.largo(tf, { d: 14, p: 700 }) > S.x1; S.scrivi(tf, m.X(q.v) + (bordo ? 6 : 11), m.Y(q.F) - (bordo ? 14 : 8), { a: bordo ? 'right' : 'left', d: 14, p: 700, f: 'rgba(9,13,30,.6)' }); }
 }
 
 /* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
@@ -55,7 +56,7 @@ var COMPITI = F.esercizi(5, 'potenza', [
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'potenza', nome: 'Veicolo spinto da un motore a potenza costante, con il grafico forza e velocità', file: 'potenza-costante',
-  intro: 'Il motore dà sempre la stessa potenza: più il veicolo va forte, meno forza gli resta. Avvia e guarda il rettangolo F × v: cambia forma, non area. Trascina i pomelli per cambiare potenza e velocità di partenza.',
+  intro: 'Il motore dà sempre la stessa potenza: più il veicolo va forte, meno forza gli resta. Il rettangolo F × v cambia forma, non area. Trascina i pomelli.',
   par: { P: 1.5e6, m: 2.06e6, v0: 10 }, larga: [860, 480], stretta: [390, 318],
   modello: modello, durata: function (p, M) { return M.T; }, disegna: disegna,
   compiti: COMPITI,

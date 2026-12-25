@@ -63,7 +63,7 @@ function mount(el, rep, dati) {
   vedi: [['esatta', 'Soluzione esatta'], ['passo', 'Passo in corso'], ['tutta', 'Spezzata intera']],
   comandi: function (C, st) {
    var li = st.p.legge === 'lineare'; return [C.gruppo('Legge e passo', [C.scelta('legge', { nome: 'Resistenza', riga: true, opzioni: [['lineare', 'proporzionale a v'], ['quadratica', 'proporzionale a v²']] }),
-    li ? C.cur('c', { nome: 'c = γ/m', min: 0.1, max: 3, passo: 0.05, unita: 's⁻¹', dec: 2 }) : C.cur('c', { nome: 'c = k/m', min: 0.005, max: 0.3, passo: 0.005, unita: 'm⁻¹', dec: 3 }), C.cur('dt', { nome: 'passo Δt', min: 0.01, max: 6, log: true, cifre: 3, unita: 's', numero: true })])];
+    li ? C.cur('c', { nome: 'c = γ/m', min: 0.1, max: 3, passo: 0.05, unita: 's⁻¹', dec: 2 }) : C.cur('c', { nome: 'c = k/m', min: 0.005, max: 0.3, passo: 0.005, unita: 'm⁻¹', testo: function (v) { return n3(v); } }), C.cur('dt', { nome: 'passo Δt', min: 0.01, max: 6, log: true, cifre: 3, unita: 's', numero: true })])];
   },
   maniglie: function (S, st, A) {
    var z = S.car0, p = st.p; if (!z || st.t > 0) return [];
