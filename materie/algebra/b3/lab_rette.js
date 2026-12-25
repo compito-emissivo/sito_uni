@@ -283,7 +283,7 @@ var TIPO_TESTO = { incidenti: 'incidenti', parallele: 'parallele', sghembe: 'sgh
 function mount(el, esito, dati) {
  B.stile();
  var st = { cfg: 'rp', r: R0('pd', ['1', '-1', '-1'], ['0', '1', '1']), s: R0('pd', ['0', '0', '2'], ['1', '1', '0']), p: P0('eq', 'x + y + z = 3'), q: P0('eq', 'x - y + 2z = 1'), P: V([2, 0, 3]), T: null, modo: 'esplora', es: 'mio', calc: 'rp', k: 0, f: 1, d: null, sf: null, punti: null, cart: null }, ric = [], corr = {}, rap = {}, binario = {}, quiz, sfide;
- var b = L.banco(el, { intro: 'Metti nello spazio rette, piani e punti: scrivi le equazioni o trascina. La figura mostra i punti comuni, e le viste <b>in vera grandezza</b> fanno vedere angoli e distanze senza prospettiva.', modi: ['esplora', 'Guidato', 'prevedi', 'sfida'], modo: 'esplora', onModo: modo });
+ var b = B.banco(el, { intro: 'Metti nello spazio rette, piani e punti: scrivi le equazioni o trascina. La figura mostra i punti comuni, e le viste <b>in vera grandezza</b> fanno vedere angoli e distanze senza prospettiva.', modi: ['esplora', 'Guidato', 'prevedi', 'sfida'], modo: 'esplora', onModo: modo });
  /* oggetti esatti della configurazione */
  function calcola() {
   if (st.modo === 'prevedi' && st.d) corr = st.d.dati; else { corr = { cfg: st.cfg, P: st.P, T: st.T, punti: st.punti, cart: st.cart }; ['r', 's'].forEach(function (n) { corr[n] = valuta(st[n]).r; }); ['p', 'q'].forEach(function (n) { corr[n] = valuta(st[n]).p; }); }

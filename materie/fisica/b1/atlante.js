@@ -1,9 +1,9 @@
-/* Fisica · Blocco 1 · Laboratori: (1) grafici x(t), v(t), a(t) collegati per cinque leggi del moto rettilineo, con spostamento e
+/* Fisica · Blocco 1 · Calcoli e domande dei laboratori (figure e comandi stanno nei file lab_*.js, su core/lab.js): (1) grafici x(t), v(t), a(t) collegati per cinque leggi del moto rettilineo, con spostamento e
  * distanza percorsa su un intervallo (area sotto v e sotto |v|); (2) vettori nel piano: componenti, quadrante (atan2), somma e
  * differenza, rotazione degli assi; (3) metodo di Eulero confrontato con la soluzione esatta.
  * Calcoli: formule esatte delle leggi orarie (appunti p. 6–7) e zeri di v trovati in forma chiusa; la distanza percorsa somma
  * |Δx| tra gli zeri di v. I test (tests/atlante_fisica_b1_test.js) li ricontrollano con integrazione numerica indipendente.
- * Domande "prevedi e verifica": i dati restano coperti finché non rispondi; esiti con opts.onResult('atlas-b1-<tool>-<n>', ok). */
+ * Domande "Prevedi": gen… dà testo, opzioni, parametri della figura e strumento (anche nascosto) a cui va l'esito 'atlas-b1-<tool>-<n>'. */
 (function (g) {
 'use strict';
 var N = g.FisNum || (typeof require !== 'undefined' ? require('../core/num.js') : null);
@@ -149,136 +149,11 @@ function genEulero(tipo) {
   sol: 'Ogni passo moltiplica v per (1 − kΔt) = ' + f3(1 - k * dt) + ': v = v₀(1 − kΔt)^' + n + ' = ' + f3(vE) + ' m/s. La soluzione esatta in t = ' + f3(n * dt) + ' s è ' + f3(vX) + ' m/s.' };
 }
 
-/* ================= interfaccia ================= */
-var h = U.h, COL = U.COL;
-function toolMoto(el, opts) {
- var st = U.nuovoStato(); st.id = 'tratti'; st.par = JSON.parse(JSON.stringify(PRESET.tratti)); st.t = 0; st.fin = [0, 0];
- var sel = U.selettore(Object.keys(PRESET).map(function (k) { return [k, legge(k, PRESET[k]).nome]; }), st.id, function (v) { st.id = v; st.par = JSON.parse(JSON.stringify(PRESET[v])); st.ex = null; costruisciCursori(); upd(); });
- var boxC = h('div', {}), cx = h('canvas', { class: 'basso' }), cv = h('canvas', { class: 'basso' }), ca = h('canvas', { class: 'basso' });
- var cT = U.cursore('istante t', 0, 1, 0.01, 0, 's', function (v) { st.t = v; upd(); });
- var cW1 = U.cursore('intervallo da', 0, 1, 0.01, 0, 's', function (v) { st.fin[0] = v; upd(); });
- var cW2 = U.cursore('intervallo a', 0, 1, 0.01, 0, 's', function (v) { st.fin[1] = v; upd(); });
- function costruisciCursori() {
-  boxC.innerHTML = '';
-  CURSORI[st.id].forEach(function (c) { boxC.appendChild(U.cursore(c[1], c[2], c[3], c[4], st.par[c[0]], '', function (v) { st.par[c[0]] = v; st.ex = null; upd(); })); });
- }
- var pista = h('canvas', { style: 'aspect-ratio:9/1;min-height:58px' });
- var an = U.animazione(st, function () { return L().T; }, function () { upd(); }, { senzaCursore: true, da: function () { return st.t; } });
- var sx = [h('div', { class: 'riga' }, [h('label', { text: 'legge' }), sel]), boxC, cT, an, pista, cW1, cW2,
-  h('div', { class: 'nt', html: '<span class="leg" style="background:' + COL.x + '"></span>x(t) · <span class="leg" style="background:' + COL.s + '"></span>distanza s(t) da 0 · <span class="leg" style="background:' + COL.v + '"></span>v(t), area = Δx sull\'intervallo · <span class="leg" style="background:' + COL.a + '"></span>a(t)' }),
-  h('div', { class: 'nt', text: 'x(t)' }), cx, h('div', { class: 'nt', text: 'v(t)' }), cv, h('div', { class: 'nt', text: 'a(t)' }), ca];
- var UI = U.struttura(el, 'Moto rettilineo: x(t), v(t), a(t) collegati', sx, [['mdx', 'Spostamento su un intervallo'], ['mdist', 'Distanza percorsa'], ['mvzero', 'Quando si inverte']], nuova);
- var esito = U.esitoFn('b1', st, opts);
- function L() { return legge(st.id, st.par); }
- function upd() {
-  var Lg = L(), T = Lg.T, cop = !!(st.ex && !st.esito), ta = an.tempo(cop); if (ta !== null) st.t = ta;
-  [cT, cW1, cW2].forEach(function (c) { c.input.max = T; c.input.step = T / 400; });
-  if (st.ex && st.ex.t1 !== undefined) { st.fin = [st.ex.t1, st.ex.t2]; }
-  st.t = Math.min(st.t, T); st.fin = [Math.min(st.fin[0], T), Math.min(Math.max(st.fin[1], st.fin[0]), T)];
-  if (st.fin[1] === 0 && st.fin[0] === 0) st.fin = [0, T / 2];
-  cT.set(st.t); cW1.set(st.fin[0]); cW2.set(st.fin[1]);
-  var X = U.campiona(Lg.x, 0, T, 400), V = U.campiona(Lg.v, 0, T, 400), A = U.campiona(Lg.a, 0, T, 400), S = U.campiona(function (t) { return distanza(Lg, 0, t); }, 0, T, 200);
-  var t = st.t, w = st.fin;
-  var dpr = g.devicePixelRatio || 1, W = pista.clientWidth || 600, H = pista.clientHeight || 60; pista.width = W * dpr; pista.height = H * dpr; var p = pista.getContext('2d'); p.setTransform(dpr, 0, 0, dpr, 0, 0);
-  var xa = Math.min.apply(null, X.y), xb = Math.max.apply(null, X.y), sx1 = (W - 60) / Math.max(xb - xa, 1e-9), P = function (x) { return 30 + (x - xa) * sx1; }, vm = Math.max.apply(null, V.y.map(Math.abs).concat([1e-9])), yb = H * 0.62;
-  p.strokeStyle = 'rgba(255,255,255,0.45)'; p.beginPath(); p.moveTo(10, yb); p.lineTo(W - 10, yb); p.stroke(); p.font = '11px system-ui,sans-serif'; p.fillStyle = 'rgba(255,255,255,0.65)';
-  [xa, xb].concat(xa < 0 && xb > 0 && P(0) > 80 && P(0) < W - 80 ? [0] : []).forEach(function (x) { p.fillRect(P(x) - 0.5, yb - 4, 1, 8); var s = f3(x) + ' m'; p.fillText(s, Math.max(4, Math.min(W - p.measureText(s).width - 4, P(x) - p.measureText(s).width / 2)), yb + 18); });
-  if (!cop) { var xp = P(Lg.x(t)), vv = Lg.v(t) / vm * 60; p.fillStyle = COL.x; p.beginPath(); p.arc(xp, yb, 7, 0, 2 * PI); p.fill(); if (Math.abs(vv) > 2) U.freccia(p, xp, yb - 14, xp + vv, yb - 14, COL.v, 2.2, 'v'); }
-  U.grafico(cx, [{ x: X.x, y: X.y, col: COL.x }, { x: S.x, y: S.y, col: COL.s, tratt: true, larg: 1.6 }], { xlab: 't (s)', ylab: 'x (m)', punti: cop ? [] : [{ x: t, y: Lg.x(t), col: COL.x }], vert: [{ x: t }] });
-  U.grafico(cv, [{ x: V.x, y: V.y, col: COL.v, area: COL.area, da: w[0], a: w[1] }], { xlab: 't (s)', ylab: 'v (m/s)', punti: cop ? [] : [{ x: t, y: Lg.v(t), col: COL.v }], vert: [{ x: w[0], col: COL.s }, { x: w[1], col: COL.s }, { x: t }] });
-  U.grafico(ca, [{ x: A.x, y: A.y, col: COL.a }], { xlab: 't (s)', ylab: 'a (m/s²)', punti: cop ? [] : [{ x: t, y: Lg.a(t), col: COL.a }], vert: [{ x: t }] });
-  UI.kv.innerHTML = U.kvHtml([['legge', Lg.descr], ['in t = ' + f3(t) + ' s', 'x = ' + f3(Lg.x(t)) + ' m · v = ' + f3(Lg.v(t)) + ' m/s · a = ' + f3(Lg.a(t)) + ' m/s²'],
-   ['intervallo', f3(w[0]) + ' → ' + f3(w[1]) + ' s'], ['Δx (area di v)', f3(spostamento(Lg, w[0], w[1])) + ' m'], ['distanza (area di |v|)', f3(distanza(Lg, w[0], w[1])) + ' m'],
-   ['v media / rapidità media', w[1] > w[0] ? f3(spostamento(Lg, w[0], w[1]) / (w[1] - w[0])) + ' m/s · ' + f3(distanza(Lg, w[0], w[1]) / (w[1] - w[0])) + ' m/s' : '—'],
-   ['v = 0 in', Lg.zeriV(0, T * 1.0001).map(function (z) { return f3(z) + ' s'; }).join(', ') || 'mai (nell\'intervallo mostrato)']]);
-  if (st.anim) return;
-  UI.dati.classList.toggle('veil', cop);
-  U.pannelloDomanda(UI.qbox, st, st.ex, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; upd(); });
- }
- function nuova(tp) {
-  var e = null;
-  for (var i = 0; i < 40 && !e; i++) {
-   if (tp === 'mvzero' && !legge(st.id, st.par).zeriV(0, legge(st.id, st.par).T * 1.0001).length) { st.id = U.pick(['verticale', 'lineare', 'at']); st.par = JSON.parse(JSON.stringify(PRESET[st.id])); sel.value = st.id; costruisciCursori(); }
-   e = genMoto(tp, L()); if (e && e.opz && e.opz.length < 3) e = null;
-  }
-  st.ex = e; st.esito = null; st.scelta = undefined; st.ultimaRisposta = ''; upd();
- }
- costruisciCursori(); upd();
- g.addEventListener && g.addEventListener('resize', function () { if (el.isConnected) upd(); });
-}
-
-function toolVettori(el, opts) {
- var st = U.nuovoStato(); st.mA = 4; st.tA = 30; st.mB = 3; st.tB = 120; st.phi = 0; st.diff = false;
- var cv = h('canvas', { class: 'quad' }), chk = h('input', { type: 'checkbox' });
- chk.onchange = function () { st.diff = chk.checked; upd(); };
- var cur = [U.cursore('|A|', 0, 6, 0.1, st.mA, '', function (v) { st.mA = v; upd(); }), U.cursore('θA (°)', 0, 359, 1, st.tA, '°', function (v) { st.tA = v; upd(); }),
-  U.cursore('|B|', 0, 6, 0.1, st.mB, '', function (v) { st.mB = v; upd(); }), U.cursore('θB (°)', 0, 359, 1, st.tB, '°', function (v) { st.tB = v; upd(); }),
-  U.cursore('assi ruotati φ', -180, 180, 1, 0, '°', function (v) { st.phi = v; upd(); })];
- var sx = [cv].concat(cur).concat([h('div', { class: 'riga' }, [chk, h('span', { text: 'mostra anche A − B' })]),
-  h('div', { class: 'nt', html: '<span class="leg" style="background:' + COL.x + '"></span>A · <span class="leg" style="background:' + COL.v + '"></span>B · <span class="leg" style="background:' + COL.s + '"></span>A + B · <span class="leg" style="background:' + COL.ex + '"></span>A − B · tratteggio: assi x′, y′ ruotati di φ' })]);
- var UI = U.struttura(el, 'Vettori: componenti, somma, rotazione degli assi', sx, [['vang', 'Angolo con atan2'], ['vsom', 'Modulo della somma'], ['vrot', 'Componenti negli assi ruotati']], nuova);
- var esito = U.esitoFn('b1', st, opts);
- function disegna(A, B) {
-  var dpr = g.devicePixelRatio || 1, W = cv.clientWidth || 400, H = cv.clientHeight || 400; cv.width = W * dpr; cv.height = H * dpr;
-  var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
-  var R = 12, s = Math.min(W, H) / (2 * R) * 0.95, ox = W / 2, oy = H / 2;
-  function P(v) { return [ox + v[0] * s, oy - v[1] * s]; }
-  c.strokeStyle = 'rgba(255,255,255,0.07)'; c.lineWidth = 1;
-  for (var k = -R; k <= R; k++) { c.beginPath(); c.moveTo(P([k, -R])[0], 0); c.lineTo(P([k, -R])[0], H); c.stroke(); c.beginPath(); c.moveTo(0, P([0, k])[1]); c.lineTo(W, P([0, k])[1]); c.stroke(); }
-  c.strokeStyle = COL.gr; c.beginPath(); c.moveTo(0, oy); c.lineTo(W, oy); c.moveTo(ox, 0); c.lineTo(ox, H); c.stroke();
-  if (st.phi) { var e1 = polare(R, st.phi), e2 = polare(R, st.phi + 90); c.setLineDash([6, 5]); c.strokeStyle = 'rgba(192,132,252,0.7)'; c.beginPath(); c.moveTo.apply(c, P([-e1[0], -e1[1]])); c.lineTo.apply(c, P(e1)); c.moveTo.apply(c, P([-e2[0], -e2[1]])); c.lineTo.apply(c, P(e2)); c.stroke(); c.setLineDash([]); c.fillStyle = COL.ex; c.fillText('x′', P(polare(R * 0.9, st.phi))[0] + 4, P(polare(R * 0.9, st.phi))[1]); c.fillText('y′', P(polare(R * 0.9, st.phi + 90))[0] + 4, P(polare(R * 0.9, st.phi + 90))[1]); }
-  var o = P([0, 0]);
-  U.freccia(c, o[0], o[1], P(A)[0], P(A)[1], COL.x, 3, 'A');
-  U.freccia(c, P(A)[0], P(A)[1], P([A[0] + B[0], A[1] + B[1]])[0], P([A[0] + B[0], A[1] + B[1]])[1], COL.v, 2.5, 'B');
-  U.freccia(c, o[0], o[1], P([A[0] + B[0], A[1] + B[1]])[0], P([A[0] + B[0], A[1] + B[1]])[1], COL.s, 3, 'A + B');
-  if (st.diff) U.freccia(c, o[0], o[1], P([A[0] - B[0], A[1] - B[1]])[0], P([A[0] - B[0], A[1] - B[1]])[1], COL.ex, 2.5, 'A − B');
- }
- function upd() {
-  var cop = !!(st.ex && !st.esito), A = polare(st.mA, st.tA), B = polare(st.mB, st.tB);
-  if (st.ex && st.ex.A) { A = st.ex.A; B = st.ex.B || [0, 0]; }
-  if (st.ex && st.ex.phi !== undefined) { st.phi = st.ex.phi; cur[4].set(st.phi); }
-  var S = [A[0] + B[0], A[1] + B[1]], Ar = ruota(A, st.phi), Br = ruota(B, st.phi);
-  disegna(A, B);
-  UI.kv.innerHTML = U.kvHtml([['A', '(' + f3(A[0]) + ', ' + f3(A[1]) + '), |A| = ' + f3(modulo(A)) + ', θ = ' + f3(angolo(A)) + '°'], ['B', '(' + f3(B[0]) + ', ' + f3(B[1]) + '), |B| = ' + f3(modulo(B)) + ', θ = ' + f3(angolo(B)) + '°'],
-   ['A + B', '(' + f3(S[0]) + ', ' + f3(S[1]) + '), |A + B| = ' + f3(modulo(S)) + ', θ = ' + f3(angolo(S)) + '°'], ['A − B', '(' + f3(A[0] - B[0]) + ', ' + f3(A[1] - B[1]) + '), |A − B| = ' + f3(Math.hypot(A[0] - B[0], A[1] - B[1]))],
-   ['limiti', '||A| − |B|| = ' + f3(Math.abs(modulo(A) - modulo(B))) + ' ≤ |A + B| ≤ ' + f3(modulo(A) + modulo(B))],
-   ['assi ruotati di ' + f3(st.phi) + '°', 'A′ = (' + f3(Ar[0]) + ', ' + f3(Ar[1]) + '), B′ = (' + f3(Br[0]) + ', ' + f3(Br[1]) + '); |A′| = ' + f3(modulo(Ar))]]);
-  UI.dati.classList.toggle('veil', cop);
-  U.pannelloDomanda(UI.qbox, st, st.ex, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; upd(); });
- }
- function nuova(tp) { st.ex = genVettori(tp); st.esito = null; st.scelta = undefined; st.ultimaRisposta = ''; upd(); }
- upd();
-}
-
-function toolEulero(el, opts) {
- var st = U.nuovoStato(); st.mod = 'viscoso'; st.dt = 0.25; st.T = 4; st.par = JSON.parse(JSON.stringify(MODELLI.viscoso.par));
- var cv = h('canvas', { class: 'basso' });
- var sel = U.selettore([['viscoso', 'a = −kv (v₀ = 10 m/s, k = 1 s⁻¹)'], ['molla', 'a = −ω²x (x₀ = 1 m, ω = 2 s⁻¹)']], st.mod, function (v) { st.mod = v; st.par = JSON.parse(JSON.stringify(MODELLI[v].par)); upd(); });
- var cdt = U.cursore('passo Δt', 0.01, 0.5, 0.01, st.dt, 's', function (v) { st.dt = v; upd(); });
- var sx = [h('div', { class: 'riga' }, [h('label', { text: 'modello' }), sel]), cdt, cv, h('div', { class: 'nt', html: '<span class="leg" style="background:' + COL.x + '"></span>x esatta · <span class="leg" style="background:' + COL.no + '"></span>x con Eulero (x ← x + vΔt, v ← v + aΔt)' })];
- var UI = U.struttura(el, 'Metodo di Eulero contro la soluzione esatta', sx, [['eerr', 'Eulero a mano: v dopo n passi']], nuova);
- var esito = U.esitoFn('b1', st, opts);
- function calcola(dt) { var M = MODELLI[st.mod], n = Math.round(st.T / dt), E = eulero(M.acc(st.par), M.x0(st.par), M.v0(st.par), dt, n); return { n: n, E: E, ex: M.esatto(st.par, n * dt) }; }
- function upd() {
-  var cop = !!(st.ex && !st.esito), M = MODELLI[st.mod], R = calcola(st.dt), R2 = calcola(st.dt / 2), tt = [];
-  for (var i = 0; i <= R.n; i++) tt.push(i * st.dt);
-  var X = U.campiona(function (t) { return M.esatto(st.par, t)[0]; }, 0, st.T, 300);
-  U.grafico(cv, [{ x: X.x, y: X.y, col: COL.x }, { x: tt, y: R.E.x, col: COL.no, larg: 1.8 }], { xlab: 't (s)', ylab: 'x (m)', punti: R.n <= 60 ? tt.map(function (t, i) { return { x: t, y: R.E.x[i], col: COL.no }; }) : [] });
-  var e1 = Math.abs(R.E.x[R.n] - R.ex[0]), e2 = Math.abs(R2.E.x[R2.n] - R2.ex[0]);
-  UI.kv.innerHTML = U.kvHtml([['passi', R.n + ' da Δt = ' + f3(st.dt) + ' s fino a t = ' + f3(R.n * st.dt) + ' s'], ['x esatta in fondo', f3(R.ex[0]) + ' m'], ['x con Eulero', f3(R.E.x[R.n]) + ' m (errore ' + f3(e1) + ' m)'],
-   ['con Δt/2', 'errore ' + f3(e2) + ' m: rapporto ' + f3(e1 / e2) + ' (metodo del 1° ordine: circa 2)']]);
-  UI.dati.classList.toggle('veil', cop);
-  U.pannelloDomanda(UI.qbox, st, st.ex, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; upd(); });
- }
- function nuova(tp) { st.ex = genEulero(tp); st.esito = null; st.scelta = undefined; st.ultimaRisposta = ''; upd(); }
- upd();
-}
-
 /* ================= registrazione ================= */
 var TOOLS = [
- { id: 'moto', title: 'Grafici x(t), v(t), a(t) collegati', units: ['c2-4', 'c2-1', 'c2-2', 'c2-3'] },
- { id: 'vettori', title: 'Vettori: componenti, somma, assi ruotati', units: ['c1-3', 'c1-4'] },
- { id: 'eulero', title: 'Metodo di Eulero contro la soluzione esatta', units: ['c2-6'] },
+ { id: 'moto', title: 'Grafici x(t), v(t), a(t) collegati', units: ['c2-4', 'c2-1', 'c2-2', 'c2-3'], largo: true, desc: 'Disegna v(t) con il mouse e guarda muoversi il corpo e gli altri due grafici: l’area sotto v è lo spostamento.' },
+ { id: 'vettori', title: 'Vettori: componenti, somma, assi ruotati', units: ['c1-3', 'c1-4'], largo: true, desc: 'Tira le punte di A e B, gira gli assi: componenti in fila, modulo della somma, angolo con il quadrante giusto.' },
+ { id: 'eulero', title: 'Metodo di Eulero contro la soluzione esatta', units: ['c2-6'], largo: true, desc: 'Il moto calcolato a passi accanto a quello vero: tangente per v, rettangoli per x, errore che cala con Δt.' },
  // nascosti: rimettono "da rivedere" l'argomento giusto quando una domanda è sbagliata
  { id: 'mdx', title: 'Spostamento come area sotto v', units: ['c2-4'], nascosto: true },
  { id: 'mdist', title: 'Distanza percorsa', units: ['c2-1'], nascosto: true },
@@ -288,15 +163,9 @@ var TOOLS = [
  { id: 'vrot', title: 'Rotazione degli assi', units: ['c1-4'], nascosto: true },
  { id: 'eerr', title: 'Passi di Eulero', units: ['c2-6'], nascosto: true }
 ];
-var FN = { moto: toolMoto, vettori: toolVettori, eulero: toolEulero };
 g.AtlasFisB1 = {
- version: '1.0', tools: TOOLS,
- mount: function (el, opts) {
-  opts = opts || {}; el.innerHTML = '';
-  var fn = FN[opts.tool];
-  if (fn) { var a = h('div', {}); el.appendChild(a); fn(a, opts); return; }
-  ['moto', 'vettori', 'eulero'].forEach(function (k, i) { var d = h('div', { style: i ? 'margin-top:16px' : '' }); el.appendChild(d); FN[k](d, opts); });
- },
+ version: '2.0', tools: TOOLS,
+ mount: function (el, opts) { g.FisLab.apri(el, opts, 1, TOOLS); },
  _core: { legge: legge, PRESET: PRESET, spostamento: spostamento, distanza: distanza, genMoto: genMoto, polare: polare, angolo: angolo, ruota: ruota, modulo: modulo, genVettori: genVettori, eulero: eulero, MODELLI: MODELLI, genEulero: genEulero, TOOLS: TOOLS }
 };
 if (typeof module !== 'undefined') module.exports = g.AtlasFisB1;

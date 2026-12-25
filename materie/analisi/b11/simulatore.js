@@ -22,7 +22,9 @@ function bott(t, fn, prim) { return h('button', { class: 'eb' + (prim ? ' prim' 
 function data() { var d = new Date(); return d.getDate() + '/' + (d.getMonth() + 1); }
 function storico(n, esito, ms) { var s = leggi(KSTO, []); s.push({ d: data(), n: n, e: esito, m: Math.round(ms / 60000) }); scrivi(KSTO, s.slice(-30)); }
 function ripasso(L) { return h('div', { class: 'nt', style: 'margin-top:8px' }, ['Per ripassare: '].concat(L.map(function (b) { return h('a', { href: '#m/analisi/' + b + '/disp', style: 'margin-right:10px', text: 'Blocco ' + b.slice(1) }); }))); }
-function esci(chiave, st, upd) { return h('button', { class: 'eb', text: 'Abbandona', onclick: function (ev) { var b = ev.currentTarget; if (b.dataset.si) { scrivi(chiave, null); upd(null); } else { b.dataset.si = '1'; b.textContent = 'Sicuro? Perdi questa prova'; } } }); }
+/* pulsante che si preme due volte: la prima dice che cosa succede (chiedi() = '' se non c'è niente da chiedere) */
+function sicuro(t, chiedi, fn, prim) { return h('button', { class: 'eb' + (prim ? ' prim' : ''), text: t, onclick: function (ev) { var b = ev.currentTarget, d = b.dataset.si ? '' : chiedi(); if (!d) { fn(); return; } b.dataset.si = '1'; b.textContent = d; if (g.SITO && g.SITO.annuncia) g.SITO.annuncia(d); } }); }
+function esci(chiave, st, upd) { return sicuro('Abbandona', function () { return 'Sicuro? Perdi questa prova'; }, function () { scrivi(chiave, null); upd(null); }); }
 var or = null;
 /* conto alla rovescia; scaduto() una volta sola */
 function orologio(st, min, scaduto) { clearInterval(or); var n = h('span', { style: 'font-size:20px;font-variant-numeric:tabular-nums' }), fatto = false; function agg() { var r = min * 60000 - (Date.now() - st.t0); n.textContent = r >= 0 ? '⏱ ' + tempo(r) : '⏱ tempo scaduto da ' + tempo(-r); n.style.color = r < 0 ? 'var(--rv)' : r < min * 5000 ? 'var(--ac)' : ''; if (r < 0 && scaduto && !fatto) { fatto = true; clearInterval(or); setTimeout(scaduto, 0); } } agg(); or = setInterval(function () { if (!n.isConnected) { clearInterval(or); return; } agg(); }, 1000); return n; }
@@ -53,10 +55,10 @@ function toolScritto(el, opts) {
   if (sto.length) { b.appendChild(h('h3', { text: 'Le tue prove', style: 'margin-top:14px' })); b.appendChild(h('ul', { style: 'margin:0;padding-left:20px;line-height:1.6' }, sto.slice(-8).reverse().map(function (x) { return h('li', { text: x.d + ': ' + x.n + ', ' + x.e + ', in ' + x.m + ' minuti.' }); }))); }
   box.appendChild(h('div', { class: 'grid' }, [a, b]));
  }
- function testa(L) { box.appendChild(h('div', { class: 'pan', style: 'margin-bottom:10px' }, [riga(L)])); }
+ function testa(L, clock) { box.appendChild(h('div', { class: 'pan' + (clock ? ' clock' : ''), style: 'margin-bottom:10px' }, [riga(L)])); }
  function faseTesto(L) {
-  var e = L[st.q]; testa([h('b', { text: 'Compitino' }), orologio(st, DUR), bott('Consegna', function () { st.fine = Date.now(); st.fase = 'risposte'; salva(); upd(); g.scrollTo(0, 0); }, true), esci(KSIM, st, via)]);
-  box.appendChild(p('pan', [h('div', { style: 'margin-bottom:8px' }, L.map(function (_, i) { var b = bott('Problema ' + (i + 1), function () { st.q = i; salva(); upd(true); }); if (i === st.q) b.className += ' on'; return b; })), h('h3', { text: 'Problema ' + (st.q + 1) }), testo(e.testo, 'font-size:17px'), domande(e, {}, {}, 'testo')]));
+  var e = L[st.q]; testa([h('b', { text: 'Compitino' }), orologio(st, DUR), bott('Consegna', function () { st.fine = Date.now(); st.fase = 'risposte'; salva(); upd(); g.scrollTo(0, 0); }, true)], true);
+  box.appendChild(p('pan', [h('div', { style: 'margin-bottom:8px' }, L.map(function (_, i) { var b = bott('Problema ' + (i + 1), function () { st.q = i; salva(); upd(true); }); if (i === st.q) b.className += ' on'; return b; })), h('h3', { text: 'Problema ' + (st.q + 1) }), testo(e.testo, 'font-size:17px'), domande(e, {}, {}, 'testo')])); box.appendChild(h('div', { style: 'margin-top:10px' }, [esci(KSIM, st, via)]));
  }
  function faseRisposte(L) {
   testa([h('span', { text: 'Segna i risultati che hai scritto sul foglio, senza rifare i conti. Se non hai risposto lascia vuoto.' }), bott('Correggi', function () { st.fase = 'voto'; salva(); upd(); g.scrollTo(0, 0); }, true), bott('Torna al testo', function () { st.t0 += Date.now() - st.fine; delete st.fine; st.fase = 'testo'; salva(); upd(); })]);
@@ -69,7 +71,7 @@ function toolScritto(el, opts) {
   L.forEach(function (e, i) { box.appendChild(h('div', { class: 'pan', style: 'margin-bottom:10px' }, [h('h3', { text: 'Problema ' + (i + 1) + ': ' + num(Math.round((Q[i].p + Q[i].b) * 10) / 10) + ' punti' }), testo(e.testo), domande(e, st.r[i], st.g[i], 'voto', function () { salva(); upd(true); }), ripasso(RIP[e.tipo])])); });
  }
  function vera() {
-  var v = P.VERE[st.vera]; if (st.fase === 'testo') { testa([h('b', { text: v.n }), orologio(st, DUR), bott('Consegna e vedi le soluzioni', function () { st.fine = Date.now(); st.fase = 'voto'; salva(); upd(); }, true), esci(KSIM, st, via)]); box.appendChild(p('pan', [testo('Apri AM1 Esercizi a pagina ' + v.p + ' e risolvi i quattro problemi su carta. Il tempo sta scorrendo.')])); return; }
+  var v = P.VERE[st.vera]; if (st.fase === 'testo') { testa([h('b', { text: v.n }), orologio(st, DUR), bott('Consegna e vedi le soluzioni', function () { st.fine = Date.now(); st.fase = 'voto'; salva(); upd(); }, true), esci(KSIM, st, via)], true); box.appendChild(p('pan', [testo('Apri AM1 Esercizi a pagina ' + v.p + ' e risolvi i quattro problemi su carta. Il tempo sta scorrendo.')])); return; }
   var ms = st.fine - st.t0, fatti = Object.keys(st.g[0]).filter(function (k) { return st.g[0][k]; }).length;
   testa([h('b', { text: v.n }), h('span', { text: 'Tempo: ' + Math.round(ms / 60000) + ' minuti. Problemi riusciti: ' + fatti + ' su 4.' }), bott('Salva ed esci', function () { storico(v.n.toLowerCase(), fatti + ' problemi su 4', ms); scrivi(KSIM, null); via(); g.scrollTo(0, 0); }, true)]);
   v.e.forEach(function (e, i) { var c = h('input', { type: 'checkbox' }); c.checked = !!st.g[0][i]; c.onchange = function () { st.g[0][i] = c.checked; salva(); upd(true); }; box.appendChild(h('div', { class: 'pan', style: 'margin-bottom:10px' }, [h('h3', { text: 'Problema ' + e.t }), testo(e.s), h('label', { style: 'display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:8px' }, [c, h('span', { text: 'Risolto e giustificato' })]), ripasso(e.b)])); });
@@ -92,18 +94,25 @@ function toolTest(el, opts) {
   function contr() { var L = P.pesca(pool(sel), 1); go.disabled = L.length < 16; av.textContent = L.length < 16 ? 'Con questi blocchi non ci sono abbastanza domande: aggiungine uno.' : ''; }
   box.appendChild(p('pan', [h('h3', { text: 'Test di 16 domande' }), testo('Otto vero/falso e otto a scelta multipla, prese dai blocchi. Giusta +2, vuota 0, sbagliata −2: se non sai, conviene lasciare vuoto. Sufficiente da 16. Niente appunti né calcolatrice, solo fogli bianchi. A 30 minuti la consegna è automatica.\nNel test vero le domande a scelta multipla hanno 5 opzioni, qui 4.', 'margin-bottom:10px'), h('div', { style: 'margin-bottom:6px', text: 'Blocchi da cui pescare:' }), h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 12px;margin-bottom:10px' }, B.map(function (b) { var c = h('input', { type: 'checkbox' }); c.checked = sel.indexOf(b.id) >= 0; c.onchange = function () { sel = sel.filter(function (x) { return x !== b.id; }); if (c.checked) sel.push(b.id); scrivi(KBL, sel); contr(); }; return h('label', { style: 'display:flex;gap:8px;align-items:center;cursor:pointer' }, [c, h('span', { text: b.titolo.replace('Blocco ', '').replace(' – ', '. ') })]); })), go, av])); contr();
  }
+ function vuote() { var n = 16 - Object.keys(st.r).length; return n ? 'Sicuro? ' + (n === 1 ? '1 domanda è vuota' : n + ' domande sono vuote') : ''; }
+ /* la prima domanda senza risposta dopo quella che si sta guardando, poi da capo */
+ function prossima() {
+  var D = [].slice.call(box.querySelectorAll('[data-n]')), V = D.filter(function (d) { return st.r[d.dataset.n] === undefined; }), alto = box.querySelector('.clock').getBoundingClientRect().bottom + 10;
+  var d = V.filter(function (x) { return x.getBoundingClientRect().top > alto + 5; })[0] || V[0]; if (!d) return;
+  g.scrollBy(0, d.getBoundingClientRect().top - alto); d.querySelector('button').focus({ preventScroll: true });
+ }
  function consegna() { st.fine = Math.min(Date.now(), st.t0 + DURT * 60000); st.fase = 'voto'; salva(); upd(); g.scrollTo(0, 0); }
  function prova() {
   var L = Q(), voto = st.fase === 'voto', R = L.map(function (x, i) { return st.r[i] === undefined ? null : st.r[i] === x.q.a; }), T = P.puntiTest(R), date = Object.keys(st.r).length;
-  var alto = voto ? [h('b', { text: num(T.punti) + ' punti su 32' + (T.passa ? ', sufficiente' : ', non sufficiente') }), h('span', { text: T.ok + ' giuste, ' + T.no + ' sbagliate, ' + T.vuote + ' vuote. Tempo: ' + Math.round((st.fine - st.t0) / 60000) + ' minuti.' }), bott('Salva ed esci', function () { storico('test', num(T.punti) + ' su 32', st.fine - st.t0); manda(opts, 'test', T.passa); scrivi(KTEST, null); via(); g.scrollTo(0, 0); }, true)] : [orologio(st, DURT, consegna), h('span', { text: 'Risposte date: ' + date + ' su 16' }), bott('Consegna', consegna, true), esci(KTEST, st, via)];
-  box.appendChild(h('div', { class: 'pan', style: 'margin-bottom:10px' }, [riga(alto)]));
+  var vuote16 = 16 - date, alto = voto ? [h('b', { text: num(T.punti) + ' punti su 32' + (T.passa ? ', sufficiente' : ', non sufficiente') }), h('span', { text: T.ok + ' giuste, ' + T.no + ' sbagliate, ' + T.vuote + ' vuote. Tempo: ' + Math.round((st.fine - st.t0) / 60000) + ' minuti.' }), bott('Salva ed esci', function () { storico('test', num(T.punti) + ' su 32', st.fine - st.t0); manda(opts, 'test', T.passa); scrivi(KTEST, null); via(); g.scrollTo(0, 0); }, true)] : [orologio(st, DURT, consegna), vuote16 ? h('button', { class: 'eb', text: 'Vuote: ' + vuote16 + ' ↓', title: 'Vai alla prossima domanda senza risposta', 'aria-label': 'Vuote: ' + vuote16 + '. Vai alla prossima domanda senza risposta', onclick: prossima }) : h('span', { text: 'Risposte: 16 su 16' }), sicuro('Consegna', vuote, consegna, true)];
+  box.appendChild(h('div', { class: 'pan' + (voto ? '' : ' clock'), style: 'margin-bottom:10px' }, [riga(alto)]));
   L.forEach(function (x, i) {
    var r = st.r[i], D = [h('div', { style: 'white-space:pre-line;line-height:1.5;margin-bottom:6px', text: (voto ? (R[i] === null ? '➖ ' : R[i] ? '✅ ' : '❌ ') : '') + (i + 1) + '. ' + x.q.t })];
    x.q.o.forEach(function (o, k) { D.push(h('button', { class: 'eb' + (r === k ? ' on' : ''), 'aria-pressed': r === k ? 'true' : 'false', style: voto ? (k === x.q.a ? 'border-color:var(--ok)' : r === k ? 'border-color:var(--rv)' : '') : '', text: o, onclick: function () { if (voto) return; if (r === k) delete st.r[i]; else st.r[i] = k; salva(); upd(true); } })); });
    if (voto) { D.push(testo(x.q.f || '', 'margin:6px 0;color:var(--mu)')); D.push(h('a', { href: '#m/analisi/' + x.b + '/disp/' + x.u, text: 'Blocco ' + x.b.slice(1) + ', ripassa questo argomento' })); }
-   box.appendChild(h('div', { class: 'pan', style: 'margin-bottom:8px' }, D));
+   box.appendChild(h('div', { class: 'pan', style: 'margin-bottom:8px', 'data-n': i }, D));
   });
-  if (!voto) box.appendChild(bott('Consegna', consegna, true));
+  if (!voto) box.appendChild(riga([sicuro('Consegna', vuote, consegna, true), esci(KTEST, st, via)]));
  }
  upd();
 }

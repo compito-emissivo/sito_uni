@@ -140,6 +140,12 @@ details.arg>summary .row,details.voce>summary .row{padding:10px 0}
 details.arg>summary:hover b,details.voce>summary:hover b{color:var(--hd)}
 .apri{margin-left:auto;font-size:.9375rem;color:var(--hd);white-space:nowrap;border:1px solid var(--bd2);border-radius:8px;padding:5px 12px;background:#222b4d}
 .apri i{display:inline-block;font-style:normal;transition:transform .15s}
+/* riga di un elenco: di che cosa parla la domanda (una riga, due sul telefono), stato a destra; aperta, il testo c'è già sotto */
+.si-ant{display:block;margin-top:1px;font-size:.9375rem;color:#c3cdee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}details[open]>summary .si-ant{display:none}
+.si-st{display:flex;flex-wrap:wrap;gap:4px 6px}.si-st .tag{white-space:nowrap}.tag i{font-style:normal}.si-val{display:flex;gap:8px}
+/* testo di un problema: un punto per riga, in risalto quello da svolgere */
+.si-grd{border-top:1px solid var(--bd)}.si-ap .si-gr{margin:0;padding:8px 0;display:inline-block}.si-cal{margin-top:8px;border-top:1px solid var(--bd);padding:0}
+.si-tx{white-space:pre-line}.si-pu{margin-top:5px;padding:1px 0 1px 11px;border-left:3px solid transparent}.si-qui{border-left-color:var(--s);background:rgba(255,210,74,.08);font-weight:600}.si-tx~.pg{margin-top:6px}
 details[open]>summary .apri i{transform:rotate(90deg)}
 .dentro{margin:0 0 12px 10px;border-left:3px solid var(--bd2);padding-left:12px}
 .val{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0}.si-pross{margin-left:auto}.si-gr{margin:14px 0 2px;font-size:1rem;color:var(--hd)}details.voce:last-of-type>.dentro .si-pross{display:none}
@@ -150,8 +156,12 @@ details[open]>summary .apri i{transform:rotate(90deg)}
 @media (max-width:700px){
  h1.tit{font-size:1.3125rem}
  .tabs a{flex:1;text-align:center;padding:10px 4px 6px;font-size:.9375rem}.tabs a small,.tabs a>span{display:none}
- .apri{padding:6px 10px}
  .dentro{margin-left:2px;padding-left:8px}
+ /* elenchi compatti: la riga intera si tocca, a destra basta la freccia; lo stato sta sotto */
+ summary .lab,.si-arg .lab{min-width:0}summary .row{align-items:flex-start}summary .apri{flex:none;border:0;background:none;padding:0 6px;font-size:1.25rem;line-height:1.35}.apri>span,.si-lungo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .si-ant{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.si-st{order:3;flex-basis:100%}.si-nuova{display:none}.si-arg{flex-direction:column;align-items:stretch}.si-arg .si-st{order:0}
+ summary .si-breve:has(.tag.ok),summary .si-breve:has(.si-nuova){order:0;flex-basis:auto}summary .si-breve .tag.ok{padding:1px 7px;margin-top:2px}summary .si-breve .tag.ok>span,.si-come{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .si-tit+.mu{margin-top:8px}
 }
 /* spiegazione dopo un quiz e risposta svolta delle domande aperte */
 .spiega{border-left:3px solid var(--ac);background:var(--card);border-radius:0 8px 8px 0;padding:9px 12px;margin-top:8px;font-size:.875rem;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
@@ -193,7 +203,7 @@ main:focus,h1:focus,.fb:focus,.rq:focus,[id^=atlas]:focus{outline:none}
 .si-1 .si-logo,.si-1 a:not(.si-m) .si-i,.si-2 .si-i{display:none}
 .si-3 #nav .si-x{display:none}.si-3 #nav .si-y{display:block}
 .si-4 #nav .si-m{display:none}.si-4 #nav .si-tutte{display:flex}
-#si-timer{display:flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;background:#3a2a10;border:1px solid var(--rv);color:var(--s);font-weight:700;font-variant-numeric:tabular-nums;text-decoration:none;white-space:nowrap}#si-timer[hidden]{display:none}
+#si-timer,#si-prova{display:flex;align-items:center;gap:4px;min-height:36px;padding:0 12px;border-radius:999px;background:#3a2a10;border:1px solid var(--rv);color:var(--s);font-weight:700;font-variant-numeric:tabular-nums;text-decoration:none;white-space:nowrap}#si-timer[hidden],#si-prova[hidden],.si-che{display:none}
 #cerca{position:relative;flex:0 1 230px;min-width:200px}.si-2 #cerca{min-width:120px;flex-basis:120px}
 #cerca input{width:100%;min-height:38px;border-radius:999px;padding:6px 14px;font-size:1rem}
 #q-lista{position:absolute;right:0;top:calc(100% + 8px);width:min(540px,94vw);max-height:min(70vh,560px);overflow:auto;background:var(--card);border:1px solid var(--bd2);border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.5);z-index:22}
@@ -228,9 +238,12 @@ a.b{display:inline-flex;align-items:center;gap:4px;text-decoration:none}
 .si-coll{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0}
 .si-succ{margin-top:12px}
 .si-tcom{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.si-tcom[hidden]{visibility:hidden}.si-tcom .b{min-width:7em;min-height:44px}
-.si-filtri{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.si-filtri .pill{cursor:pointer;font:inherit;font-size:.9375rem}
+.si-filtri{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.si-salti{margin:8px 0 4px;align-items:center}.si-filtri .pill{cursor:pointer;font:inherit;font-size:.9375rem}
 input[type=file]{padding:6px 8px;font-size:.9375rem;color:var(--mu);max-width:100%}input[type=file]::file-selector-button{font:inherit;color:var(--tx);background:#222b4d;border:1px solid var(--bd2);border-radius:8px;padding:5px 10px;margin-right:10px;cursor:pointer}input[type=file]::file-selector-button:hover{border-color:var(--hd)}
 .si-errore{margin-top:14px;text-align:center}
+.si-err{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px}.si-tipi{display:flex;flex-wrap:wrap;gap:6px;min-width:0}.si-tipi .pill{cursor:pointer;font:inherit;font-size:.875rem;padding:4px 11px}
+.si-nota{display:flex;gap:8px;align-items:center;flex:1 1 320px;font-size:.875rem;color:var(--mu)}.si-nota input{flex:1;min-width:0}.si-gia{margin-top:8px}
+.si-reg{flex-wrap:nowrap;align-items:flex-start}.si-reg .lab{min-width:0;flex:1}.si-reg .b{flex:none}
 .si-carica{padding:28px 0;color:var(--mu);visibility:hidden;animation:si-ecco .01s .4s forwards}.si-carica span{display:block;margin-top:8px;visibility:hidden;animation:si-ecco .01s 9s forwards}@keyframes si-ecco{to{visibility:visible}}html[data-fermo] .si-carica{visibility:visible}
 .si-campo{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--mu);font-size:.9375rem}.si-filtri+.si-campo{margin-bottom:12px}.si-campo input[type=search]{width:min(340px,86vw)}
 .si-h3{font-size:1rem;color:var(--hd);margin:14px 0 4px}.si-h3 a{color:inherit;text-decoration:none}.si-h3 a:hover{text-decoration:underline}
@@ -242,7 +255,9 @@ input[type=file]{padding:6px 8px;font-size:.9375rem;color:var(--mu);max-width:10
 .si-lab{margin:2px 0 10px}.si-lab h1.tit{font-size:1.375rem;margin:0 auto 0 0}
 @media (min-width:1140px){.si-ampio{--fuori:calc((100% - min(1500px,100vw - 48px))/2);margin-left:var(--fuori);margin-right:var(--fuori)}}#si-scelta{max-width:min(420px,86vw);min-height:38px;padding:4px 8px}
 .si-dopo{margin-top:14px}
-main .clock{top:calc(var(--testata,0px) + 6px)}         /* orologi dei simulatori: sotto la testata, non dietro */
+/* prova in corso, prima scheda di Oggi */
+.si-ora{display:flex;align-items:center;gap:14px}.si-ora>div{flex:1;min-width:0}.si-ora h2{margin:0 0 4px}.si-ora .b{flex:none;background:var(--ac);border-color:var(--ac);color:#fff}
+main#main .clock{box-shadow:0 -6px 0 var(--bg),0 6px 14px rgba(0,0,0,.4);position:sticky;top:calc(var(--testata,0px) + 6px);z-index:5}main#main .lb-pieno .clock{top:0}      /* barra con l'orologio di una prova: resta in vista, sotto la testata */
 /* righe di testo non troppo lunghe */
 .ex,.spiega,.mu,.dentro>.warn{max-width:76ch}.rap .mu,#tlab{max-width:none}
 /* comandi facili da prendere: 32 px con il mouse, 44 px con il dito */
@@ -255,16 +270,18 @@ dialog h3{margin:14px 0 4px;color:var(--hd)}dialog dl{margin:0}dialog dl>div{dis
 kbd{display:inline-block;min-width:1.7em;text-align:center;padding:1px 6px;border:1px solid var(--bd2);border-bottom-width:3px;border-radius:6px;background:#222b4d;font:inherit;font-size:.875rem}
 /* telefono e tablet: testata che scorre via, conto alla rovescia sotto, menu fisso in basso */
 @media (max-width:900px){
- #testata{position:static}.si-barra{padding:8px 12px;min-height:0}
+ #testata{position:static;backdrop-filter:none}.si-barra{padding:8px 12px;min-height:0}      /* con la sfocatura quello che è "fixed" dentro la testata scorrerebbe via con lei */
  #nav{display:none}.si-logo,.si-1 .si-logo{display:flex;align-items:center;min-height:44px}
- #cerca,.si-2 #cerca{flex:1 1 120px;min-width:0}#cerca input{min-height:44px}#q-lista{position:fixed;left:3vw;right:3vw;top:62px;width:auto;max-height:60vh}#q-lista a{padding:11px 10px}
+ #cerca,.si-2 #cerca{position:static;flex:1 1 120px;min-width:0}#cerca input{min-height:44px}#q-lista{left:3vw;right:3vw;top:calc(100% + 2px);width:auto;max-height:60vh}#q-lista a{padding:11px 10px}
  #si-aa{min-width:48px;min-height:44px}#si-aspetto{right:3vw}
- #si-timer{position:fixed;right:10px;top:8px;z-index:25;min-height:44px;background:#3a2a10}
+ /* timer e prova in corso: striscia sopra il menu in basso, sempre in vista; tutti e due = metà per uno */
+ #si-timer,#si-prova{position:fixed;left:0;right:0;bottom:var(--piede,61px);z-index:29;min-height:44px;gap:6px;justify-content:center;border-width:1px 0 0;border-radius:0}.si-che{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+ #si-timer:not([hidden])+#si-prova{left:50%;border-left-width:1px}#si-timer:has(+#si-prova:not([hidden])){right:50%}
  #cd{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.7em,1fr));gap:6px;padding:0 12px 8px}#cd:empty{display:none}#cd a{display:flex;flex-direction:column;justify-content:center;min-height:44px;text-align:center;color:var(--tx);text-decoration:none;font-size:.875rem;line-height:1.25;background:#222b4d;border:1px solid var(--bd);border-radius:8px;padding:3px}#cd b{color:var(--s);font-size:.8125rem;font-weight:600}
  #bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#121a33;border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
  #bnav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0 7px;color:var(--mu);text-decoration:none;font-size:.875rem;min-height:56px}
  #bnav a span{font-size:1.3125rem;line-height:1.2}#bnav a.on{color:#fff;background:rgba(58,92,255,.3)}
- body{padding-bottom:76px}html{scroll-padding-bottom:84px}#si-avviso{bottom:86px}
+ body{padding-bottom:calc(var(--piede,61px) + var(--striscia,0px) + 15px)}html{scroll-padding-bottom:calc(var(--piede,61px) + var(--striscia,0px) + 23px)}#si-avviso{bottom:calc(var(--piede,61px) + var(--striscia,0px) + 25px)}
  .si-mat{grid-template-columns:minmax(0,1fr)}.si-mat .si-cont{justify-self:stretch}
  .si-filtri{flex-wrap:nowrap;overflow-x:auto;margin:0 -10px 8px 0;padding:3px 10px 6px 3px}main .si-filtri .pill{flex:none;white-space:nowrap;max-width:none}
  .si-testo{display:none}.si-pp{flex-wrap:nowrap}.si-pp .b{min-width:44px;justify-content:center;font-size:1.25rem}.si-lab .si-pp{width:100%}#si-scelta{flex:1 1 60px;min-width:0;max-width:none;min-height:44px}
