@@ -62,16 +62,19 @@ function simbolo(s) {
 }
 function frazione(a, b) { return '<span class="fx-fr"><span>' + a + '</span><span>' + b + '</span></span>'; }
 function nudo(x) { return x.n === 'par' ? x.x : x; } // sopra e sotto una frazione le tonde non servono
+/* c'è una frazione dentro? Allora radice, tonde e sbarre si alzano quanto lei (stili .fl-ra e .fl-pa in dipende.js) */
+function alto(x) { var si = false; gira(x, function (y) { if (y.n === 'fra' || (y.n === 'num' && MEZZI[y.v]) || (y.n === 'sim' && y.v[0] === '{')) si = true; }); return si; }
+function chiuso(a, h, b, x) { return alto(x) ? '<span class="fl-pa' + (a === '|' ? ' fl-ba' : '') + '"><span class="fl-p1">' + a + '</span><span class="fl-pd">' + h + '</span><span class="fl-p2">' + b + '</span></span>' : a + h + b; }
 function scrivi(x, segna) {
  function h(y) { return scrivi(y, segna); }
  switch (x.n) {
  case 'num': return MEZZI[x.v] ? frazione(MEZZI[x.v][0], MEZZI[x.v][1]) : x.v;
  case 'sim': return segna && nome(x.v) === segna ? '<b class="fl-x">' + simbolo(x.v) + '</b>' : simbolo(x.v);
- case 'par': return '(' + h(x.x) + ')';
- case 'abs': return '|' + h(x.x) + '|';
+ case 'par': return chiuso('(', h(x.x), ')', x.x);
+ case 'abs': return chiuso('|', h(x.x), '|', x.x);
  case 'gradi': return h(x.x) + '°';
- case 'rad': return '√<span class="fx-rt">' + h(x.x) + '</span>';
- case 'pot': return h(x.x) + '<sup>' + h(x.e) + '</sup>';
+ case 'rad': return alto(x.x) ? '<span class="fl-ra"><span class="fl-rs">√</span><span class="fx-rt">' + h(x.x) + '</span></span>' : '√<span class="fx-rt">' + h(x.x) + '</span>';
+ case 'pot': return h(x.x) + (/^(par|abs)$/.test(x.x.n) && alto(x.x) ? '<sup class="fl-su">' : '<sup>') + h(x.e) + '</sup>';
  case 'fun': return x.f + (x.e ? '<sup>' + x.e + '</sup>' : '') + (x.x.n === 'par' ? '' : ' ') + h(x.x);
  case 'fra': return frazione(h(nudo(x.a)), h(nudo(x.b)));
  case 'pro': return x.L.map(function (y, i) { var p = x.L[i - 1]; return (!p ? '' : p.n === 'fun' || y.n === 'fun' ? ' ' : /^[\d½⅓⅔¼¾]/.test(y.v || (y.x || {}).v || '') ? '·' : '') + h(y); }).join('');
