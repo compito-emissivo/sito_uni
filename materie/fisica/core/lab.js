@@ -309,7 +309,12 @@ F._core = { ritmo: ritmo, testoRitmo: testoRitmo, mappa: mappa, alPasso: alPasso
 F.passoTraccia = passoTraccia; F.lim = lim; F.copia = copia;
 /* numeri: come Lab.num, ma i resti di arrotondamento (sotto 1e-9) diventano 0 e le metà esatte vanno in su come sulla carta (4,905 → 4,91, anche se
  * il computer tiene 4,90499999…); dp = decimali da scrivere sulle tacche di passo p */
-F.n = function (x, c) { return L().num(Math.abs(x) < 1e-9 ? 0 : x * (1 + 1e-12), c); };
+var presi = null;
+F.n = function (x, c) { if (presi) return '\u0001' + (presi.push(x) - 1) + '\u0002'; return L().num(Math.abs(x) < 1e-9 ? 0 : x * (1 + 1e-12), c); };
+/* come Lab.dec, per i valori scritti a decimali fissi */
+F.dec = function (x, n) { return presi ? F.n(x) : L().dec(x, n); };
+/* esegue f() tenendo da parte i numeri che passerebbero da F.n e F.dec, interi: {r: quello che restituisce f, V: i numeri}; al loro posto nei testi c'è \u0001indice\u0002 */
+F.interi = function (f) { var prima = presi, V = presi = [], r; try { r = f(); } finally { presi = prima; } return { r: r, V: V }; };
 F.dp = function (p) { return Math.max(0, -Math.floor(Math.log10(p) + 1e-9)); };
 g.FisLab = F;
 if (typeof module !== 'undefined') module.exports = F;

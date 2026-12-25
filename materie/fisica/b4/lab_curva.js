@@ -91,8 +91,9 @@ function mount(el, rep, dati) {
    return [A.man({ par: 'th', nome: 'bordo esterno, pendenza', x: z.O[0], y: z.O[1], verso: 'gira', val: function (x, y) { return Math.atan2(z.I[1] - y, x - z.I[0]) / RAD; }, passo: 0.5, min: 0, max: 70, unita: '°', dec: 1 }),
     A.man({ par: 'v', nome: 'lancetta, velocità', x: t.H[0], y: t.H[1], verso: 'gira', inizio: function () { st.tieni = t.vf; }, fine: function () { st.tieni = null; }, val: function (x, y) { var a = Math.atan2(t.y - y, x - t.x); if (a < -PI / 2) a += 2 * PI; return (a - t.A0) / (t.A1 - t.A0) * t.vf; }, passo: imb ? 0.01 : 0.1, min: 0, max: imb ? 5 : 90, unita: 'm/s', dec: imb ? 2 : 1 })];
   },
-  letture: [{ id: 'min', nome: 'v minima', unita: 'm/s' }, { id: 'id', nome: 'senza attrito', unita: 'm/s' }, { id: 'max', nome: 'v massima', unita: 'm/s' }, { id: 'N', nome: 'N rispetto a mg' }, { id: 'a', nome: 'v²/R', unita: 'm/s²' }],
+  letture: [{ id: 'min', nome: 'v minima', unita: 'm/s' }, { id: 'id', nome: 'senza attrito', unita: 'm/s' }, { id: 'max', nome: 'v massima', unita: 'm/s' }, { id: 'N', nome: 'N rispetto a mg', um: 'mg', t: 'avvio' }, { id: 'a', nome: 'v²/R', unita: 'm/s²', t: 'avvio' }],
   valori: function (st) { var C = st.M.C, q = stato(st.p, st.M, st.t); return { min: n3(C.vmin), id: n3(C.videale), max: isFinite(C.vmax) ? n3(C.vmax) : ['nessuna', undefined, ''], N: n3(q.N / GR) + ' mg', a: n3(q.ac) }; },
+  dipende: [['R', 'max']],
   conti: function (st) {
    var p = st.p, C = st.M.C, t = Math.tan(p.th * RAD), q = stato(p, st.M, 0); return [
     ['senza attrito', 'N sin θ = mv²/R e N cos θ = mg ⇒ v = √(gR tan θ) = <b>' + n3(C.videale) + ' m/s</b>'],

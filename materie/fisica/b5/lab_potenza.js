@@ -62,15 +62,17 @@ function mount(el, rep, dati) {
   compiti: COMPITI,
   vedi: [['rett', 'Area = potenza'], ['cost', 'Confronto a forza costante']],
   comandi: function (C) {
-   return [C.gruppo('Motore e veicolo', [C.cur('P', { nome: 'potenza P', min: 1e3, max: 3e6, log: true, testo: function (v) { return kW(v); } }), C.cur('m', { nome: 'massa m', min: 100, max: 3e6, log: true, testo: massa }), C.cur('v0', { nome: 'parte da v₀', min: 0, max: 30, passo: 0.5, unita: 'm/s', dec: 1 })])];
+   return [C.gruppo('Motore e veicolo', [C.cur('P', { nome: 'potenza P', um: 'W', min: 1e3, max: 3e6, log: true, testo: function (v) { return kW(v); } }), C.cur('m', { nome: 'massa m', um: 'kg', min: 100, max: 3e6, log: true, testo: massa }), C.cur('v0', { nome: 'parte da v₀', min: 0, max: 30, passo: 0.5, unita: 'm/s', dec: 1 })])];
   },
   maniglie: function (S, st, A) {
    var z = S.car0, p = st.p; if (!z) return []; var vp = z.vmax * 0.8;
    return [{ id: 'P', par: 'P', nome: 'potenza, curva F·v = P', x: z.m.X(vp), y: z.m.Y(p.P / vp), verso: 'y', segno: 10, muovi: function (x, y) { var f = Math.max(z.m.y(y), z.Fmax * 0.01); A.imposta('P', F.lim(parseFloat((f * vp).toPrecision(3)), 1e3, 3e6)); }, passo: function (dx, dy, gr) { A.imposta('P', F.lim(parseFloat((p.P * Math.pow(1.05, (dx - dy) * (gr ? 5 : 1))).toPrecision(3)), 1e3, 3e6)); }, valore: function () { return kW(p.P); } },
     A.man({ par: 'v0', nome: 'velocità di partenza', x: z.m.X(p.v0), y: z.R.b + z.R.h, verso: 'x', segno: 9, val: function (x) { return z.m.x(x); }, passo: 0.5, min: 0, max: 30, unita: 'm/s', dec: 1 })];
   },
-  letture: [{ id: 'v', nome: 'velocità', unita: 'm/s' }, { id: 'F', nome: 'forza P/v' }, { id: 'a', nome: 'accelerazione', unita: 'm/s²' }, { id: 'x', nome: 'strada', unita: 'm' }, { id: 'W', nome: 'energia data P·t', unita: 'J' }],
+  letture: [{ id: 'v', nome: 'velocità', unita: 'm/s', t: false }, { id: 'F', nome: 'forza P/v', t: false }, { id: 'a', nome: 'accelerazione', unita: 'm/s²', t: false }, { id: 'x', nome: 'strada', unita: 'm', t: false }, { id: 'W', nome: 'energia data P·t', unita: 'J', t: false }],
   valori: function (st) { var q = stato(st.p, st.M, st.t); return { v: n3(q.v), F: newton(q.F), a: n3(q.a), x: n3(q.x), W: n3(q.W) }; },
+  grandezze: [{ id: 'T', nome: 'tempo per guadagnare ' + GUADAGNO + ' m/s', unita: 's', num: function (st) { return st.M.W.tempo(st.p.v0 + GUADAGNO); } }, { id: 'd', nome: 'strada per guadagnare ' + GUADAGNO + ' m/s', unita: 'm', num: function (st) { return st.M.W.strada(st.p.v0 + GUADAGNO); } },
+   { id: 'E', nome: 'energia per guadagnare ' + GUADAGNO + ' m/s', unita: 'J', num: function (st) { return st.p.P * st.M.W.tempo(st.p.v0 + GUADAGNO); } }, { id: 'F0', nome: 'forza alla partenza', unita: 'N', num: function (st) { return st.p.v0 > 0 ? stato(st.p, st.M, 0).F : NaN; } }, { id: 'a0', nome: 'accelerazione alla partenza', unita: 'm/s²', num: function (st) { return st.p.v0 > 0 ? stato(st.p, st.M, 0).a : NaN; } }], dipende: [['P', 'T']],
   conti: function (st) {
    var p = st.p, M = st.M, W = M.W, v = p.v0 + 15; return [
     ['velocità', 'P·t = ½m(v² − v₀²) ⇒ v = √(v₀² + 2Pt/m); dopo ' + n3(M.T) + ' s: <b>' + n3(W.v(M.T)) + ' m/s</b>'],

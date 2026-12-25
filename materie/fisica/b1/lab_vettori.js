@@ -77,6 +77,7 @@ function mount(el, rep, dati) {
   },
   letture: [{ id: 's', nome: '|A + B|' }, { id: 'ts', nome: 'angolo di A + B', unita: '°' }, { id: 'tra', nome: 'tra A e B', unita: '°' }, { id: 'ar', nome: 'A′ₓ' }, { id: 'br', nome: 'A′_{y}' }],
   valori: function (st) { var M = st.M; return { s: n3(M.s), ts: M.s > 1e-9 ? n3(M.tS) : '—', tra: M.tra === null ? '—' : n3(M.tra), ar: n3(M.Ar[0]), br: n3(M.Ar[1]) }; },
+  dipende: [['phi', 's']],
   conti: function (st) {
    var p = st.p, M = st.M, A = M.A, B = M.B, K = [], f = p.phi, at = Math.abs(A[0]) > 1e-9 ? Math.atan(A[1] / A[0]) / RAD : null;
    K.push(['modulo e angolo di A', '|A| = √(' + n3(A[0] * A[0]) + ' + ' + n3(A[1] * A[1]) + ') = ' + n3(M.a) + (M.a < 1e-9 ? '' : at === null ? '<br>Aₓ = 0: θ = ' + n3(M.tA) + '°' : '<br>arctan(A_{y}/Aₓ) = ' + n3(at) + '°' + (Math.abs(at - M.tA) < 1e-6 ? ' e A è ' : ', ma A è ') + quadrante(A) + ': θ = <b>' + n3(M.tA) + '°</b>')]);

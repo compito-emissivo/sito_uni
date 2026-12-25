@@ -131,7 +131,7 @@ function mount(el, rep, dati) {
    else if (id === 'viscoso') K.push(C.cur('vv', { nome: 'velocità v₀', min: 1, max: 30, passo: 0.5, unita: 'm/s', dec: 1 }), C.cur('kv', { nome: 'k', min: 0.1, max: 2, passo: 0.05, unita: 's⁻¹', dec: 2 }));
    else if (id === 'lineare') { var c0 = campoV0(st.p); K.push(C.cur('V0', { nome: 'velocità V₀', min: c0[0], max: c0[1], passo: c0[2], unita: 'm/s', dec: c0[1] > 2 ? 1 : 2, minVero: 0.05, maxVero: 40 }), C.cur('tau', { nome: 'τ', min: 1, max: 10, passo: 0.5, unita: 's', dec: 1 })); }
    else K.push(C.cur('va', { nome: 'velocità v₀', min: 1, max: 20, passo: 0.5, unita: 'm/s', dec: 1 }), C.cur('ka', { nome: 'k', min: -5, max: -0.5, passo: 0.25, unita: 'm/s³', dec: 2 }));
-   function sec(v) { return n3(v * st.T); } return [C.gruppo('Moto', K), C.gruppo('Intervallo da misurare', [C.cur('f1', { nome: 't₁', min: 0, max: 1, passo: 0.005, unita: 's', testo: sec }), C.cur('f2', { nome: 't₂', min: 0, max: 1, passo: 0.005, unita: 's', testo: sec })])];
+   function sec(v) { return n3(v * st.T); } return [C.gruppo('Moto', K), C.gruppo('Intervallo da misurare', [C.cur('f1', { nome: 't₁', curva: false, min: 0, max: 1, passo: 0.005, unita: 's', testo: sec }), C.cur('f2', { nome: 't₂', curva: false, min: 0, max: 1, passo: 0.005, unita: 's', testo: sec })])];
   },
   maniglie: function (S, st, A) {
    var z = S.car0, p = st.p, M = st.M, K = [], s2 = S.stretta, r = s2 ? 8 : 9; if (!z || !z.px) return K; var mv = z.m[1], R = z.G.R[1]; function ferma() { st.tieni = { T: z.T, v: z.As[1] }; } function sciogli() { st.tieni = null; S.ridisegna(); }
@@ -151,6 +151,7 @@ function mount(el, rep, dati) {
   clic: function (x, y, S, st, A) { var z = S.car0; if (z && x > z.G.a && x < z.G.a + z.G.w && y > z.G.R[0].b && y < z.G.R[2].b + z.G.R[2].h) A.tempo(z.m[0].x(x)); },
   letture: [{ id: 'dx', nome: 'spostamento', unita: 'm' }, { id: 's', nome: 'strada fatta', unita: 'm' }, { id: 'vm', nome: 'velocità media', unita: 'm/s' }, { id: 'rm', nome: 'rapidità media', unita: 'm/s' }],
   valori: function (st) { var M = st.M, D = M.t2 - M.t1, dx = Math.abs(M.dx) < 1e-9 * (M.s + 1e-9) ? 0 : M.dx; return { dx: n3(dx), s: n3(M.s), vm: D > 1e-9 ? n3(dx / D) : '—', rm: D > 1e-9 ? n3(M.s / D) : '—' }; },
+  grandezze: function (st) { return [{ id: 'xm', nome: 'x più grande', unita: 'm', num: function (z) { return z.M.ex[1]; } }].concat(st.p.id === 'verticale' || st.p.id === 'tratti' ? [{ id: 'tt', nome: 'durata del moto', unita: 's', num: function (z) { return z.M.T; } }] : []); }, dipende: [['v0', 'xm'], ['acc', 's'], ['n1', 'dx'], ['vv', 'xm'], ['V0', 'xm'], ['va', 'xm']],
   contiVivi: true, conti: function (st) {
    var p = st.p, M = st.M, L = M.L, q = stato(p, M, st.t), K = [], D = M.t2 - M.t1, t = n3(st.t), id = p.id;
    if (id === 'mio') { var k = Math.min(4, Math.floor(st.t / DT + 1e-9)), a = p['n' + k], b = p['n' + (k + 1)]; K.push(['tratto da ' + k * DT + ' a ' + (k + 1) * DT + ' s', 'a = Δv/Δt = (' + n3(b) + ' − ' + par(a) + ')/2 = <b>' + n3((b - a) / 2) + ' m/s²</b><br>area = (' + n3(a) + ' + ' + par(b) + ')/2 · 2 = ' + n3(a + b) + ' m']); }

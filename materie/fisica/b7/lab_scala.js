@@ -61,8 +61,9 @@ function mount(el, rep, dati) {
    var z = S.car0; if (!z || st.t > 0) return []; var L = st.p.L; return [A.man({ id: 'cima', par: 'a0', nome: 'cima della scala: angolo di partenza', x: z.B[0] + 4, y: z.B[1], verso: 'y', val: function (x, y) { return Math.asin(F.lim((z.yf - y) / z.k / L, 0, 1)) / RAD; }, passo: 1, min: 10, max: 89, unita: '°', dec: 0 }),
     A.man({ id: 'piede', par: 'a0', nome: 'piede della scala: angolo di partenza', x: z.A[0], y: z.A[1] - 4, verso: 'x', segnoX: -1, val: function (x) { return Math.acos(F.lim((x - z.x0) / z.k / L, 0, 1)) / RAD; }, passo: 1, min: 10, max: 89, unita: '°', dec: 0 })];
   },
-  letture: [{ id: 'a', nome: 'angolo α', unita: '°' }, { id: 's', nome: 'si stacca a', unita: '°' }, { id: 'v', nome: 'velocità del CM', unita: 'm/s' }, { id: 'p', nome: 'velocità del piede', unita: 'm/s' }, { id: 'n', nome: 'spinta del muro', unita: 'N' }],
-  valori: function (st) { var q = stato(st.p, st.M, st.t); return { a: g.Lab.dec(q.a / RAD, 1), s: g.Lab.dec(st.M.R.aStacco, 1), v: n3(Math.hypot(q.vx, q.vy)), p: n3(q.vPiede), n: n3(q.muro) }; },
+  letture: [{ id: 'a', nome: 'angolo α', unita: '°', t: false }, { id: 's', nome: 'si stacca a', unita: '°' }, { id: 'v', nome: 'velocità del CM', unita: 'm/s', t: false }, { id: 'p', nome: 'velocità del piede', unita: 'm/s', t: false }, { id: 'n', nome: 'spinta del muro', unita: 'N', t: false }],
+  valori: function (st) { var q = stato(st.p, st.M, st.t); return { a: F.dec(q.a / RAD, 1), s: F.dec(st.M.R.aStacco, 1), v: n3(Math.hypot(q.vx, q.vy)), p: n3(q.vPiede), n: n3(q.muro) }; },
+  grandezze: [{ id: 'vx', nome: 'velocità orizzontale dopo il distacco', unita: 'm/s', num: function (st) { return st.M.vx; } }], dipende: [['L', 's']],
   conti: function (st) {
    var p = st.p, M = st.M, R = M.R, s0 = Math.sin(p.a0 * RAD); return [['finché tocca', 'il CM sta a L/2 dallo spigolo: v_cm = (L/2)ω'], ['energia', 'mg(L/2)(sin α₀ − sin α) = ½·(mL²/3)·ω² ⇒ ω² = 3g(sin α₀ − sin α)/L'], ['muro', 'è l’unica forza orizzontale: N = m·a_x = ¾mg cos α(3 sin α − 2 sin α₀)'], ['distacco', 'N = 0 per sin α = ⅔ sin α₀ = ' + n3(2 * s0 / 3) + ': α = <b>' + g.Lab.dec(R.aStacco, 1) + '°</b>, dopo <b>' + n3(M.tS) + ' s</b>'], ['dopo', 'nessuna forza orizzontale: v_x = ⅓√(gL sin³α₀) = <b>' + n3(M.vx) + ' m/s</b>, a terra dopo ' + n3(M.T) + ' s']];
   },
