@@ -66,7 +66,7 @@ function mount(el, rep, dati) {
   compiti: COMPITI,
   vedi: [['forze', 'Forze nel piano che ruota'], ['eq', 'Punti di equilibrio'], ['traccia', 'Traccia del moto']],
   comandi: function (C) {
-   return [C.gruppo('Guida e perlina', [C.cur('w', { nome: 'rotazione ω', min: 0, max: 35, passo: 0.01, unita: 'rad/s', dec: 2 }), C.cur('R', { nome: 'raggio R', min: 0.1, max: 2, passo: 0.01, unita: 'm', dec: 2 }), C.cur('th0', { nome: 'parte da θ', min: -180, max: 180, passo: 0.5, unita: '°', dec: 1 }),
+   return [C.gruppo('Guida e perlina', [C.cur('w', { nome: 'rotazione ω', min: 0, max: 35, passo: 0.01, unita: 'rad/s', dec: 2 }), C.cur('R', { nome: 'raggio R', min: 0.1, max: 2, passo: 0.01, unita: 'm', dec: 2 }), C.cur('th0', { nome: 'parte da θ₀', min: -180, max: 180, passo: 0.5, unita: '°', dec: 1 }),
     C.int('smorza', { nome: 'Un po’ di attrito nell’aria: si vede dove si ferma' })])];
   },
   maniglie: function (S, st, A) {
@@ -77,6 +77,7 @@ function mount(el, rep, dati) {
   letture: [{ id: 'th', nome: 'θ dal basso', unita: '°', t: false }, { id: 'w0', nome: 'ω₀ = √(g/R)', unita: 'rad/s' }, { id: 'eq', nome: 'equilibrio stabile', um: '°' }, { id: 'N', nome: 'N rispetto a mg', t: false }, { id: 'ft', nome: 'forza tangente', unita: 'N/kg', t: false }],
   valori: function (st) { var M = st.M, q = stato(st.p, M, st.t); return { th: F.dec(q.th / RAD, 1), w0: n3(M.w0), eq: M.lato === null ? '0° (il fondo)' : '±' + n3(M.lato / RAD) + '°', N: n3(q.N / GR) + ' mg', ft: n3(q.ft) }; },
   grandezze: [{ id: 'Ne', nome: 'N nell’equilibrio', unita: 'mg', num: function (st) { return st.M.lato === null ? 1 : 1 / Math.cos(st.M.lato); } }], dipende: [['w', 'eq']],
+  leggi: function (p, M) { var giu = M.lato === null, n = giu ? '; resta in fondo: $ω ≤ ω₀$' : '; di lato: $ω > ω₀$'; return { w0: 'ω₀ = √(g/R)', eq: (giu ? 'θ = 0' : 'cos θ = g/(ω² R)') + n, Ne: 'N/(m g) = ' + (giu ? '1' : 'ω² R/g') + n }; },
   conti: function (st) {
    var p = st.p, M = st.M, q = stato(p, M, 0), k = p.w * p.w * p.R; return [
     ['forza tangente', '−m sin θ (g − ω²R cos θ): qui sotto g = 9,81 e ω²R = <b>' + n3(k) + ' m/s²</b>'],

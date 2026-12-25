@@ -64,7 +64,7 @@ function mount(el, rep, dati) {
   compiti: COMPITI,
   vedi: [['comp', 'Componenti di A'], ['par', 'Parallelogramma'], ['diff', 'A − B', false]],
   comandi: function (C, st) {
-   var pol = st.p.coord === 'pol'; function V(n) { return pol ? [C.cur('m' + n, { nome: 'modulo |' + n + '|', min: 0, max: 8, maxVero: 11.4, passo: 0.1, dec: 1 }), C.cur('t' + n, { nome: 'angolo di ' + n, min: 0, max: 360, passo: 1, unita: '°' })] : [C.cur(n + 'x', { nome: n + 'ₓ', min: -8, max: 8, minVero: -11.4, maxVero: 11.4, passo: 0.1, dec: 1 }), C.cur(n + 'y', { nome: n + '_{y}', min: -8, max: 8, minVero: -11.4, maxVero: 11.4, passo: 0.1, dec: 1 })]; }
+   var pol = st.p.coord === 'pol'; function V(n) { return pol ? [C.cur('m' + n, { nome: 'modulo |' + n + '|', sim: n, min: 0, max: 8, maxVero: 11.4, passo: 0.1, dec: 1 }), C.cur('t' + n, { nome: 'angolo di ' + n, sim: 'θ_{' + n + '}', min: 0, max: 360, passo: 1, unita: '°' })] : [C.cur(n + 'x', { nome: n + 'ₓ', min: -8, max: 8, minVero: -11.4, maxVero: 11.4, passo: 0.1, dec: 1 }), C.cur(n + 'y', { nome: n + '_{y}', min: -8, max: 8, minVero: -11.4, maxVero: 11.4, passo: 0.1, dec: 1 })]; }
    return [C.gruppo('Vettori', [C.scelta('coord', { nome: 'scrivi', opzioni: [['xy', 'componenti'], ['pol', 'modulo e angolo']], riga: true })].concat(V('A'), V('B'), [C.int('mf', { nome: 'Trascinando cambia solo la direzione' })])), C.gruppo('Assi', [C.cur('phi', { nome: 'assi girati di φ', min: -180, max: 180, passo: 1, unita: '°' })])];
   },
   maniglie: function (S, st, A) {
@@ -78,6 +78,10 @@ function mount(el, rep, dati) {
   letture: [{ id: 's', nome: '|A + B|' }, { id: 'ts', nome: 'angolo di A + B', unita: '°' }, { id: 'tra', nome: 'tra A e B', unita: '°' }, { id: 'ar', nome: 'A′ₓ' }, { id: 'br', nome: 'A′_{y}' }],
   valori: function (st) { var M = st.M; return { s: n3(M.s), ts: M.s > 1e-9 ? n3(M.tS) : '—', tra: M.tra === null ? '—' : n3(M.tra), ar: n3(M.Ar[0]), br: n3(M.Ar[1]) }; },
   dipende: [['phi', 's']],
+  leggi: function (p) {
+   if (p.coord === 'pol') { var g2 = Math.abs(p.tA - p.tB) > 180, d = '|θ_{A} − θ_{B}|'; return { s: '|A + B| = √(A² + B² + 2 A B cos(θ_{A} − θ_{B}))', ts: 'tan θ = (A sin θ_{A} + B sin θ_{B})/(A cos θ_{A} + B cos θ_{B}); $θ$ sta nel quadrante di A + B', tra: 'γ = ' + (g2 ? '360° − ' : '') + d + '; se $' + d + (g2 ? ' >' : ' ≤') + ' 180°$', ar: 'A′ₓ = A cos(θ_{A} − φ)', br: 'A′_{y} = A sin(θ_{A} − φ)' }; }
+   return { s: '|A + B| = √((Aₓ + Bₓ)² + (A_{y} + B_{y})²)', ts: 'tan θ = (A_{y} + B_{y})/(Aₓ + Bₓ); $θ$ sta nel quadrante di A + B', tra: 'cos γ = (Aₓ Bₓ + A_{y} B_{y})/(A B); con i moduli $A = √(Aₓ² + A_{y}²)$ e $B = √(Bₓ² + B_{y}²)$', ar: 'A′ₓ = Aₓ cos φ + A_{y} sin φ', br: 'A′_{y} = A_{y} cos φ − Aₓ sin φ' };
+  },
   conti: function (st) {
    var p = st.p, M = st.M, A = M.A, B = M.B, K = [], f = p.phi, at = Math.abs(A[0]) > 1e-9 ? Math.atan(A[1] / A[0]) / RAD : null;
    K.push(['modulo e angolo di A', '|A| = √(' + n3(A[0] * A[0]) + ' + ' + n3(A[1] * A[1]) + ') = ' + n3(M.a) + (M.a < 1e-9 ? '' : at === null ? '<br>Aₓ = 0: θ = ' + n3(M.tA) + '°' : '<br>arctan(A_{y}/Aₓ) = ' + n3(at) + '°' + (Math.abs(at - M.tA) < 1e-6 ? ' e A è ' : ', ma A è ') + quadrante(A) + ': θ = <b>' + n3(M.tA) + '°</b>')]);

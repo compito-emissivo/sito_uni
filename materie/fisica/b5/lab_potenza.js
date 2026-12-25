@@ -73,6 +73,7 @@ function mount(el, rep, dati) {
   valori: function (st) { var q = stato(st.p, st.M, st.t); return { v: n3(q.v), F: newton(q.F), a: n3(q.a), x: n3(q.x), W: n3(q.W) }; },
   grandezze: [{ id: 'T', nome: 'tempo per guadagnare ' + GUADAGNO + ' m/s', unita: 's', num: function (st) { return st.M.W.tempo(st.p.v0 + GUADAGNO); } }, { id: 'd', nome: 'strada per guadagnare ' + GUADAGNO + ' m/s', unita: 'm', num: function (st) { return st.M.W.strada(st.p.v0 + GUADAGNO); } },
    { id: 'E', nome: 'energia per guadagnare ' + GUADAGNO + ' m/s', unita: 'J', num: function (st) { return st.p.P * st.M.W.tempo(st.p.v0 + GUADAGNO); } }, { id: 'F0', nome: 'forza alla partenza', unita: 'N', num: function (st) { return st.p.v0 > 0 ? stato(st.p, st.M, 0).F : NaN; } }, { id: 'a0', nome: 'accelerazione alla partenza', unita: 'm/s²', num: function (st) { return st.p.v0 > 0 ? stato(st.p, st.M, 0).a : NaN; } }], dipende: [['P', 'T']],
+  leggi: function () { var v = '; con $v₁ = v₀ + ' + GUADAGNO + '$ m/s'; return { T: 'T = m (v₁² − v₀²)/(2 P)' + v, d: 'd = m (v₁³ − v₀³)/(3 P)' + v, E: 'E = ½ m (v₁² − v₀²)' + v, F0: 'F = P/v₀', a0: 'a = P/(m v₀)' }; },
   conti: function (st) {
    var p = st.p, M = st.M, W = M.W, v = p.v0 + 15; return [
     ['velocità', 'P·t = ½m(v² − v₀²) ⇒ v = √(v₀² + 2Pt/m); dopo ' + n3(M.T) + ' s: <b>' + n3(W.v(M.T)) + ' m/s</b>'],

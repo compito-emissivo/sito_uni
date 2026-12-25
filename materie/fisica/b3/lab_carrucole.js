@@ -111,6 +111,11 @@ function mount(el, rep, dati) {
   letture: [{ id: 'a1', nome: 'accel. di m₁', unita: 'm/s²' }, { id: 'a2', nome: 'accel. di m₂', unita: 'm/s²' }, { id: 'a3', nome: 'accel. di m₃', unita: 'm/s²' }, { id: 'T', nome: 'tensione T', unita: 'N' }, { id: 't', nome: 'per fare 1 m', unita: 's' }],
   valori: function (st) { var R = st.M.R; return { a1: n3(R.acc.m1), a2: n3(R.acc.m2), a3: R.acc.m3 === undefined ? null : n3(R.acc.m3), T: n3(R.ten.T), t: st.M.T ? n3(st.M.T) : '–' }; },
   dipende: [['m1', 'T']],
+  leggi: function (p, M) {
+   var s = p.sis, D = '(4 m₁ m₂ + m₃ (m₁ + m₂))', d = '; con $d = 1$ m', A, k, w; if (s !== 'mobile') { A = s === 'atwood' ? ['(m₁ − m₂)', '|m₁ − m₂|', '2 m₁ m₂ g'] : s === 'tavolo' ? ['m₂', 'm₂', 'm₁ m₂ g'] : ['(m₂ − m₁ sin θ)', '|m₂ − m₁ sin θ|', 'm₁ m₂ g (1 + sin θ)']; w = A[0] + ' g/(m₁ + m₂)'; return { a1: 'a₁ = ' + w, a2: 'a₂ = ' + w, T: 'T = ' + A[2] + '/(m₁ + m₂)', t: 't = √(2 d (m₁ + m₂)/(' + A[1] + ' g))' + d }; }
+   A = { m1: 'g − 2 m₂ m₃ g/' + D, m2: 'g − 2 m₁ m₃ g/' + D, m3: '4 m₁ m₂ g/' + D }; for (w in A) if (!k || Math.abs(M.R.acc[w]) > Math.abs(M.R.acc[k])) k = w; w = { m1: 'a₁', m2: 'a₂', m3: 'a₃' }[k];
+   return { a1: 'a₁ = ' + A.m1, a2: 'a₂ = ' + A.m2, a3: 'a₃ = ' + A.m3, T: 'T = 2 m₁ m₂ m₃ g/' + D, t: 't = √(2 d/|' + w + '|)' + d + ' e $' + w + ' = ' + A[k] + '$, la più grande delle tre accelerazioni' };
+  },
   conti: function (st) {
    var p = st.p, R = st.M.R, s = p.sis, V = { atwood: 'm₁ positivo in giù, m₂ in su', tavolo: 'm₁ positivo verso il bordo, m₂ in giù', inclinato: 'm₁ positivo su per il piano, m₂ in giù', mobile: 'm₁ e m₂ positivi in giù, m₃ verso il bordo' }[s], E = [['versi', V], ['equazioni', R.eq.join('<br>')]];
    E.push(['risultato', s === 'atwood' ? 'a = (m₁ − m₂)g/(m₁ + m₂) = <b>' + n3(R.acc.m1) + ' m/s²</b>, T = 2m₁m₂g/(m₁ + m₂) = <b>' + n3(R.ten.T) + ' N</b>' : s === 'tavolo' ? 'a = m₂g/(m₁ + m₂) = <b>' + n3(R.acc.m1) + ' m/s²</b>, T = m₁m₂g/(m₁ + m₂) = <b>' + n3(R.ten.T) + ' N</b>' : s === 'inclinato' ? 'a = (m₂ − m₁ sin θ)g/(m₁ + m₂) = <b>' + n3(R.acc.m1) + ' m/s²</b>, T = m₁m₂g(1 + sin θ)/(m₁ + m₂) = <b>' + n3(R.ten.T) + ' N</b>' : 'T = 2m₁m₂m₃g/(4m₁m₂ + m₃(m₁ + m₂)) = <b>' + n3(R.ten.T) + ' N</b>, poi a₁ = g − T/m₁, a₂ = g − T/m₂, a₃ = 2T/m₃']); return E;

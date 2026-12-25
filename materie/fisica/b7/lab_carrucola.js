@@ -73,6 +73,10 @@ function mount(el, rep, dati) {
   letture: [{ id: 'a', nome: 'accelerazione', unita: 'm/s²' }, { id: 's', nome: 'senza massa di M', unita: 'm/s²' }, { id: 'T1', nome: 'tensione T₁', unita: 'N' }, { id: 'T2', nome: 'tensione T₂', unita: 'N' }, { id: 'v', nome: 'v a fine corsa', unita: 'm/s' }],
   valori: function (st) { var R = st.M.R; return { a: n3(R.a), s: R.ferma ? '0' : n3(R.senza), T1: n3(R.T1), T2: n3(R.T2), v: n3(st.M.T ? R.vh : 0) }; },
   dipende: [['M', 'a']],
+  leggi: function (p, M) {
+   var D = '(m₁ + m₂ + M/2)', tav = p.modo === 'tavolo', n = '; l’attrito la tiene ferma: $m₂ ≤ μ m₁$', si = tav ? '; si muove: $m₂ > μ m₁$' : '', w = tav ? '(m₂ − μ m₁)' : '(m₂ − m₁)'; if (M.R.ferma) return { a: 'a = 0' + n, s: 'a₀ = 0' + n, T1: 'T₁ = m₂ g' + n, T2: 'T₂ = m₂ g' + n, v: 'v = 0' + n };
+   return { a: 'a = ' + w + ' g/' + D + si, s: 'a₀ = ' + w + ' g/(m₁ + m₂)' + si, T1: 'T₁ = m₁ g ' + (tav ? '(m₂ (1 + μ) + μ M/2)' : '(2 m₂ + M/2)') + '/' + D + si, T2: 'T₂ = m₂ g ' + (tav ? '(m₁ (1 + μ) + M/2)' : '(2 m₁ + M/2)') + '/' + D + si, v: 'v = √(2 g h ' + (tav ? w : '|m₂ − m₁|') + '/' + D + ')' + si };
+  },
   conti: function (st) {
    var p = st.p, R = st.M.R, tav = p.modo === 'tavolo'; return [
     ['m₂', 'm₂a = m₂g − T₂ ⇒ T₂ = <b>' + n3(R.T2) + ' N</b>'], tav ? ['m₁', R.ferma ? 'l’attrito statico basta: T₁ = T₂ = m₂g' : 'm₁a = T₁ − μm₁g ⇒ T₁ = <b>' + n3(R.T1) + ' N</b>'] : ['m₁', 'm₁a = T₁ − m₁g ⇒ T₁ = <b>' + n3(R.T1) + ' N</b>'],

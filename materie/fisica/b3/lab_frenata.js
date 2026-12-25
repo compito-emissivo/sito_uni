@@ -107,7 +107,7 @@ function mount(el, rep, dati) {
    var p = st.p, l = LIM[p.sc], li = p.legge === 'lineare', cad = p.sc === 'caduta';
    return [C.gruppo('Chi si muove', [C.scelta('sc', { nome: 'scena', opzioni: [['strada', 'auto'], ['acqua', 'barca'], ['caduta', 'caduta']], riga: true }), C.scelta('legge', { nome: 'resistenza', opzioni: [['lineare', 'r·v'], ['quadratica', 'k·v²']], riga: true }),
     cad ? C.cur('m', { nome: 'massa m', min: l.m[0], max: l.m[1], log: true, cifre: 3, unita: 'kg' }) : C.cur('m', { nome: 'massa m', min: l.m[0], max: l.m[1], passo: 10, unita: 'kg', dec: 0 }),
-    C.cur('c', { nome: li ? 'coefficiente r' : 'coefficiente k', min: l[p.legge][0], max: l[p.legge][1], log: true, cifre: 3, unita: li ? 'kg/s' : 'kg/m' }), cad ? null : C.cur('F', { nome: 'spinta F', min: 0, max: 8000, passo: 50, unita: 'N', dec: 0 }), C.cur('v0', { nome: 'velocità iniziale', min: l.v0[0], max: l.v0[1], passo: 0.5, unita: 'm/s', dec: 1 }),
+    C.cur('c', { nome: li ? 'coefficiente r' : 'coefficiente k', min: l[p.legge][0], max: l[p.legge][1], log: true, cifre: 3, unita: li ? 'kg/s' : 'kg/m' }), cad ? null : C.cur('F', { nome: 'spinta F', min: 0, max: 8000, passo: 50, unita: 'N', dec: 0 }), C.cur('v0', { nome: 'velocità iniziale v₀', min: l.v0[0], max: l.v0[1], passo: 0.5, unita: 'm/s', dec: 1 }),
     C.int('conf', { nome: 'Confronta con l’altra legge' })].filter(Boolean))];
   },
   maniglie: function (S, st, A) {
@@ -122,6 +122,10 @@ function mount(el, rep, dati) {
   letture: [{ id: 'v', nome: 'velocità', unita: 'm/s', t: false }, { id: 'x', nome: 'spazio', unita: 'm', t: false }, { id: 'a', nome: 'accelerazione', unita: 'm/s²', t: 'avvio' }, { id: 'lim', nome: 'velocità limite', unita: 'm/s' }],
   valori: function (st) { var q = stato(st.p, st.M, st.t); return { v: n3(q.v), x: n3(q.x), a: n3(q.a), lim: st.M.F > 0 ? n3(st.M.vlim) : ['nessuna', '', ''] }; },
   grandezze: function (st) { return st.M.F > 0 ? [{ id: 'tau', nome: 'tempo tipico τ', unita: 's', num: function (z) { return z.M.F > 0 ? z.M.tau : NaN; } }] : st.p.legge === 'lineare' ? [{ id: 'sa', nome: 'spazio per fermarsi', unita: 'm', num: function (z) { return z.M.F > 0 ? NaN : z.p.m * z.p.v0 / z.p.c; } }] : []; }, dipende: [['F', 'lim'], ['m', 'lim'], ['m', 'a']],
+  leggi: function (p, M) {
+   var cad = p.sc === 'caduta', li = p.legge === 'lineare', R = { a: cad ? 'a = g − ' + (li ? 'r v₀/m' : 'k v₀²/m') : 'a = (F − ' + (li ? 'r v₀' : 'k v₀²') + ')/m' };
+   if (M.F > 0) { R.lim = 'v_{lim} = ' + (li ? (cad ? 'm g/r' : 'F/r') : cad ? '√(m g/k)' : '√(F/k)'); R.tau = 'τ = ' + (li ? 'm/r' : cad ? '√(m/(k g))' : 'm/√(F k)'); } else if (li) R.sa = 's = m v₀/r'; return R;
+  },
   conti: function (st) {
    var p = st.p, M = st.M, li = p.legge === 'lineare', cad = p.sc === 'caduta', R = li ? 'r·v' : 'k·v²', E = [['equazione', 'm·dv/dt = ' + (M.F > 0 ? (cad ? 'mg' : 'F') + ' − ' : '−') + R]];
    if (M.F > 0) { E.push(['velocità limite', (cad ? 'mg' : 'F') + ' = ' + R + ' ⇒ v = ' + (li ? (cad ? 'mg/r' : 'F/r') : '√(' + (cad ? 'mg' : 'F') + '/k)') + ' = <b>' + n3(M.vlim) + ' m/s</b>'], ['tempo tipico', 'τ = ' + (li ? 'm/r' : 'm/(kU)') + ' = ' + n3(M.tau) + ' s']); if (!p.v0) E.push(['metà del limite', li ? 'dopo τ·ln 2 = ' + n3(M.tau * Math.LN2) + ' s' : 'dopo (ln 3/2)·τ = ' + n3(M.tau * Math.log(3) / 2) + ' s, in (ln(4/3)/2)·m/k = ' + n3(Math.log(4 / 3) / 2 * p.m / p.c) + ' m']); }

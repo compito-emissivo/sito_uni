@@ -97,6 +97,12 @@ function mount(el, rep, dati) {
   valori: function (st) { var q = stato(st.p, st.M, st.t); return q ? { x: F.dec(q.x, 3), v: n3(q.v), K: n3(q.K), U: n3(q.U), F: n3(q.F) } : { x: '–', v: '–', K: '–', U: '–', F: '–' }; },
   grandezze: [{ id: 'vm', nome: 'velocità più grande', unita: 'm/s', num: function (st) { return st.M.I ? Math.sqrt(2 * (st.p.E + st.p.U0) / st.p.m) : NaN; } }, { id: 'Km', nome: 'energia cinetica più grande', unita: 'J', num: function (st) { return st.M.I ? st.p.E + st.p.U0 : NaN; } },
    { id: 'i0', nome: 'punto d’inversione a sinistra', unita: 'm', num: function (st) { return st.M.I ? st.M.I[0] : NaN; } }, { id: 'i1', nome: 'punto d’inversione a destra', unita: 'm', num: function (st) { return st.M.I && isFinite(st.M.I[1]) ? st.M.I[1] : NaN; } }, { id: 'w', nome: 'ω delle piccole oscillazioni', unita: 'rad/s', num: function (st) { return st.M.w; } }, { id: 'T', nome: 'periodo vero', unita: 's', num: function (st) { return st.M.periodo || NaN; } }], dipende: [['m', 'vm']],
+  leggi: function (p) {
+   var due = p.pot === 'doppia', R = '√(1 + E/U₀)', giu = p.E < 0, sin = giu && p.pozzo < 0, fuori = 'a √(1 + ' + R + ')', dentro = 'a √(1 − ' + R + ')', morse = 'con $x₀ = 1$ m, dove $U$ è più bassa';
+   return { vm: 'v = √(2 (E + U₀)/m); dove $U$ è più bassa e vale $−U₀$', Km: 'K = E + U₀', w: 'ω = √(' + (due ? 8 : 2) + ' U₀/(m a²))', T: '; Per il periodo non c’è una formula semplice: il laboratorio somma tanti tratti brevissimi.',
+    i0: due ? 'x = ' + (giu && !sin ? dentro + '; resta nella buca di destra: $E < 0$' : '−' + fuori + (sin || p.pozzo < 0 ? '' : '; passa da una buca all’altra: $E ≥ 0$')) : 'x = x₀ − a ln(1 + ' + R + '); ' + morse,
+    i1: due ? 'x = ' + (sin ? '−' + dentro + '; resta nella buca di sinistra: $E < 0$' : fuori + (p.pozzo < 0 ? '; passa da una buca all’altra: $E ≥ 0$' : '')) : 'x = x₀ − a ln(1 − ' + R + '); ' + morse };
+  },
   conti: function (st) {
    var p = st.p, M = st.M, I = M.I, d = p.pot === 'doppia'; return [
     ['si può arrivare', !I ? 'E < U_min = ' + n3(-p.U0) + ' J: nessun punto è permesso' : 'dove U(x) ≤ E: da <b>' + n3(I[0]) + ' m</b> a <b>' + (isFinite(I[1]) ? n3(I[1]) + ' m' : '∞</b>, il corpo se ne va<b>') + '</b>' + (d && p.E < 0 ? ' (oppure nell’altra buca)' : '')],

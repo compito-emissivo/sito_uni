@@ -12,6 +12,7 @@
  *   vincola(p, k): aggiusta gli altri parametri dopo aver cambiato k, vedi: [[id, nome, acceso]],
  *   letture: [{id, nome, unita, t: 'avvio' | 'fine' se cambia durante il moto, false se non serve al pannello}], valori(st) → {id: testo | [testo, stato, unita]}, sempre: [id mai coperti],
  *   grandezze, dipende: altri numeri e coppia di partenza del pannello "Come dipende?" (spiegati in core/dipende.js; i numeri vanno scritti con F.n o F.dec),
+ *   leggi(p, M, k) → {id: 'formula; nota'}: la formula di ogni lettura, scritta sotto la curva (core/legge.js); `sim` in C.cur se il simbolo non sta nel nome del cursore,
  *   conti(st) → [[nome, formula con i numeri]] (contiVivi: true se dipendono anche dall'istante), grafici: [{titolo, nome, x, y, alto, dati(st) → {serie, segni, x, y}, istante(st) → {punti, segni}}],
  *   domande: [[tipo, nome]], genera(tipo) → domanda, daDomanda(e, p) → p, svela(e, p) → p mostrati solo dopo la risposta (se quelli della
  *   domanda la rivelerebbero), momento(e, st) → istante in cui fermarsi dopo la risposta,

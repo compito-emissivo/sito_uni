@@ -6,7 +6,7 @@ function t(n, c, info) { c ? ok++ : ko++; console.log((c ? 'PASS ' : 'FAIL ') + 
 function vic(a, b, e) { return Math.abs(a - b) <= (e || 1e-4) * Math.max(1, Math.abs(b)); }
 function istanti(T, n) { var a = []; for (var i = 1; i < n; i++) a.push(T * i / n); return a; }
 function der(f, x, h) { return (f(x + h) - f(x - h)) / (2 * h); }
-var E = P.controlli(t, 5, 'energia'), D = P.controlli(t, 5, 'pendolo'), M = P.controlli(t, 5, 'molla'), W = P.controlli(t, 5, 'potenza');
+var E = P.controlli(t, 5, 'energia', { altri: { pozzo: [1, -1] } }), D = P.controlli(t, 5, 'pendolo'), M = P.controlli(t, 5, 'molla'), W = P.controlli(t, 5, 'potenza');
 
 /* ---------- energia ---------- */
 function Uv(p, x) { if (p.pot === 'doppia') { x /= p.a; return p.U0 * (x * x * x * x - 2 * x * x); } var e = 1 - Math.exp(-(x - 1) / p.a); return p.U0 * (e * e - 1); }

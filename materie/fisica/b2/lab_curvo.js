@@ -113,11 +113,11 @@ function mount(el, rep, dati) {
   vedi: [['comp', 'aₜ e aₙ', true], ['vel', 'Velocità', true], ['cerchio', 'Cerchio osculatore', true], ['tracce', 'Posizioni a tempi uguali', true]],
   comandi: function (C, st) {
    var K = [C.menu('id', { nome: 'Moto', opzioni: NOMI })], id = st.p.id;
-   if (id === 'strada') K.push(C.cur('u', { nome: 'rapidità iniziale', min: 1, max: 20, passo: 0.1, unita: 'm/s', dec: 1 }), C.cur('at', { nome: 'aₜ (tangenziale)', min: -6, max: 6, passo: 0.05, unita: 'm/s²', dec: 2, minVero: -8 }), C.cur('an', { nome: 'aₙ (positiva: a sinistra)', min: -8, max: 8, passo: 0.05, unita: 'm/s²', dec: 2 }));
+   if (id === 'strada') K.push(C.cur('u', { nome: 'rapidità iniziale v₀', min: 1, max: 20, passo: 0.1, unita: 'm/s', dec: 1 }), C.cur('at', { nome: 'aₜ (tangenziale)', min: -6, max: 6, passo: 0.05, unita: 'm/s²', dec: 2, minVero: -8 }), C.cur('an', { nome: 'aₙ (positiva: a sinistra)', min: -8, max: 8, passo: 0.05, unita: 'm/s²', dec: 2 }));
    else if (id === 'circ') K.push(C.cur('R', { nome: 'raggio R', min: 0.5, max: 5, passo: 0.1, unita: 'm', dec: 1 }), C.cur('w0', { nome: 'ω₀', min: -4, max: 4, passo: 0.1, unita: 'rad/s', dec: 1 }), C.cur('al', { nome: 'α', min: -2, max: 2, passo: 0.05, unita: 'rad/s²', dec: 2 }));
    else if (id === 'proiettile') K.push(C.cur('v0', { nome: 'velocità v₀', min: 5, max: 30, passo: 0.5, unita: 'm/s', dec: 1 }), C.cur('th', { nome: 'angolo θ', min: 10, max: 85, passo: 1, unita: '°' }));
    else if (id === 'ellisse') K.push(C.cur('A', { nome: 'semiasse A', min: 0.5, max: 4, passo: 0.1, unita: 'm', dec: 1 }), C.cur('B', { nome: 'semiasse B', min: 0.5, max: 4, passo: 0.1, unita: 'm', dec: 1 }), C.cur('w', { nome: 'ω', min: 0.2, max: 3, passo: 0.1, unita: 'rad/s', dec: 1 }));
-   else if (id === 'cicloide') K.push(C.cur('r', { nome: 'raggio della ruota', min: 0.2, max: 0.6, passo: 0.01, unita: 'm', dec: 2 }), C.cur('V', { nome: 'velocità V della bici', min: 0.5, max: 8, passo: 0.1, unita: 'm/s', dec: 1 }));
+   else if (id === 'cicloide') K.push(C.cur('r', { nome: 'raggio R della ruota', min: 0.2, max: 0.6, passo: 0.01, unita: 'm', dec: 2 }), C.cur('V', { nome: 'velocità V della bici', min: 0.5, max: 8, passo: 0.1, unita: 'm/s', dec: 1 }));
    else K.push(C.cur('Ra', { nome: 'raggio R', min: 0.5, max: 3, passo: 0.05, unita: 'm', dec: 2 }), C.cur('As', { nome: 'ampiezza A (lungo l’arco)', min: 0.1, max: 3, passo: 0.05, unita: 'm', dec: 2 }), C.cur('wa', { nome: 'ω', min: 0.5, max: 4, passo: 0.1, unita: 'rad/s', dec: 1 }));
    return [C.gruppo('Moto', K)];
   },
@@ -143,6 +143,11 @@ function mount(el, rep, dati) {
   valori: function (st) { var q = stato(st.p, st.M, st.t); return { v: n3(q.I.v), a: n3(q.I.a), rho: !q.u ? '—' : isFinite(q.I.rho) && q.I.rho < 1e5 ? n3(q.I.rho) : ['va dritto', '', ''], dir: q.u ? n3(Math.abs(q.dir) < 5e-3 ? 0 : q.dir) : '—' }; },
   grandezze: function (st) { function cima(k) { return function (z) { return stato(z.p, z.M, z.M.T / 4).I[k]; }; } return st.p.id !== 'cicloide' ? [] : [{ id: 'vc', nome: 'rapidità nel punto più alto', unita: 'm/s', num: cima('v') }, { id: 'ac', nome: 'accelerazione nel punto più alto', unita: 'm/s²', num: cima('a') }, { id: 'rc', nome: 'raggio ρ nel punto più alto', unita: 'm', num: cima('rho') }]; },
   dipende: [['u', 'rho'], ['w0', 'a'], ['v0', 'rho'], ['A', 'rho'], ['r', 'rc'], ['As', 'a']],
+  leggi: function (p) {
+   var id = p.id, qui = '; alla partenza, in cima al semiasse $A$'; return id === 'strada' ? { v: 'v = v₀; alla partenza', a: 'a = √(aₜ² + aₙ²)', rho: 'ρ = v₀²/|aₙ|; alla partenza' } : id === 'circ' ? { v: 'v = |ω₀| R; alla partenza', a: 'a = R √(α² + ω₀⁴); alla partenza, con $aₜ = α R$ e $aₙ = ω₀² R$', rho: 'ρ = R' } :
+    id === 'proiettile' ? { v: 'v = v₀; alla partenza', a: 'a = g', rho: 'ρ = v₀²/(g cos θ); alla partenza, dove $aₙ = g cos θ$' } : id === 'ellisse' ? { v: 'v = B ω' + qui, a: 'a = A ω²' + qui, rho: 'ρ = B²/A' + qui } :
+    id === 'cicloide' ? { vc: 'v = 2 V', ac: 'a = V²/R', rc: 'ρ = 4 R; da $ρ = v²/a$ con $v = 2 V$ e $a = V²/R$' } : { v: 'v = A ω; dove parte, a metà dell’arco', a: 'a = A² ω²/R; dove parte, a metà dell’arco: tutta normale', rho: 'ρ = R' };
+  },
   contiVivi: true, conti: function (st) {
    var p = st.p, M = st.M, q = stato(p, M, st.t), I = q.I, id = p.id, K = [];
    if (id === 'strada') { var g2 = M.th(st.t) / RAD; K.push(['rapidità', 'v = v₀ + aₜt = ' + n3(p.u) + ' + (' + n3(p.at) + ')·' + n3(st.t) + ' = <b>' + n3(I.v) + ' m/s</b>'], ['quanto ha girato', 'dθ/dt = aₙ/v' + (Math.abs(p.at) < 1e-9 ? ' ⇒ θ = aₙt/v = ' : ' ⇒ θ = (aₙ/aₜ) ln(v/v₀) = ') + '<b>' + n3(g2) + '°</b>']); }

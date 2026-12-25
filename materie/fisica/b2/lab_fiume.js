@@ -80,8 +80,8 @@ function mount(el, rep, dati) {
   compiti: COMPITI,
   vedi: [['tri', 'Triangolo delle velocità', true], ['zat', 'Zattera', true], ['gara', 'Barca più rapida e strada più corta', false]],
   comandi: function (C, st) {
-   return [C.gruppo('Barca', [C.cur('phi', { nome: 'prua, dalla corrente', min: 10, max: 170, passo: 0.5, unita: '°', dec: 1 }), C.cur('vb', { nome: 'velocità nell’acqua', min: 0.3, max: 10, passo: 0.05, unita: 'm/s', dec: 2 })]),
-    C.gruppo('Fiume', [C.cur('vc', { nome: 'corrente', min: 0, max: 6, passo: 0.05, unita: 'm/s', dec: 2 }), C.cur('L', { nome: 'larghezza L', min: 20, max: 400, passo: 5, unita: 'm' }), C.cur('X', { nome: 'approdo B (+ a valle)', curva: false, min: -200, max: 400, passo: 1, unita: 'm' })]),
+   return [C.gruppo('Barca', [C.cur('phi', { nome: 'prua φ (dalla corrente)', min: 10, max: 170, passo: 0.5, unita: '°', dec: 1 }), C.cur('vb', { nome: 'velocità nell’acqua v_{b}', min: 0.3, max: 10, passo: 0.05, unita: 'm/s', dec: 2 })]),
+    C.gruppo('Fiume', [C.cur('vc', { nome: 'corrente v', min: 0, max: 6, passo: 0.05, unita: 'm/s', dec: 2 }), C.cur('L', { nome: 'larghezza L', min: 20, max: 400, passo: 5, unita: 'm' }), C.cur('X', { nome: 'approdo B (+ a valle)', curva: false, min: -200, max: 400, passo: 1, unita: 'm' })]),
     C.gruppo('Punto di vista', [C.scelta('rif', { nome: 'guardi da', opzioni: [['riva', 'riva'], ['acqua', 'zattera (acqua ferma)']], riga: true })])];
   },
   maniglie: function (S, st, A) {
@@ -100,6 +100,10 @@ function mount(el, rep, dati) {
   letture: [{ id: 'T', nome: 'tempo', unita: 's' }, { id: 'd', nome: 'deriva a valle', unita: 'm', t: false }, { id: 's', nome: 'strada', unita: 'm' }, { id: 'v', nome: 'velocità da riva', unita: 'm/s' }],
   valori: function (st) { var A = st.M.A; return { T: n3(A.T), d: n3(Math.abs(A.drift) < 5e-4 * st.p.L ? 0 : A.drift), s: n3(A.s), v: n3(A.vt) }; },
   grandezze: [{ id: 'dr', nome: 'deriva a valle', unita: 'm', num: function (st) { return st.M.A.drift; } }, { id: 'co', nome: 'prua del minimo tragitto', unita: '°', num: function (st) { return st.M.corto; } }], dipende: [['vc', 'T']],
+  leggi: function (p) {
+   var V = '√(v² + v_{b}² + 2 v v_{b} cos φ)'; return { T: 'T = L/(v_{b} sin φ)', v: 'v_{riva} = ' + V, s: 's = L ' + V + '/(v_{b} sin φ)', dr: 'd = L (v + v_{b} cos φ)/(v_{b} sin φ)',
+    co: p.vb > p.vc ? 'cos φ_{m} = −v/v_{b}; barca più veloce della corrente ($v_{b} > v$): va dritta' : 'cos φ_{m} = −v_{b}/v; corrente più forte della barca: $v_{b} < v$' };
+  },
   conti: function (st) {
    var p = st.p, M = st.M, A = M.A, sf = st.modo === 'sfida', K = [['somma delle velocità', 'lungo la corrente: v + v_{b} cos φ = ' + n3(p.vc) + ' + (' + n3(p.vb * Math.cos(p.phi * RAD)) + ') = ' + n3(A.gx) + ' m/s<br>verso l’altra riva: v_{b} sin φ = ' + n3(A.gy) + ' m/s'], ['tempo', 'L/(v_{b} sin φ) = <b>' + n3(A.T) + ' s</b>: la corrente non lo cambia'], ['deriva e strada', n3(A.gx) + '·' + n3(A.T) + ' = <b>' + n3(A.drift) + ' m</b>, strada √(L² + deriva²) = ' + n3(A.s) + ' m']];
    if (!sf) { var B = pruePer(p); K.push(['minimo tempo', 'prua a 90°: L/v_{b} = ' + n3(M.Tmin) + ' s'], ['minimo tragitto', p.vc < 1e-6 ? 'senza corrente è lo stesso: prua a 90°' : M.corto === null ? 'barca e corrente uguali: più giri la prua a monte e meno strada fai, ma il tempo cresce senza limite' : M.k > 1 ? 'cos φ = −v/v_{b}: φ = ' + n3(M.corto) + '°, va dritta (' + n3(p.L) + ' m)' : 'corrente più forte della barca: cos φ = −v_{b}/v, φ = ' + n3(M.corto) + '° e ' + n3(M.smin) + ' m'], ['per arrivare in B', B.length ? 'prua a ' + B.map(function (b) { return n3(b) + '°'; }).join(' oppure ') : 'impossibile: la corrente è troppo forte']); } return K;

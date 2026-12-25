@@ -76,7 +76,7 @@ function mount(el, rep, dati) {
   compiti: COMPITI,
   vedi: [['forze', 'Forze']],
   comandi: function (C) {
-   return [C.gruppo('Razzo', [C.scelta('vert', { nome: 'Dove', riga: true, opzioni: [[false, 'nello spazio'], [true, 'dalla rampa']] }), C.cur('fr', { nome: 'massa che resta', min: 5, max: 95, passo: 1, scala: 100, unita: '%', dec: 0 }), C.cur('u', { nome: 'velocità del gas u', min: 100, max: 5000, passo: 50, unita: 'm/s', dec: 0 }), C.cur('q', { nome: 'gas al secondo q', min: 0.5, max: 3000, log: true, cifre: 3, unita: 'kg/s', numero: true }), C.cur('M0', { nome: 'massa iniziale M₀', min: 50, max: 100000, log: true, cifre: 3, unita: 'kg', numero: true }), C.cur('n', { nome: 'confronto: colpi', curva: false, min: 1, max: 60, passo: 1, dec: 0 })])];
+   return [C.gruppo('Razzo', [C.scelta('vert', { nome: 'Dove', riga: true, opzioni: [[false, 'nello spazio'], [true, 'dalla rampa']] }), C.cur('fr', { nome: 'massa che resta f', min: 5, max: 95, passo: 1, scala: 100, unita: '%', dec: 0 }), C.cur('u', { nome: 'velocità del gas u', min: 100, max: 5000, passo: 50, unita: 'm/s', dec: 0 }), C.cur('q', { nome: 'gas al secondo q', min: 0.5, max: 3000, log: true, cifre: 3, unita: 'kg/s', numero: true }), C.cur('M0', { nome: 'massa iniziale M₀', min: 50, max: 100000, log: true, cifre: 3, unita: 'kg', numero: true }), C.cur('n', { nome: 'confronto: colpi', curva: false, min: 1, max: 60, passo: 1, dec: 0 })])];
   },
   maniglie: function (S, st, A) {
    var z = S.car0, p = st.p; if (!z || st.t > 0) return [];
@@ -86,6 +86,10 @@ function mount(el, rep, dati) {
   letture: [{ id: 'S', nome: 'spinta', unita: 'N' }, { id: 'tb', nome: 'gas finito dopo', unita: 's' }, { id: 'vf', nome: 'v a gas finito', unita: 'm/s' }, { id: 'a0', nome: 'a alla partenza', unita: 'm/s²' }, { id: 'af', nome: 'a alla fine', unita: 'm/s²' }],
   valori: function (st) { var M = st.M, R = M.R, p = st.p; return { S: n3(R.spinta), tb: n3(R.tb), vf: n3(M.fine.v), a0: M.t0 > 0 ? '0' : n3(R.a0), af: M.mai ? '0' : n3(R.af) }; },
   dipende: [['q', 'vf']],
+  leggi: function (p, M) {
+   var R = { S: 'S = u q', tb: 't = (1 − f) M₀/q' }, g2 = p.vert ? ' − g' : '', su = '; parte subito: $u q ≥ M₀ g$', no = '; non si alza mai: $u q ≤ f M₀ g$', tardi = ': $u q < M₀ g$ e $u q > f M₀ g$'; R.a0 = 'a = u q/M₀' + g2; R.af = 'a = u q/(f M₀)' + g2; R.vf = 'v = u ln(1/f)' + (p.vert ? ' − g (1 − f) M₀/q' + su : ''); if (!p.vert) return R;
+   if (M.mai) R.a0 = R.af = 'a = 0' + no, R.vf = 'v = 0' + no; else if (M.t0 > 0) { R.a0 = 'a = 0; all’inizio la spinta non basta: $u q < M₀ g$'; R.vf = 'v = u ln(u q/(f M₀ g)) − u + f M₀ g/q; aspetta sulla rampa e poi parte' + tardi; } else R.a0 += su; return R;
+  },
   conti: function (st) {
    var p = st.p, M = st.M, R = M.R; return [
     ['in un attimo dt', 'escono q·dt kg a velocità u verso il basso: la quantità di moto che si portano via dà la spinta u·q = <b>' + n3(R.spinta) + ' N</b>'],

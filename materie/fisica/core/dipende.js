@@ -1,17 +1,20 @@
 /* FisLab.dipende: il pannello "Come dipende?" dei laboratori di fisica. Si sceglie un comando e una grandezza, si prova a dire per quanto si
  * moltiplica la grandezza quando il comando raddoppia, poi si vede la curva intera con la sua legge (proporzionale, con la radice, non cambia...).
  * Qui non c'è nessuna formula di fisica: i numeri vengono da modello(p) e valori(st) del laboratorio, gli stessi della figura, presi prima di essere
- * arrotondati (F.interi). Il laboratorio dice soltanto:
+ * arrotondati (F.interi), e le formule scritte sotto la curva le dà il laboratorio. Il laboratorio dice soltanto:
  *   nei cursori (C.cur)   intero: true se valgono solo i numeri interi, curva: false per lasciarlo fuori, um: unità dell'asse se la scrive `testo`,
  *                         una: come si chiama una unità in più ("vagone") quando il cursore conta delle cose
  *   nelle letture         t: 'avvio' | 'fine' se il valore cambia durante il moto (quale istante conta), t: false per lasciarla fuori, anche t(p);
  *                         um: unità, se non è in `unita`
  *   grandezze: [{id, nome, unita, num(st)}]   altri numeri da poter scegliere, che non stanno tra le letture (NaN dove non ci sono)
  *   dipende: [['m', 'a'], ...]                comando e grandezza con cui si apre: la prima coppia che c'è
+ *   leggi: function (p, M, k) → {id: 'formula; nota'}   la formula di ogni grandezza con questi valori ('' o niente se non ce n'è una), quando si cambia il
+ *                         cursore k; si scrive come spiegato in core/legge.js, e '; nota' da sola dice perché non c'è. Nella nota le formule stanno tra $...$: $k = 2/5$ dà il valore di un simbolo che non è
+ *                         un cursore, $tan θ ≤ μ$ dice quando vale. Il simbolo di un cursore è quello del suo nome ("massa m₁"), se no `sim` in C.cur
  * Le risposte date qui non toccano i progressi. Le leggi trovate sono controllate in tests/dipende_fisica_test.js e in lab_fisica_prova.js. */
 (function (g) {
 'use strict';
-var F = g.FisLab || (typeof require !== 'undefined' ? require('./lab.js') : null), EPS = 1e-6, indovina = true;
+var F = g.FisLab || (typeof require !== 'undefined' ? require('./legge.js') : null), EPS = 1e-6, indovina = true;
 var SCALA = ['meno di ½', '½', 'tra ½ e 1', '1, resta uguale', 'tra 1 e 2', '2', 'più di 2'], ESP = [1, 2, 3, -1, -2, -3, 0.5, -0.5, 1.5, -1.5];
 var GRANDI = { kg: 'kg', m: 'metro', cm: 'centimetro', mm: 'millimetro', t: 'tonnellata', s: 'secondo', '°': 'grado', N: 'newton', '%': 'punto percentuale' };
 
@@ -27,10 +30,18 @@ function misura(c, st, s, v, Y) {
  if (c.vincola) { q = F.copia(p); c.vincola(p, s.k); if ([s.k].concat(s.altri || []).some(function (j) { return p[j] !== q[j]; })) return Y.map(function () { return NaN; }); } // servirebbe muovere anche un altro comando
  M = c.modello ? c.modello(p) : null; z = { p: p, M: M, T: c.durata ? c.durata(p, M) || 0 : 0, t: 0, cop: false, vedi: st.vedi, modo: 'esplora', fissi: [] };
  function adesso(t) { z.t = t; return F.interi(function () { return c.valori(z); }); }
- return Y.map(function (y) {
+ var N = Y.map(function (y) {
   var x, w = istante(y, p), R; if (y.num) x = y.num(z); else { if (w === false) return NaN; w = w === 'fine' ? z.T : 0; R = V[w] = V[w] || adesso(w); x = numero(R.r[y.id], R.V); }
   return typeof x !== 'number' ? NaN : Math.abs(x) < 1e-9 ? 0 : x; // i resti di arrotondamento diventano 0 come in F.n
  });
+ N.leggi = c.leggi ? c.leggi(p, M, s.k) : null; return N;
+}
+/* le formule della grandezza `id` (posto j) lungo la curva, in ordine di x: T = quello che misura() dà nei punti, ora = quello che dà adesso.
+ * [{f: formula, nota, ora: vale adesso}]; se cambiano troppe volte resta solo quella di adesso */
+function formule(T, ora, id, j) {
+ var L = [], qui = testo(ora); function testo(r) { return r && r.leggi && isFinite(r[j]) && r.leggi[id] || ''; } function f(t) { return t.split(';')[0].trim(); }
+ T.map(testo).concat(qui).forEach(function (t) { if (t && !L.some(function (z) { return z.f === f(t); })) L.push({ f: f(t), nota: t.split(';').slice(1).join(';').trim(), ora: false }); });
+ L.forEach(function (z) { if (qui && z.f === f(qui)) { z.ora = true; z.nota = qui.split(';').slice(1).join(';').trim(); } }); return L.length > 3 ? L.filter(function (z) { return z.ora; }) : L;
 }
 /* perché con s = v la grandezza non c'è: 'altro' = andrebbe mosso anche un altro comando, il testo della lettura ("nessun urto") o '' */
 function motivo(c, st, s, v, y) {
@@ -171,16 +182,16 @@ function asse(P, V) {
  if (d > 0 && b - q9 > 4 * d) b = q9 + 1.5 * d; if (d > 0 && q1 - a > 4 * d) a = q1 - 1.5 * d; V.filter(isFinite).concat(0).forEach(function (v) { a = Math.min(a, v); b = Math.max(b, v); }); if (a === b) b = 1; d = (b - a) * 0.08; return [a < 0 ? a - d : 0, b > 0 ? b + d : 0];
 }
 
-F.DIPENDE = { SCALA: SCALA, numero: numero, grandezze: grandezze, misura: misura, motivo: motivo, cima: cima, tondo: tondo, intervallo: intervallo, ascisse: ascisse, raddoppio: raddoppio, classe: classe, chiedi: chiedi, andamento: andamento, frase: frase, esito: esito, linea: linea, asse: asse, nomeDi: nomeDi, piano: piano, istante: istante };
+F.DIPENDE = { SCALA: SCALA, numero: numero, grandezze: grandezze, misura: misura, formule: formule, motivo: motivo, cima: cima, tondo: tondo, intervallo: intervallo, ascisse: ascisse, raddoppio: raddoppio, classe: classe, chiedi: chiedi, andamento: andamento, frase: frase, esito: esito, linea: linea, asse: asse, nomeDi: nomeDi, piano: piano, istante: istante };
 
 /* ---------------------------------------------------------------- il pannello: o = {c, st, A, cursori() → [{k, nome, min, max, ...}] in vista, comandi() → [{k, nome, dillo(valore)}]} */
-var CSS = '.fl-dip>.lb-campo label{min-width:4.6em}.fl-scala{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.fl-scala .lb-op{padding:7px 12px;min-height:40px}.fl-legge{margin:8px 2px 0;line-height:1.45}.fl-curva{margin-top:10px;transition:opacity .15s}.fl-curva.att{opacity:.5}.fl-curva .lb-gr{padding-left:4px}.fl-dip .lb-q{scroll-margin:90px 0}.fl-dip .dom:focus{outline:none}@media(max-width:700px){.fl-scala .lb-op{min-height:44px}}@media(max-width:859px){.lb.fl-aperta .lb-scena{position:relative}}@media(prefers-reduced-motion:reduce){.fl-curva{transition:none}}';
+var CSS = '.fl-dip>.lb-campo label{min-width:4.6em}.fl-scala{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.fl-scala .lb-op{padding:7px 12px;min-height:40px}.fl-legge{margin:8px 2px 0;line-height:1.45}.fl-dip .fl-nota{margin-left:2px}.fl-eq{margin:9px 2px 0;line-height:1.7;overflow-x:auto;overflow-y:hidden}.fl-eq .fl-fo{font-size:1.2rem}.fl-fo{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Georgia,serif;font-size:1.05rem}.fl-fo .fx-fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;line-height:1.3}.fl-fo .fx-fr>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}.fl-fo .fx-fr>span:last-child{padding:2px 3px 0}.fl-fo .fx-rt{border-top:1px solid currentColor;padding:0 2px}.fl-ra,.fl-pa{display:inline-flex;margin:1px 1px 1px 2px}.fl-ra>.fx-rt,.fl-pd{align-self:baseline;line-height:1.3}.fl-fo .fx-fr,.fl-fo .fx-rt,.fl-pa{white-space:nowrap}.fl-rs,.fl-p1,.fl-p2{position:relative;-webkit-text-fill-color:transparent;overflow:hidden;line-height:1}.fl-rs{width:.62em}.fl-rs::before{content:"";position:absolute;inset:0;background:currentColor;clip-path:polygon(0 63%,24% 55%,50% 86%,90% 0,100% 0,100% 1px,57% 100%,45% 100%,18% 64%,3% 68%)}.fl-ra>.fx-rt{padding:1px 3px 0 1px}.fl-p1,.fl-p2{width:.34em}.fl-p1::before,.fl-p2::before{content:"";position:absolute;top:2%;bottom:2%;left:25%;right:-60%;border-left:1.6px solid currentColor;border-radius:100% 0 0 100%/50% 0 0 50%}.fl-p2::before{left:-60%;right:25%;border-left:0;border-right:1.6px solid currentColor;border-radius:0 100% 100% 0/0 50% 50% 0}.fl-ba>.fl-p1::before,.fl-ba>.fl-p2::before{border-radius:0}.fl-su{vertical-align:1em}.fl-x{color:#ffd24a;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-skip-ink:none}.fl-ora{margin-left:10px;padding:1px 9px;border-radius:99px;background:#ffd24a;color:#10183a;font-size:.82rem;font-weight:700;white-space:nowrap}.fl-curva{margin-top:10px;transition:opacity .15s}.fl-curva.att{opacity:.5}.fl-curva .lb-gr{padding-left:4px}.fl-dip .lb-q{scroll-margin:90px 0}.fl-dip .dom:focus{outline:none}@media(max-width:700px){.fl-scala .lb-op{min-height:44px}}@media(max-width:859px){.lb.fl-aperta .lb-scena{position:relative}}@media(prefers-reduced-motion:reduce){.fl-curva{transition:none}}@media(forced-colors:active){.fl-rs::before{background:CanvasText;forced-color-adjust:none}}';
 F.dipende = function (o) {
  var l = g.Lab, h = l.h, D = g.document, c = o.c, st = o.st, S = [], Y = [], s = null, y = null, I = null, X = [], T = [], q = null, visto = false, scelta = null, pronto = false, tenuta = null, costo = 0.5, giro = 0, attesa = 0, chiave = '', altri = '', menuOra = '', dalGrafico = false, disegnata = [], G = null, fatte = [], conto = [0, 0];
  if (!D.getElementById('fldipcss')) { var css = D.createElement('style'); css.id = 'fldipcss'; css.textContent = CSS; D.head.appendChild(css); }
  var mS = l.menu({ nome: 'Cambio', opzioni: [], onch: function (k) { if (pronti()) scegli(k, y.id); } }), mY = l.menu({ nome: 'e guardo', opzioni: [], onch: function (id) { if (pronti()) scegli(s.k, id); } });
  var dom = h('p', { class: 'dom', tabindex: '-1', 'data-annuncia': '' }), scala = h('div', { class: 'fl-scala', role: 'group', 'aria-label': 'Per quanto si moltiplica' }), es = h('div', { class: 'fbk' }), bMostra = l.pulsante('Mostra la curva', function () { if (!pronti()) return; visto = true; q = null; aspetto(); mostra(true); });
- var box = h('div', { class: 'lb-q', style: 'margin-top:8px' }, [dom, scala, bMostra, es]), perche = h('p', { class: 'fl-nota' }), legge = h('p', { class: 'fl-legge' }), curva = h('div', { class: 'fl-curva' }), bAltra = l.pulsante('Un’altra domanda →', aCaso, { classe: 'pri' }), bTieni = l.pulsante('Tieni questa curva', tieni);
+ var box = h('div', { class: 'lb-q', style: 'margin-top:8px' }, [dom, scala, bMostra, es]), perche = h('p', { class: 'fl-nota' }), legge = h('p', { class: 'fl-legge' }), form = h('div'), detto = h('div', {}, [legge, form]), piede = h('p', { class: 'fl-nota' }), curva = h('div', { class: 'fl-curva' }, [h('p', { class: 'fl-nota', text: 'Calcolo la curva…' })]), bAltra = l.pulsante('Un’altra domanda →', aCaso, { classe: 'pri' }), bTieni = l.pulsante('Tieni questa curva', tieni);
  var sotto = h('div', { class: 'lb-riga' }, [bAltra, bTieni]), int = l.interruttore({ nome: 'Prima fammi indovinare', val: indovina, onch: function (si) { indovina = si; if (pronti() && si !== !visto) nuova(); } });
  var el = l.gruppo('Come dipende? Indovina, poi guarda la curva', [mS.el, mY.el, perche, box, curva, sotto, int.el], { chiuso: true }); el.classList.add('fl-dip');
 
@@ -189,13 +200,13 @@ F.dipende = function (o) {
  function f(x) { return misura(c, st, s, x, [y])[0]; }
  function piene() { return Y.filter(function (z, j) { return !pronto || T.some(function (r) { return isFinite(r[j]); }); }); } // le grandezze che con questo cursore hanno almeno un valore
  function elenchi() { var a = S.map(function (z) { return [z.k, piano(z.nome)]; }), b = piene().map(function (z) { return [z.id, piano(nomeDi(z, st.p))]; }), t = JSON.stringify([a, b, s.k, y.id]); if (t !== menuOra) { menuOra = t; mS.opzioni(a, s.k); mY.opzioni(b, y.id); } }
- function scrivi1(e, t) { if (e.scritto !== t) { e.scritto = t; e.innerHTML = t; } } // riscritto solo se cambia, così non viene riletto a ogni passo di un cursore
+ function scrivi1(e, t) { if (e.scritto === t) return false; e.scritto = t; e.innerHTML = t; return true; } // riscritto solo se cambia, così non viene riletto a ogni passo di un cursore
  function leggi() { S = o.cursori(); Y = grandezze(c, st); }
  function pronti() { if (!s || !y) { leggi(); if (S.length && Y.length) parti(); } return !!(s && y); } // il pannello si è appena aperto e non ha ancora scelto con che cosa cominciare
  function scegli(k, id) { var a = trova(S, 'k', k) || S[0], b = trova(Y, 'id', id) || Y[0]; if (!s || !y || a.k !== s.k || b.id !== y.id) tenuta = null; if (!s || a.k !== s.k) I = null; s = a; y = b; nuova(); }
  /* la coppia con cui si apre: la prima di c.dipende che c'è */
  function parti() { var L = (c.dipende || []).filter(function (d) { return trova(S, 'k', d[0]) && trova(Y, 'id', d[1]); })[0] || [S[0].k, Y[0].id]; scegli(L[0], L[1]); }
- function nuova() { q = indovina ? chiedi(c, st, s, y) : null; visto = !q; scelta = null; es.className = 'fbk'; es.innerHTML = ''; aspetto(); calcola(true); }
+ function nuova() { q = indovina ? chiedi(c, st, s, y) : null; visto = !q; scelta = null; es.className = 'fbk'; es.innerHTML = ''; aspetto(); if (!menuOra) elenchi(); calcola(true); }
 
  /* ----- la domanda */
  function aspetto() {
@@ -233,11 +244,19 @@ F.dipende = function (o) {
  function tieni() { if (tenuta) tenuta = null; else if (pronto) tenuta = { P: disegnata, p: F.copia(st.p) }; mostra(); }
  function mostra(leggila) {
   if (!visto || !pronto) return; var j = Y.indexOf(trova(Y, 'id', y.id)), P = X.map(function (x, i) { return [x, T[i][j]]; }), A = andamento(P, f, s.intero), i = A && A.manca ? P.findIndex(function (p) { return !isFinite(p[1]); }) : -1;
-  if (leggila) legge.setAttribute('data-annuncia', ''); else legge.removeAttribute('data-annuncia'); scrivi1(legge, A ? frase(A, s, y, i >= 0 ? motivo(c, st, s, X[i], y) : undefined) : 'Con questi valori «' + esc(nomeDi(y, st.p)) + '» non c’è quasi mai: cambia comando o grandezza.');
+  if (leggila) detto.setAttribute('data-annuncia', ''); else detto.removeAttribute('data-annuncia'); scrivi1(legge, A ? frase(A, s, y, i >= 0 ? motivo(c, st, s, X[i], y) : undefined) : 'Con questi valori «' + esc(nomeDi(y, st.p)) + '» non c’è quasi mai: cambia comando o grandezza.'); var altra = scrivi1(form, inFormule(j));
   disegnata = linea(P, A, f, s.intero);
-  if (!G) { G = l.grafico({ nome: '', alto: 200, x: { nome: '', min: 0, max: 1 }, y: { nome: '' }, serie: [], onx: sposta }); curva.appendChild(G.el); curva.appendChild(legge); curva.appendChild(h('p', { class: 'fl-nota', text: 'Il pallino giallo è adesso: trascinalo, oppure muovi un altro comando e guarda come cambia la curva.' })); }
+  if (!G) { G = l.grafico({ nome: '', alto: 200, x: { nome: '', min: 0, max: 1 }, y: { nome: '' }, serie: [], onx: sposta }); curva.innerHTML = ''; curva.appendChild(G.el); curva.appendChild(detto); curva.appendChild(piede); }
+  piede.textContent = 'Il pallino giallo è adesso: trascinalo, oppure muovi un altro comando e guarda come cambia la curva.' + (form.querySelector('.fl-x') ? ' Nella formula è in giallo e sottolineato quello che stai cambiando.' : '');
   G.canvas.setAttribute('aria-label', 'Grafico: ' + nomeDi(y, st.p) + ' al variare di ' + s.nome); G.lim = asse(disegnata, [f(ora(s))].concat(q ? [q.y1, q.y2] : [])); bTieni.textContent = tenuta ? 'Togli la curva tenuta' : 'Tieni questa curva';
-  G.metti({ x: { nome: s.nome, unita: s.unita || s.um || '', min: I.da, max: I.b }, y: { nome: nomeDi(y, st.p), unita: unita(y), min: G.lim[0], max: G.lim[1] }, lettura0: ora(s), serie: (tenuta ? [{ id: 'prima', nome: nomeTenuta(), colore: l.COL.mu, tratto: [7, 5], punti: tenuta.P }] : []).concat([{ id: 'ora', nome: tenuta ? 'adesso' : nomeDi(y, st.p), colore: l.SERIE[0], tratto: [], largo: 2.8, punti: disegnata }]), punti: punti() });
+  G.metti({ x: { nome: s.nome, unita: s.unita || s.um || '', min: I.da, max: I.b }, y: { nome: nomeDi(y, st.p), unita: unita(y), min: G.lim[0], max: G.lim[1] }, lettura0: ora(s), serie: (tenuta ? [{ id: 'prima', nome: nomeTenuta(), colore: l.COL.mu, tratto: [7, 5], punti: tenuta.P }] : []).concat([{ id: 'ora', nome: tenuta ? 'adesso' : nomeDi(y, st.p), colore: l.SERIE[0], tratto: [], largo: 2.8, punti: disegnata }]), punti: punti() }); if (altra) strette();
+ }
+ /* una formula più larga del pannello (telefoni piccoli, caratteri ingranditi) si rimpicciolisce un po'; se non basta, la riga scorre */
+ function strette() { Array.prototype.forEach.call(form.querySelectorAll('.fl-eq'), function (e) { var k = e.clientWidth / e.scrollWidth; if (k > 0 && k < 1) e.firstChild.style.fontSize = Math.max(1, 1.2 * k - 0.01).toFixed(3) + 'rem'; }); }
+ /* le formule della curva, una per riga, con in evidenza il simbolo del cursore */
+ function inFormule(j) {
+  var K = F.formula, L = formule(T, misura(c, st, s, ora(s), Y), y.id, j), x = K.simbolo(s), n = x && K.nome(x), manca = n && L.length && !L.some(function (z) { return !z.f || K.simboli(z.f).concat(K.simboli(z.nota, true)).indexOf(n) >= 0; });
+  var tag = '<span class="fl-ora">adesso</span>'; return L.map(function (z) { return (!z.f ? '' : '<p class="fl-eq"><span class="fl-fo">' + K.parla(K.html(z.f, x)) + '</span>' + (z.ora && L.length > 1 ? tag : '') + '</p>') + (z.nota ? '<p class="fl-nota">' + K.nota(z.nota, x) + (!z.f && z.ora && L.length > 1 ? tag : '') + '</p>' : ''); }).join('') + (manca ? '<p class="fl-nota">Qui «' + esc(s.nome) + '» non c’è.</p>' : '');
  }
  function punti() { return (s.intero ? X.map(function (x, i) { return { x: x, y: T[i][Y.indexOf(trova(Y, 'id', y.id))], colore: l.SERIE[0] }; }) : []).concat(q ? [{ x: q.x1, y: q.y1, vuoto: true, nome: conUnita(q.y1, unita(y)) }, { x: q.x2, y: q.y2, vuoto: true, nome: conUnita(q.y2, unita(y)) }] : [], [{ x: ora(s), y: f(ora(s)), colore: l.COL.s }]); }
  function sposta(x) { var v = F._core.alPasso(x, { passo: s.intero ? 1 : s.log ? 0 : s.passo, min: s.min, max: s.max }); if (s.log) v = parseFloat(v.toPrecision(s.cifre || 3)); dalGrafico = true; o.A.imposta(s.k, parseFloat((v / (s.scala || 1)).toPrecision(9))); dalGrafico = false; }

@@ -55,6 +55,7 @@ function mount(el, rep, dati) {
   letture: [{ id: 'N', nome: 'la bilancia segna', unita: 'N', t: false }, { id: 'p', nome: 'peso arrivato', unita: 'N', t: false }, { id: 'x', nome: 'corda arrivata', unita: 'm', t: false }, { id: 'M', nome: 'massimo 3mg', unita: 'N' }, { id: 'tf', nome: 'tutta giù dopo', unita: 's' }],
   valori: function (st) { var q = stato(st.p, st.M, st.t); return { N: n3(q.N), p: n3(q.pesa), x: n3(q.x), M: n3(st.M.R.Nmax), tf: n3(st.M.R.tf) }; },
   dipende: [['L', 'M']],
+  leggi: function () { return { M: 'N_{max} = 3 m g', tf: 't = √(2 L/g)' }; },
   conti: function (st) { var p = st.p, M = st.M; return [['massa per metro', 'λ = m/L = <b>' + n3(M.lam) + ' kg/m</b>'], ['dopo t', 'gli anelli cadono liberi: x = ½gt² è arrivata, con v² = 2gx'], ['peso', 'della parte arrivata: λxg'], ['fermare', 'in dt arriva λv·dt di corda a velocità v: forza λv² = 2λxg'], ['somma', 'N = 3λxg = 3mg²t²/(2L); all’ultimo anello 3mg = <b>' + n3(M.R.Nmax) + ' N</b>, poi mg = <b>' + n3(M.peso) + ' N</b>']]; },
   grafici: [{ titolo: 'Quanto segna la bilancia', nome: 'forza letta sulla bilancia nel tempo', alto: 200,
    dati: function (st) { var p = st.p, M = st.M; return { x: { nome: 't', unita: 's', min: 0, max: M.T }, y: { nome: 'N', unita: 'N', min: 0 }, serie: [{ id: 'N', nome: 'bilancia', colore: F.C.attrito, f: function (t) { return stato(p, M, t).N; } }, { id: 'p', nome: 'solo peso arrivato', colore: F.C.peso, tratto: [6, 4], f: function (t) { return stato(p, M, t).pesa; } }], segni: [{ x: M.R.tf, nome: 'ultimo anello', colore: '#ffd24a' }] }; },

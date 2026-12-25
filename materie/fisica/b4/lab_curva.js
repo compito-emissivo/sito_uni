@@ -94,6 +94,9 @@ function mount(el, rep, dati) {
   letture: [{ id: 'min', nome: 'v minima', unita: 'm/s' }, { id: 'id', nome: 'senza attrito', unita: 'm/s' }, { id: 'max', nome: 'v massima', unita: 'm/s' }, { id: 'N', nome: 'N rispetto a mg', um: 'mg', t: 'avvio' }, { id: 'a', nome: 'v²/R', unita: 'm/s²', t: 'avvio' }],
   valori: function (st) { var C = st.M.C, q = stato(st.p, st.M, st.t); return { min: n3(C.vmin), id: n3(C.videale), max: isFinite(C.vmax) ? n3(C.vmax) : ['nessuna', undefined, ''], N: n3(q.N / GR) + ' mg', a: n3(q.ac) }; },
   dipende: [['R', 'max']],
+  leggi: function (p, M) {
+   return { min: M.C.vmin > 0 ? 'v_{min} = √(g R (tan θ − μ_s)/(1 + μ_s tan θ)); più piano scivola verso l’interno, perché $tan θ > μ_s$' : 'v_{min} = 0; non scivola nemmeno da ferma: $tan θ ≤ μ_s$', id: 'v_{ideale} = √(g R tan θ)', max: isFinite(M.C.vmax) ? 'v_{max} = √(g R (tan θ + μ_s)/(1 − μ_s tan θ))' : '', N: 'N/(m g) = cos θ + v² sin θ/(g R)', a: 'a = v²/R' };
+  },
   conti: function (st) {
    var p = st.p, C = st.M.C, t = Math.tan(p.th * RAD), q = stato(p, st.M, 0); return [
     ['senza attrito', 'N sin θ = mv²/R e N cos θ = mg ⇒ v = √(gR tan θ) = <b>' + n3(C.videale) + ' m/s</b>'],

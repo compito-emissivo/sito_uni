@@ -125,8 +125,8 @@ function mount(el, rep, dati) {
   vedi: [['area', 'Area sotto v'], ['tang', 'Tangenti'], ['tracce', 'Posizioni a tempi uguali']],
   comandi: function (C, st) {
    var id = st.p.id, K = [C.menu('id', { nome: 'Moto', opzioni: LEGGI })];
-   if (id === 'mio') NODI.forEach(function (k, i) { K.push(C.cur(k, { nome: 'v a ' + i * DT + ' s', min: -10, max: 10, passo: 0.5, unita: 'm/s', dec: 1 })); });
-   else if (id === 'tratti') K.push(C.cur('acc', { nome: 'accelerazione a', min: 1, max: 12, passo: 0.5, unita: 'm/s²', dec: 1 }), C.cur('ta', { nome: 'accelera per', min: 1, max: 10, passo: 0.5, unita: 's', dec: 1 }), C.cur('tu', { nome: 'va uniforme per', min: 0, max: 20, passo: 0.5, unita: 's', dec: 1 }));
+   if (id === 'mio') NODI.forEach(function (k, i) { K.push(C.cur(k, { nome: 'v a ' + i * DT + ' s', sim: 'v_{' + i * DT + '}', min: -10, max: 10, passo: 0.5, unita: 'm/s', dec: 1 })); });
+   else if (id === 'tratti') K.push(C.cur('acc', { nome: 'accelerazione a', min: 1, max: 12, passo: 0.5, unita: 'm/s²', dec: 1 }), C.cur('ta', { nome: 'accelera per tₐ', min: 1, max: 10, passo: 0.5, unita: 's', dec: 1 }), C.cur('tu', { nome: 'va uniforme per tᵤ', min: 0, max: 20, passo: 0.5, unita: 's', dec: 1 }));
    else if (id === 'verticale') K.push(C.cur('v0', { nome: 'velocità v₀', min: 2, max: 40, passo: 0.5, unita: 'm/s', dec: 1 }));
    else if (id === 'viscoso') K.push(C.cur('vv', { nome: 'velocità v₀', min: 1, max: 30, passo: 0.5, unita: 'm/s', dec: 1 }), C.cur('kv', { nome: 'k', min: 0.1, max: 2, passo: 0.05, unita: 's⁻¹', dec: 2 }));
    else if (id === 'lineare') { var c0 = campoV0(st.p); K.push(C.cur('V0', { nome: 'velocità V₀', min: c0[0], max: c0[1], passo: c0[2], unita: 'm/s', dec: c0[1] > 2 ? 1 : 2, minVero: 0.05, maxVero: 40 }), C.cur('tau', { nome: 'τ', min: 1, max: 10, passo: 0.5, unita: 's', dec: 1 })); }
@@ -152,10 +152,20 @@ function mount(el, rep, dati) {
   letture: [{ id: 'dx', nome: 'spostamento', unita: 'm' }, { id: 's', nome: 'strada fatta', unita: 'm' }, { id: 'vm', nome: 'velocità media', unita: 'm/s' }, { id: 'rm', nome: 'rapidità media', unita: 'm/s' }],
   valori: function (st) { var M = st.M, D = M.t2 - M.t1, dx = Math.abs(M.dx) < 1e-9 * (M.s + 1e-9) ? 0 : M.dx; return { dx: n3(dx), s: n3(M.s), vm: D > 1e-9 ? n3(dx / D) : '—', rm: D > 1e-9 ? n3(M.s / D) : '—' }; },
   grandezze: function (st) { return [{ id: 'xm', nome: 'x più grande', unita: 'm', num: function (z) { return z.M.ex[1]; } }].concat(st.p.id === 'verticale' || st.p.id === 'tratti' ? [{ id: 'tt', nome: 'durata del moto', unita: 's', num: function (z) { return z.M.T; } }] : []); }, dipende: [['v0', 'xm'], ['acc', 's'], ['n1', 'dx'], ['vv', 'xm'], ['V0', 'xm'], ['va', 'xm']],
+  leggi: function (p, M) {
+   var id = p.id, R = {}, t = '; il grafico arriva a $t = ', o; if (id === 'mio') { o = NODI.map(function (k, i) { return 'v_{' + i * DT + '}' + (i && i < NODI.length - 1 ? '' : '/2'); }).join(' + '); R = { dx: 'Δx = Δt (' + o + '); area dei trapezi, con $Δt = ' + DT + '$ s', vm: 'v_{med} = (' + o + ')/' + (NODI.length - 1), xm: '; È la posizione dove $v$ passa da positiva a negativa, oppure quella all’inizio o alla fine.' };
+    if (M.Z.length) R.s = R.rm = '; Dove $v$ cambia segno le aree si sommano tutte come positive: una formula sola non c’è.'; else { R.s = 's = Δt |' + o + '|; $v$ non cambia mai segno, con $Δt = ' + DT + '$ s'; R.rm = 's/T = |' + o + '|/' + (NODI.length - 1) + '; $v$ non cambia mai segno'; } }
+   else if (id === 'tratti') { o = 'a tₐ (tₐ + tᵤ)'; R = { dx: 'Δx = ' + o, s: 's = ' + o, xm: 'x_{max} = ' + o, tt: 'T = 2 tₐ + tᵤ', vm: 'v_{med} = ' + o + '/(2 tₐ + tᵤ)', rm: 's/T = ' + o + '/(2 tₐ + tᵤ)' }; }
+   else if (id === 'verticale') { o = '; torna al punto di partenza'; R = { dx: 'Δx = 0' + o, vm: 'v_{med} = 0' + o, s: 's = v₀²/g', rm: 's/T = v₀/2', xm: 'x_{max} = v₀²/(2 g)', tt: 'T = 2 v₀/g' }; }
+   else if (id === 'viscoso') { o = 'v₀ (1 − e^(−5))'; t = '; il grafico arriva a $t = 5/k$, dove $e^(−k t) = e^(−5)$'; R = { dx: 'Δx = ' + o + '/k' + t, s: 's = ' + o + '/k' + t, xm: 'x_{max} = ' + o + '/k' + t, vm: 'v_{med} = ' + o + '/5' + t, rm: 's/T = ' + o + '/5' + t }; }
+   else if (id === 'lineare') { t += '4 τ$'; R = { dx: 'Δx = −4 V₀ τ' + t, s: 's = 5 V₀ τ' + t, xm: 'x_{max} = V₀ τ/2', vm: 'v_{med} = −V₀' + t, rm: 's/T = 5 V₀/4' + t }; }
+   else { o = 'v₀ √(2 v₀/|k|)'; t += '2 √(2 v₀/|k|)$'; R = { dx: 'Δx = −⅔ ' + o + t, s: 's = 2 ' + o + t, xm: 'x_{max} = ⅔ ' + o, vm: 'v_{med} = −v₀/3' + t, rm: 's/T = v₀' + t }; }
+   if (p.f1 !== 0 || p.f2 !== 1) R.dx = R.s = R.vm = R.rm = '; Una formula breve c’è se l’intervallo è tutto il moto: metti $t₁$ all’inizio e $t₂$ alla fine.'; return R;
+  },
   contiVivi: true, conti: function (st) {
    var p = st.p, M = st.M, L = M.L, q = stato(p, M, st.t), K = [], D = M.t2 - M.t1, t = n3(st.t), id = p.id;
    if (id === 'mio') { var k = Math.min(4, Math.floor(st.t / DT + 1e-9)), a = p['n' + k], b = p['n' + (k + 1)]; K.push(['tratto da ' + k * DT + ' a ' + (k + 1) * DT + ' s', 'a = Δv/Δt = (' + n3(b) + ' − ' + par(a) + ')/2 = <b>' + n3((b - a) / 2) + ' m/s²</b><br>area = (' + n3(a) + ' + ' + par(b) + ')/2 · 2 = ' + n3(a + b) + ' m']); }
-   else if (id === 'tratti') K.push(['velocità massima', 'v = a·t₁ = ' + n3(p.acc * p.ta) + ' m/s'], ['strada in tutto', 'trapezio: v·(T + t_{unif})/2 = ' + n3(p.acc * p.ta) + '·(' + n3(M.T) + ' + ' + n3(p.tu) + ')/2 = <b>' + n3(L.x(M.T)) + ' m</b>']);
+   else if (id === 'tratti') K.push(['velocità massima', 'v = a·tₐ = ' + n3(p.acc * p.ta) + ' m/s'], ['strada in tutto', 'trapezio: v·(T + tᵤ)/2 = ' + n3(p.acc * p.ta) + '·(' + n3(M.T) + ' + ' + n3(p.tu) + ')/2 = <b>' + n3(L.x(M.T)) + ' m</b>']);
    else if (id === 'verticale') K.push(['adesso', 'v = v₀ − gt = ' + n3(p.v0) + ' − 9,81·' + t + ' = ' + n3(q.v) + ' m/s<br>x = v₀t − ½gt² = ' + n3(q.x) + ' m'], ['in cima', 't = v₀/g = ' + n3(p.v0 / 9.81) + ' s, x = v₀²/(2g) = ' + n3(p.v0 * p.v0 / 19.62) + ' m, a = −g']);
    else if (id === 'viscoso') K.push(['adesso', 'v = v₀e^{−kt} = ' + n3(q.v) + ' m/s, a = −kv = ' + n3(q.a) + ' m/s²<br>x = (v₀ − v)/k = ' + n3(q.x) + ' m'], ['spazio di arresto', 'v₀/k = <b>' + n3(p.vv / p.kv) + ' m</b>']);
    else if (id === 'lineare') K.push(['adesso', 'v = V₀(1 − t/τ) = ' + n3(q.v) + ' m/s, a = −V₀/τ = ' + n3(q.a) + ' m/s²<br>x = V₀t(1 − t/(2τ)) = ' + n3(q.x) + ' m'], ['si inverte', 'a t = τ = ' + n3(p.tau) + ' s, in x = V₀τ/2 = ' + n3(p.V0 * p.tau / 2) + ' m; torna in x = 0 a t = 2τ']);

@@ -69,7 +69,7 @@ function mount(el, rep, dati) {
   vedi: [['rett', 'Rettangoli v·Δt']],
   comandi: function (C, st) {
    return [C.gruppo('Moto', [C.menu('mod', { nome: 'accelerazione', opzioni: [['viscoso', 'a = −kv: resistenza'], ['molla', 'a = −ω²x: molla']] })].concat(st.p.mod === 'viscoso' ? [C.cur('v0', { nome: 'velocità v₀', min: 1, max: 20, passo: 0.5, unita: 'm/s', dec: 1 }), C.cur('k', { nome: 'k', min: 0.1, max: 3, passo: 0.05, unita: 's⁻¹', dec: 2 })] : [C.cur('x0', { nome: 'partenza x₀', min: 0.2, max: 3, passo: 0.1, unita: 'm', dec: 1 }), C.cur('w', { nome: 'ω', min: 0.5, max: 4, passo: 0.1, unita: 'rad/s', dec: 1 })])),
-    C.gruppo('Metodo', [C.cur('dt', { nome: 'passo Δt', min: 0.01, max: 1, log: true, cifre: 3, unita: 's', numero: true }), C.cur('dur', { nome: 'durata', min: 1, max: 10, passo: 0.5, unita: 's', dec: 1 })])];
+    C.gruppo('Metodo', [C.cur('dt', { nome: 'passo Δt', min: 0.01, max: 1, log: true, cifre: 3, unita: 's', numero: true }), C.cur('dur', { nome: 'durata t', min: 1, max: 10, passo: 0.5, unita: 's', dec: 1 })])];
   },
   maniglie: function (S, st, A) {
    var z = S.car0, p = st.p; if (!z || st.t > 0) return []; function metti(v) { A.imposta('dt', parseFloat(F.lim(v, 0.01, 1).toPrecision(3))); }
@@ -80,6 +80,10 @@ function mount(el, rep, dati) {
   valori: function (st) { var q = stato(st.p, st.M, st.t); return { vE: n3(q.vE), v: n3(q.v), xE: n3(q.xE), x: n3(q.x), n: (st.t >= st.M.T - 1e-9 ? st.M.n : q.i) + ' su ' + st.M.n }; },
   grandezze: [{ id: 'ex', nome: 'errore più grande su x', unita: 'm', num: function (st) { return st.M.ex; } }, { id: 'ev', nome: 'errore più grande su v', unita: 'm/s', num: function (st) { return st.M.ev; } },
    { id: 'vd', nome: 'v vera quando scade la durata', unita: 'm/s', num: function (st) { return st.M.D.esatto(st.p.dur)[1]; } }, { id: 'xd', nome: 'x vera quando scade la durata', unita: 'm', num: function (st) { return st.M.D.esatto(st.p.dur)[0]; } }], dipende: [['dt', 'ex']],
+  leggi: function (p) {
+   var vi = p.mod === 'viscoso', no = '; Una formula semplice non c’è. Con passi piccoli l’errore è proporzionale a $Δt$: metà passo, circa metà errore.';
+   return { ex: no, ev: no, vd: vi ? 'v = v₀ e^(−k t)' : 'v = −ω x₀ sin(ω t)', xd: vi ? 'x = v₀ (1 − e^(−k t))/k' : 'x = x₀ cos(ω t)' };
+  },
   contiVivi: true, conti: function (st) {
    var p = st.p, M = st.M, q = stato(p, M, st.t), vi = p.mod === 'viscoso', s = function (v) { return v < 0 ? '(' + n3(v) + ')' : n3(v); }, i = q.i, K = [['passo ' + (i + 1) + ', da ' + n3(i * p.dt) + ' s', 'a = ' + (vi ? '−k·v = −' + n3(p.k) + '·' + s(q.vi) : '−ω²x = −' + n3(p.w * p.w) + '·' + s(q.xi)) + ' = ' + n3(q.a) + ' m/s²<br>v ← ' + n3(q.vi) + ' + ' + s(q.a) + '·' + n3(p.dt) + ' = <b>' + n3(M.V[i + 1]) + ' m/s</b><br>x ← ' + n3(q.xi) + ' + ' + s(q.vi) + '·' + n3(p.dt) + ' = <b>' + n3(M.X[i + 1]) + ' m</b> (con la v vecchia)']];
    if (vi) K.push(['in breve', 'ogni passo moltiplica v per 1 − kΔt = ' + n3(1 - p.k * p.dt) + (p.k * p.dt > 1 ? ': è negativo, la v cambia segno a ogni passo' : '; il moto vero per e^{−kΔt} = ' + n3(Math.exp(-p.k * p.dt)))]); else K.push(['ampiezza', 'ogni passo la moltiplica per √(1 + ω²Δt²) = ' + g.Lab.dec(Math.sqrt(1 + p.w * p.w * p.dt * p.dt), 4) + (st.modo === 'sfida' ? '' : ', cioè per ' + n3(Math.pow(1 + p.w * p.w * p.dt * p.dt, M.n / 2)) + ' dopo ' + M.n + ' passi') + ': cresce sempre, quella vera no']);
