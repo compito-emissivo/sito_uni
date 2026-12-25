@@ -212,6 +212,7 @@ function banco(el, o) {
 }
 
 /* ---------------------------------------------------------------- domande e sfide */
+function spiegato(t) { return h(/^<ol/.test(t || '') ? 'div' : 'span', { html: t || '' }); }
 /* o = {testo, opzioni: [[valore, testo]], giusta, spiega (testo o funzione(scelta)), onEsito(ok, scelta), dopo(ok), altra(): pulsante "Un'altra"} */
 function domanda(o) {
  var box = h('div', { class: 'lb-q' }, [h('p', { class: 'dom', html: ricco(o.testo) })]), ops = h('div', { class: 'op', role: 'group', 'aria-label': 'Risposte' }), B = [], es = h('div', { class: 'fbk' });
@@ -222,7 +223,7 @@ function domanda(o) {
    if (!ok) { b.classList.add('no'); b.textContent = '✗ ' + p[1]; }
    es.className = 'fbk ' + (ok ? 'si' : 'no');
    es.appendChild(h('b', { class: 'e', text: ok ? '✅ Giusto' : '❌ No: ' + giusto[1] }));
-   es.appendChild(h('span', { html: typeof o.spiega === 'function' ? o.spiega(p[0]) : o.spiega || '' }));
+   es.appendChild(spiegato(typeof o.spiega === 'function' ? o.spiega(p[0]) : o.spiega));
    if (o.altra) es.appendChild(h('div', { class: 'lb-riga' }, [pulsante('Un’altra domanda →', o.altra, { classe: 'pri' })]));
    if (o.onEsito) o.onEsito(ok, p[0]); if (o.dopo) o.dopo(ok, p[0]);
   } }); B.push(b); ops.appendChild(b);
@@ -239,7 +240,7 @@ function domandaNumero(o) {
   if (!isFinite(x)) { es.className = 'fbk no'; es.appendChild(h('b', { class: 'e', text: 'Scrivi un numero, per esempio 0,025 o 2,5·10^-2' })); return; }
   var t = o.tollAss !== undefined ? o.tollAss : Math.abs(o.giusta) * (o.toll || 0.02), ok = Math.abs(x - o.giusta) <= t * (1 + 1e-9);
   fatto = true; c.disabled = bt.disabled = true; es.className = 'fbk ' + (ok ? 'si' : 'no');
-  es.appendChild(h('b', { class: 'e', text: ok ? '✅ Giusto' : '❌ Il valore è ' + (o.scrivi ? o.scrivi(o.giusta) : num(o.giusta)) + (o.unita ? ' ' + o.unita : '') })); es.appendChild(h('span', { html: o.spiega || '' }));
+  es.appendChild(h('b', { class: 'e', text: ok ? '✅ Giusto' : '❌ Il valore è ' + (o.scrivi ? o.scrivi(o.giusta) : !o.unita && o.giusta % 1 === 0 && Math.abs(o.giusta) < 1e4 ? num(o.giusta).replace(/,0+$/, '') : num(o.giusta)) + (o.unita ? ' ' + o.unita : '') })); es.appendChild(spiegato(o.spiega));
   if (o.altra) es.appendChild(h('div', { class: 'lb-riga' }, [pulsante('Un’altra domanda →', o.altra, { classe: 'pri' })]));
   if (o.onEsito) o.onEsito(ok, x); if (o.dopo) o.dopo(ok, x);
  }
@@ -270,15 +271,16 @@ function sfide(o) {
 
 /* passi del metodo in un elenco numerato: scrive in el le righe (testo semplice, con x^(1/n) e simili già leggibili) */
 function ricco(t) { return esc(t).replace(/\^\(([^)]+)\)/g, '<sup>$1</sup>').replace(/&lt;(\/?)b&gt;/g, '<$1b>'); } // testo semplice, più ^(…) e <b>…</b>
-function passi(el, righe) { el.innerHTML = '<ol class="lb-passi">' + righe.map(function (r) { return '<li>' + ricco(r) + '</li>'; }).join('') + '</ol>'; }
+function ricche(t) { return Array.isArray(t) ? '<ol class="lb-passi">' + t.map(function (r) { return '<li>' + ricco(r) + '</li>'; }).join('') + '</ol>' : ricco(t || ''); } // un elenco di righe diventa un elenco numerato
+function passi(el, righe) { el.innerHTML = ricche(righe); }
 /* I tre modi, uguali in ogni laboratorio: da passare a banco come onModo. o = {
  *  prepara(modo) riporta tutto allo stato normale, esplora() apre l'esperimento libero, sfide: elenco per Lab.sfide, esito(ok, sotto),
- *  domanda(rnd) → {testo, spiega (testo semplice, con <b>…</b>), sotto (id dello strumento nascosto a cui va l'esito), opzioni + giusta | numero + toll o tollAss + unita + etichetta},
+ *  domanda(rnd) → {testo, spiega (testo semplice con <b>…</b>, oppure elenco di righe: esce numerato), sotto (id dello strumento nascosto a cui va l'esito), opzioni + giusta | numero + toll o tollAss + unita + etichetta},
  *  copri(q) prepara la figura e copre i valori, scopri(q, ok) li fa vedere dopo la risposta } */
 function guida(B, o) {
  function nuova() {
   var q = o.domanda(Math.random), p; B.sotto.innerHTML = ''; o.copri(q);
-  p = { testo: q.testo, spiega: ricco(q.spiega || ''), altra: nuova, onEsito: function (ok) { o.esito(ok, q.sotto); }, dopo: function (ok) { o.scopri(q, ok); } };
+  p = { testo: q.testo, spiega: ricche(q.spiega), altra: nuova, onEsito: function (ok) { o.esito(ok, q.sotto); }, dopo: function (ok) { o.scopri(q, ok); } };
   if (q.numero !== undefined) { p.giusta = q.numero; ['toll', 'tollAss', 'unita', 'etichetta', 'scrivi'].forEach(function (k) { p[k] = q[k]; }); B.sotto.appendChild(domandaNumero(p)); } else { p.opzioni = q.opzioni; p.giusta = q.giusta; B.sotto.appendChild(domanda(p)); }
  }
  return function (m) {
