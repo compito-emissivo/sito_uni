@@ -6,11 +6,14 @@
  *     somma    una copia di Rj diventa λ·Rj, scende (o sale) sotto Ri e si somma casella per casella; su(f) segue la somma, da 0 a 1
  *     scala    la riga si moltiplica sul posto          scambia   le due righe si danno il cambio
  *   T.scritte() riscrive solo le equazioni accanto alle righe (quando cambia un parametro)
+ *   AlgRighe.catena(T, passi, {su(k), fine}): più mosse di fila, passi = [{mv, M, multiplo}]; ha finisci() e viva()
+ *   AlgRighe.guida({b, testa, scrivi, colore, attiva, passi})   la matrice di un esercizio guidato, che si riduce mentre si va avanti con i passi
+ *   AlgRighe.scriviMossa(mv) → "R_2 ← R_2 − 3R_1";  AlgRighe.etichetta(mv) → "−3R_1", "× 2" (il nome scritto sulla riga che si muove)
  *   T.finisci() porta subito alla fine la mossa in corso. Se si è chiesto meno movimento le mosse sono istantanee.
  * mv = {op: 'scambia' | 'scala' | 'somma', i, j, k}. Qui non si fanno conti: i numeri arrivano già pronti. Classi CSS: alg-rg. */
 (function (g) {
 'use strict';
-var L = g.Lab || {}, Z = g.AlgSpazio || (typeof require !== 'undefined' ? require('./spazio.js') : null), D = g.document;
+var L = g.Lab || {}, Z = g.AlgSpazio || (typeof require !== 'undefined' ? require('./spazio.js') : null), C = g.AlgCore || (typeof require !== 'undefined' ? require('./esatto.js') : null), D = g.document;
 var CSS = '.alg-rg{position:relative;overflow-x:auto;overflow-y:hidden;padding:0 2px 6px}.alg-rg .cp{position:relative;width:max-content;min-width:100%;display:flex;justify-content:center}.lb .alg-rg table,.alg-rg table{width:auto;max-width:none;border-collapse:separate;border-spacing:0 3px;font-variant-numeric:tabular-nums;font-size:1.14rem;overflow:visible;display:table;margin:0}' +
  '.alg-rg td,.alg-rg th{border:0;background:transparent;padding:0;text-align:center;min-width:46px;height:40px;will-change:auto}.alg-rg thead th{height:22px;color:var(--mu);font-size:.92rem;font-weight:600}.alg-rg tbody th{min-width:44px;padding-right:8px;text-align:right}' +
  '.alg-rg .n{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:38px;padding:0 7px;margin:0;border:1.5px solid transparent;border-radius:8px;background:transparent;color:var(--tx);font:inherit;box-sizing:border-box}.alg-rg button.n{cursor:pointer}.alg-rg button.n:hover{border-color:var(--bd2);background:#1b2550}.alg-rg button.n:focus-visible{outline:3px solid #ffd24a;outline-offset:-1px}' +
@@ -94,6 +97,52 @@ function tavola(o) {
  return { el: box, metti: function (N, a) { finisci(); for (var k in a || {}) o[k] = a[k]; M = N; disegna(); }, mossa: mossa, finisci: finisci, viva: function () { return !!corsa && corsa.viva(); }, segna: segna, scritte: function () { if (o.eq) TR.forEach(function (tr, i) { var c = tr.lastChild; if (c.className === 'eq') c.innerHTML = o.eq(i); }); }, attiva: function (si) { if (si !== attiva) { attiva = si; finisci(); disegna(); } }, matrice: function () { return M; } };
 }
 
-g.AlgRighe = { tavola: tavola, corri: corri, _core: { fase: fase } };
+/* ---------------------------------------------------------------- mosse scritte e mosse di fila */
+function R(i) { return 'R_' + (i + 1); }
+function fq(x) { return C.str(x).replace(/-/g, '−'); }
+/* coefficiente davanti a una riga: "", "2", una frazione in colonna (HTML) o "(3/2)" (testo per i disegni) */
+function coef(k, piana) { var a = C.abs(k); return C.eq(a, C.ONE) ? '' : a.d === BigInt(1) ? fq(a) : piana ? '(' + fq(a) + ')' : frazione(a); }
+function frazione(a) { return '<span class="alg-fr" role="img" aria-label="' + fq(a) + '"><span>' + a.n + '</span><span>' + a.d + '</span></span>'; }
+function scriviMossa(mv, piana) {
+ if (mv.op === 'scambia') return R(mv.i) + ' ↔ ' + R(mv.j);
+ if (mv.op === 'scala') return R(mv.i) + ' ← ' + (C.sgn(mv.k) < 0 ? '−' : '') + coef(mv.k, piana) + R(mv.i);
+ return R(mv.i) + ' ← ' + R(mv.i) + (C.sgn(mv.k) < 0 ? ' − ' : ' + ') + coef(mv.k, piana) + R(mv.j);
+}
+function etichetta(mv) { return mv.op === 'scambia' ? '' : mv.op === 'scala' ? '× ' + (mv.k.d === BigInt(1) && C.sgn(mv.k) > 0 ? fq(mv.k) : '(' + (C.sgn(mv.k) < 0 ? '−' : '') + (mv.k.d === BigInt(1) ? fq(C.abs(mv.k)) : frazione(C.abs(mv.k))) + ')') : (C.sgn(mv.k) < 0 ? '−' : '') + coef(mv.k) + R(mv.j); }
+var DURATE = { somma: 1.7, scala: 0.95, scambia: 0.8 };
+function catena(T, passi, o) {
+ var i = 0, viva = true; o = o || {};
+ function avanti() { if (!viva) return; if (i >= passi.length) { viva = false; if (o.fine) o.fine(); return; } var p = passi[i++]; if (o.su) o.su(i - 1); T.mossa(p.mv, p.M, { nome: etichetta(p.mv), multiplo: p.multiplo, dur: DURATE[p.mv.op], fine: avanti }); }
+ avanti(); return { finisci: function () { while (viva) T.finisci(); }, ferma: function () { viva = false; T.finisci(); }, viva: function () { return viva; } };
+}
+
+/* ---------------------------------------------------------------- la matrice di un esercizio guidato */
+/* posto del pivot nelle prime k colonne (−1 se la riga lì è nulla); la matrice è a scalini in quelle colonne? */
+function pivotDi(r, k) { for (var c = 0; c < k; c++) if (r[c] && r[c].n !== undefined && !C.isZ(r[c])) return c; return -1; }
+function aScalini(M, k) { var p = -1; return M.every(function (r) { if (!r.slice(0, k).every(function (x) { return x.n !== undefined; })) return false; // lettere: non si può dire
+  var q = pivotDi(r, k); if (q < 0) { p = k; return true; } var ok = q > p; p = q; return ok; }); }
+/* Sta sopra la figura (testa = AlgBanco.testata); sul telefono va dentro il passo che la cambia, accanto ai pulsanti, e la figura resta in alto.
+ * Nella ricetta un passo può avere tav = {R: righe alla fine del passo, da: righe all'inizio, passi: mosse, k: colonne dei coefficienti, barra, nomi, forti: righe da accendere, nota}.
+ * o = {b: banco, testa, scrivi(x) → HTML, colore(nome, j) → colore della colonna, attiva() → siamo in Guidato?, passi() → pannello dei passi}
+ * → {mostra(ricetta, k, vai): la matrice dopo k passi, con le mosse dell'ultimo se vai; ferma(); via(): la testata torna sopra la figura} */
+function guida(o) {
+ var t = o.testa, tav = null, spec = null, cat = null, coperta = false, ric = [], ora = 0, rivedi = L.pulsante('▶ Rivedi le mosse', function () { mostra(ric, ora, true); });
+ function colloca(i) { var stretto = g.innerWidth < 860 && o.attiva(), li = stretto && i >= 0 && o.passi().querySelectorAll('.alg-ps>li')[i], b = o.b; if (li) li.appendChild(t.el); else if (t.el.parentNode !== b.sx) b.sx.insertBefore(t.el, b.sx.firstChild); t.el.style.display = stretto && !li ? 'none' : ''; }
+ function ferma() { if (cat) { cat.ferma(); cat = null; } }
+ function mostra(r, k, vai) {
+  ric = r; ora = k; var s = null, nuova = false, i, qui = -1; for (i = 0; i < k; i++) if (ric[i].tav) { s = ric[i].tav; qui = i; nuova = i === k - 1; } coperta = !s; colloca(qui); for (i = 0; i < ric.length && !s; i++) s = ric[i].tav; ferma(); spec = s; t.palco.style.display = s ? '' : 'none'; t.dice.innerHTML = ''; if (!s) return;
+  var a = { nomi: s.nomi.map(function (x, j) { var c = o.colore && o.colore(x, j); return c ? '<span style="color:' + c + '">' + x + '</span>' : x; }), barra: s.barra, scrivi: function (x) { return coperta ? '<span aria-label="da scrivere">?</span>' : o.scrivi(x); }, classe: classe, aria: s.aria || 'Matrice' }, r1 = h('div', { class: 'r1' }), ci = !coperta && nuova && !!s.passi && s.passi.length > 0;
+  if (!tav) { a.M = s.da; tav = tavola(a); t.palco.appendChild(tav.el); } var via1 = ci && vai; tav.segna({}); tav.metti(via1 ? s.da : s.R, a); if (coperta) return; t.dice.appendChild(r1); if (ci) t.dice.appendChild(h('div', {}, [rivedi]));
+  function detto() { tav.segna({}); r1.innerHTML = s.nota ? '<span>' + s.nota + '</span>' : s.k && aScalini(s.R, s.k) ? '<span>' + (ci || s.passi && s.passi.length ? 'Fatto: i' : 'A scalini: i') + ' pivot sono in giallo.</span>' : ''; }
+  if (via1) cat = catena(tav, s.passi, { su: function (j) { r1.innerHTML = '<b>' + scriviMossa(s.passi[j].mv) + '</b>'; }, fine: detto }); else detto();
+ }
+ function classe(i, j) {
+  if (!tav && !spec || coperta) return ''; var M = tav ? tav.matrice() : spec.da, r = M[i]; if (spec.forti) return spec.forti.indexOf(i) >= 0 ? 'piv' : 'spento'; if (!r || !spec.k || !aScalini(M, spec.k)) return ''; var p = pivotDi(r, spec.k);
+  if (p < 0) return j === spec.barra && !(r[j].n !== undefined && C.isZ(r[j])) ? 'male' : 'spento'; return j === p ? 'piv' : j < p ? 'zi' : '';
+ }
+ return { mostra: mostra, ferma: ferma, via: function () { ferma(); t.palco.style.display = 'none'; t.dice.innerHTML = ''; colloca(-1); } };
+}
+
+g.AlgRighe = { tavola: tavola, corri: corri, catena: catena, guida: guida, aScalini: aScalini, pivotDi: pivotDi, scriviMossa: scriviMossa, etichetta: etichetta, _core: { fase: fase, coef: coef } };
 if (typeof module !== 'undefined') module.exports = g.AlgRighe;
 })(typeof window !== 'undefined' ? window : globalThis);

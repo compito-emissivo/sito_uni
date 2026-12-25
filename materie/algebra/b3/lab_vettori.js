@@ -31,9 +31,9 @@ var ESERCIZI = [
  { id: 'C1', gr: 'Esercizi di controllo (p. 37)', nome: 'es. 1 · angolo', calc: 'ang', u: ['1', '1', '0'], v: ['1', '-1', '0'], testo: 'Angolo tra u = (1, 1, 0) e v = (1, −1, 0).' },
  { id: 'C3', gr: 'Esercizi di controllo (p. 37)', nome: 'es. 3 · proiezione e residuo', calc: 'proj', u: ['2', '3', '1'], v: ['1', '0', '1'], testo: 'Proiezione di u = (2, 3, 1) su v = (1, 0, 1) e residuo.' },
  { id: 'C4', gr: 'Esercizi di controllo (p. 37)', nome: 'es. 4 · prodotto vettoriale e area', calc: 'area', u: ['1', '0', '1'], v: ['0', '1', '1'], testo: 'u × v con u = (1, 0, 1), v = (0, 1, 1), e area del triangolo OAB con A = u, B = v.' },
- { id: '18/02/2026 v1', gr: 'Compitino 18/02/2026, domanda 3', nome: 'versione 1 · P = (2, 0, 1)', calc: 'proj', u: ['2', '0', '1'], v: ['2', '2', '1'], testo: 'Proiezione ortogonale di P = (2, 0, 1) sulla retta x = y = 2z. La retta passa per l’origine e ha direttore v = (2, 2, 1): basta proiettare u = P su v.' },
- { id: '18/02/2026 v2', gr: 'Compitino 18/02/2026, domanda 3', nome: 'versione 2 · P = (2, 0, 2)', calc: 'proj', u: ['2', '0', '2'], v: ['2', '2', '1'], testo: 'Proiezione ortogonale di P = (2, 0, 2) sulla retta x = y = 2z, cioè di u = P su v = (2, 2, 1).' },
- { id: '18/02/2026 v3', gr: 'Compitino 18/02/2026, domanda 3', nome: 'versione 3 · P = (2, 0, −1)', calc: 'proj', u: ['2', '0', '-1'], v: ['2', '2', '1'], testo: 'Proiezione ortogonale di P = (2, 0, −1) sulla retta x = y = 2z, cioè di u = P su v = (2, 2, 1).' }
+ { id: 'ex-P1-20260218v1', gr: 'Compitino 18/02/2026, domanda 3', nome: 'versione 1 · P = (2, 0, 1)', calc: 'proj', u: ['2', '0', '1'], v: ['2', '2', '1'], testo: 'Proiezione ortogonale di P = (2, 0, 1) sulla retta x = y = 2z. La retta passa per l’origine e ha direttore v = (2, 2, 1): basta proiettare u = P su v.' },
+ { id: 'ex-P1-20260218v2', gr: 'Compitino 18/02/2026, domanda 3', nome: 'versione 2 · P = (2, 0, 2)', calc: 'proj', u: ['2', '0', '2'], v: ['2', '2', '1'], testo: 'Proiezione ortogonale di P = (2, 0, 2) sulla retta x = y = 2z, cioè di u = P su v = (2, 2, 1).' },
+ { id: 'ex-P1-20260218v3', gr: 'Compitino 18/02/2026, domanda 3', nome: 'versione 3 · P = (2, 0, −1)', calc: 'proj', u: ['2', '0', '-1'], v: ['2', '2', '1'], testo: 'Proiezione ortogonale di P = (2, 0, −1) sulla retta x = y = 2z, cioè di u = P su v = (2, 2, 1).' }
 ];
 function esercizio(id) { return ESERCIZI.filter(function (e) { return e.id === id || 'b3-' + e.id === id; })[0]; }
 var CALC = [['dist', 'Distanza tra i punti u e v'], ['ang', 'Angolo tra u e v'], ['proj', 'Proiezione di u su v'], ['cross', 'Prodotto vettoriale u × v'], ['area', 'Area del triangolo di lati u e v']];
@@ -269,5 +269,6 @@ function mount(el, esito, dati) {
 
 g.ALGLAB = g.ALGLAB || {};
 g.ALGLAB.vettori = { mount: mount, _core: { conti: conti, ESERCIZI: ESERCIZI, CALC: CALC, ricetta: ricetta, figura: figura, grandezza: grandezza, accorcia: accorcia, domanda: domanda, TIPI: TIPI, SFIDE: SFIDE, daTesti: daTesti, TUTTO: TUTTO } };
+if (g.AlgLab) g.AlgLab.compiti('AtlasAlgB3', 'vettori', 'b3', ESERCIZI.map(function (e) { return /^ex/.test(e.id) ? { id: e.id + '-3', apre: e.id } : e; })); // domanda 3 del compitino
 if (typeof module !== 'undefined') module.exports = g.ALGLAB.vettori;
 })(typeof window !== 'undefined' ? window : globalThis);

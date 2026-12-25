@@ -11,9 +11,11 @@
  *   {t:'poligono', v: [vertici], c, alfa, s}   {t:'angolo', o, u, w, r, c, s}   {t:'retto', o, u, w, l, c}   {t:'giro', o, u, w, r, c, s}
  *   {t:'linea', v: [punti], c, sp, chiusa, sottile, alfa, s}   curva per punti      {t:'scritta', p, s, c}
  *   {t:'ellissoide', m: matrice, c, s, centro}   la sfera di raggio 1 trasformata da m      {t:'telo', o, u, w, lim, c, alfa, tr, s}   i punti o + iu + jw, |i|, |j| ≤ lim
+ * V.nomi = ['1', 'x', 'x²'] cambia i nomi dei tre assi (null = x, y, z).
  * AlgSpazio.taglio(A, B): il tratto in cui due oggetti 'piano' si tagliano, [a, b].
  * Maniglie: {id, nome, p, metti(p), passo: 1, lim, alto: false}, oppure con su: {p, v} (sta su una retta: metti(t)). Si trascinano sul piano
  *   orizzontale alla loro altezza; il pomello ↕ e i tasti Pag↑ Pag↓ cambiano l'altezza. fine(id): lo spostamento è finito.
+ *   Con sul: {u, w} e ab: [a, b] il punto sta sul piano ⟨u, w⟩ in au + bw e segue il puntatore sul piano: metti([a, b]).
  * Viste: V.vai(camera), V.guarda(direzione) toglie la prospettiva e mostra le misure vere, V.intera() torna alla vista di partenza. */
 (function (g) {
 'use strict';
@@ -221,7 +223,7 @@ function componi(O, A) {
  if (A.assi) [0, 1, 2].forEach(function (i) {
   var e = [0, 0, 0], b = [0, 0, 0], f = [0, 0, 0], c = rgb(ASSI[i]), h = 13 / A.cam.k, la = E * (i === 2 ? 1.02 : 1.12); e[i] = 1; b[i] = -E * (i === 2 ? 0.98 : 1.06); f[i] = la - h;
   filo(P, A, b, [0, 0, 0], { c: c, sp: 1.5, tipo: 'sottile', alfa: 0.5, strato: 3 }); filo(P, A, [0, 0, 0], f, { c: c, sp: 2.1, tipo: 'sottile', alfa: 0.95, strato: 3 });
-  P.pun.push({ p: per(e, la - h / 2), tipo: 'cono', b: f, dir: e, h: h, r: h * 0.36, c: c }); P.assi.push({ a: per(e, la), da: per(e, la - h), s: 'xyz'.charAt(i), c: c });
+  P.pun.push({ p: per(e, la - h / 2), tipo: 'cono', b: f, dir: e, h: h, r: h * 0.36, c: c }); P.assi.push({ a: per(e, la), da: per(e, la - h), s: (A.nomi || ['x', 'y', 'z'])[i], c: c });
  });
  O.forEach(function (o) { if (o) FAI[o.t](o, P, A); });
  P.pol.sort(function (a, b) { return b.area - a.area; });
@@ -322,6 +324,10 @@ function trascinaPunto(K, p, X, Y) {
 }
 /* parametro del punto della retta p + tv più vicino al raggio per (X, Y) */
 function trascinaSuRetta(K, p, v, X, Y) { var r = K.raggio(X, Y), a = sca(v, v), b = sca(v, r.d), c = sca(r.d, r.d), w = dif(p, r.o), D = a * c - b * b; return Math.abs(D) < 1e-9 * a * c ? null : (b * sca(w, r.d) - c * sca(w, v)) / D; }
+/* coordinate (a, b) del punto au + bw del piano ⟨u, w⟩ che cade in (X, Y); null se il piano si vede di taglio */
+function trascinaSuPiano(K, u, w, X, Y) {
+ var r = K.raggio(X, Y), n = vet(u, w), c = sca(n, r.d); if (Math.abs(c) < 0.05 * lun(n) * lun(r.d)) return null; var p = som(r.o, per(r.d, -sca(n, r.o) / c)), uu = sca(u, u), uw = sca(u, w), ww = sca(w, w), D = uu * ww - uw * uw; return [(sca(p, u) * ww - sca(p, w) * uw) / D, (sca(p, w) * uu - sca(p, u) * uw) / D];
+}
 /* assi mossi dalle frecce: quale asse orizzontale va "a destra" e quale "in su" sullo schermo, con il segno */
 function assiFrecce(K) { var d = [[K.u[0], K.v[0]], [K.u[1], K.v[1]]], i = Math.abs(d[0][0]) > Math.abs(d[1][0]) ? 0 : 1, j = 1 - i; return { destra: [i, d[i][0] >= 0 ? 1 : -1], su: [j, d[j][1] >= 0 ? 1 : -1] }; }
 /* camera che guarda lungo d (il verso è quello più vicino a dove si è già) */
@@ -393,7 +399,7 @@ function vista(o) {
 
  function disegna() {
   var x = S.x, i; aggiorna(); fondale(x);
-  var A = { cam: cam, E: ED, C: V.C, R: ED * 1.5, pavimento: o.pavimento !== false, assi: o.assi !== false, luce: ver(som(som(per(cam.w, 0.6), per(cam.v, 0.7)), per(cam.u, -0.4))) };
+  var A = { cam: cam, E: ED, C: V.C, R: ED * 1.5, nomi: V.nomi, pavimento: o.pavimento !== false, assi: o.assi !== false, luce: ver(som(som(per(cam.w, 0.6), per(cam.v, 0.7)), per(cam.u, -0.4))) };
   var P = componi(o.oggetti(V) || [], A); x.save();
   ordina(P.pol, P.seg, P.pun, cam.lato, ED * 1e-7).forEach(function (e) { PENNELLO[e.tipo](x, A, e); });
   x.restore(); if (A.assi && o.numeri !== false) numeri();
@@ -421,22 +427,25 @@ function vista(o) {
  }
 
  /* ----- maniglie ----- */
- function posMan(m) { return m.su ? som(m.su.p, per(m.su.v, m.t)) : m.p; }
- function haAltezza(m) { return !m.su && m.alto !== false; }
+ function posMan(m) { return m.su ? som(m.su.p, per(m.su.v, m.t)) : m.sul ? som(per(m.sul.u, m.ab[0]), per(m.sul.w, m.ab[1])) : m.p; }
+ function haAltezza(m) { return !m.su && !m.sul && m.alto !== false; }
  function scriviPunto(p) { return '(' + p.map(scriviNum).join(', ') + ')'; }
  function maniglie() {
   aggiorna(); var M = [];
   (o.maniglie ? o.maniglie(V) || [] : []).filter(Boolean).forEach(function (m) {
    var q = cam.px(posMan(m)), ps = m.passo || 1, lim = m.lim || V.E, dxy = [0, 0];
    function vai(p) { if (p.some(function (v, i) { return Math.abs(v - m.p[i]) > 1e-9; })) { m.p = p; m.metti(p); } } function fine() { if (o.fine) o.fine(m.id); }
-   M.push({ id: m.id, nome: m.nome, x: q[0], y: q[1], r: 17, segno: 0, valore: m.valore || function () { return m.su ? scriviNum(m.t) : scriviPunto(m.p); }, inizio: function (X, Y) { V.attiva = m.id; dxy = [X - q[0], Y - q[1]]; if (o.tocco) o.tocco(m.id); }, fine: fine,
+   function vaiAB(c) { c = c.map(function (x) { return arrotonda(x, ps, lim); }); if (c[0] !== m.ab[0] || c[1] !== m.ab[1]) { m.ab = c; m.metti(c); } }
+   M.push({ id: m.id, nome: m.nome, x: q[0], y: q[1], r: 17, segno: 0, valore: m.valore || function () { return m.su ? scriviNum(m.t) : scriviPunto(posMan(m)); }, inizio: function (X, Y) { V.attiva = m.id; dxy = [X - q[0], Y - q[1]]; if (o.tocco) o.tocco(m.id); }, fine: fine,
     muovi: function (X, Y) {
      X -= dxy[0]; Y -= dxy[1];
      if (m.su) { var t = trascinaSuRetta(cam, m.su.p, m.su.v, X, Y); if (t !== null) m.metti(limita(Math.round(t / ps) * ps, m.da === undefined ? -20 : m.da, m.a === undefined ? 20 : m.a)); return; }
+     if (m.sul) { var ab = trascinaSuPiano(cam, m.sul.u, m.sul.w, X, Y); if (ab && ab.every(isFinite)) vaiAB(ab); return; }
      var r = trascinaPunto(cam, m.p, X, Y); if (!r.p.every(isFinite)) return; vai(r.p.map(function (v, i) { return i === r.fisso ? v : arrotonda(v, ps, lim); }));
     },
     passo: function (dx, dy, grande) {
      V.attiva = m.id; var k = ps * (grande ? 2 : 1); if (m.su) { m.metti(limita(m.t + (dx || -dy) * k, m.da === undefined ? -20 : m.da, m.a === undefined ? 20 : m.a)); return; }
+     if (m.sul) { vaiAB([m.ab[0] + dx * k, m.ab[1] - dy * k]); fine(); return; } // → e ← lungo u, ↑ e ↓ lungo w
      var f = assiFrecce(cam), p = m.p.slice(), a = dx ? f.destra : f.su; p[a[0]] = arrotonda(p[a[0]] + a[1] * (dx || -dy) * k, ps, lim); vai(p); fine();
     } });
    if (haAltezza(m) && V.attiva === m.id) M.push({ id: m.id + '-z', nome: 'altezza di ' + m.nome, x: q[0], y: q[1] - 40, r: 14, segno: 10, verso: 'y', valore: function () { return 'z = ' + scriviNum(m.p[2]); }, cursore: 'ns-resize', inizio: function (X, Y) { dxy = [m.p[2], Y]; }, fine: fine,
@@ -493,6 +502,6 @@ function vista(o) {
 
 g.AlgSpazio = { vista: vista, quadretto: quadretto, semilato: semilato, ASSI: ASSI, som: som, dif: dif, per: per, sca: sca, vet: vet, lun: lun, ver: ver, tra: tra, taglio: taglio, scriviNum: scriviNum,
  _comune: { stile: stile, fermo: fermo, motore: motore, faiLegenda: faiLegenda, cifra: cifra, quota: quota, rgb: rgb, mista: mista, css: css, limita: limita },
- _core: { camera: camera, ordina: ordina, tagliaPoligono: tagliaPoligono, componi: componi, nellaSfera: nellaSfera, telaio: telaio, arco: arco, involucro: involucro, disponi: disponi, trascinaPunto: trascinaPunto, trascinaSuRetta: trascinaSuRetta, assiFrecce: assiFrecce, versoDi: versoDi, migliore: migliore, centra: centra, arrotonda: arrotonda, BASE: BASE } };
+ _core: { camera: camera, ordina: ordina, tagliaPoligono: tagliaPoligono, componi: componi, nellaSfera: nellaSfera, telaio: telaio, arco: arco, involucro: involucro, disponi: disponi, trascinaPunto: trascinaPunto, trascinaSuRetta: trascinaSuRetta, trascinaSuPiano: trascinaSuPiano, assiFrecce: assiFrecce, versoDi: versoDi, migliore: migliore, centra: centra, arrotonda: arrotonda, BASE: BASE } };
 if (typeof module !== 'undefined') module.exports = g.AlgSpazio;
 })(typeof window !== 'undefined' ? window : globalThis);

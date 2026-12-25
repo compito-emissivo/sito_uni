@@ -323,7 +323,7 @@ function pstr(p, sym) {
 }
 /* un'entrata: "3", "-1/2", "k", "1-k", "2k+1", "k^2-1", "k(k-1)", "(k+1)/2" → polinomio, oppure null */
 function parsePoly(txt, sym) {
- var s = String(txt).replace(/−|–/g, '-').replace(/·|×/g, '*').replace(/²/g, '^2').replace(/³/g, '^3').replace(/\s+/g, ''), i = 0;
+ var s = String(txt).replace(/−|–/g, '-').replace(/·|×/g, '*').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, function (e) { return '^' + e.split('').map(function (c) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c); }).join(''); }).replace(/\s+/g, ''), i = 0;
  function pk() { return s[i]; }
  function expr() {
   var neg = false, t; if (pk() === '+' || pk() === '-') { neg = pk() === '-'; i++; }
@@ -344,7 +344,7 @@ function parsePoly(txt, sym) {
  }
  function potenza() {
   var b = atomo(); if (b === null) return null;
-  if (pk() === '^') { i++; var m = /^\d+/.exec(s.slice(i)); if (!m) return null; i += m[0].length; var e = +m[0]; if (e > 6) return null; var r = [C.ONE]; for (var j = 0; j < e; j++) r = pmul(r, b); return r; }
+  if (pk() === '^') { i++; var m = /^\d+/.exec(s.slice(i)); if (!m) return null; i += m[0].length; var e = +m[0]; if (e > 8) return null; var r = [C.ONE]; for (var j = 0; j < e; j++) r = pmul(r, b); return r; }
   return b;
  }
  function atomo() {

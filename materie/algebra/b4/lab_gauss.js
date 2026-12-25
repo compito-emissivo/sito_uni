@@ -8,7 +8,7 @@
 'use strict';
 if (!g.AtlasAlgB4 && typeof require !== 'undefined') { require('../../../js/lab/lab.js'); require('../core/esatto.js'); require('../core/spazio.js'); require('../core/piano.js'); require('../core/righe.js'); require('../core/banco.js'); require('./atlante.js'); }
 var C = g.AlgCore, B = g.AlgBanco, S3 = g.AlgSpazio, K = g.AtlasAlgB4._core, L = g.Lab || {}, V = C.V, fq = B.fq, fv = B.fv, fraz = B.fraz, fvh = B.fvh, UNO = BigInt(1);
-var RIGA = ['#8f80ff', '#1fc7a0', '#ff9a6b', '#4ad2ff', '#ff86b7', '#d7b45a'], BIANCO = '#ffffff', ORO = '#ffd24a', VERDE = '#5fdca0', PAR = ['t', 's', 'u', 'v'];
+var RIGA = ['#8f80ff', '#1fc7a0', '#ff9a6b', '#4ad2ff', '#ff86b7', '#d7b45a'], BIANCO = '#ffffff', ORO = '#ffd24a', VERDE = '#5fdca0', PAR = ['t', 's', 'u', 'v'], scriviMossa = g.AlgRighe.scriviMossa, etichetta = g.AlgRighe.etichetta;
 function num(v) { return v.map(C.toNum); }
 function seq(n) { var a = [], i; for (i = 0; i < n; i++) a.push(i); return a; }
 
@@ -16,14 +16,6 @@ function seq(n) { var a = [], i; for (i = 0; i < n; i++) a.push(i); return a; }
 /* x, y, z fino a 3 incognite, x, y, z, w con 4 (come nel compitino), x_1, x_2... da 5 in su */
 function nomi(n) { return n <= 3 ? ['x', 'y', 'z'].slice(0, n) : n === 4 ? ['x', 'y', 'z', 'w'] : seq(n).map(function (i) { return 'x_' + (i + 1); }); }
 function R(i) { return 'R_' + (i + 1); }
-/* coefficiente davanti a una riga: "", "2", una frazione in colonna (HTML) o "(3/2)" (testo per i disegni) */
-function coef(k, piana) { var a = C.abs(k); return C.eq(a, C.ONE) ? '' : a.d === UNO ? fq(a) : piana ? '(' + fq(a) + ')' : fraz(a); }
-function scriviMossa(mv, piana) {
- if (mv.op === 'scambia') return R(mv.i) + ' ↔ ' + R(mv.j);
- if (mv.op === 'scala') return R(mv.i) + ' ← ' + (C.sgn(mv.k) < 0 ? '−' : '') + coef(mv.k, piana) + R(mv.i);
- return R(mv.i) + ' ← ' + R(mv.i) + (C.sgn(mv.k) < 0 ? ' − ' : ' + ') + coef(mv.k, piana) + R(mv.j);
-}
-function etichetta(mv) { return mv.op === 'scambia' ? '' : mv.op === 'scala' ? '× ' + (mv.k.d === UNO && C.sgn(mv.k) > 0 ? fq(mv.k) : '(' + fraz(mv.k) + ')') : (C.sgn(mv.k) < 0 ? '−' : '') + coef(mv.k) + R(mv.j); }
 function nulla(r, n) { return r.slice(0, n).every(C.isZ); }
 function equazione(r, n) { return nulla(r, n) ? '0 = ' + fq(r[n]) : B.equazione(r.slice(0, n), r[n], nomi(n)); }
 /* "il 2", "l'1", "l'8" */
@@ -393,5 +385,6 @@ function mount(el, esito, dati) {
 
 g.ALGLAB = g.ALGLAB || {};
 g.ALGLAB.gauss = { mount: mount, _core: { stile: stile, nomi: nomi, scriviMossa: scriviMossa, etichetta: etichetta, equazione: equazione, pivot: pivot, annulla: annulla, proponi: proponi, prossima: prossima, conta: conta, geometria: geometria, ricetta: ricetta, scriviW: scriviW, centroW: centroW, grandezza: grandezza, figura: figura, prisma: prisma, comune: comune, SISTEMI: SISTEMI, sistema: sistema, leggi: leggi, domanda: domanda, TIPI: TIPI, SFIDE: SFIDE, scalini: scalini, ridotta: ridotta, perche: perche, frazioni: frazioni, RIGA: RIGA } };
+if (g.AlgLab) g.AlgLab.compiti('AtlasAlgB4', 'gauss', 'b4', SISTEMI, ['sc', 'imp', 'S5.1c-3']);
 if (typeof module !== 'undefined') module.exports = g.ALGLAB.gauss;
 })(typeof window !== 'undefined' ? window : globalThis);

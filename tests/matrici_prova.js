@@ -40,5 +40,13 @@ function daNome(s, n) {
  if (q = /^rotazione di (.+)$/.exec(s)) { if (n === 2) { S = / in senso orario/.test(s) ? -1 : 1; return [sca2(giro(S * gradi(s)), k)]; } B = direzione(s.replace(/ e riflessione.*$/, ''), 3); var P = / e riflessione rispetto al piano perpendicolare/.test(s); return [1, -1].map(function (v) { var R = intorno(B, v * gradi(s)); return P ? comb(R, 1, proiez(B), -2) : R; }); }
  if (/^riflessione rispetto /.test(s)) { B = proiez(direzione(s, n)); return [sca2(n === 2 ? comb(B, 2, I(2), -1) : comb(I(3), 1, B, -2), k)]; } if (/^proiezione ortogonale /.test(s)) { B = proiez(direzione(s, n)); return [sca2(/ piano /.test(s) ? comb(I(3), 1, B, -1) : B, k)]; } return null;
 }
+/* ---- sottospazi scritti a parole: "la retta y = 2x", "il piano xy", "solo l’origine", "tutto R³", "il sottospazio generato da (…) e (…)": descrive proprio ⟨V⟩? */
+function rg(V) { return V.length ? rango(V) : 0; } function stesso(A, D) { return rg(A) === rg(D) && rg(A.concat(D)) === rg(A); }
+function descrive(s, V, n) {
+ var r = rg(V), G, d; s = s.trim(); if (/^(solo l’origine|\{0\}|l’origine)$/.test(s)) return r === 0; if (s === 'tutto R' + '⁰¹²³⁴⁵⁶'[n]) return r === n; if (r === 0 || r === n) return false; if (n > 3) { G = s.match(/\([^()]*\)/g).map(function (x) { return vettore(x); }); return G.length === r && stesso(G, V); }
+ d = direzione(s, n); if (lun(d) < 1e-9) return false; return n === 3 && /piano/.test(s) ? r === 2 && V.every(function (v) { return vic(sca(d, v), 0); }) : r === 1 && stesso([d], V);
+}
+/* "v₁ − 2v₃ + (1/2)v₄" → [1, 0, −2, 1/2]; null se resta qualcosa che non si capisce */
+function coefficienti(s, k) { var R = [], i; for (i = 0; i < k; i++) R.push(0); s = s.replace(/([+−]?)\s*(\([−\d/]+\)|\d*)[a-z]([₁-₉])/g, function (_, g, x, i) { R['₀₁₂₃₄₅₆₇₈₉'.indexOf(i) - 1] += (g === '−' ? -1 : 1) * (x ? val(x) : 1); return ''; }); return s.replace(/\s|^0$/g, '') ? null : R; }
 function vicM(A, B, e) { return A.length === B.length && A.every(function (r, i) { return vicV(r, B[i], e); }); }
-module.exports = { ri: ri, uno: uno, vic: vic, vicV: vicV, vicM: vicM, per: per, lun: lun, sca: sca, vet: vet, tutti: tutti, det: det, scelte: scelte, rango: rango, trasp: trasp, val: val, vettore: vettore, giro: giro, mm: mm, sca2: sca2, direzione: direzione, proiez: proiez, I: I, comb: comb, intorno: intorno, gradi: gradi, daNome: daNome };
+module.exports = { rg: rg, stesso: stesso, descrive: descrive, coefficienti: coefficienti, ri: ri, uno: uno, vic: vic, vicV: vicV, vicM: vicM, per: per, lun: lun, sca: sca, vet: vet, tutti: tutti, det: det, scelte: scelte, rango: rango, trasp: trasp, val: val, vettore: vettore, giro: giro, mm: mm, sca2: sca2, direzione: direzione, proiez: proiez, I: I, comb: comb, intorno: intorno, gradi: gradi, daNome: daNome };

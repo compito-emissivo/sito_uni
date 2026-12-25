@@ -157,6 +157,7 @@ function controllaRicetta(p, e) {
 (function () {
  var L = T.leggiPoli, P1 = [C.ONE, C.Q(-1)], E = T.leggiEsito, V = T.leggiValori, due = [C.Q(-2), C.ONE];
  t('α come formula: 1 − λ in tutte le scritture', L('1-λ', P1, 'λ').ok && L('−λ+1', P1, 'λ').ok && L('1-k', P1, 'λ').ok && L(' 1 - l ', P1, 'λ').ok && L('-(λ-1)', P1, 'λ').ok && !L('λ-1', P1, 'λ').ok && !L('1', P1, 'λ').ok && !!L('ciao', P1, 'λ').msg && !!L('', P1, 'λ').msg && L('-4/3', [C.q(-4, 3)], 'µ').ok && L('-(μ+4/3)', [C.q(-4, 3), C.Q(-1)], 'µ').ok);
+ t('α con le potenze scritte in alto, come le scrive il laboratorio', L('45/8 − (69/4)k + (27/2)k² − (9/4)k³ − (1/2)k⁴', [C.q(45, 8), C.q(-69, 4), C.q(27, 2), C.q(-9, 4), C.q(-1, 2)], 'k').ok && L('k⁵', [C.ZERO, C.ZERO, C.ZERO, C.ZERO, C.ZERO, C.ONE], 'k').ok && L('k^5', [C.ZERO, C.ZERO, C.ZERO, C.ZERO, C.ZERO, C.ONE], 'k').ok && !L('k⁴', [C.ZERO, C.ZERO, C.ZERO, C.ONE], 'k').ok);
  t('esito a parole', E('nessuna', 'nessuna').ok && E('0', 'nessuna').ok && E('una', 'unica').ok && E('Una sola', 'unica').ok && E('1', 'unica').ok && E('infinite', 'infinite').ok && E('∞', 'infinite').ok && !E('una', 'infinite').ok && !!E('mah', 'unica').msg);
  t('valori in qualunque ordine, "nessuno" per l’insieme vuoto', V('1, -2', due).ok && V('−2; 1', due).ok && V('-2 e 1', due).ok && !V('1', due).ok && !V('1, 2', due).ok && V('nessuno', []).ok && !V('nessuno', due).ok && !!V('x', due).msg);
 })();

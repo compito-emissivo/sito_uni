@@ -306,8 +306,7 @@ function scriviPre(A, b, H1) { var z = m.risolvi(A, b), w = H1 ? vH : m.vett; if
 /* caselle da cui si può leggere una matrice: numeri con al massimo 3 cifre sopra e 2 sotto */
 function corta(x) { return [x.a, x.b].every(function (q) { return q.n < BigInt(1000) && q.n > BigInt(-1000) && q.d < BigInt(100); }); }
 
-var CSS = '.alg-a{font-weight:700;font-size:1.1rem;margin-right:6px}.alg-mat td.k1,.alg-ed th.k1{color:#ffb978}.alg-mat td.k2,.alg-ed th.k2{color:#7fe0ff}.alg-mat td.k3,.alg-ed th.k3{color:#d8bbff}.alg-tr{min-height:88px}.alg-tr .alg-pal{white-space:nowrap}.alg-tr .alg-esi{flex:0 1 auto;max-width:560px;min-height:0}.alg-tr .alg-tag{justify-content:flex-start;margin:5px 0 0}.alg-via{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;align-items:center;margin:8px 0 0}.alg-via .lb-b{min-width:126px}.alg-via .lb-cur{margin:0}.alg-due{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:flex-start}.alg-due>div:first-child{flex:1 1 190px;min-width:0}.alg-due .lb-campo{display:block}.alg-due .lb-campo label{display:block;max-width:none;margin:0 0 3px}.alg-due .lb-campo select{width:100%}.alg-due .alg-ca{margin:0}.alg-due table.alg-mat{margin:0}.alg-tema .lb-seg{margin:0 0 6px}' +
- '@media(max-width:700px){.alg-tr{min-height:0}.alg-tr .alg-esi{min-height:74px}.alg-tr .alg-tag{justify-content:center}.alg-via{gap:2px 10px}.alg-via .lb-b{min-width:118px}}';
+var CSS = '.alg-a{font-weight:700;font-size:1.1rem;margin-right:6px}.alg-mat td.k1,.alg-ed th.k1{color:#ffb978}.alg-mat td.k2,.alg-ed th.k2{color:#7fe0ff}.alg-mat td.k3,.alg-ed th.k3{color:#d8bbff}';
 function stile() { var D = g.document; if (D && !D.getElementById('algtrascss')) { var s = D.createElement('style'); s.id = 'algtrascss'; s.textContent = CSS; D.head.appendChild(s); } }
 
 /* matrice da scrivere, anche con √2/2: o = {A, onch(A)} */
@@ -470,5 +469,6 @@ function mount(el, esito, dati) {
 
 g.ALGLAB = g.ALGLAB || {};
 g.ALGLAB.trasforma = { mount: mount, _core: { ESEMPI: ESEMPI, ESERCIZI: ESERCIZI, esercizio: esercizio, esempio: esempio, S5: S5, S6: S6, leggi: leggi, strada: strada, grandezza: grandezza, figura: figura, ricetta: ricetta, CALC: CALC, TIPI: TIPI, domanda: domanda, SFIDE: SFIDE, FIG: FIG, TEMI: TEMI, leggiLuogo: leggiLuogo, chiediFormula: chiediFormula, esitoFig: esitoFig, scriviPre: scriviPre, detto: detto, fattori: fattori, schiacciata: schiacciata, rigaPer: rigaPer } };
+if (g.AlgLab) g.AlgLab.compiti('AtlasAlgB4', 'trasforma', 'b4', ESERCIZI, ['cic', 'x90']);
 if (typeof module !== 'undefined') module.exports = g.ALGLAB.trasforma;
 })(typeof window !== 'undefined' ? window : globalThis);
