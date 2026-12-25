@@ -259,13 +259,16 @@ var DICE = {
 function mount(el, esito, dt) {
  var F = {}; // campi dei pannelli, da tenere uguali alle figure
  function metti(Z, a) { var n = Z.st.n; Z.st.d[n] = unisci(unisci({}, Z.st.d[n]), a); }
- function campi(q) { if (F.v) F.v.metti(q.v); if (F.w) F.w.metti(q.w); if (F.x && q.K) F.x.metti(q.K); if (F.e) F.e.forEach(function (x) { x.f.metti(q.X[x.j]); }); }
+ function vivo(f) { return f && f.el.isConnected; } // i campi di un pannello chiuso non si aggiornano: possono avere un altro numero di caselle
+ function campi(q) { if (vivo(F.v)) F.v.metti(q.v); if (vivo(F.w)) F.w.metti(q.w); if (vivo(F.x) && q.K) F.x.metti(q.K); if (F.e) F.e.forEach(function (x) { if (vivo(x.f)) x.f.metti(q.X[x.j]); }); }
  function fatto(Z) { campi(Z.st.q); Z.agg(); }
- function mettiV(v, Z) { var q = Z.st.q; q.v = v; aggiorna(q); if (Z.st.modo === 'esplora') metti(Z, { v: v }); fatto(Z); }
+ function mettiV(v, Z) { var q = Z.st.q, prima = come(q); q.v = v; aggiorna(q); if (Z.st.modo === 'esplora') metti(Z, { v: v }); if (come(q) !== prima) Z.comandi(); fatto(Z); }
  function mettiW(w, Z) { var q = Z.st.q; q.w = w; aggiorna(q); metti(Z, { w: w }); fatto(Z); }
  /* con i vettori dipendenti v resta fermo e x si muove fra le sue scritture; se no x porta v con sé */
  function mettiX(K, Z) { var q = Z.st.q; q.K = K; q.x = num(K); if (!fisso(q)) { q.v = T.comb(q.X, K); aggiorna(q); if (Z.st.modo === 'esplora') metti(Z, { v: q.v }); } fatto(Z); }
- function mettiE(j, x, Z) { var q = Z.st.q, ind = q.ind; q.X = q.X.slice(); q.X[j] = x; aggiorna(q); if (Z.st.modo === 'esplora') { metti(Z, { X: q.X }); Z.mia(); } fatto(Z); if (q.ind !== ind) Z.comandi(); }
+ function mettiE(j, x, Z) { var q = Z.st.q, prima = come(q); q.X = q.X.slice(); q.X[j] = x; aggiorna(q); if (Z.st.modo === 'esplora') { metti(Z, { X: q.X }); Z.mia(); } if (come(q) !== prima) Z.comandi(); fatto(Z); }
+ /* da questo dipende quali cursori ci sono: vanno rifatti prima di rileggere i loro valori */
+ function come(q) { return [q.ind, q.Ker.length, !!q.K].join(); }
  function campoE(Z, J) { var guida = Z.st.modo === 'Guidato', X = guida ? Z.st.d[Z.st.n].X : Z.st.q && Z.st.modo !== 'esplora' ? Z.st.q.X : Z.st.d[Z.st.n].X; F.e = (J || seq(X.length)).map(function (j) { return { j: j, f: B.vettore({ nome: en(j), colore: COL[j], val: X[j], onch: function (x) { if (guida) { var Y = Z.st.d[Z.st.n].X.slice(); Y[j] = x; metti(Z, { X: Y }); Z.mia(); Z.passi(); } else { mettiE(j, x, Z); Z.allarga(); } } }) }; }); return F.e.map(function (x) { return x.f.el; }); }
  function campoV(Z, l) { var guida = Z.st.modo === 'Guidato', val = Z.st.modo === 'sfida' ? Z.st.q[l] : Z.st.d[Z.st.n][l]; F[l] = B.vettore({ nome: l, colore: l === 'v' ? '#eef1fb' : ROSA, val: val, onch: function (x) { if (guida) { metti(Z, { v: x }); Z.passi(); } else { (l === 'v' ? mettiV : mettiW)(x, Z); Z.allarga(); } } }); return F[l].el; }
  function campoX(Z) { F.x = B.vettore({ nome: 'x', colore: '#eef1fb', val: Z.st.q.K, coord: xs(3), onch: function (x) { mettiX(x, Z); Z.allarga(); } }); return F.x.el; }

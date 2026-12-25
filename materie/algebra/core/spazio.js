@@ -11,7 +11,7 @@
  *   {t:'poligono', v: [vertici], c, alfa, s}   {t:'angolo', o, u, w, r, c, s}   {t:'retto', o, u, w, l, c}   {t:'giro', o, u, w, r, c, s}
  *   {t:'linea', v: [punti], c, sp, chiusa, sottile, alfa, s}   curva per punti      {t:'scritta', p, s, c}
  *   {t:'ellissoide', m: matrice, c, s, centro}   la sfera di raggio 1 trasformata da m      {t:'telo', o, u, w, lim, c, alfa, tr, s}   i punti o + iu + jw, |i|, |j| ≤ lim
- * V.nomi = ['1', 'x', 'x²'] cambia i nomi dei tre assi (null = x, y, z).
+ * V.nomi = ['1', 'x', 'x²'] cambia i nomi dei tre assi (null = x, y, z). o.lavagna(V) = matrice da scrivere in un angolo (vedi lavagna).
  * AlgSpazio.taglio(A, B): il tratto in cui due oggetti 'piano' si tagliano, [a, b].
  * Maniglie: {id, nome, p, metti(p), passo: 1, lim, alto: false}, oppure con su: {p, v} (sta su una retta: metti(t)). Si trascinano sul piano
  *   orizzontale alla loro altezza; il pomello ↕ e i tasti Pag↑ Pag↓ cambiano l'altezza. fine(id): lo spostamento è finito.
@@ -359,6 +359,7 @@ function centra(b, punti, E, W, H, giu) {
 
 /* ---------------------------------------------------------------- vista */
 var CSS = '.alg-leg{list-style:none;margin:0;padding:0;font-size:.92rem;line-height:1.35;color:var(--tx)}.alg-leg li{display:flex;align-items:baseline;gap:8px;margin:0 0 3px}.alg-leg i{flex:none;width:18px;height:0;border-top:4px solid;border-radius:2px;transform:translateY(-4px)}.alg-leg i.pn{height:12px;border:1.5px solid;border-radius:3px;transform:translateY(1px)}.alg-leg i.pt{width:11px;height:11px;border:0;border-radius:50%;margin:0 3.5px;transform:translateY(1px)}.alg-leg i.tr{width:22px;height:3px;border:0;border-radius:0;background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 9px)}.alg-leg{display:flex;flex-wrap:wrap;gap:0 18px;margin:8px 2px 0}.lb-scena>.alg-leg{display:block;margin:0;position:absolute;left:7px;top:7px;max-width:56%;padding:5px 10px 3px 7px;border-radius:9px;background:rgba(11,17,38,.72);pointer-events:none}.alg-leg:empty{display:none!important}@media(min-width:860px){.lb-scena.alg-sc{position:relative}}@media(max-width:700px){.lb-barra .alg-pc{display:none}}';
+CSS += '@media(min-width:860px){.alg-leg li.alg-tel{display:none}}';
 function stile() { var D = g.document; if (D && !D.getElementById('algspaziocss')) { var s = D.createElement('style'); s.id = 'algspaziocss'; s.textContent = CSS; D.head.appendChild(s); } }
 function fermo() { return !!(g.ASPETTO && g.ASPETTO.fermo && g.ASPETTO.fermo()) || L.quieto(); }
 
@@ -380,12 +381,24 @@ function motore(V, scena, altro) {
 function quota(r) { return typeof r === 'function' ? r() : r; }
 /* numero o lettera di un asse, con il contorno scuro che lo stacca da quello che ha sotto. a = {d: grandezza (12), p: peso, a: 'center' | 'right', c: colore} */
 function cifra(S, t, X, Y, a) { var x = S.x, d = S.dim(a.d || 12); x.save(); x.font = (a.p || 500) + ' ' + d + 'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'; x.textAlign = a.a || 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 5; x.strokeStyle = 'rgba(9,14,32,.85)'; x.strokeText(t, X, Y); x.fillStyle = a.c; x.fillText(t, X, Y); x.restore(); }
-/* legenda: sopra la figura sul computer, sotto sul telefono */
+/* matrice in un angolo della figura, ogni colonna con il colore della sua freccia. T = {nome: 'dopo 2 mosse', M: [[testo]], testa: [testo], colori: [c], riga: i = quella che cambia, piv: [[i, j]]}
+ * → {r: [x, y, w, h], disegna()}; niente quando la figura è troppo piccola (telefono) */
+function lavagna(S, T) {
+ if (!T || (S.x1 - S.x0) * S.k < 290) return null; var d = 13.5, D = S.dim(d), hr = D * 1.5, W = T.M[0].map(function (_, j) { return Math.max.apply(null, [S.largo(T.testa[j], { d: d, p: 700 }), D * 1.2].concat(T.M.map(function (r) { return S.largo(r[j], { d: d, p: 700 }); }))); }), tot = W.reduce(function (a, b) { return a + b; }, 0) + 12 * (W.length - 1);
+ var w = Math.max(tot + 34, S.largo(T.nome, { d: 13, p: 600 }) + 20), h = hr * (T.M.length + 2) + 12, X = S.x1 - w - 8, Y = S.y0 + 8;
+ return { r: [X, Y, w, h], disegna: function () {
+  var x = S.x, y0 = Y + 5 + hr, a = X + (w - tot) / 2, X0 = []; W.reduce(function (p, l, j) { X0[j] = p + l / 2; return p + l + 12; }, a); x.save(); x.fillStyle = 'rgba(9,14,32,.86)'; x.strokeStyle = 'rgba(142,164,232,.4)'; x.lineWidth = 1; x.beginPath(); if (x.roundRect) x.roundRect(X, Y, w, h, 8); else x.rect(X, Y, w, h); x.fill(); x.stroke();
+  if (T.riga !== undefined) { x.fillStyle = 'rgba(255,210,74,.2)'; x.fillRect(a - 10, y0 + hr * (T.riga + 1), tot + 20, hr); } (T.piv || []).forEach(function (p) { x.strokeStyle = ORO; x.lineWidth = 1.6; x.strokeRect(X0[p[1]] - W[p[1]] / 2 - 3, y0 + hr * (p[0] + 1) + 2, W[p[1]] + 6, hr - 4); });
+  x.strokeStyle = 'rgba(238,241,251,.8)'; x.lineWidth = 1.5; [-1, 1].forEach(function (s) { var bx = s < 0 ? a - 11 : a + tot + 11; x.beginPath(); x.moveTo(bx - s * 4, y0 + hr + 1); x.lineTo(bx, y0 + hr + 1); x.lineTo(bx, y0 + hr * (T.M.length + 1)); x.lineTo(bx - s * 4, y0 + hr * (T.M.length + 1)); x.stroke(); }); x.restore();
+  S.scrivi(T.nome, X + w / 2, Y + 5 + hr / 2, { d: 13, p: 600, a: 'center', b: 'middle', c: '#c9d2f2' }); W.forEach(function (_, j) { var c = css(mista(rgb(T.colori[j]), [255, 255, 255], 0.2)); S.scrivi(T.testa[j], X0[j], y0 + hr / 2, { d: d, p: 700, a: 'center', b: 'middle', c: c }); T.M.forEach(function (r, i) { S.scrivi(r[j], X0[j], y0 + hr * (i + 1.5), { d: d, p: 700, a: 'center', b: 'middle', c: c }); }); });
+ } };
+}
+/* legenda: sopra la figura sul computer, sotto sul telefono. Righe [colore, forma, scritta, classe]; classe 'alg-tel' = solo sul telefono, dove non c'è la lavagna */
 function faiLegenda(V, o, scena) {
  var chiave = ''; V.leg = L.h('ul', { class: 'alg-leg' });
  return function () {
   if (!o.legenda) return; var S = scena(), R = (o.legenda(V) || []).filter(Boolean), k = JSON.stringify(R) + S.stretta; if (k === chiave) return; chiave = k; V.leg.innerHTML = '';
-  R.forEach(function (r) { var i = L.h('i', { 'aria-hidden': 'true', class: { piano: 'pn', punto: 'pt', tratto: 'tr' }[r[1]] }); if (r[1] === 'punto') i.style.background = r[0]; else i.style.borderColor = i.style.color = r[0]; if (r[1] === 'piano') i.style.background = r[0] + '55'; V.leg.appendChild(L.h('li', {}, [i, L.h('span', { html: r[2] })])); });
+  R.forEach(function (r) { var i = L.h('i', { 'aria-hidden': 'true', class: { piano: 'pn', punto: 'pt', tratto: 'tr' }[r[1]] }); if (r[1] === 'punto') i.style.background = r[0]; else i.style.borderColor = i.style.color = r[0]; if (r[1] === 'piano') i.style.background = r[0] + '55'; V.leg.appendChild(L.h('li', r[3] ? { class: r[3] } : {}, [i, L.h('span', { html: r[2] })])); });
   if (S.stretta) { if (V.leg.parentNode === S.el || !V.leg.parentNode) { if (S.el.parentNode) S.el.parentNode.insertBefore(V.leg, S.el.nextSibling); } } else if (V.leg.parentNode !== S.el) S.el.appendChild(V.leg);
  };
 }
@@ -408,6 +421,7 @@ function vista(o) {
   M3 = o.maniglie ? (o.maniglie(V) || []).filter(Boolean) : []; var occ = [], ost = P.ost.map(cam.px);
   P.pun.forEach(function (p) { if (p.tipo === 'sfera') { var q = cam.px(p.p); occ.push([q[0] - 8, q[1] - 8, 16, 16]); if (p.forte) { x.save(); x.strokeStyle = css(mista(p.c, [255, 255, 255], 0.3), 0.85); x.lineWidth = 1.8; x.beginPath(); x.arc(q[0], q[1], p.r * q[3] + 5, 0, 7); x.stroke(); x.restore(); } } });
   M3.forEach(function (m) { var q = cam.px(posMan(m)); if (V.attiva === m.id && haAltezza(m)) { var y = q[1] - 40; occ.push([q[0] - 12, y - 12, 24, 34]); } });
+  var LA = o.lavagna ? lavagna(S, o.lavagna(V)) : null; if (LA) occ.push(LA.r);
   P.eti.forEach(function (e) { e.px = e.a.map(cam.px); var d = S.dim(e.d || 14.5); e.w = S.largo(e.s, { d: e.d || 14.5, p: 700 }) + 12; e.h = d * 1.42; });
   disponi(P.eti, occ, ost, [S.x0 + 4, S.y0 + 4, S.x1 - 4, S.y1 - 4], posti);
   P.eti.sort(function (a, b) { return b.pri - a.pri; }).forEach(function (e) { if (e.pri > 2 && e.costo > 150) return; S.scrivi(e.s, e.r[0] + 6, e.r[1] + e.h / 2, { d: e.d || 14.5, p: 700, c: css(mista(e.c, [255, 255, 255], 0.25)), b: 'middle', f: 'rgba(9,14,32,.78)' }); });
@@ -417,7 +431,7 @@ function vista(o) {
    if (V.attiva === m.id && haAltezza(m)) { x.strokeStyle = 'rgba(255,210,74,.55)'; x.lineWidth = 1.4; x.setLineDash([3, 4]); x.beginPath(); x.moveTo(q[0], q[1] - 13); x.lineTo(q[0], q[1] - 30); x.stroke(); }
    x.restore();
   });
-  if (o.sopra) o.sopra(S, V); legenda();
+  if (LA) LA.disegna(); if (o.sopra) o.sopra(S, V); legenda();
  }
  function fondale(x) { var G = x.createRadialGradient(S.W / 2, S.H * 0.52, 0, S.W / 2, S.H * 0.52, S.W * 0.72); G.addColorStop(0, '#16204a'); G.addColorStop(0.6, '#0f1736'); G.addColorStop(1, '#0a1023'); x.fillStyle = G; x.fillRect(S.x0, S.y0, S.x1 - S.x0, S.y1 - S.y0); }
  function numeri() {
@@ -501,7 +515,7 @@ function vista(o) {
 }
 
 g.AlgSpazio = { vista: vista, quadretto: quadretto, semilato: semilato, ASSI: ASSI, som: som, dif: dif, per: per, sca: sca, vet: vet, lun: lun, ver: ver, tra: tra, taglio: taglio, scriviNum: scriviNum,
- _comune: { stile: stile, fermo: fermo, motore: motore, faiLegenda: faiLegenda, cifra: cifra, quota: quota, rgb: rgb, mista: mista, css: css, limita: limita },
+ _comune: { stile: stile, fermo: fermo, motore: motore, faiLegenda: faiLegenda, cifra: cifra, lavagna: lavagna, quota: quota, rgb: rgb, mista: mista, css: css, limita: limita },
  _core: { camera: camera, ordina: ordina, tagliaPoligono: tagliaPoligono, componi: componi, nellaSfera: nellaSfera, telaio: telaio, arco: arco, involucro: involucro, disponi: disponi, trascinaPunto: trascinaPunto, trascinaSuRetta: trascinaSuRetta, trascinaSuPiano: trascinaSuPiano, assiFrecce: assiFrecce, versoDi: versoDi, migliore: migliore, centra: centra, arrotonda: arrotonda, BASE: BASE } };
 if (typeof module !== 'undefined') module.exports = g.AlgSpazio;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -6,7 +6,7 @@
  *     quadro(e, w, coperto) → q     che cosa si disegna: i dati e, guardati come dice w = {tema, cop, corre, ...}; q.n = 2 o 3; null = niente figura; coperto = prima del primo passo
  *     libera(st) → w                come si guardano i dati in Esplora (q.mano si mette qui)
  *     figura(q) → oggetti, titolo(q) → [frase, spiegazione, [[classe, etichetta]]], legenda(q), descrivi(q), grandezza(q) → mezzo lato, guarda(q) → {dir, nor, punti} per la vista 3D
- *     maniglie(q, Z), clic(q, p, Z)
+ *     maniglie(q, Z), clic(q, p, Z), lavagna(q, l) → matrice in un angolo della figura (core/spazio.js), null = niente
  *     comandi(q, Z) → {play(q) → scritta o '', vai(q), svela: ▶ dà la soluzione della sfida, cursori: [{nome, colore, min, max, passo, val(q), testo(x, q), metti(q, x), limiti(q)}], fila: cursori accanto a ▶, uno o due}
  *     parti(q, w, Z)                fa partire l'animazione del passo o della vista (w.corre)     ferma(q): sistema i valori quando un'animazione si interrompe
  *     temi [[id, nome]], dice {id: spiegazione}, pannelli(Z) → [elementi] in Esplora, scritte(q) → HTML dei conti accanto alla figura
@@ -15,7 +15,7 @@
  *     sfide [{nome, tool, testo, aiuto, spiega, e, vedi, mano, fine: e della soluzione, vediFine, prova(q) → [ok, che cosa manca], mostra(q, Z), campi(Z)}], vinta(q)
  *   Due figure affiancate (dominio e codominio): c.due(q, l) → scritta sopra il riquadro l (0 = dominio, 1 = codominio) e q.n = 10·t + s, per esempio 32 = da R³ a R².
  *     Allora nome = [{2, 3}, {2, 3}], vista = [{2, 3}, {2, 3}] se i riquadri hanno opzioni diverse, dove = {nome, nomi: {22: '...'}} cambia le scritte della scelta, e figura, legenda, descrivi, grandezza, guarda, maniglie(q, Z, l) e clic(q, p, Z, l) ricevono anche il riquadro; Z.ora(l) = la sua vista. AlgLab.lato(q, l) = dimensione di quel riquadro.
- *     Con R⁴ da una parte (43, 34) si disegna solo l'altro riquadro, a tutta larghezza; c.due può dare anche HTML e si riscrive da solo. Un esempio con tema: 'id' si apre già su quel tema.
+ *     Con R⁴ da una parte (43, 34) si disegna solo l'altro riquadro, a tutta larghezza, con le due scritte in fila; c.due può dare anche HTML e si riscrive da solo. Un esempio con tema: 'id' si apre già su quel tema.
  *   AlgLab.compiti(modulo, strumento, blocco, esercizi, no) scrive nell'atlante quali domande del sito si aprono in quello strumento: tutti gli esercizi [{id} | id | {id: domanda, apre: esercizio}] tranne quelli elencati in no,
  *     che esistono solo nel laboratorio. "S8.4a" → b5-S8.4a; gli id che cominciano con "ex-" o con un blocco restano come sono. Vedi tests/compiti_algebra_test.js.
  *   Z = {st, info, ora(): vista in uso, agg(): riscrive tutto, carica(e, w), corri([{dur, fa(f, q), prima(q)}], fine), ferma(), libera(), pannello(), inquadra(), mia(): i dati non sono più quelli dell'esempio,
@@ -53,7 +53,7 @@ function monta(el, esito, dati, c) {
   RQ.forEach(function (l) {
    var box = coppia, lg = c.due ? h('div') : fig; LG.push(lg); if (c.due) coppia.appendChild(box = h('div', { class: 'alg-rq' }, [TT[l] = h('p', { class: 'alg-rt' })]));
    [2, 3].forEach(function (n) {
-    if (!c.esempi.some(function (e) { return lato(e, l) === n; })) return; var V = S[l][n] = (n === 2 ? P2 : S3).vista(unisci({ nome: (c.nome[l] || c.nome)[n], file: c.file + (c.due ? (l ? '_codominio_' : '_dominio_') : '_') + n + 'd', E: n === 2 ? 4 : 3, quota: 0.36, riserva: riserva, oggetti: se(oggetti, n, l, []), maniglie: se(maniglie, n, l, []), descrivi: se(descrivi, n, l, ''), legenda: se(function () { return c.legenda(st.q, l); }, n, l, []),
+    if (!c.esempi.some(function (e) { return lato(e, l) === n; })) return; var V = S[l][n] = (n === 2 ? P2 : S3).vista(unisci({ nome: (c.nome[l] || c.nome)[n], file: c.file + (c.due ? (l ? '_codominio_' : '_dominio_') : '_') + n + 'd', E: n === 2 ? 4 : 3, quota: 0.36, riserva: riserva, oggetti: se(oggetti, n, l, []), maniglie: se(maniglie, n, l, []), descrivi: se(descrivi, n, l, ''), legenda: se(function () { return c.legenda(st.q, l); }, n, l, []), lavagna: c.lavagna ? se(function () { return c.lavagna(st.q, l); }, n, l, null) : null,
      tocco: function () { alto.style.minHeight = alto.offsetHeight + 'px'; }, fine: allarga, clic: n === 2 && c.clic ? function (p) { if (st.q && !st.corre) c.clic(st.q, p, Z, l); } : null }, vistaDi(l, n))); box.appendChild(V.el);
    });
   });
@@ -102,7 +102,7 @@ function monta(el, esito, dati, c) {
  function carica(q) { ferma(); if (q) { q.cop = q.cop || {}; tutte(function (V, l, n) { if (n === 3) V.nomi = q.nomi ? (c.due ? q.nomi[l] : q.nomi) || null : null; }); } st.q = q; comandi(); }
  function libera() { st.E0 = null; var w = c.libera(st), q = c.quadro(st.d[st.n], w); if (w.mano !== undefined) q.mano = w.mano; carica(q); }
  function tutto() { var q = st.q; tutte(function (V, l, n) { V.el.style.display = V.leg.style.display = q && lato(q, l) === n ? '' : 'none'; }); if (c.due) { var sola = !!q && !(ora(0) && ora(1)); fig.classList.toggle('vuota', !q); if (coppia.classList.contains('sola') !== sola) { coppia.classList.toggle('sola', sola); altezza = 0; } } sotto.style.display = q ? '' : 'none'; testata(); scritte(); if (q) misura(); }
- function testata() { var G = st.modo === 'Guidato'; TT.forEach(function (e, l) { var x = st.q ? c.due(st.q, l) : ''; if (TS[l] !== x) e.innerHTML = TS[l] = x; }); testa.guidata(G); if (!G && st.q) testa.scrivi(c.titolo(st.q)); }
+ function testata() { var G = st.modo === 'Guidato'; TT.forEach(function (e, l) { var x = !st.q ? '' : ora(0) && ora(1) ? c.due(st.q, l) : ora(l) ? c.due(st.q, 0) + '<span class="alg-vs">→</span>' + c.due(st.q, 1) : ''; if (TS[l] === x) return; e.innerHTML = TS[l] = x; e.style.display = x ? '' : 'none'; }); testa.guidata(G); if (!G && st.q) testa.scrivi(c.titolo(st.q)); }
  function scritte() { if (st.modo === 'esplora' && st.q && c.scritte) info.innerHTML = c.scritte(st.q); }
  function agg() { if (!st.q) return; aggiornaCursori(); bottone(); testata(); scritte(); viste(function (V) { V.ridisegna(); }); }
 

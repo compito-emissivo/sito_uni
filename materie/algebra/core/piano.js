@@ -119,10 +119,11 @@ function vista(o) {
   if (o.sotto) o.sotto(S, V, P); var O = (o.oggetti(V) || []).filter(Boolean); O.forEach(function (e, i) { e.n = i; }); O.sort(function (a, b) { return STRATO[a.t] - STRATO[b.t] || a.n - b.n; });
   if (nomi) assi(x, O); O.forEach(function (e) { x.save(); FAI[e.t](e, P); x.restore(); });
   M2 = o.maniglie ? (o.maniglie(V) || []).filter(Boolean) : []; M2.forEach(maniglia);
+  var LA = o.lavagna ? Q.lavagna(S, o.lavagna(V)) : null; if (LA) P.occ.push(LA.r);
   P.eti.forEach(function (e) { e.px = e.a.map(cam.px); var d = S.dim(e.d || 14.5); e.w = S.largo(e.s, { d: e.d || 14.5, p: 700 }) + 12; e.h = d * 1.42; });
   Z._core.disponi(P.eti, P.occ, P.ost, [S.x0 + 4, S.y0 + 4, S.x1 - 4, S.y1 - 4], posti);
   P.eti.sort(function (a, b) { return b.pri - a.pri; }).forEach(function (e) { if (e.pri > 2 && e.costo > 150) return; S.scrivi(e.s, e.r[0] + 6, e.r[1] + e.h / 2, { d: e.d || 14.5, p: 700, c: css(mista(e.c, BIANCO, 0.25)), b: 'middle', f: 'rgba(9,14,32,.78)' }); });
-  if (o.sopra) o.sopra(S, V, P); legenda();
+  if (LA) LA.disegna(); if (o.sopra) o.sopra(S, V, P); legenda();
  }
  function fondale(x) { var G = x.createRadialGradient(S.W / 2, S.H / 2, 0, S.W / 2, S.H / 2, S.W * 0.72); G.addColorStop(0, '#141d42'); G.addColorStop(1, '#0a1023'); x.fillStyle = G; x.fillRect(S.x0, S.y0, S.x1 - S.x0, S.y1 - S.y0); }
  function quadretti(x) {

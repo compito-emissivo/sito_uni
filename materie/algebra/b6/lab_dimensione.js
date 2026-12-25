@@ -73,6 +73,8 @@ function baseDom(q) { return q.Ker.map(function (u, i) { return { s: 'u' + T.ped
 function dopo(q, g) { var i = Math.min(Math.floor(g + 1e-9), q.P.length), h = Math.max(0, g - i), A = (i ? q.P[i - 1].M : q.M).map(num), Z; if (h < 1e-9 || i >= q.P.length) return A; Z = q.P[i].M.map(num); return A.map(function (r, a) { return r.map(function (x, j) { return x + (Z[a][j] - x) * h; }); }); }
 /* spostamento da v a v′ lungo il nucleo, mai troppo lungo */
 function passoU(q) { var u = num(q.Ker[0]), k = Math.max.apply(null, u.map(Math.abs)); return volte(k > 3 ? 3 / k : 1, u); }
+/* v dopo f giri attorno all'asse z (nel piano: attorno all'origine) */
+function ruotato(v, f) { var c = Math.cos(2 * Math.PI * f), s = Math.sin(2 * Math.PI * f); return [c * v[0] - s * v[1], s * v[0] + c * v[1]].concat(v.slice(2)); }
 /* come stanno Ker e Im uno rispetto all'altro */
 function confronto(q) { var k = q.Ker.length, i = q.inter.length; return k === q.r && i === k ? 'uguali' : i === k ? 'KinI' : i === q.r ? 'IinK' : ''; }
 
@@ -89,24 +91,31 @@ function figura(q, l) {
  }
  if (t === 'gauss') {
   if (!l) { if (c.K) q.X.forEach(function (x, j) { fr(num(uni(j, n)), COL[j], 'e_' + (j + 1), 3); }); else { sub(q.Ker, ORO, 'Ker(A)'); q.Ker.forEach(function (u, i) { fr(num(u), ORO, 'u_' + (i + 1), 3.4); }); } return O; }
-  a = dopo(q, q.g); D = seq(q.X.length).map(function (j) { return a.map(function (r) { return r[j]; }); }); if (!c.I) { if (q.g > 0 && q.r < n) sub(q.W, BIANCO, 'Im(A)', { alfa: 0.1, tr: true, sp: 2.2 }); spanN(q.piv.map(function (j) { return D[j]; }), q.g > 0 ? 'dopo le mosse' : 'Im(A)'); } D.forEach(function (x, j) { fr(x, COL[j], q.g > 0 ? '' : 'c_' + (j + 1), 3.6); }); return O;
+  a = dopo(q, q.g); D = seq(q.X.length).map(function (j) { return a.map(function (r) { return r[j]; }); }); if (!c.I) { if (q.g > 0 && q.r < n) sub(q.W, BIANCO, 'Im(A)', { alfa: 0.1, tr: true, sp: 2.2 }); spanN(C.trasposta(esatta(a)), q.g > 0 ? 'dopo le mosse' : 'Im(A)'); } D.forEach(function (x, j) { fr(x, COL[j], q.g > 0 ? '' : 'c_' + (j + 1), 3.6); }); return O;
  }
  if (t === 'criteri') {
-  var v = num(q.v), w = avN(q.F, v); if (!l) { if (!c.K && q.Ker.length) { sub(q.Ker, ORO, 'Ker(A)', { alfa: 0.16 }); a = passoU(q); if (q.Ker.length < n) met({ t: 'retta', p: v, v: a, c: ORO, sp: 1.8, tr: true }); fr(piu(v, volte(q.s, a)), VIOLA, 'v′', 3.8); } fr(v, BIANCO, 'v'); return O; }
+  var v = q.gv || num(q.v), w = avN(q.F, v); if (!l) { if (!c.K && q.Ker.length) { sub(q.Ker, ORO, 'Ker(A)', { alfa: 0.16 }); a = passoU(q); if (q.Ker.length < n) met({ t: 'retta', p: v, v: a, c: ORO, sp: 1.8, tr: true }); fr(piu(v, volte(q.s, a)), VIOLA, 'v′', 3.8); } fr(v, BIANCO, 'v'); return O; }
   if (!c.I && !q.suriettiva) { sub(q.W, VERDE, 'Im(A)', { alfa: 0.2 }); met({ t: 'punto', p: num(q.b), c: ROSA, s: 'b', r: 7, forte: true }); } fr(w, BIANCO, !c.K && q.Ker.length ? 'A(v) = A(v′)' : 'A(v)'); return O;
  }
- if (!l) { if (!c.I) sub(q.W, VERDE, 'Im(A)', { alfa: 0.2 }); if (!c.K) sub(q.Ker, ORO, 'Ker(A)'); if (q.mano && q.mano.c) q.X.forEach(function (x, j) { if (!C.isNull(x) || q.mano.c.indexOf(j) >= 0) fr(num(x), COL[j], 'c_' + (j + 1), 3.4); }); return O; }
+ if (!l) { if (!c.I) sub(q.W, VERDE, 'Im(A)', { alfa: 0.2, sp: !c.K && confronto(q) === 'uguali' ? 9 : 3.4 }); if (!c.K) sub(q.Ker, ORO, 'Ker(A)'); if (q.mano && q.mano.c) q.X.forEach(function (x, j) { if (!C.isNull(x) || q.mano.c.indexOf(j) >= 0) fr(num(x), COL[j], 'c_' + (j + 1), 3.4); }); return O; }
  if (!c.K && !c.I) { sub(q.som, VIOLA, 'Ker + Im', { alfa: n === 2 ? 0.14 : 0.18 }); if (q.som.length > q.inter.length) sub(q.inter, BIANCO, 'Ker ∩ Im', { r: 7, forte: true }); } return O;
  function nm(s) { return s.charAt(0) + '_' + ('₁₂₃₄'.indexOf(s.charAt(1)) + 1); }
- /* lo span di colonne non esatte, a metà di una mossa */
- function spanN(X, s) { X = X.map(function (x) { return x.map(function (y) { return C.q(Math.round(y * 1e4), 1e4); }); }); if (X.length === 2 && n === 3 && lung(S3.vet(num(X[0]), num(X[1]))) < 1e-6 || X.length === 1 && C.isNull(X[0])) return; sub(X, VERDE, s, { alfa: n === 2 ? 0.13 : 0.2 }); }
+ /* la matrice esatta dopo q.g mosse; a metà di una mossa con quattro decimali */
+ function esatta(a) { var i = Math.round(q.g); return Math.abs(q.g - i) < 1e-9 ? i ? q.P[i - 1].M : q.M : a.map(function (r) { return r.map(function (y) { return C.q(Math.round(y * 1e4), 1e4); }); }); }
+ /* lo span delle colonne dei pivot; niente nell'attimo in cui sono allineate (uno scambio passa di lì) */
+ function spanN(X, s) { X = q.piv.map(function (j) { return X[j]; }); if (X.length === 2 && n === 3 && lung(S3.vet(num(X[0]), num(X[1]))) < 1e-6 || X.length === 1 && C.isNull(X[0])) return; sub(X, VERDE, s, { alfa: n === 2 ? 0.13 : 0.2 }); }
+}
+/* in 'gauss', nell'angolo della figura: la matrice com'è adesso, una colonna per freccia; nel codominio, o nel dominio se il codominio è R⁴ */
+function lavagna(q, l) {
+ var i, N = q.P.length, t = lato(q, 0); if (tema(q) !== 'gauss' || q.tema !== 'gauss' || q.cop.I || l !== (lato(q, 1) > 3 ? 0 : 1)) return null; i = Math.min(N, Math.floor(q.g + 1e-9));
+ return { nome: !i ? 'matrice a' : i === 1 ? 'dopo 1 mossa' : 'dopo ' + i + ' mosse', M: (i ? q.P[i - 1].M : q.M).map(function (r) { return r.map(fq); }), testa: nc(t), colori: COL.slice(0, t), riga: q.g > i + 1e-9 ? q.P[i].mv.i : undefined, piv: i === N ? q.piv.map(function (j, k) { return [k, j]; }) : [] };
 }
 function tipo(X, n) { return X.length === 1 ? 'retta' : X.length ? 'piano' : 'punto'; }
 function legenda(q, l) {
  var R = [], t = tema(q), c = q.cop, n = lato(q, l); if (q.ob && q.ob.l === l) R.push([BIANCO, tipo(q.ob.X, n), 'obiettivo: ' + T.nome(q.ob.X, n)]);
  if (t === 'dim') { if (!c.K && !c.I) baseDom(q).forEach(function (x) { if (!l) R.push([x.c, 'retta', x.s + ' = ' + fv(x.v)]); else if (x.w) R.push([x.c, 'retta', x.d + ' = A(' + x.s + ') = ' + fv(x.w)]); }); return R; }
- if (t === 'gauss') { if (!l) { if (!c.K) R.push([ORO, tipo(q.Ker, n), 'Ker(A)']); return R; } if (!c.I && q.g > 0 && q.r < n) R.push([BIANCO, tipo(q.W, n), 'Im(A)']); if (!c.I) R.push([VERDE, tipo(q.W, n), q.g > 0 ? 'span delle colonne adesso' : 'Im(A)']); q.X.forEach(function (x, j) { R.push([COL[j], 'retta', q.g > 0 ? 'c' + T.ped(j + 1) + ' adesso' : 'c' + T.ped(j + 1) + ' = ' + fv(x)]); }); return R; }
- if (t === 'criteri') { if (!l) { R.push([BIANCO, 'retta', 'v = ' + fv(q.v)]); if (!c.K && q.Ker.length) R.push([ORO, tipo(q.Ker, n), 'Ker(A)'], [VIOLA, 'retta', 'v′, stessa immagine di v']); } else if (!c.I && !q.suriettiva) R.push([VERDE, tipo(q.W, n), 'Im(A)'], [ROSA, 'punto', 'b = ' + fv(q.b) + ', mai raggiunto']); return R; }
+ if (t === 'gauss') { if (!l) { if (!c.K) R.push([ORO, tipo(q.Ker, n), 'Ker(A)']); return R; } if (!c.I && q.g > 0 && q.r < n) R.push([BIANCO, tipo(q.W, n), 'Im(A)']); if (!c.I) R.push([VERDE, tipo(q.W, n), q.g > 0 ? 'span delle colonne adesso' : 'Im(A)']); q.X.forEach(function (x, j) { R.push([COL[j], 'retta', q.g > 0 ? 'c' + T.ped(j + 1) + ' adesso' : 'c' + T.ped(j + 1) + ' = ' + fv(x), c.I ? '' : 'alg-tel']); }); return R; }
+ if (t === 'criteri') { if (!l) { R.push([BIANCO, 'retta', q.gv ? 'v' : 'v = ' + fv(q.v)]); if (!c.K && q.Ker.length) R.push([ORO, tipo(q.Ker, n), 'Ker(A)'], [VIOLA, 'retta', 'v′, stessa immagine di v']); } else if (!c.I && !q.suriettiva) R.push([VERDE, tipo(q.W, n), 'Im(A)'], [ROSA, 'punto', 'b = ' + fv(q.b) + ', mai raggiunto']); return R; }
  if (!l) { if (!c.K) R.push([ORO, tipo(q.Ker, n), 'Ker(A)']); if (!c.I) R.push([VERDE, tipo(q.W, n), 'Im(A)']); if (q.mano && q.mano.c) q.mano.c.forEach(function (j) { R.push([COL[j], 'retta', 'c' + T.ped(j + 1) + ' = ' + fv(q.X[j])]); }); } else if (!c.K && !c.I) { R.push([VIOLA, tipo(q.som, n), 'Ker(A) + Im(A)']); if (q.som.length > q.inter.length) R.push([BIANCO, tipo(q.inter, n), 'Ker(A) ∩ Im(A)']); } return R;
 }
 /* sopra ogni figura: lo spazio e una casella per ogni vettore di una sua base */
@@ -145,7 +154,7 @@ function descrivi(q, l) {
 function grandezza(q, l) {
  var n = lato(q, l), t = tema(q), P = [], M = 0, a; function p(v) { P.push(v); } if (t === 'dim') baseDom(q).forEach(function (x) { if (!l) p(num(x.v)); else if (x.w) p(num(x.w)); });
  if (t === 'gauss') { if (!l) (q.cop.K ? seq(n).map(function (j) { return uni(j, n); }) : q.Ker).forEach(function (u) { p(num(u)); }); else if (q.cop.I) q.X.forEach(function (x) { p(num(x)); }); else [q.M].concat(q.P.map(function (x) { return x.M; })).forEach(function (A) { C.trasposta(A).forEach(function (x) { p(num(x)); }); }); }
- if (t === 'criteri') { if (!l) { p(num(q.v)); if (q.Ker.length && !q.cop.K) { a = passoU(q); p(piu(num(q.v), volte(2, a))); p(piu(num(q.v), volte(-2, a))); } } else { p(avN(q.F, num(q.v))); if (q.b && !q.cop.I) p(num(q.b)); } } if (t === 'insieme' && !l && q.mano && q.mano.c) q.X.forEach(function (x) { p(num(x)); });
+ if (t === 'criteri') { if (!l) { p(num(q.v)); if (q.Ker.length && !q.cop.K) { a = passoU(q); p(piu(num(q.v), volte(2, a))); p(piu(num(q.v), volte(-2, a))); } } else { (q.iniettiva && !q.cop.K ? seq(12).map(function (i) { return ruotato(num(q.v), i / 12); }) : [num(q.v)]).forEach(function (v) { p(avN(q.F, v)); }); if (q.b && !q.cop.I) p(num(q.b)); } } if (t === 'insieme' && !l && q.mano && q.mano.c) q.X.forEach(function (x) { p(num(x)); });
  P.forEach(function (v) { v.forEach(function (x) { M = Math.max(M, Math.abs(x)); }); }); return S3.semilato(Math.max(M * 1.06, n === 2 ? 4 : 3));
 }
 function guarda(q, l) {
@@ -220,7 +229,7 @@ function domanda(tipo) {
  }
  if (tipo === 'bker' || tipo === 'bim') {
   do { fai(uno(tipo === 'bker' ? [[3, 2, 2], [3, 3, 2], [3, 3, 1], [4, 3, 2], [4, 3, 3], [2, 2, 1]] : [[3, 3, 2], [3, 3, 2], [4, 3, 2], [3, 4, 2], [2, 3, 2]])); } while (!G.every(function (u) { return piccoli(u, 7); }) || r > 1 && W.every(function (w) { return w.filter(function (y) { return !C.isZ(y); }).length === 1; }));
-  return tipo === 'bker' ? chiudi({ tool: 'dker', testo: mappa(M) + ' Scrivi una base di Ker(A).', forma: 'base', att: G, etichetta: 'base di Ker(A), un vettore per riga', spiega: T.quanti(r, t) + ': dim Ker(A) = ' + k + '. Una base è ' + insieme(G) + '.', vedi: MAI, dopo: { tema: 'gauss' }, parte: 'basi' }) : chiudi({ tool: 'dcol', testo: 'a ha righe ' + righeT(M) + ' e A(v) = av. Scrivi una base di Im(A).', forma: 'base', att: W, etichetta: 'base di Im(A), un vettore per riga', spiega: 'Pivot ' + dove(tb.piv) + ': le stesse colonne di a danno la base ' + insieme(W) + '.', vedi: MAI, dopo: { tema: 'gauss' }, parte: 'basi' });
+  return tipo === 'bker' ? chiudi({ tool: 'dker', testo: mappa(M) + ' Scrivi una base di Ker(A).', forma: 'base', att: G, righe: t, vuote: true, etichetta: 'base di Ker(A), un vettore per riga: lascia vuote le righe che non servono', spiega: T.quanti(r, t) + ': dim Ker(A) = ' + k + '. Una base è ' + insieme(G) + '.', vedi: MAI, dopo: { tema: 'gauss' }, parte: 'basi' }) : chiudi({ tool: 'dcol', testo: 'a ha righe ' + righeT(M) + ' e A(v) = av. Scrivi una base di Im(A).', forma: 'base', att: W, righe: Math.min(s, t), vuote: true, etichetta: 'base di Im(A), un vettore per riga: lascia vuote le righe che non servono', spiega: 'Pivot ' + dove(tb.piv) + ': le stesse colonne di a danno la base ' + insieme(W) + '.', vedi: MAI, dopo: { tema: 'gauss' }, parte: 'basi' });
  }
  /* insieme: una A per ognuno dei quattro casi */
  var OPZ = ['Ker(A) sta dentro Im(A), che è più grande', 'Im(A) sta dentro Ker(A), che è più grande', 'Ker(A) = Im(A)', 'nessuno dei due contiene l’altro']; o = rnd(0, 3); do { M = rCaso(o); legge(); a = quadro(dati({ n: 11 * t, M: M.map(num) }), { tema: 'insieme' }); } while (!M.every(function (x) { return piccoli(x, 5); }) || ['KinI', 'IinK', 'uguali', ''].indexOf(confronto(a)) !== o || !r || !k);
@@ -263,21 +272,25 @@ var DICE = {
 function mount(el, esito, dt) {
  var F = {}; // campi dei pannelli, da tenere uguali alle figure
  function metti(Z, a) { var n = Z.st.n; Z.st.d[n] = unisci(unisci({}, Z.st.d[n]), a); }
- function cambiaM(M, Z) { var q = Z.st.q; q.M = M; aggiorna(q); q.f = lato(q, 0); q.g = 0; if (Z.st.modo === 'esplora') { metti(Z, { M: M }); Z.mia(); if (F.a) F.a.metti(M); } if (F.c) F.c.forEach(function (x) { x.f.metti(q.X[x.j]); }); Z.agg(); if (Z.st.modo === 'esplora') Z.comandi(); }
+ function vivo(f) { return f && f.el.isConnected; } function come(q) { return [q.Ker.length > 0, q.P.length > 0].join(); }
+ function cambiaM(M, Z) {
+  var q = Z.st.q, prima = come(q); q.M = M; aggiorna(q); q.f = lato(q, 0); q.g = 0; if (Z.st.modo === 'esplora') { metti(Z, { M: M }); Z.mia(); if (vivo(F.a)) F.a.metti(M); } if (F.c) F.c.forEach(function (x) { if (vivo(x.f)) x.f.metti(q.X[x.j]); });
+  if (Z.st.modo === 'esplora' && come(q) !== prima) Z.comandi(); Z.agg();
+ }
  function mettiC(j, x, Z) { var X = Z.st.q.X.slice(); X[j] = x; cambiaM(C.trasposta(X), Z); }
- function mettiV(v, Z) { var q = Z.st.q; q.v = v; metti(Z, { v: v }); if (F.v) F.v.metti(v); Z.agg(); }
+ function mettiV(v, Z) { var q = Z.st.q; q.v = v; metti(Z, { v: v }); if (vivo(F.v)) F.v.metti(v); Z.agg(); }
  function campoA(Z) { var n = Z.st.n, t = lato({ n: n }, 0); F.a = B.matrice({ nome: 'matrice a', aria: 'matrice a di A', val: Z.st.d[n].M, testa: T.lettere(t), onch: function (M) { if (Z.st.modo === 'Guidato') { metti(Z, { M: M }); Z.mia(); Z.passi(); } else cambiaM(M, Z); Z.allarga(); } }); return F.a.el; }
  function campoV(Z) { F.v = B.vettore({ nome: 'v', colore: '#eef1fb', val: Z.st.d[Z.st.n].v, coord: T.lettere(lato(Z.st, 0)), onch: function (x) { mettiV(x, Z); Z.allarga(); } }); return F.v.el; }
  function va(q, Z) {
-  var t = tema(q), a, b, k = q.Ker.length, v0; if (t === 'insieme') { Z.agg(); return; } if (t === 'dim') { b = lato(q, 0); a = q.f < b ? q.f : 0; Z.corri([{ dur: Math.max(0.5, 1.5 * (b - a)), fa: function (f, x) { x.f = a + (b - a) * f; } }], function (x) { x.f = b; }); return; }
+  var t = tema(q), a, b, k = q.Ker.length; if (q.tema === 'insieme') { Z.agg(); return; } if (t === 'dim') { b = lato(q, 0); a = q.f < b ? q.f : 0; Z.corri([{ dur: Math.max(0.5, 1.5 * (b - a)), fa: function (f, x) { x.f = a + (b - a) * f; } }], function (x) { x.f = b; }); return; }
   if (t === 'gauss') { b = q.P.length; if (!b) { Z.agg(); return; } a = q.g < b ? q.g : 0; Z.corri([{ dur: Math.max(0.6, 1.3 * (b - a)), fa: function (f, x) { x.g = a + (b - a) * f; } }], function (x) { x.g = b; }); return; }
-  if (k) { Z.corri([{ dur: 4, fa: function (f, x) { x.s = Math.cos(2 * Math.PI * f) + 1 * Math.sin(2 * Math.PI * f); } }], function (x) { x.s = 1; }); return; } v0 = q.v;
-  Z.corri([{ dur: 4, fa: function (f, x) { var c = Math.cos(2 * Math.PI * f), s = Math.sin(2 * Math.PI * f), v = num(v0); x.v = [c * v[0] - s * v[1], s * v[0] + c * v[1]].concat(v.slice(2)).map(function (y) { return C.q(Math.round(y * 1e4), 1e4); }); } }], function (x) { x.v = v0; });
+  if (k) { Z.corri([{ dur: 4, fa: function (f, x) { x.s = Math.cos(2 * Math.PI * f) + 1 * Math.sin(2 * Math.PI * f); } }], function (x) { x.s = 1; }); return; }
+  Z.corri([{ dur: 4, fa: function (f, x) { x.gv = ruotato(num(x.v), f); } }], function (x) { x.gv = null; });
  }
  return g.AlgLab.monta(el, esito, dt, {
   blocco: 'b6', intro: 'Una base del dominio entra in A. Quanti vettori finiscono in 0, e quanti restano indipendenti? La somma dei due numeri è sempre la dimensione del dominio.', file: 'dimensione', nome: [{ 2: 'Il dominio, un piano', 3: 'Il dominio, lo spazio' }, { 2: 'Il codominio, un piano', 3: 'Il codominio, lo spazio' }], stato: { sposta: true }, due: sopra,
   esempi: ESEMPI, prendi: function (e) { return { n: e.n, M: e.M, v: e.v }; }, nomeMia: 'la mia A', nomeEsercizioMio: 'con la mia A', temi: TEMI, dice: DICE, calc: CALC, parteDi: function (st) { return st.tema === 'gauss' ? 'basi' : st.tema === 'criteri' ? 'criteri' : 'dim'; }, esercizi: ESERCIZI, tipi: TIPI, domanda: domanda, ricetta: ricetta,
-  colore: function (x) { var j = /^c(.)$/.exec(x); return j ? COL['₁₂₃₄'.indexOf(j[1])] : ''; }, casella: function (x) { return T.casella(x); }, quadro: quadro, figura: figura, titolo: titolo, legenda: legenda, descrivi: descrivi, grandezza: grandezza, guarda: guarda,
+  colore: function (x) { var j = /^c(.)$/.exec(x); return j ? COL['₁₂₃₄'.indexOf(j[1])] : ''; }, casella: function (x) { return T.casella(x); }, quadro: quadro, figura: figura, lavagna: lavagna, titolo: titolo, legenda: legenda, descrivi: descrivi, grandezza: grandezza, guarda: guarda,
   libera: function (st) { return { tema: st.tema, v: st.d[st.n].v, mano: { v: 1, c: st.sposta ? seq(lato(st, 0)) : null } }; },
   maniglie: function (q, Z, l) {
    var a = q.mano || {}, M = [], n = lato(q, l), t = tema(q), lim = Math.max(3, Math.floor(Z.ora(l).E)); if (Z.st.modo === 'Guidato' || Z.st.modo === 'prevedi') return M;
@@ -286,11 +299,11 @@ function mount(el, esito, dt) {
   },
   clic: function (q, p, Z, l) { var E = Math.floor(Z.ora(l).E); if (Z.st.modo === 'esplora' && tema(q) === 'criteri' && !l) mettiV(esatti(p.map(function (y) { return Math.max(-E, Math.min(E, y)); })), Z); },
   comandi: function (q, Z) {
-   var t = tema(q), c = q.cop, n = lato(q, 0); if (Z.st.modo === 'sfida' && !Z.st.vinta || t === 'insieme') return null; if (t === 'dim') return c.K || c.I ? null : { fila: true, play: function () { return '▶ Un vettore alla volta'; }, vai: va, cursori: [{ nome: 'partiti', min: 0, max: n, passo: 0.05, val: function (x) { return x.f; }, testo: function (x) { return Math.floor(x + 1e-9) + ' di ' + n; }, metti: function (x, y) { x.f = y; } }] };
+   var t = tema(q), c = q.cop, n = lato(q, 0); if (Z.st.modo === 'sfida' && !Z.st.vinta || q.tema === 'insieme') return null; if (t === 'dim') return c.K || c.I ? null : { fila: true, play: function () { return '▶ Uno alla volta'; }, vai: va, cursori: [{ nome: 'partiti', min: 0, max: n, passo: 0.05, val: function (x) { return x.f; }, testo: function (x) { return Math.floor(x + 1e-9) + ' di ' + n; }, metti: function (x, y) { x.f = y; } }] };
    if (t === 'gauss') return c.I || !q.P.length ? null : { fila: true, play: function () { return '▶ Fai le mosse'; }, vai: va, cursori: [{ nome: 'mosse', min: 0, max: q.P.length, passo: 0.05, val: function (x) { return x.g; }, testo: function (x, z) { return Math.floor(x + 1e-9) + ' di ' + z.P.length; }, metti: function (x, y) { x.g = y; }, limiti: function (x) { return [0, Math.max(1, x.P.length)]; } }] };
    return c.K ? null : q.Ker.length ? { fila: true, play: function () { return '▶ Muovi v′'; }, vai: va, cursori: [{ nome: 'v′ lungo Ker(A)', min: -2, max: 2, passo: 0.1, val: function (x) { return x.s; }, metti: function (x, y) { x.s = y; } }] } : { play: function () { return '▶ Fai girare v'; }, vai: va };
   },
-  parti: function (q, w, Z) { va(q, Z); }, ferma: function (q) { if (tema(q) === 'criteri') { q.v = esatti(num(q.v)); q.s = 1; } },
+  parti: function (q, w, Z) { va(q, Z); }, ferma: function (q) { if (tema(q) === 'criteri') { q.gv = null; q.s = 1; } },
   pannelli: function (Z) { var st = Z.st, tr = st.tema === 'gauss' || st.tema === 'insieme'; F = {}; return [L.gruppo('', [Z.dove(), Z.menuEsempi(), campoA(Z), tr ? L.interruttore({ nome: 'Trascina le colonne di a', val: st.sposta, onch: function (x) { st.sposta = x; Z.libera(); } }).el : null].filter(Boolean)), Z.sezioneTema(st.tema === 'criteri' ? [campoV(Z)] : [])]; },
   campi: function (Z) { F = {}; return [Z.dove(), Z.menuEsempi(), campoA(Z)]; },
   scritte: function (q) { var t = lato(q, 0), s = lato(q, 1), P = q.piv; return B.dati([['forma ridotta', B.mat(q.tb.ridotta, { letto: 'forma ridotta', cl: function (i, j) { return P[i] === j ? 'alg-pv' : ''; } })], ['base di Ker(A)', insiemeB(q.Ker)], ['base di Im(A)', insiemeB(q.W)], ['A: ' + T.rn(t) + ' → ' + T.rn(s), q.iniettiva && q.suriettiva ? 'isomorfismo' : q.iniettiva ? 'solo iniettiva' : q.suriettiva ? 'solo suriettiva' : 'né iniettiva né suriettiva']]); },
@@ -301,7 +314,7 @@ function mount(el, esito, dt) {
 function insiemeB(X) { return X.length ? '{' + X.map(fvh).join(', ') + '}' : '∅'; }
 
 g.ALGLAB = g.ALGLAB || {};
-g.ALGLAB.dimensione = { mount: mount, _core: { dati: dati, ESEMPI: ESEMPI, ESERCIZI: ESERCIZI, esercizio: esercizio, esempio: esempio, quadro: quadro, aggiorna: aggiorna, tema: tema, baseDom: baseDom, dopo: dopo, confronto: confronto, figura: figura, legenda: legenda, sopra: sopra, titolo: titolo, descrivi: descrivi, grandezza: grandezza, guarda: guarda, ricetta: ricetta, CALC: CALC, TIPI: TIPI, domanda: domanda, SFIDE: SFIDE, TEMI: TEMI } };
+g.ALGLAB.dimensione = { mount: mount, _core: { dati: dati, ESEMPI: ESEMPI, ESERCIZI: ESERCIZI, esercizio: esercizio, esempio: esempio, quadro: quadro, aggiorna: aggiorna, tema: tema, baseDom: baseDom, dopo: dopo, confronto: confronto, figura: figura, lavagna: lavagna, legenda: legenda, sopra: sopra, titolo: titolo, descrivi: descrivi, grandezza: grandezza, guarda: guarda, ricetta: ricetta, CALC: CALC, TIPI: TIPI, domanda: domanda, SFIDE: SFIDE, TEMI: TEMI } };
 if (g.AlgLab) g.AlgLab.compiti('AtlasAlgB6', 'dimensione', 'b6', ESERCIZI);
 if (typeof module !== 'undefined') module.exports = g.ALGLAB.dimensione;
 })(typeof window !== 'undefined' ? window : globalThis);

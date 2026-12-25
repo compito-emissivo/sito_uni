@@ -22,8 +22,8 @@ function lettere(s) { return s.replace(/x([₁-₉])/g, function (_, i) { return
 function retta(s, n, nomi) { var l = s.split('='); nomi = nomi || 'xyz'; function L(i) { var N = {}; nomi.split('').forEach(function (c, j) { N[c] = +(i === j); }); return val(l[0], N) - val(l[1], N); } var c = L(-1); return { a: seq(n).map(function (i) { return L(i) - c; }), d: -c }; }
 function eqv(s, n, nomi) { return retta(s, n, nomi).a; }
 function daTesto(s, n) { s = s.trim(); if (/^⟨/.test(s)) return gener(s); return nucleo(s.split(/, | e /).map(function (e) { return eqv(e, n); }), n); }
-/* "(x − 2y + z, −2x)" → righe della matrice */
-function mappa(s, n) { return CS.spezza(s.trim().replace(/^\(/, '').replace(/\)$/, '')).map(function (r) { var c = val(r, { x: 0, y: 0, z: 0 }); if (!vic(c, 0)) throw new Error('non è lineare: ' + s); return seq(n).map(function (i) { return val(r, { x: +(i === 0), y: +(i === 1), z: +(i === 2) }); }); }); }
+/* "(x − 2y + z, −2x)" → righe della matrice; con x₁, x₂, … va bene ogni numero di variabili */
+function mappa(s, n) { if (/x[₁-₉]/.test(s)) return CS.spezza(lettere(s.trim()).replace(/^\(/, '').replace(/\)$/, '')).map(function (r) { return eqv(r + ' = 0', n, 'abcdefghi'.slice(0, n)); }); return CS.spezza(s.trim().replace(/^\(/, '').replace(/\)$/, '')).map(function (r) { var c = val(r, { x: 0, y: 0, z: 0 }); if (!vic(c, 0)) throw new Error('non è lineare: ' + s); return seq(n).map(function (i) { return val(r, { x: +(i === 0), y: +(i === 1), z: +(i === 2) }); }); }); }
 /* "R_2 ← R_2 − 3R_1, R_1 ↔ R_2" applicate alle righe M */
 function applica(M, s) {
  M = M.map(function (r) { return r.slice(); }); if (/nessuna mossa/.test(s)) return M; s.split(', ').forEach(function (p) {

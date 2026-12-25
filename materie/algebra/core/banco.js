@@ -52,8 +52,8 @@ function colonna(v, o) { return mat(v.map(function (x) { return [x]; }), o); }
 var ESEMPI = { numero: 'un numero, anche frazione: −3/4', radicale: 'un numero, anche con radici: 2√3/3', vettore: 'numeri o frazioni: −3/4', direzione: 'numeri o frazioni: −3/4', piano: 'un’equazione come 2x − y + 3z = 4', retta: 'due equazioni come x − 3y = −5', matrice: 'numeri o frazioni in tutte le caselle', base: 'numeri o frazioni in tutte le caselle', soluzione: 'numeri o frazioni: −3/4' };
 /* att: numero → Q; radicale → {sq, segno}; vettore → [Q]; direzione → [Q] (va bene ogni multiplo; att.nullo = che cosa dire se sono tutti 0); piano → {n, d}; retta → {P, v}; matrice → [[Q]]; base → [[Q]] (stesso sottospazio e vettori indipendenti); soluzione → righe [a | b] (va bene ogni soluzione del sistema)
  * testo → la corregge il laboratorio: att è una funzione(testo) → {ok} o {msg}, con "sol" e "esempio" scritti a parte
- * t: testo, elenco di testi (vettore, retta) o tabella di testi (matrice, base) → {ok} oppure {msg} se non si capisce */
-function verifica(forma, t, att) {
+ * t: testo, elenco di testi (vettore, retta) o tabella di testi (matrice, base) → {ok} oppure {msg} se non si capisce. vuote: in una base le righe lasciate vuote non contano (così il numero di righe non svela la dimensione) */
+function verifica(forma, t, att, vuote) {
  var x, no = { msg: 'Scrivi ' + ESEMPI[forma] + '.' };
  if (forma === 'numero') { x = C.parseQ(t); return x ? { ok: C.eq(x, att), letto: x } : no; }
  if (forma === 'radicale') { x = C.parseRadicale(t); if (!x) return no; var s = att.segno === undefined ? (C.isZ(att.sq) ? 0 : 1) : att.segno; return { ok: C.eq(x.sq, att.sq) && x.s === s, letto: x }; }
@@ -66,7 +66,7 @@ function verifica(forma, t, att) {
   return { ok: [a, b].every(function (p) { return C.suPiano(att.P, p) && C.isZ(C.dot(p.n, att.v)); }), letto: [a, b] };
  }
  if (forma === 'matrice') { x = t.map(leggiFila); if (x.some(function (r) { return !r; })) return no; return { ok: x.length === att.length && x.every(function (r, i) { return r.length === att[i].length && C.veq(r, att[i]); }), letto: x }; }
- if (forma === 'base') { x = t.map(leggiFila); if (x.some(function (r) { return !r; })) return no; var k = C.rank(x); if (k < x.length) return { ok: false, letto: x, perche: 'i vettori scritti sono linearmente dipendenti' }; return { ok: C.stessoSpan(x, att), letto: x }; }
+ if (forma === 'base') { if (vuote) { t = t.filter(function (r) { return r.some(function (s) { return String(s).trim(); }); }); if (!t.length) return no; } x = t.map(leggiFila); if (x.some(function (r) { return !r; })) return no; var k = C.rank(x); if (k < x.length) return { ok: false, letto: x, perche: 'i vettori scritti sono linearmente dipendenti' }; return { ok: C.stessoSpan(x, att), letto: x }; }
  if (forma === 'testo') return att(t);
  throw new Error('forma sconosciuta: ' + forma);
 }
@@ -160,7 +160,7 @@ function scriviAtt(o) {
 /* domanda a risposta libera, con lo stesso aspetto di Lab.domanda: o = {testo, forma, att, sol, etichetta, spiega, onEsito(ok), dopo, altra} */
 function rispondi(o) {
  stile(); var fatto = false, es = h('div', { class: 'fbk' }), cam = campiRisposta(o, prova), bV = L.pulsante('Verifica', prova, { classe: 'pri' }), bS = L.pulsante('Mostra la risposta', function () { chiudi(false, true); });
- function prova() { if (fatto) return; var v = verifica(o.forma, cam.val(), o.att); if (v.msg) { es.className = 'fbk no'; es.innerHTML = ''; es.appendChild(h('b', { class: 'e', text: v.msg })); return; } chiudi(v.ok, false, v.perche); }
+ function prova() { if (fatto) return; var v = verifica(o.forma, cam.val(), o.att, o.vuote); if (v.msg) { es.className = 'fbk no'; es.innerHTML = ''; es.appendChild(h('b', { class: 'e', text: v.msg })); return; } chiudi(v.ok, false, v.perche); }
  function chiudi(ok, vista1, perche) {
   fatto = true; cam.attivo(false); bV.disabled = bS.disabled = true; es.className = 'fbk ' + (ok ? 'si' : 'no'); es.innerHTML = '';
   es.appendChild(h('b', { class: 'e', html: ok ? '✅ Giusto' : (vista1 ? 'Risposta: ' : '❌ No' + (perche ? ' (' + perche + ')' : '') + ': ') + scriviAtt(o) })); if (o.spiega) es.appendChild(h('div', { html: typeof o.spiega === 'function' ? o.spiega() : o.spiega }));
@@ -209,7 +209,7 @@ function quiz(o) {
  }
  function esito(d, ok) { if (d.chiusa) return; d.chiusa = true; punti.tot++; if (ok) punti.ok++; conto.textContent = 'In questa sessione: ' + punti.ok + ' giuste su ' + punti.tot; if (o.onEsito) o.onEsito(d, ok); if (o.svela) o.svela(d, ok); }
  function domanda(d) {
-  if (!d.opz) return rispondi({ testo: d.testo, forma: d.forma, att: d.att, sol: d.sol, etichetta: d.etichetta, coord: d.coord, righe: d.righe, colonne: d.colonne, esempio: d.esempio, uguale: d.uguale, spiega: d.spiega, onEsito: function (ok) { esito(d, ok); }, altra: nuova });
+  if (!d.opz) return rispondi({ testo: d.testo, forma: d.forma, att: d.att, sol: d.sol, etichetta: d.etichetta, coord: d.coord, righe: d.righe, colonne: d.colonne, vuote: d.vuote, esempio: d.esempio, uguale: d.uguale, spiega: d.spiega, onEsito: function (ok) { esito(d, ok); }, altra: nuova });
   return L.domanda({ testo: d.testo, opzioni: d.opz.map(function (t, i) { return [i, t]; }), giusta: d.ok, spiega: d.poi ? function (s) { return s === d.ok ? d.poi.prima || '' : d.spiega || ''; } : d.spiega, altra: d.poi ? null : nuova, dopo: function (ok, s) {
    if (d.poi && ok) { box.appendChild(rispondi({ testo: d.poi.testo, forma: d.poi.forma, att: d.poi.att, sol: d.poi.sol, etichetta: d.poi.etichetta, spiega: d.spiega, onEsito: function (ok2) { esito(d, ok2); }, altra: nuova })); return; }
    esito(d, ok, s); if (d.poi) box.appendChild(h('div', { class: 'lb-riga' }, [L.pulsante('Un’altra domanda →', nuova, { classe: 'pri' })]));
@@ -242,7 +242,7 @@ function riserva(b, sopra, sotto) {
 CSS += '.alg-alto{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 30px;margin:0 0 6px}.alg-pal{margin:0 0 8px}.alg-alto .alg-pal{margin:0;flex:0 1 auto;min-width:0}.alg-esi{margin:0;flex:0 1 310px;min-height:4.6em;line-height:1.45;display:flex;flex-direction:column;justify-content:center}.alg-esi b{color:var(--tx)}.alg-esi .pos{color:var(--mu);font-size:.95rem}.alg-vuoto{color:var(--mu);text-align:center;padding:14px 10px;margin:0}.alg-figk{display:flex;flex-direction:column}.alg-figk>.alg-leg{order:3}.alg-figk>.alg-cmk{order:2}' +
  '.alg-tag{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:2px 0 6px;min-height:26px;padding:0;list-style:none}.alg-tag li{border:1px solid var(--bd2);border-radius:999px;padding:1px 10px;font-size:.88rem;color:var(--mu)}.alg-tag li.si{border-color:var(--ok);color:#c9f7df}.alg-tag li.no{border-color:var(--rv);color:#ffc48f}@media(max-width:859px) and (min-height:560px){.alg-figk{display:contents}}@media(max-width:700px){.alg-esi{flex:1 1 100%;min-height:3em;text-align:center}}';
 /* due figure affiancate, dominio e codominio (.alg-coppia, .alg-rq, .alg-rt); sul telefono restano piccole e in vista, con .alta una sotto l'altra e grandi */
-CSS += '.alg-coppia{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}.alg-coppia.sola{grid-template-columns:minmax(0,1fr)}.alg-rq{min-width:0}.alg-rt{margin:0 0 4px;text-align:center;font-weight:700;color:var(--tx);font-size:.95rem}.alg-coppia .alg-pc,.alg-gr,.alg-figk.vuota>.alg-coppia,.alg-figk.vuota>.alg-gr{display:none}.alg-leg2{order:3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}' +
+CSS += '.alg-coppia{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}.alg-coppia.sola{grid-template-columns:minmax(0,1fr)}.alg-rq{min-width:0}.alg-vs{margin:0 14px;color:var(--mu)}.alg-rt{margin:0 0 4px;text-align:center;font-weight:700;color:var(--tx);font-size:.95rem}.alg-coppia .alg-pc,.alg-gr,.alg-figk.vuota>.alg-coppia,.alg-figk.vuota>.alg-gr{display:none}.alg-leg2{order:3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}' +
  '@media(max-width:859px) and (min-height:560px){.alg-coppia{position:sticky;top:0;z-index:4;gap:0 6px;background:var(--bg);padding-bottom:4px}.alg-coppia .lb-scena{position:static;box-shadow:none}}@media(max-width:859px){.alg-coppia .lb-barra{display:none}.alg-coppia.alta{position:static;grid-template-columns:minmax(0,1fr);gap:10px}.alg-coppia.alta .lb-barra{display:flex}.alg-gr{display:block;text-align:center;margin:8px 0 0}}';
 /* striscia di una riga sola (.alg-tr), ▶ con il suo cursore (.alg-via), menu e numeri affiancati (.alg-due), scelta di che cosa guardare (.alg-tema) */
 CSS += '.alg-tr{min-height:88px}.alg-tr .alg-pal{white-space:nowrap}.alg-tr .alg-esi{flex:0 1 auto;max-width:560px;min-height:0}.alg-tr .alg-tag{justify-content:flex-start;margin:5px 0 0}.alg-via{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;align-items:center;margin:8px 0 0}.alg-via .lb-b{min-width:126px}.alg-via .lb-cur,.alg-via .alg-lam{margin:0}.alg-due{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:flex-start}.alg-due>div:first-child{flex:1 1 190px;min-width:0}.alg-due .lb-campo{display:block}.alg-due .lb-campo label{display:block;max-width:none;margin:0 0 3px}.alg-due .lb-campo select{width:100%}.alg-due .alg-ca{margin:0}.alg-due table.alg-mat{margin:0}.alg-tema .lb-seg{margin:0 0 6px}' +
