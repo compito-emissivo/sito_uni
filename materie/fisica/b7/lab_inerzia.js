@@ -78,6 +78,9 @@ function mount(el, rep, dati) {
   letture: [{ id: 'c', nome: 'I del CM', unita: 'kg·m²' }, { id: 's', nome: 'Md²', unita: 'kg·m²' }, { id: 'I', nome: 'I in tutto', unita: 'kg·m²' }, { id: 'r', nome: 'raggio d’inerzia', unita: 'm' }, { id: 'K', nome: 'energia ½Iω²', unita: 'J' }],
   valori: function (st) { var R = st.M.R; return { c: n3(R.Icm), s: n3(R.I - R.Icm), I: n3(R.I), r: n3(R.raggio), K: n3(R.K) }; },
   dipende: [['D', 'c']],
+  leggi: function (p) {
+   var x = { asta: 'L²/12', disco: 'R²/2', anello: 'R²', sfera: '2 R²/5', guscio: '2 R²/3', quadrato: 'a²/6' }[p.forma], c = x.replace(/([LRa]²)/, 'M $1'); return { c: 'I_{cm} = ' + c, s: 'I − I_{cm} = M d²; teorema di Steiner', I: 'I = ' + c + ' + M d²', r: 'r = √(' + x + ' + d²); è $√(I/M)$, e la massa sparisce', K: 'K = ½ M (' + x + ' + d²) ω²' };
+  },
   conti: function (st) { var p = st.p, R = st.M.R; return [['asse per il CM', 'I_cm = ' + COEF[p.forma] + ' = <b>' + n3(R.Icm) + ' kg·m²</b>'], ['Steiner', 'I = I_cm + Md² = ' + n3(R.Icm) + ' + ' + n3(p.M * p.d * p.d) + ' = <b>' + n3(R.I) + ' kg·m²</b>'], ['raggio d’inerzia', '√(I/M) = <b>' + n3(R.raggio) + ' m</b>: se tutta la massa stesse a quella distanza, I sarebbe lo stesso'], ['energia', '½Iω² = ½·' + n3(R.I) + '·' + n3(p.w) + '² = <b>' + n3(R.K) + ' J</b>, cioè ½I_cmω² + ½M(ωd)²']]; },
   grafici: [{ titolo: 'Momento d’inerzia al variare della distanza dell’asse', nome: 'momento d’inerzia in funzione della distanza dell’asse dal centro di massa', alto: 170,
    dati: function (st) { var p = st.p, R = st.M.R; return { x: { nome: 'd', unita: 'm', min: 0, max: Math.max(1, p.d * 1.3, p.D) }, y: { nome: 'I', unita: 'kg·m²', min: 0 }, serie: [{ id: 'I', nome: 'I', colore: '#4dd4ff', f: function (d) { return R.Icm + p.M * d * d; } }], segni: [{ y: R.Icm, nome: 'minimo: asse per il CM', colore: '#8df0c0' }] }; },

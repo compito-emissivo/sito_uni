@@ -64,6 +64,7 @@ function mount(el, rep, dati) {
   letture: [{ id: 'a', nome: 'angolo α', unita: '°', t: false }, { id: 's', nome: 'si stacca a', unita: '°' }, { id: 'v', nome: 'velocità del CM', unita: 'm/s', t: false }, { id: 'p', nome: 'velocità del piede', unita: 'm/s', t: false }, { id: 'n', nome: 'spinta del muro', unita: 'N', t: false }],
   valori: function (st) { var q = stato(st.p, st.M, st.t); return { a: F.dec(q.a / RAD, 1), s: F.dec(st.M.R.aStacco, 1), v: n3(Math.hypot(q.vx, q.vy)), p: n3(q.vPiede), n: n3(q.muro) }; },
   grandezze: [{ id: 'vx', nome: 'velocità orizzontale dopo il distacco', unita: 'm/s', num: function (st) { return st.M.vx; } }], dipende: [['L', 's']],
+  leggi: function () { return { s: 'sin α = ⅔ sin α₀; $α$ è l’angolo col pavimento quando la cima lascia il muro', vx: 'vₓ = ⅓ √(g L sin³α₀)' }; },
   conti: function (st) {
    var p = st.p, M = st.M, R = M.R, s0 = Math.sin(p.a0 * RAD); return [['finché tocca', 'il CM sta a L/2 dallo spigolo: v_cm = (L/2)ω'], ['energia', 'mg(L/2)(sin α₀ − sin α) = ½·(mL²/3)·ω² ⇒ ω² = 3g(sin α₀ − sin α)/L'], ['muro', 'è l’unica forza orizzontale: N = m·a_x = ¾mg cos α(3 sin α − 2 sin α₀)'], ['distacco', 'N = 0 per sin α = ⅔ sin α₀ = ' + n3(2 * s0 / 3) + ': α = <b>' + g.Lab.dec(R.aStacco, 1) + '°</b>, dopo <b>' + n3(M.tS) + ' s</b>'], ['dopo', 'nessuna forza orizzontale: v_x = ⅓√(gL sin³α₀) = <b>' + n3(M.vx) + ' m/s</b>, a terra dopo ' + n3(M.T) + ' s']];
   },

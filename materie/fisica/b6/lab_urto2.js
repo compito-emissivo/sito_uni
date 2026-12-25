@@ -70,7 +70,7 @@ function mount(el, rep, dati) {
   compiti: COMPITI,
   vedi: [['vel', 'Velocità sul tavolo'], ['cm', 'Centro di massa'], ['max', 'Deviazione massima'], ['traccia', 'Traccia del moto']],
   comandi: function (C) {
-   return [C.gruppo('Dischi e mira', [C.cur('m1', { nome: 'disco 1, in arrivo', min: 0.5, max: 10, passo: 0.5, unita: 'kg', dec: 1 }), C.cur('m2', { nome: 'disco 2, fermo', min: 0.5, max: 10, passo: 0.5, unita: 'kg', dec: 1 }), C.cur('v', { nome: 'velocità v', min: 1, max: 20, passo: 0.5, unita: 'm/s', dec: 1 }), C.cur('chi', { nome: 'deviazione nel CM χ', min: 2, max: 180, passo: 1, unita: '°', dec: 0 }), C.nota('χ = 180° è l’urto frontale, χ piccolo un urto di striscio. Dischi lisci: la spinta va lungo la congiungente dei centri.')]),
+   return [C.gruppo('Dischi e mira', [C.cur('m1', { nome: 'massa m₁, in arrivo', min: 0.5, max: 10, passo: 0.5, unita: 'kg', dec: 1 }), C.cur('m2', { nome: 'massa m₂, ferma', min: 0.5, max: 10, passo: 0.5, unita: 'kg', dec: 1 }), C.cur('v', { nome: 'velocità v', min: 1, max: 20, passo: 0.5, unita: 'm/s', dec: 1 }), C.cur('chi', { nome: 'deviazione nel CM χ', min: 2, max: 180, passo: 1, unita: '°', dec: 0 }), C.nota('χ = 180° è l’urto frontale, χ piccolo un urto di striscio. Dischi lisci: la spinta va lungo la congiungente dei centri.')]),
     C.gruppo('Da dove guardi', [C.scelta('vista', { nome: 'Punto di vista', opzioni: [['suolo', 'dal suolo'], ['cm', 'dal centro di massa']] })])];
   },
   maniglie: function (S, st, A) {
@@ -79,8 +79,13 @@ function mount(el, rep, dati) {
    return L;
   },
   letture: [{ id: 't1', nome: 'θ₁ in laboratorio', unita: '°' }, { id: 't2', nome: 'θ₂ del bersaglio', unita: '°' }, { id: 'v1', nome: 'v₁ dopo', unita: 'm/s' }, { id: 'v2', nome: 'v₂ dopo', unita: 'm/s' }, { id: 'tot', nome: 'angolo tra i due', unita: '°' }],
-  valori: function (st) { var R = st.M.R, a = Math.abs(R.th1) / RAD, b = Math.abs(R.th2) / RAD; return { t1: F.dec(a, 1), t2: F.dec(b, 1), v1: n3(R.s1), v2: n3(R.s2), tot: R.s1 < 1e-6 ? 'il primo si ferma' : F.dec(a + b, 1) }; },
+  valori: function (st) { var R = st.M.R, a = Math.abs(R.th1) / RAD, b = Math.abs(R.th2) / RAD; return { t1: R.s1 < 1e-6 ? '—' : F.dec(a, 1), t2: F.dec(b, 1), v1: n3(R.s1), v2: n3(R.s2), tot: R.s1 < 1e-6 ? 'il primo si ferma' : F.dec(a + b, 1) }; },
   grandezze: [{ id: 'mx', nome: 'θ₁ più grande possibile', unita: '°', num: function (st) { return st.M.R.thMax / RAD; } }], dipende: [['v', 't1']],
+  leggi: function (p, M, k) {
+   return { t1: 'tan θ₁ = m₂ sin χ/(m₁ + m₂ cos χ)', t2: 'θ₂ = (180° − χ)/2', v1: 'v₁′ = v √(m₁² + m₂² + 2 m₁ m₂ cos χ)/(m₁ + m₂)', v2: 'v₂′ = 2 m₁ v sin(χ/2)/(m₁ + m₂)',
+    tot: p.m1 === p.m2 && k !== 'm1' && k !== 'm2' ? 'θ₁ + θ₂ = 90°; masse uguali: $m₁ = m₂$' : '; È $θ₁ + θ₂$: una formula breve c’è solo con masse uguali, e fa sempre 90°.',
+    mx: p.m1 > p.m2 ? 'sin θ_{max} = m₂/m₁; il primo è più pesante: $m₁ > m₂$' : p.m1 === p.m2 ? 'θ_{max} = 90°; masse uguali ($m₁ = m₂$): ci si avvicina senza arrivarci' : 'θ_{max} = 180°; il primo è più leggero e può tornare indietro: $m₁ < m₂$' };
+  },
   conti: function (st) {
    var p = st.p, M = st.M, R = M.R; return [
     ['centro di massa', 'v_cm = m₁v/(m₁ + m₂) = <b>' + n3(R.vcm) + ' m/s</b>'], ['dal CM', 'il disco 1 va a u = m₂v/(m₁ + m₂) = <b>' + n3(R.u1) + ' m/s</b> prima e dopo: l’urto elastico gira solo la direzione, di χ = ' + n3(p.chi) + '°'],

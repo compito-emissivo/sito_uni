@@ -49,7 +49,7 @@ function urto2(p) {
  var M = p.m1 + p.m2, vcm = p.m1 * p.v / M, u1 = p.m2 * p.v / M, c = Math.cos(p.chi * RAD), s = Math.sin(p.chi * RAD);
  var v1 = [vcm + u1 * c, u1 * s], v2 = [vcm * (1 - c), -vcm * s];
  var th1 = Math.atan2(v1[1], v1[0]), th2 = Math.atan2(v2[1], v2[0]);
- return { vcm: vcm, u1: u1, v1: v1, v2: v2, th1: th1, th2: th2, s1: Math.hypot(v1[0], v1[1]), s2: Math.hypot(v2[0], v2[1]), thMax: p.m1 > p.m2 ? Math.asin(p.m2 / p.m1) : PI };
+ return { vcm: vcm, u1: u1, v1: v1, v2: v2, th1: th1, th2: th2, s1: Math.hypot(v1[0], v1[1]), s2: Math.hypot(v2[0], v2[1]), thMax: p.m1 > p.m2 ? Math.asin(p.m2 / p.m1) : p.m1 === p.m2 ? PI / 2 : PI }; // masse uguali: θ₁ = χ/2, si avvicina a 90°
 }
 /* urto visto dall'alto fra due dischi lisci di raggi r1, r2: il bersaglio (nell'origine) parte lungo la congiungente dei centri, cioè lungo v₂′; urto in t = 1.
  * Restituisce [centro 1, centro 2] all'istante t. Il parametro d'urto è b = (r1 + r2) cos(χ/2). */

@@ -87,7 +87,7 @@ function simboli(t, inNota) { var S = []; (inNota ? t.split('$').filter(function
 
 /* il simbolo di un cursore: la prima parola del suo nome fatta come un simbolo (una lettera sola, con o senza pedice); '' se non c'è */
 var SOLO = /^Δ?[A-Za-zα-ωΑ-Ω]′*(?:[₀-₉ₐₑₓₘₙₛₜᵤ]+|_\{[^{}]*\}|_[A-Za-z0-9])?′*$/;
-function delCursore(s) { return s.sim || String(s.nome || '').split(/\s+/).filter(function (x) { return SOLO.test(x); })[0] || ''; }
+function delCursore(s) { return s.sim || String(s.nome || '').split(/[\s,;:]+/).filter(function (x) { return SOLO.test(x); })[0] || ''; }
 
 F.formula = { html: html, nota: nota, parla: parla, simboli: simboli, simbolo: delCursore, nome: nome };
 if (typeof module !== 'undefined') module.exports = F;

@@ -94,6 +94,10 @@ function mount(el, rep, dati) {
   letture: [{ id: 'v1', nome: 'v₁ dopo', unita: 'm/s' }, { id: 'v2', nome: 'v₂ dopo', unita: 'm/s' }, { id: 'cm', nome: 'velocità del CM', unita: 'm/s' }, { id: 'Q', nome: 'energia persa', unita: 'J' }, { id: 'J', nome: 'spinta scambiata', unita: 'N·s' }],
   valori: function (st) { var p = st.p, R = st.M.R, u = st.M.urto; return { v1: u ? n3(R.v1f) : 'nessun urto', v2: u ? n3(R.v2f) : 'nessun urto', cm: n3(R.vcm), Q: u ? n3(R.persa) + '' : '0', J: u ? n3(R.mu * (1 + p.e) * (p.v1 - p.v2)) : '0' }; },
   grandezze: [{ id: 'pc', nome: 'parte di energia persa', unita: '%', num: function (st) { return st.M.urto && st.M.R.Ki > 0 ? 100 * st.M.R.persa / st.M.R.Ki : NaN; } }], dipende: [['m2', 'v2']],
+  leggi: function (p, M) {
+   var R = { cm: 'v_{cm} = (m₁ v₁ + m₂ v₂)/(m₁ + m₂)' }, no = '; non si urtano'; if (!M.urto) { R.Q = 'Q = 0' + no; R.J = 'J = 0' + no; return R; }
+   R.v1 = 'v₁′ = (m₁ v₁ + m₂ v₂ − e m₂ (v₁ − v₂))/(m₁ + m₂)'; R.v2 = 'v₂′ = (m₁ v₁ + m₂ v₂ + e m₁ (v₁ − v₂))/(m₁ + m₂)'; R.Q = 'Q = (1 − e²) m₁ m₂ (v₁ − v₂)²/(2 (m₁ + m₂))'; R.J = 'J = (1 + e) m₁ m₂ (v₁ − v₂)/(m₁ + m₂)'; R.pc = 'Q/K = (1 − e²) m₁ m₂ (v₁ − v₂)²/((m₁ + m₂) (m₁ v₁² + m₂ v₂²)); $K$ è l’energia cinetica prima dell’urto'; return R;
+  },
   conti: function (st) {
    var p = st.p, R = st.M.R, P = p.m1 * p.v1 + p.m2 * p.v2; return [
     ['si conserva', 'P = m₁v₁ + m₂v₂ = <b>' + n3(P) + ' kg·m/s</b>: durante l’urto agiscono solo forze interne'], ['centro di massa', 'v_cm = P/(m₁ + m₂) = <b>' + n3(R.vcm) + ' m/s</b>, prima, durante e dopo'],
