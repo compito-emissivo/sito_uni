@@ -63,6 +63,11 @@ function disegna(S, st) {
  S.scrivi('U', cx + cw / 2, yf + S.dim(14) + 2, { a: 'center', d: 14, p: 700, c: '#c3b8ff' }); S.scrivi('K', cx + cw * 1.5 + 6, yf + S.dim(14) + 2, { a: 'center', d: 14, p: 700, c: F.E.K });
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(5, 'energia', [
+ { id: 'b5-Q14', nome: 'equilibri di U = x⁴ − 2x²', par: { pot: 'doppia', U0: 1, a: 1, m: 1, E: -0.5, lato: 'sx', pozzo: 1 }, nota: 'È la doppia buca con U₀ = 1 J e a = 1 m. In x = ±1 m la curva ha un minimo, in x = 0 un massimo. Con E = −0,5 J il corpo resta in una sola buca.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'energia', nome: 'Grafico dell’energia potenziale con il corpo che si muove', file: 'energia-potenziale',
@@ -70,6 +75,7 @@ function mount(el, rep, dati) {
   par: { pot: 'doppia', U0: 4, a: 1, m: 1, E: -2, lato: 'sx', pozzo: 1 }, larga: [860, 490], stretta: [390, 330],
   modello: modello, durata: function (p, M) { return M.T; }, disegna: disegna, rifai: ['pot'],
   vincola: function (p, k) { if (k === 'pot') { p.lato = 'sx'; p.pozzo = 1; if (p.E < -p.U0) p.E = -p.U0 / 2; } },
+  compiti: COMPITI,
   vedi: [['forza', 'Forza F = −dU/dx'], ['vel', 'Velocità'], ['pend', 'Pendenza della curva'], ['eq', 'Nomi degli equilibri'], ['traccia', 'Traccia del moto']],
   comandi: function (C) {
    return [C.gruppo('Energia e buca', [C.menu('pot', { nome: 'potenziale', opzioni: [['doppia', 'doppia buca, U₀((x/a)⁴ − 2(x/a)²)'], ['morse', 'buca di Morse, U₀((1 − e⁻⁽ˣ⁻¹⁾ᐟᵃ)² − 1)']] }),
@@ -121,6 +127,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab5 = g.FisLab5 || {}; g.FisLab5.energia = { mount: mount, _core: { modello: modello, stato: stato, tratto: tratto, fermoIn: fermoIn } };
+g.FisLab5 = g.FisLab5 || {}; g.FisLab5.energia = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato, tratto: tratto, fermoIn: fermoIn } };
 if (typeof module !== 'undefined') module.exports = g.FisLab5.energia;
 })(typeof window !== 'undefined' ? window : globalThis);

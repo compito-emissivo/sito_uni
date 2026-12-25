@@ -58,13 +58,18 @@ function disegna(S, st) {
  F.bilancio(S, ax[1], s2 ? e1 + hB + 9 : e1, wq, { titolo: 'davanti', col: DAV, testo: vag(M.na) + ' e la testa', dx: s2 ? '' : n3(M.davanti) + ' t', sopra: [{ n: 'F testa', v: M.Ft, c: F.C.forza }].concat(M.Tk < 0 ? [TT] : []), sotto: (M.Tk >= 0 ? [TT] : []).concat([{ n: 'm·a', v: M.davanti * p.a, righe: true }]), max: mx, h: s2 ? 10 : 14, unita: 'kN' });
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(3, 'treno', [
+ { id: 'b3-S4.3', nome: 'Frecciarossa', par: { n: 10, mv: 46, ML: 70, a: 0.5, q: 0.5, k: 1 }, nota: 'Giunto 1: 115 kN in trazione, poi 23 kN in meno a ogni giunto; il 6° è scarico, l’11° spinge con 115 kN. Cambia la massa delle locomotive: non succede niente.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'treno', nome: 'Treno con due locomotive aperto a un giunto', file: 'treno-giunti',
   intro: 'Tocca un giunto o trascina il pomello lungo il treno: il treno si apre lì e vedi che forza si scambiano i due pezzi.',
   par: { n: 10, mv: 46, ML: 70, a: 0.5, q: 0.5, k: 3 }, larga: [860, 440], stretta: [390, 446], quota: 0.56, tengono: ['k', 'q'], modello: modello, durata: function (p, M) { return M.T; }, disegna: disegna,
   vincola: function (p) { p.k = Math.min(p.k, p.n + 1); },
-  compiti: [{ id: 'b3-S4.3', nome: 'Scheda 4, es. 3: Frecciarossa', par: { n: 10, mv: 46, ML: 70, a: 0.5, q: 0.5, k: 1 }, nota: 'Giunto 1: 115 kN in trazione, poi 23 kN in meno a ogni giunto; il 6° è scarico, l’11° spinge con 115 kN. Cambia la massa delle locomotive: non succede niente.' }],
+  compiti: COMPITI,
   vedi: [['motori', 'Forze delle locomotive']],
   comandi: function (C, st) { return [C.gruppo('Treno', [C.cur('k', { nome: 'giunto (dalla testa)', min: 1, max: st.p.n + 1, passo: 1, dec: 0 }), C.cur('q', { nome: 'quota data dalla testa', min: 0, max: 100, scala: 100, passo: 1, unita: '%', dec: 0 }), C.cur('a', { nome: 'accelerazione', min: 0.1, max: 1.5, passo: 0.01, unita: 'm/s²', dec: 2 }), C.cur('n', { nome: 'vagoni', min: 1, max: 12, passo: 1, dec: 0 }), C.cur('mv', { nome: 'massa di un vagone', min: 10, max: 80, passo: 1, unita: 't', dec: 0 }), C.cur('ML', { nome: 'massa di una locomotiva', min: 20, max: 150, passo: 1, unita: 't', dec: 0 })])]; },
   rifai: ['n'],
@@ -98,6 +103,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab3 = g.FisLab3 || {}; g.FisLab3.treno = { mount: mount, _core: { modello: modello, stato: stato, verso: verso } };
+g.FisLab3 = g.FisLab3 || {}; g.FisLab3.treno = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato, verso: verso } };
 if (typeof module !== 'undefined') module.exports = g.FisLab3.treno;
 })(typeof window !== 'undefined' ? window : globalThis);

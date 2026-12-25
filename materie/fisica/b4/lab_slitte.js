@@ -43,14 +43,22 @@ function disegna(S, st) {
  if (!cop && M.T && st.t >= M.T - 1e-9 && M.bordo) S.scrivi('la scatola è al bordo', cx + LM / 2, yt - lato - (s2 ? 34 : 46), { a: 'center', d: 13, p: 700, c: '#ffd24a', f: 'rgba(9,13,30,.7)' });
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(4, 'slitte', [
+ { id: 'b4-Q6', nome: 'si tira il carrello', par: { m: 1, M: 3, mu: 0.4, dove: 'sotto', F: 15.696 }, nota: 'Il blocco lo muove solo l’attrito, al più μg = 3,92 m/s². Con tutti e due: F = 4·3,92 = 15,7 N. Un filo di più e resta indietro.' },
+ { id: 'b4-Q7', nome: 'si tira il blocco di sopra', par: { m: 1, M: 3, mu: 0.4, dove: 'sopra', F: 5.232 }, nota: 'Ora è il carrello a essere trascinato: μmg = 3,92 N su 3 kg fanno 1,31 m/s², e F = 4·1,31 = 5,23 N, un terzo di prima.' },
+ { id: 'b4-S5.3a', nome: 'la scatola comincia a strisciare', par: { m: 2, M: 4, mu: 0.3, dove: 'sopra', F: 8.829 }, nota: 'Con M₁ = 4 kg, M₂ = 2 kg, μ = 0,3 la soglia è F = μgM₂(M₁ + M₂)/M₁ = 8,83 N: con F = kt si raggiunge a t = F/k.' },
+ { id: 'b4-S5.3b', nome: 'accelerazioni mentre striscia', par: { m: 2, M: 4, mu: 0.3, dove: 'sopra', F: 20 }, nota: 'Numeri scelti qui, oltre la soglia. La piattaforma resta a μgM₂/M₁ = 1,47 m/s² qualunque sia F; la scatola va a F/M₂ − μg = 7,06 m/s².' },
+ { id: 'b4-S5.3c', nome: 'accelerazione tripla', par: { m: 2, M: 4, mu: 0.3, dove: 'sopra', F: 14.715 }, nota: 'F = μgM₂(M₁ + 3M₂)/M₁ = 14,7 N: la scatola accelera a 4,41 m/s², la piattaforma a 1,47 m/s².' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'slitte', nome: 'Scatola su un carrello con attrito, su un pavimento liscio', file: 'corpi-sovrapposti',
   intro: 'Tira la freccia verde. Il corpo che non tiri si muove solo grazie all’attrito: finché basta vanno insieme, poi strisciano e l’attrito resta μmg.',
   par: { m: 2, M: 4, mu: 0.3, dove: 'sopra', F: 6 }, larga: [860, 480], stretta: [390, 376],
   modello: modello, durata: function (p, M) { return M.T; }, disegna: disegna,
-  compiti: [{ id: 'b4-S5.3a', nome: 'Scheda 5, es. 3: la scatola comincia a strisciare', par: { m: 2, M: 4, mu: 0.3, dove: 'sopra', F: 8.829 }, nota: 'Con M₁ = 4 kg, M₂ = 2 kg, μ = 0,3 la soglia è F = μgM₂(M₁ + M₂)/M₁ = 8,83 N: con F = kt si raggiunge a t = F/k.' },
-   { id: 'b4-S5.3c', nome: 'Scheda 5, es. 3: accelerazione tripla', par: { m: 2, M: 4, mu: 0.3, dove: 'sopra', F: 14.715 }, nota: 'F = μgM₂(M₁ + 3M₂)/M₁ = 14,7 N: la scatola accelera a 4,41 m/s², la piattaforma a 1,47 m/s².' }],
+  compiti: COMPITI,
   vedi: [['acc', 'Accelerazioni'], ['traccia', 'Traccia del moto']],
   comandi: function (C) {
    return [C.gruppo('Chi tiri e quanto', [C.scelta('dove', { nome: 'La forza tira', riga: true, opzioni: [['sopra', 'la scatola'], ['sotto', 'il carrello']] }), C.cur('F', { nome: 'forza F', min: 0.1, max: 1000, log: true, cifre: 4, unita: 'N', numero: true }), C.cur('mu', { nome: 'attrito μ', min: 0, max: 1, passo: 0.01, dec: 2 }),
@@ -95,6 +103,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab4 = g.FisLab4 || {}; g.FisLab4.slitte = { mount: mount, _core: { modello: modello, stato: stato, PISTA: PISTA, BORDO: BORDO } };
+g.FisLab4 = g.FisLab4 || {}; g.FisLab4.slitte = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato, PISTA: PISTA, BORDO: BORDO } };
 if (typeof module !== 'undefined') module.exports = g.FisLab4.slitte;
 })(typeof window !== 'undefined' ? window : globalThis);

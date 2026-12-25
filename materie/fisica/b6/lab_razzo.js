@@ -60,13 +60,20 @@ function disegna(S, st) {
  }
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(6, 'razzo', [
+ { id: 'b6-Q6', nome: 'velocità con un quarto della massa', par: { M0: 1000, fr: 0.25, u: 2000, q: 10, vert: false }, nota: 'Δv = u ln(M₀/M) = 2000·ln 4 = 2,77 km/s. Massa e gas al secondo, scelti qui, non la cambiano.' },
+ { id: 'b6-Q7', nome: 'spinta di 10 kg/s a 2500 m/s', par: { M0: 5000, fr: 0.5, u: 2500, q: 10, vert: false }, nota: 'S = qu = 10·2500 = 25 kN per tutto il volo. Massa scelta qui: cambiala, la spinta resta quella.' },
+ { id: 'b6-S8.14', nome: 'mitragliatrice sul carrello', par: { M0: 100, fr: 0.8, u: 500, q: 2, vert: false, n: 20 }, nota: 'Al posto del razzo un carrello di 100 kg che spara 20 proiettili da 1 kg a 500 m/s: Vₙ = mu·Σ 1/(M − (k − 1)m) = 111 m/s, quasi come il getto continuo (112).' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'razzo', nome: 'Razzo che espelle gas, in sezione', file: 'razzo',
   intro: 'Sposta la paratia per decidere quanto propellente c’è e tira la fiamma per bruciarne di più al secondo. Il razzo avanza solo perché il gas va indietro.',
   par: { M0: 20000, fr: 0.25, u: 2500, q: 200, vert: false, n: 4 }, larga: [860, 500], stretta: [390, 372], quota: 0.5,
   modello: modello, durata: function (p, M) { return M.T; }, disegna: disegna,
-  compiti: [{ id: 'b6-S8.14', nome: 'Scheda 8, es. 14: mitragliatrice sul carrello', par: { M0: 100, fr: 0.8, u: 500, q: 2, vert: false, n: 20 }, nota: 'Al posto del razzo un carrello di 100 kg che spara 20 proiettili da 1 kg a 500 m/s: Vₙ = mu·Σ 1/(M − (k − 1)m) = 111 m/s, quasi come il getto continuo (112).' }],
+  compiti: COMPITI,
   vedi: [['forze', 'Forze']],
   comandi: function (C) {
    return [C.gruppo('Razzo', [C.scelta('vert', { nome: 'Dove', riga: true, opzioni: [[false, 'nello spazio'], [true, 'dalla rampa']] }), C.cur('fr', { nome: 'massa che resta', min: 5, max: 95, passo: 1, scala: 100, unita: '%', dec: 0 }), C.cur('u', { nome: 'velocità del gas u', min: 100, max: 5000, passo: 50, unita: 'm/s', dec: 0 }), C.cur('q', { nome: 'gas al secondo q', min: 0.5, max: 3000, log: true, cifre: 3, unita: 'kg/s', numero: true }), C.cur('M0', { nome: 'massa iniziale M₀', min: 50, max: 100000, log: true, cifre: 3, unita: 'kg', numero: true }), C.cur('n', { nome: 'confronto: colpi', min: 1, max: 60, passo: 1, dec: 0 })])];
@@ -77,7 +84,7 @@ function mount(el, rep, dati) {
     { id: 'q', par: 'q', nome: 'fiamma: gas al secondo', x: z.cx, y: z.pf + z.fl + 12, verso: 'y', muovi: function (x, y) { var s = S.stretta; A.imposta('q', parseFloat(F.lim((y - 12 - z.pf - (s ? 10 : 18)) / (s ? 26 : 34) * p.M0 * GR / p.u, 0.5, 3000).toPrecision(3))); }, passo: function (dx, dy, gr) { A.imposta('q', parseFloat(F.lim(p.q * Math.pow(1.03, (dx + dy) * (gr ? 5 : 1)), 0.5, 3000).toPrecision(3))); }, valore: function () { return n3(p.q) + ' kg/s'; } }];
   },
   letture: [{ id: 'S', nome: 'spinta', unita: 'N' }, { id: 'tb', nome: 'gas finito dopo', unita: 's' }, { id: 'vf', nome: 'v a gas finito', unita: 'm/s' }, { id: 'a0', nome: 'a alla partenza', unita: 'm/s²' }, { id: 'af', nome: 'a alla fine', unita: 'm/s²' }],
-  valori: function (st) { var M = st.M, R = M.R, p = st.p; return { S: g.Lab.num(R.spinta), tb: n3(R.tb), vf: n3(M.fine.v), a0: M.t0 > 0 ? '0' : n3(R.a0), af: M.mai ? '0' : n3(R.af) }; },
+  valori: function (st) { var M = st.M, R = M.R, p = st.p; return { S: n3(R.spinta), tb: n3(R.tb), vf: n3(M.fine.v), a0: M.t0 > 0 ? '0' : n3(R.a0), af: M.mai ? '0' : n3(R.af) }; },
   conti: function (st) {
    var p = st.p, M = st.M, R = M.R; return [
     ['in un attimo dt', 'escono q·dt kg a velocità u verso il basso: la quantità di moto che si portano via dà la spinta u·q = <b>' + n3(R.spinta) + ' N</b>'],
@@ -113,6 +120,6 @@ function mount(el, rep, dati) {
 }
 /* scaletta dei colpi: il k-esimo a metà del suo intervallo */
 function gradini(p, M) { var L = [[0, 0]], k, tb = M.R.tb, v = 0; for (k = 1; k <= p.n; k++) { var t = (k - 0.5) * tb / p.n; L.push([t, v]); v = colpi(p, p.n, k); L.push([t, v]); } L.push([M.T, v]); return L; }
-g.FisLab6 = g.FisLab6 || {}; g.FisLab6.razzo = { mount: mount, _core: { modello: modello, stato: stato, colpi: colpi, gas: gas } };
+g.FisLab6 = g.FisLab6 || {}; g.FisLab6.razzo = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato, colpi: colpi, gas: gas } };
 if (typeof module !== 'undefined') module.exports = g.FisLab6.razzo;
 })(typeof window !== 'undefined' ? window : globalThis);

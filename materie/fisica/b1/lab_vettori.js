@@ -48,15 +48,20 @@ function disegna(S, st) {
  if (s2) return; var yy = 356; [['θ di A', M.a > 1e-9 ? n3(M.tA) + '°, ' + quadrante(M.A) : '—'], ['tra A e B', M.tra === null ? '—' : n3(M.tra) + '°'], ['assi girati di', n3(p.phi) + '°'], ['A′ₓ, A′_{y}', n3(M.Ar[0]) + ' e ' + n3(M.Ar[1])]].forEach(function (z, j) { S.scrivi(z[0], a0, yy + j * 30, { d: 13.5, c: j > 1 ? '#dcbcff' : '#c3ccec' }); S.scrivi(z[1], a0 + w0, yy + j * 30, { a: 'right', d: 14, p: 700, c: j > 1 ? '#dcbcff' : '#dfe7ff' }); });
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(1, 'vettori', [
+ { id: 'b1-Q8', nome: 'A = (−3, −3): che angolo?', par: Object.assign(coppia([-3, -3], [0, 0]), { phi: 0 }), nota: 'arctan(A_{y}/Aₓ) = arctan 1 = 45°, ma A sta nel terzo quadrante: 45° + 180° = 225°.' },
+ { id: 'b1-Q9', nome: '|A| = 3, |B| = 5: quanto può fare la somma?', par: Object.assign(coppia([3, 0], [2.5, 2.5 * Math.sqrt(3)]), { mf: true, coord: 'pol' }), nota: 'Gira B: |A + B| va da 5 − 3 = 2 (opposti) a 5 + 3 = 8 (concordi).' },
+ { id: 'b1-Q10', nome: 'A = (1, 0) con gli assi girati di 90°', par: Object.assign(coppia([1, 0], [0, 0]), { phi: 90 }), nota: 'A′ₓ = Aₓ cos φ + A_{y} sin φ = 0, A′_{y} = −Aₓ sin φ + A_{y} cos φ = −1. A non si è mosso: sono girati gli assi.' }
+]);
+
 function mount(el, rep, dati) {
  var base = coppia([4, 2], [-1, 3]); base.phi = 0; base.mf = false; base.coord = 'xy';
  F.monta(el, rep, dati, {
   id: 'vettori', nome: 'Vettori: componenti, somma, assi ruotati', file: 'vettori',
   intro: 'Tira le punte di A e B. A destra le componenti si sommano una in fila all’altra; il pomello in fondo all’asse x gira gli assi.',
   par: base, larga: [860, 520], stretta: [390, 462], quota: 0.56, rifai: ['coord'], modello: modello, vincola: accorda, disegna: disegna,
-  compiti: [{ id: 'b1-Q8', nome: 'A = (−3, −3): che angolo?', par: Object.assign(coppia([-3, -3], [0, 0]), { phi: 0 }), nota: 'arctan(A_{y}/Aₓ) = arctan 1 = 45°, ma A sta nel terzo quadrante: 45° + 180° = 225°.' },
-   { id: 'b1-Q9', nome: '|A| = 3, |B| = 5: quanto può fare la somma?', par: Object.assign(coppia([3, 0], [2.5, 2.5 * Math.sqrt(3)]), { mf: true, coord: 'pol' }), nota: 'Gira B: |A + B| va da 5 − 3 = 2 (opposti) a 5 + 3 = 8 (concordi).' },
-   { id: 'b1-Q10', nome: 'A = (1, 0) con gli assi girati di 90°', par: Object.assign(coppia([1, 0], [0, 0]), { phi: 90 }), nota: 'A′ₓ = Aₓ cos φ + A_{y} sin φ = 0, A′_{y} = −Aₓ sin φ + A_{y} cos φ = −1. A non si è mosso: sono girati gli assi.' }],
+  compiti: COMPITI,
   vedi: [['comp', 'Componenti di A'], ['par', 'Parallelogramma'], ['diff', 'A − B', false]],
   comandi: function (C, st) {
    var pol = st.p.coord === 'pol'; function V(n) { return pol ? [C.cur('m' + n, { nome: 'modulo |' + n + '|', min: 0, max: 8, maxVero: 11.4, passo: 0.1, dec: 1 }), C.cur('t' + n, { nome: 'angolo di ' + n, min: 0, max: 360, passo: 1, unita: '°' })] : [C.cur(n + 'x', { nome: n + 'ₓ', min: -8, max: 8, minVero: -11.4, maxVero: 11.4, passo: 0.1, dec: 1 }), C.cur(n + 'y', { nome: n + '_{y}', min: -8, max: 8, minVero: -11.4, maxVero: 11.4, passo: 0.1, dec: 1 })]; }
@@ -99,6 +104,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab1 = g.FisLab1 || {}; g.FisLab1.vettori = { mount: mount, _core: { modello: modello, accorda: accorda, coppia: coppia, quadrante: quadrante, raggio: raggio } };
+g.FisLab1 = g.FisLab1 || {}; g.FisLab1.vettori = { mount: mount, compiti: COMPITI, _core: { modello: modello, accorda: accorda, coppia: coppia, quadrante: quadrante, raggio: raggio } };
 if (typeof module !== 'undefined') module.exports = g.FisLab1.vettori;
 })(typeof window !== 'undefined' ? window : globalThis);

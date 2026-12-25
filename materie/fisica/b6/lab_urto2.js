@@ -54,14 +54,20 @@ function disegna(S, st) {
  S.car0.m = m; S.car0.Q = Q; S.car0.C = [m.X(R.vcm), O[1]];
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(6, 'urto2', [
+ { id: 'b6-Q13', nome: 'masse uguali: angolo tra le due', par: { m1: 1, m2: 1, v: 4, chi: 60 }, nota: 'Numeri scelti qui. Dopo l’urto le due velocità fanno sempre 90°: cambia χ e guarda «angolo tra i due».' },
+ { id: 'b6-S8.11', nome: 'deviazione massima', par: { m1: 2, m2: 1, v: 4, chi: 120 }, nota: 'Con m₁ = 2m₂ la direzione di v₁′ non può superare arcsin(m₂/m₁) = 30°: è la tangente al cerchio.' },
+ { id: 'b6-S8.17', nome: 'deviata di 30°', par: { m1: 2, m2: 2, v: 4, chi: 60 }, nota: 'Caso con masse uguali: chi arriva devia di 30° e l’altra parte a β = 5π/12 − ½arcsin(1/2) = 60°. In tutto fa 90°.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'urto2', nome: 'Urto elastico tra due dischi su un tavolo ad aria', file: 'urto-in-due-dimensioni',
   intro: 'Sposta in su o in giù il disco 1 per colpire più o meno di striscio, oppure trascina il punto sul cerchio: tutte le velocità finali possibili stanno lì sopra.',
   par: { m1: 2, m2: 1, v: 4, chi: 90, vista: 'suolo' }, larga: [860, 440], stretta: [390, 540], quota: 0.58, tengono: ['vista'],
   modello: modello, durata: function (p, M) { return M.T; }, disegna: disegna,
-  compiti: [{ id: 'b6-S8.11', nome: 'Scheda 8, es. 11: deviazione massima', par: { m1: 2, m2: 1, v: 4, chi: 120 }, nota: 'Con m₁ = 2m₂ la direzione di v₁′ non può superare arcsin(m₂/m₁) = 30°: è la tangente al cerchio.' },
-   { id: 'b6-S8.17', nome: 'Scheda 8, es. 17: deviata di 30°', par: { m1: 2, m2: 2, v: 4, chi: 60 }, nota: 'Caso con masse uguali: chi arriva devia di 30° e l’altra parte a β = 5π/12 − ½arcsin(1/2) = 60°. In tutto fa 90°.' }],
+  compiti: COMPITI,
   vedi: [['vel', 'Velocità sul tavolo'], ['cm', 'Centro di massa'], ['max', 'Deviazione massima'], ['traccia', 'Traccia del moto']],
   comandi: function (C) {
    return [C.gruppo('Dischi e mira', [C.cur('m1', { nome: 'disco 1, in arrivo', min: 0.5, max: 10, passo: 0.5, unita: 'kg', dec: 1 }), C.cur('m2', { nome: 'disco 2, fermo', min: 0.5, max: 10, passo: 0.5, unita: 'kg', dec: 1 }), C.cur('v', { nome: 'velocità v', min: 1, max: 20, passo: 0.5, unita: 'm/s', dec: 1 }), C.cur('chi', { nome: 'deviazione nel CM χ', min: 2, max: 180, passo: 1, unita: '°', dec: 0 }), C.nota('χ = 180° è l’urto frontale, χ piccolo un urto di striscio. Dischi lisci: la spinta va lungo la congiungente dei centri.')]),
@@ -107,6 +113,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab6 = g.FisLab6 || {}; g.FisLab6.urto2 = { mount: mount, _core: { modello: modello, stato: stato, raggio: raggio } };
+g.FisLab6 = g.FisLab6 || {}; g.FisLab6.urto2 = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato, raggio: raggio } };
 if (typeof module !== 'undefined') module.exports = g.FisLab6.urto2;
 })(typeof window !== 'undefined' ? window : globalThis);

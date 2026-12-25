@@ -77,8 +77,8 @@ function numero(txt) {
  if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)) return null;
  var v = parseFloat(s); return isFinite(v) ? v : null;
 }
-/* cifre significative */
-function sig(x, n) { if (!isFinite(x) || x === 0) return x; var e = Math.floor(Math.log10(Math.abs(x))), f = Math.pow(10, n - 1 - e); return Math.round(x * f) / f; }
+/* cifre significative; le metà esatte vanno in su come sulla carta, anche con il meno davanti: 9,81·sin 30° = 4,905 → 4,91, che per il computer sarebbe 4,90499999… */
+function sig(x, n) { if (!isFinite(x) || x === 0) return x; var a = Math.abs(x), f = Math.pow(10, n - 1 - Math.floor(Math.log10(a))), r = Math.round(a * f * (1 + 1e-12)) / f; return x < 0 ? -r : r; }
 function fmt(x, n) {
  if (x === null || x === undefined || isNaN(x)) return '—';
  if (!isFinite(x)) return x > 0 ? '∞' : '−∞';

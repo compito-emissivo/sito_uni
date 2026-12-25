@@ -172,7 +172,7 @@ var CSS = '.f9{color:var(--tx)}.f9 .pan{background:var(--card);border:1px solid 
  '.f9 .ok{color:var(--ok);font-weight:600}.f9 .no{color:var(--rv);font-weight:600}.f9 .av{color:#ffd24a}.f9 ol{margin:6px 0;padding-left:22px}.f9 li{margin:4px 0;line-height:1.45}' +
  '.f9 .clock{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--hd);border-radius:10px;padding:8px 12px;margin-bottom:10px}' +
  '.f9 .clock b{font-size:22px;font-variant-numeric:tabular-nums}.f9 .clock.poco b{color:var(--rv)}.f9 table{border-collapse:collapse;width:100%}.f9 td,.f9 th{border-bottom:1px solid var(--bd);padding:4px 6px;text-align:left;font-size:14px}' +
- '.f9 .esito{font-size:30px;font-weight:700;color:var(--hd)}.f9 .riq{border:1px solid var(--bd);border-radius:8px;padding:8px;margin-top:6px}.f9 .op{display:block;text-align:left;width:100%}';
+ '.f9 .tp{margin-top:8px}.f9 .esito{font-size:30px;font-weight:700;color:var(--hd)}.f9 .riq{border:1px solid var(--bd);border-radius:8px;padding:8px;margin-top:6px}.f9 .op{display:block;text-align:left;width:100%}';
 function store() { try { return g.localStorage; } catch (e) { return null; } }
 function leggi(k, d) { var s = store(); if (!s) return d; try { var v = JSON.parse(s.getItem(k) || 'null'); return v === null ? d : v; } catch (e) { return d; } }
 function scrivi(k, v) { var s = store(); if (s) try { s.setItem(k, JSON.stringify(v)); } catch (e) { /* spazio pieno */ } }
@@ -185,15 +185,17 @@ function esitoTxt(e) { return e.vuota ? 'in bianco' : e.formato ? 'non è un num
 function mount(el, opts) {
  opts = opts || {}; el.innerHTML = '';
  var root = h('div', { class: 'f9' }); root.appendChild(h('style', { text: CSS })); el.appendChild(root);
- var nav = h('div', { class: 'pan' }), corpo = h('div'), n = 0, timer = null;
- root.appendChild(nav); root.appendChild(corpo);
+ var corpo = h('div'), n = 0, timer = null; root.appendChild(corpo);
  function report(fam, ok) { if (typeof opts.onResult === 'function') opts.onResult('atlas-b9-' + fam + '-' + (++n), ok); }
  function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
- nav.appendChild(h('h3', { text: '📝 1° compitino di Fisica · simulatore' }));
- nav.appendChild(h('div', { class: 'nt', text: 'Simulazione completa (3 esercizi, 3 ore, 30 punti) oppure allenamento su un tipo di esercizio alla volta, con numeri sempre nuovi.' }));
- var bSim = h('button', { class: 'eb', text: '⏱ Simulazione completa', onclick: function () { vai('sim'); } }); nav.appendChild(bSim);
- var bF = {}; FAM.forEach(function (f) { bF[f.id] = h('button', { class: 'eb', text: f.titolo, onclick: function () { vai(f.id); } }); nav.appendChild(bF[f.id]); });
- function vai(t) { stopTimer(); bSim.classList.toggle('on', t === 'sim'); FAM.forEach(function (f) { bF[f.id].classList.toggle('on', f.id === t); }); if (t === 'sim') simulazione(); else allena(t); }
+ function vai(t) { stopTimer(); if (t === 'sim') simulazione(); else allena(t); }
+ /* i nove tipi, divisi come nel compitino; ognuno ha la sua pagina. Compare solo prima di cominciare: durante la prova spingerebbe l'orologio fuori dallo schermo */
+ function tipi() {
+  var p = h('div', { class: 'pan' }, [h('h3', { text: 'Oppure un tipo di esercizio alla volta' }), h('div', { class: 'nt', text: 'Senza orologio, con numeri sempre nuovi e la soluzione passo passo.' })]);
+  ['Esercizio 1: moto e forze', 'Esercizio 2: energia e quantità di moto', 'Esercizio 3: corpo rigido'].forEach(function (t, i) {
+   p.appendChild(h('div', { class: 'tp' }, [h('div', { class: 'nt', text: t })].concat(FAM.filter(function (f) { return f.slot === i; }).map(function (f) { return h('button', { class: 'eb', text: f.titolo, onclick: function () { if (g.App && g.App.openAtlas) g.App.openAtlas('fisica', 'b9', f.id); else vai(f.id); } }); })))); });
+  return p;
+ }
  function campo(iniziale, cb) { var inp = h('input', { type: 'text', autocomplete: 'off', spellcheck: 'false', placeholder: 'es. 3,25 o 1,2e3' }); inp.value = iniziale || ''; inp.addEventListener('input', function () { cb(inp.value); }); return inp; }
 
  /* ---------- allenamento ---------- */
@@ -243,7 +245,7 @@ function mount(el, opts) {
   p.appendChild(h('button', { class: 'eb pr', text: '▶ Inizia (compitino nuovo)', onclick: function () { var c = parseInt(String(cod.value).replace(/\D/g, ''), 10) || (1 + Math.floor(Math.random() * 99999)); nuova(String(c)); } }));
   Object.keys(VERI).forEach(function (k) { p.appendChild(h('button', { class: 'eb', text: 'Compitino vero: ' + VERI[k].nome.replace('compitino del ', ''), onclick: function () { nuova(k); } })); });
   p.appendChild(h('div', { class: 'nt', text: 'I compitini veri sono proposti con le domande a scelta dei blocchi 1–8 (le stesse che trovi nella scheda Esercizi): svolgili su carta, poi scegli il risultato.' }));
-  corpo.appendChild(p);
+  corpo.appendChild(p); corpo.appendChild(tipi());
   var sto = leggi(KSTO, []);
   if (sto.length) {
    var tb = h('table'); tb.appendChild(h('tr', {}, ['Data', 'Compitino', 'Punti'].map(function (x) { return h('th', { text: x }); })));

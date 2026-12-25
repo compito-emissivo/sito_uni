@@ -41,13 +41,20 @@ function disegna(S, st) {
  F.nastro(S, s2 ? 14 : 60, s2 ? 236 : 352, s2 ? 362 : 740, [{ nome: 'K', v: q.K, col: F.E.K }, { nome: 'U molla', v: q.Ue, col: F.E.Ue, righe: true }, { nome: 'calore', v: q.Q, col: F.E.Q }], { titolo: st.cop ? 'energia' : 'energia: ½kx₀² = ' + n3(0.5 * p.k * p.x0 * p.x0) + ' J, l’attrito la trasforma in calore', coperto: st.cop, tot: 0.5 * p.k * p.x0 * p.x0, h: s2 ? 18 : 26 });
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(5, 'molla', [
+ { id: 'b3-Q11', nome: 'forza a 5 cm dal riposo', par: { k: 200, m: 1, mu: 0, x0: 0.05 }, nota: 'Massa scelta qui. F = kx = 200·0,05 = 10 N, verso la posizione di riposo.' },
+ { id: 'b3-Q12', nome: 'velocità al passaggio per il riposo', par: { k: 200, m: 0.5, mu: 0, x0: 0.1 }, nota: 'Senza attrito ½kx₀² = ½mv²: v = 0,1·√(200/0,5) = 2 m/s quando x = 0.' },
+ { id: 'b5-S6.6', nome: 'molla compressa di 12μmg/k', par: { k: 100, m: 1, mu: 0.2, x0: -0.23544 }, nota: 'x₀ = −12μmg/k: l’ampiezza passa da 12 a 10, 8, 6, 4, 2, 0 volte μmg/k, quindi 6 mezze oscillazioni e molla a riposo alla fine.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'molla', nome: 'Blocco legato a una molla su un piano con attrito', file: 'molla-attrito',
   intro: 'Prendi il blocco, comprimi o allunga la molla e lascialo con ▶. A ogni mezza oscillazione l’attrito toglie la stessa ampiezza, 2μmg/k, finché la molla non riesce più a muoverlo.',
   par: { k: 100, m: 1, mu: 0.2, x0: -0.23544 }, larga: [860, 440], stretta: [390, 300], riserva: 92,
   modello: modello, durata: durata, ciclo: function (st) { return st.p.mu === 0; }, disegna: disegna,
-  compiti: [{ id: 'b5-S6.6', nome: 'Scheda 6, es. 6: molla compressa di 12μmg/k', par: { k: 100, m: 1, mu: 0.2, x0: -0.23544 }, nota: 'x₀ = −12μmg/k: l’ampiezza passa da 12 a 10, 8, 6, 4, 2, 0 volte μmg/k, quindi 6 mezze oscillazioni e molla a riposo alla fine.' }],
+  compiti: COMPITI,
   vedi: [['forze', 'Forze'], ['vel', 'Velocità'], ['fascia', 'Fascia ±μmg/k'], ['traccia', 'Punti d’inversione']],
   comandi: function (C) {
    return [C.gruppo('Blocco e molla', [C.cur('x0', { nome: 'posizione x₀', min: -50, max: 50, passo: 0.1, scala: 100, unita: 'cm', dec: 1 }), C.cur('mu', { nome: 'attrito μ', min: 0, max: 0.6, passo: 0.01, dec: 2 }),
@@ -85,6 +92,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab5 = g.FisLab5 || {}; g.FisLab5.molla = { mount: mount, _core: { modello: modello, durata: durata, stato: stato } };
+g.FisLab5 = g.FisLab5 || {}; g.FisLab5.molla = { mount: mount, compiti: COMPITI, _core: { modello: modello, durata: durata, stato: stato } };
 if (typeof module !== 'undefined') module.exports = g.FisLab5.molla;
 })(typeof window !== 'undefined' ? window : globalThis);
