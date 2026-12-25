@@ -14,7 +14,7 @@
  *     tipi, domanda(tipo) → d = {tool, testo, opz/ok o forma/att..., spiega, e, vedi, dopo, parte}
  *     sfide [{nome, tool, testo, aiuto, spiega, e, vedi, mano, fine: e della soluzione, vediFine, prova(q) → [ok, che cosa manca], mostra(q, Z), campi(Z)}], vinta(q)
  *   Z = {st, info, ora(): vista in uso, agg(): riscrive tutto, carica(e, w), corri([{dur, fa(f, q), prima(q)}], fine), ferma(), libera(), pannello(), inquadra(), mia(): i dati non sono più quelli dell'esempio,
- *        dove(), menuEsempi(), sezioneTema([elementi]), calcola(parte), allarga()} */
+ *        dove(), menuEsempi(), sezioneTema([elementi]), calcola(parte), allarga(), passi(): rifà la ricetta con i dati nuovi, comandi(): rifà ▶ e cursori} */
 (function (g) {
 'use strict';
 var nodo = typeof require !== 'undefined', L = g.Lab || {}, B = g.AlgBanco || (nodo ? require('./banco.js') : null), S3 = g.AlgSpazio || (nodo ? require('./spazio.js') : null), P2 = g.AlgPiano || (nodo ? require('./piano.js') : null), Q = g.AlgRighe || (nodo ? require('./righe.js') : null);
@@ -28,7 +28,7 @@ function monta(el, esito, dati, c) {
  var b = B.banco(el, { intro: c.intro, modi: ['esplora', 'Guidato', 'prevedi', 'sfida'], modo: 'esplora', onModo: modo }), testa = B.testata(b), alto = testa.el, fig = h('div', { class: 'alg-figk' }), sotto = h('div', { class: 'alg-cmk' }), posto = h('div', { style: 'display:contents' }), info = h('div'), boxP = h('div');
  var PS = null, ric = [], CU = [], K = null, play = null, menuE = null, altezza = 0, quiz, sfide, S = {}; b.sx.appendChild(fig); b.sotto.appendChild(posto);
  var matrice = Q.guida({ b: b, testa: testa, scrivi: function (x) { return c.casella(x, st.e); }, colore: c.colore, attiva: function () { return st.modo === 'Guidato'; }, passi: function () { return PS.el; } });
- var Z = { st: st, b: b, S: S, info: info, ora: ora, agg: agg, carica: function (e, w) { carica(c.quadro(e, w)); tutto(); }, corri: corri, ferma: ferma, libera: function () { libera(); tutto(); inquadra(); }, pannello: pannello, inquadra: inquadra, allarga: allarga, dove: dove, menuEsempi: menuEsempi, sezioneTema: sezioneTema, calcola: calcola, mia: mia };
+ var Z = { st: st, b: b, S: S, info: info, ora: ora, agg: agg, carica: function (e, w) { carica(c.quadro(e, w)); tutto(); }, corri: corri, ferma: ferma, libera: function () { libera(); tutto(); inquadra(); }, pannello: pannello, inquadra: inquadra, allarga: allarga, dove: dove, menuEsempi: menuEsempi, sezioneTema: sezioneTema, calcola: calcola, mia: mia, passi: passi, comandi: comandi };
 
  /* ----- figura ----- */
  function riserva() { return B.riserva(b, alto.parentNode === b.sx ? alto : { offsetHeight: 0 }, sotto); }

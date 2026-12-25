@@ -42,6 +42,7 @@ var PREP = { a: ['alla ', 'al ', 'all’'], di: ['della ', 'del ', 'dell’'], s
 function con(p, s) { var q = PREP[p]; return s === 'solo l’origine' ? q[0] + 'sola origine' : /^la /.test(s) ? q[0] + s.slice(3) : /^il /.test(s) ? q[1] + s.slice(3) : /^l’/.test(s) ? q[2] + s.slice(2) : p + ' ' + s; }
 /* che cos'è, senza dire quale */
 var TIPI = { 2: ['solo l’origine', 'una retta per l’origine', 'tutto R²'], 3: ['solo l’origine', 'una retta per l’origine', 'un piano per l’origine', 'tutto R³'] };
+/* testo → {base, eq: le equazioni scritte | gen: i generatori scritti (un nome come "asse z" non ha né eq né gen)}, {msg} o null se non si capisce */
 function leggiSotto(t, n) {
  var s = String(t).trim().toLowerCase().replace(/[−–]/g, '-').replace(/\s+/g, ' '), nudo = s.replace(/^(solo |tutto |tutta |la |il |lo |l['’]|una |un )+/g, '').trim(), V0, E = [], i;
  if (/^(origine|0|\{ ?0 ?\}|vettore nullo|zero)$/.test(nudo)) return { base: [] };
@@ -54,9 +55,9 @@ function leggiSotto(t, n) {
    var L = P[i].split('='), j; if (L.length < 2) return null;
    for (j = 1; j < L.length; j++) { var p = C.parsePiano(L[j - 1] + '=' + L[j]); if (!p || n === 2 && !C.isZ(p.n[2])) return null; if (!C.isZ(p.d)) return { msg: 'Un sottospazio passa per l’origine: nell’equazione il termine noto è 0.' }; E.push(p.n.slice(0, n)); }
   }
-  return { base: daEquazioni(E, n) };
+  return { base: daEquazioni(E, n), eq: E };
  }
- var G = s.match(/\([^()]*\)/g) || (n > 1 && /^[-\d\s,./]+$/.test(s) ? [s] : null); if (!G) return null; G = G.map(function (x) { return C.parseVettore(x, n); }); return G.some(function (x) { return !x; }) ? null : { base: base(G) };
+ var G = s.match(/\([^()]*\)/g) || (n > 1 && /^[-\d\s,./]+$/.test(s) ? [s] : null); if (!G) return null; G = G.map(function (x) { return C.parseVettore(x, n); }); return G.some(function (x) { return !x; }) ? null : { base: base(G), gen: G };
 }
 var ESEMPIO = { 2: 'y = 2x, asse x, R², {0}', 3: 'x + 2y − z = 0, asse z, ⟨(1, 2, 0)⟩, R³, {0}' };
 /* corregge un sottospazio scritto dallo studente */
@@ -154,17 +155,17 @@ function disegna(U, n, o) {
  return pieno(o.E, c);
 }
 function pieno(E, c) { return cubo(E * LATO).map(function (v) { return { t: 'poligono', v: v, c: c, alfa: 0.07 }; }); }
-/* ⟨U⟩ che diventa ⟨U, v⟩: prima solo i multipli piccoli di v, poi tutti. U = base di prima; se v è già dentro non cambia niente */
+/* ⟨U⟩ che diventa ⟨U, v⟩: prima solo i multipli piccoli di v, poi tutti. U = base di prima; se v è già dentro non cambia niente. L'elenco ha s = fin dove si è arrivati (±s·v); o.base: false = non ridisegna ⟨U⟩ */
 function cresce(U, v, t, n, o) {
  var r = U.length, c = o.c || VERDE, E = o.E, F = num(v), O, s, w, P, d, k; if (dentro(U, v) || t <= 0) return disegna(U, n, o); if (t >= 1) return disegna(base(U.concat([v])), n, o);
  if (!r) { s = t * 1.7 * E / lun3(F); return [{ t: 'segmento', a: F.map(function (x) { return -x * s; }), b: F.map(function (x) { return x * s; }), c: c, sp: o.sp || 3.4 }]; }
  if (r === 1) {
   d = num(U[0]); if (n === 2) { w = [-d[1], d[0]]; var R = o.R || [-2 * E, -E, 2 * E, E]; P = [[R[0], R[1]], [R[2], R[1]], [R[2], R[3]], [R[0], R[3]]]; } else { w = vet(vet(d, F), d); P = lastra(vet(d, F), E * LATO); }
   k = dot(w, F); s = t * Math.max.apply(null, P.map(function (p) { return Math.abs(dot(w, p) / k); })); P = ritaglia(ritaglia(P, w, Math.abs(s * k)), w.map(function (x) { return -x; }), Math.abs(s * k));
-  O = disegna(U, n, { E: E, c: c, sp: 2.6 }); if (P.length) O.push({ t: 'poligono', v: P, c: c, alfa: n === 2 ? 0.15 : 0.26, bordo: n === 3 });
+  O = o.base === false ? [] : disegna(U, n, { E: E, c: c, sp: 2.6 }); O.s = s; if (P.length) O.push({ t: 'poligono', v: P, c: c, alfa: n === 2 ? 0.15 : 0.26, bordo: n === 3 });
   [s, -s].forEach(function (x) { var L = P.filter(function (p) { return Math.abs(dot(w, p) - x * k) < 1e-6 * (1 + Math.abs(x * k)); }); if (L.length > 1) O.push({ t: 'segmento', a: L[0], b: L[L.length - 1], c: ORO, sp: 2.6 }); }); return O;
  }
- w = vet(num(U[0]), num(U[1])); k = dot(w, F); var Q = cubo(E * LATO); s = t * Math.max.apply(null, [].concat.apply([], Q).map(function (p) { return Math.abs(dot(w, p) / k); })); O = disegna(U, n, { E: E, c: c, alfa: 0.2 });
+ w = vet(num(U[0]), num(U[1])); k = dot(w, F); var Q = cubo(E * LATO); s = t * Math.max.apply(null, [].concat.apply([], Q).map(function (p) { return Math.abs(dot(w, p) / k); })); O = o.base === false ? [] : disegna(U, n, { E: E, c: c, alfa: 0.2 }); O.s = s;
  [s, -s].forEach(function (x) { var f = sezione(w, x * k, E * LATO); if (f.length) O.push({ t: 'poligono', v: f, c: ORO, alfa: 0.13 }); });
  Q.forEach(function (f) { f = ritaglia(f, w, Math.abs(s * k)); if (f.length) f = ritaglia(f, per(w, -1), Math.abs(s * k)); if (f.length) O.push({ t: 'poligono', v: f, c: c, alfa: 0.07 }); }); return O;
 }
