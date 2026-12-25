@@ -1,7 +1,8 @@
-/* Disegno tecnico · laboratori del Blocco 2 (slide 1, p. 39–46; slide 2; Esercitazione 2): solidi e loro sezioni. Sei strumenti:
+/* Disegno tecnico · laboratori del Blocco 2 (slide 1, p. 39–46; slide 2; Esercitazione 2): solidi e loro sezioni. Sette strumenti:
  *  taglia     – Taglia il solido: piano di taglio mobile, sezione nelle tre proiezioni e in vera grandezza (lab_taglia.js)
  *  costruisci – la curva punto per punto con i piani paralleli o con le generatrici (lab_punti.js)
- *  puntosup   – punto su una superficie: data una proiezione, trovare le altre
+ *  sezione    – la sezione da disegnare sul Tavolo (lab_sezione.js)
+ *  puntosup   – punto su una superficie: data una proiezione, trovare le altre (lab_superficie.js)
  *  unavista   – vera grandezza della sezione di un cilindro da una vista sola (tipo tavola 2)
  *  inclinati  – solidi inclinati in tre posizioni e scelta della pianta giusta
  *  tavole     – tavole a mano da stampare in scala 1:1
@@ -10,42 +11,9 @@
 (function (g) {
 'use strict';
 var req = typeof require !== 'undefined' ? require : null;
-var S = g.DisSolidi || req('../core/solidi.js'), F = g.DisFoglio || req('../core/foglio.js'), D = g.DisMonge || req('../b1/monge.js'), U = g.FisUI || req('../../fisica/core/ui.js'), T = g.DisTagli || req('./tagli.js'), LT = g.LabTaglia || req('./lab_taglia.js'), LP = g.LabPunti || req('./lab_punti.js'), LS = g.LabSezione || req('./lab_sezione.js');
+var S = g.DisSolidi || req('../core/solidi.js'), F = g.DisFoglio || req('../core/foglio.js'), D = g.DisMonge || req('../b1/monge.js'), U = g.FisUI || req('../../fisica/core/ui.js'), T = g.DisTagli || req('./tagli.js'), LT = g.LabTaglia || req('./lab_taglia.js'), LP = g.LabPunti || req('./lab_punti.js'), LS = g.LabSezione || req('./lab_sezione.js'), LU = g.LabSuperficie || req('./lab_superficie.js');
 var h = U.h, V = S._vec, PI = Math.PI, GR = PI / 180, C = D.COL, ROSSO = T.ROSSO, BLU = T.BLU, CAT = T.CAT, BT = T.BT, f1 = T.f1, regolare = T.regolare, piramide = T.piramide, solido = T.solido, tagliato = T.tagliato, semi2 = T.semi2, raggio = T.raggio, corda = T.corda;
 var involucro = T.involucro, sezione = T.sezione, angGen = T.angGen, curva = T.curva, p3 = T.p3, fronte = T.fronte, sopra = T.sopra, tre = T.tre, tracce = T.tracce, proiezioni = T.proiezioni, disegnaSezione = T.disegnaSezione, ingombro = T.ingombro, cerchioSvg = T.cerchioSvg, punto2 = T.punto2, motivo = T.motivo, TD = LT.TAVOLE, TOLL = 2.5;
-
-/* ================= Punto su una superficie ================= */
-function genPunto() {
- for (;;) {
-  var k = U.pick(['prisma3', 'prisma6', 'piramide3', 'piramide4', 'cilindro', 'cono', 'cono', 'sfera', 'sfera']), d = CAT[k][1], alto = Math.random() < 0.5 && ['piramide3', 'piramide4', 'cono', 'sfera'].indexOf(k) >= 0, a = 5 * U.rnd(2, 14), b = 5 * U.rnd(1, 13), P, m = 4, viz;
-  if (alto) { viz = [[m, 0], [-m, 0], [0, m], [0, -m]].every(function (v) { return sopra(d, a + v[0], b + v[1]); }); P = viz && sopra(d, a, b); } else { viz = [[m, 0], [-m, 0], [0, m], [0, -m]].every(function (v) { return b + v[1] > 0 && fronte(d, -a + v[0], b + v[1]); }); P = viz && fronte(d, -a, b); }
-  if (P && Math.abs(P[1] - 40) > 3) return { k: k, d: d, P: P, dato: alto ? 1 : 2 };
- }
-}
-function chiede(e) { return e.dato === 1 ? [2, 3] : [1, 3]; }
-var COME = {
- prisma: 'La faccia laterale è verticale: in pianta si riduce a un lato della base, quindi P_1 sta su quel lato.', piramide: 'Per il vertice e per P si traccia una retta della faccia: arriva alla base, e sulla sua proiezione sta l\'altra proiezione di P.',
- cilindro: 'La superficie laterale in pianta è la circonferenza di base: P_1 sta lì.', cono: 'Due modi: la generatrice per P (dal vertice alla base) oppure la circonferenza orizzontale alla quota di P.', sfera: 'La sfera non ha generatrici: si usa la circonferenza orizzontale (o frontale) che passa per P.'
-};
-function toolPunto(el, opts) {
- D.stile(); var st = { n: 0, punti: { ok: 0, tot: 0 } }, cur = null, dx = h('div', {}), fo = D.foglio({ box: BT, nome: 'Foglio: punto sulla superficie', giu: muovi, muovi: muovi, su: function (p) { if (st.esito) return; st.m[st.sel] = p; var k = chiede(st.e).filter(function (i) { return !st.m[i]; }); if (k.length) st.sel = k[0]; cur = null; upd(); }, via: function () { cur = null; disegna(); }, mira: { passo: 1, grande: 10, punti: function () { var a = D.pr(st.e.P, st.e.dato); return [[a[0], a[1], 'P' + ['', '₁', '₂', '₃'][st.e.dato] + ' dato']]; } } });
- el.appendChild(h('div', { class: 'fis dis' }, [h('div', { class: 'grid' }, [h('div', { class: 'pan' }, [h('h3', { text: 'Dove sta il punto?' }), fo.el]), h('div', { class: 'pan' }, [dx])])]));
- function muovi(p) { if (st.esito) return; cur = p; disegna(); }
- function nuova() { st.e = genPunto(); st.m = {}; st.sel = chiede(st.e)[0]; st.esito = null; cur = null; upd(); }
- function disegna() {
-  var e = st.e, d = e.d, s = D.sfondo(BT) + tre(solido(d), {}), a = D.pr(e.P, e.dato); if (st.esito) { s += D.richiami(e.P, D.GIUSTO, 0.3); if (d.k === 'cono' || d.k === 'sfera') s += LP._core.guida(d, { x: e.P[0], z: e.P[2], r: raggio(d, e.P[2]) }, 'par', BT); if (d.apice) { var W = [d.apice[0], d.apice[1], d.h], t = d.h / (d.h - e.P[2]), G = W.map(function (w, i) { return w + t * (e.P[i] - w); }); s += [1, 2, 3].map(function (i) { return D.seg(D.pr(W, i), D.pr(G, i), D.GIUSTO, 0.4); }).join(''); } }
-  s += D.punto(a, ROSSO, 1.2) + D.scritta([a[0] + 1.8, a[1] + 1.6], 'P_' + e.dato, ROSSO); chiede(e).forEach(function (i) { var m = st.m[i], c = st.esito ? (st.esito.v[i] ? D.GIUSTO : D.SBAGLIATO) : C[i]; if (m) s += D.punto(m, c, 1.2) + D.scritta([m[0] + 1.8, m[1] + 1.6], 'P_' + i, c); if (st.esito && !st.esito.v[i]) s += D.punto(D.pr(e.P, i), D.GIUSTO, 1.2) + D.scritta([D.pr(e.P, i)[0] - 1.8, D.pr(e.P, i)[1] + 1.6], 'P_' + i, D.GIUSTO, 4, 'end'); });
-  if (cur && !st.esito) s += D.seg([cur[0], BT[1]], [cur[0], BT[3]], C[1], 0.15) + D.seg([BT[0], cur[1]], [BT[2], cur[1]], C[1], 0.15) + cerchioSvg(cur, 1.5, C[1], 0.4); fo.disegna(s);
- }
- function upd() {
-  disegna(); var e = st.e, ch = chiede(e); dx.innerHTML = ''; dx.appendChild(h('div', { style: 'font-size:16px;line-height:1.5;margin-bottom:8px', text: CAT[e.k][0] + '. Il punto P sta sulla superficie' + (e.d.k === 'sfera' ? '' : ' laterale') + ', dalla parte che si vede ' + (e.dato === 2 ? 'di fronte' : 'dall\'alto') + '. Data P_' + e.dato + ', trova P_' + ch[0] + ' e P_' + ch[1] + '.' }));
-  dx.appendChild(h('div', {}, ch.map(function (i) { return h('button', { class: 'eb' + (st.sel === i && !st.esito ? ' on' : ''), text: 'P_' + i + (st.m[i] ? ' ✓' : ''), onclick: function () { if (!st.esito) { st.sel = i; upd(); } } }); })));
-  if (!st.esito) { var b = h('button', { class: 'eb prim', style: 'margin-top:8px', text: 'Verifica', onclick: function () { var v = {}, ok = true; ch.forEach(function (i) { v[i] = D.dist(st.m[i], D.pr(e.P, i)) <= TOLL; ok = ok && v[i]; }); st.esito = { ok: ok, v: v }; st.punti.tot++; if (ok) st.punti.ok++; if (opts.onResult) opts.onResult('atlas-b2-puntosup-' + (++st.n), ok); upd(); } }); b.disabled = !ch.every(function (i) { return st.m[i]; }); dx.appendChild(b); dx.appendChild(h('div', { class: 'nt', text: 'Un clic vale entro ' + f1(TOLL) + ' mm; un clic nuovo sposta il punto scelto.' })); }
-  else { dx.appendChild(h('div', { class: 'fbk ' + (st.esito.ok ? 'si' : 'no'), text: st.esito.ok ? '✅ Giusto' : '❌ Non ancora: in verde la costruzione' })); dx.appendChild(h('div', { class: 'nt', style: 'color:var(--tx)', text: COME[e.k.replace(/\d/, '')] + ' P = (' + e.P.map(f1).join('; ') + ').' })); }
-  dx.appendChild(h('div', { style: 'margin-top:8px' }, [h('button', { class: 'eb', text: 'Altro punto', onclick: nuova }), h('span', { class: 'nt', style: 'margin-left:8px', text: st.punti.tot ? 'Giuste ' + st.punti.ok + ' su ' + st.punti.tot : '' })]));
- }
- nuova();
-}
 
 /* ================= Vera grandezza da una vista sola =================
  * cilindro orizzontale di raggio r e lunghezza L, centro (0, 0); piano A-A per il centro, inclinato di al sull'asse. La figura vera sta su un
@@ -153,17 +121,17 @@ var TOOLS = [
  { id: 'taglia', title: 'Taglia il solido', units: ['d2-3', 'd2-1', 'd2-2'], largo: true, desc: 'Sposta e inclina il piano di taglio, nello spazio o sul foglio: la sezione compare nelle tre proiezioni e si ribalta in vera grandezza.', compiti: LT.COMPITI.map(function (c) { return c.id; }) },
  { id: 'costruisci', title: 'La curva punto per punto', units: ['d2-4', 'd2-2', 'd2-5'], largo: true, desc: 'Il piano ausiliario scorre e la curva nasce sotto i tuoi occhi, nello spazio e sul foglio. Poi i punti li trovi tu.', compiti: LP.FISSE },
  { id: 'sezione', title: 'Disegna tu la sezione', units: ['d2-1', 'd2-2', 'd2-4', 'd2-5'], largo: true, desc: 'Sul Tavolo da disegno: dal taglio nella vista di fronte trovi la sezione in pianta e da sinistra, con misure sempre nuove.', compiti: LS.TAVOLE },
- { id: 'puntosup', title: 'Punto su una superficie', units: ['d1b-1', 'd2-4'] },
+ { id: 'puntosup', title: 'Punto su una superficie', units: ['d1b-1', 'd2-4'], largo: true, desc: 'Fai scorrere P sul solido e guarda come si muovono le tre proiezioni; poi, data una, trovi le altre due.', compiti: LU.COMPITI },
  { id: 'unavista', title: 'Vera grandezza da una vista sola', units: ['d2-6'] },
  { id: 'inclinati', title: 'Solidi inclinati: tre posizioni', units: ['d1b-2'] },
  { id: 'tavole', title: 'Tavole a mano da stampare', units: ['d2-1', 'd2-4', 'd2-6'] },
  { id: 'tcur', title: 'Che curva è?', units: ['d2-3'], nascosto: true }, { id: 'tlat', title: 'Lati della sezione', units: ['d2-1'], nascosto: true }, { id: 'tmis', title: 'Misure della sezione', units: ['d2-2'], nascosto: true }, { id: 'incl', title: 'Pianta di un solido inclinato', units: ['d1b-2'], nascosto: true }
 ];
-var FN = { taglia: LT.mount, costruisci: LP.mount, sezione: LS.mount, puntosup: toolPunto, unavista: toolVista, inclinati: toolInclinati, tavole: function (el) { D.tavole(el, TAVOLE, testi); } };
+var FN = { taglia: LT.mount, costruisci: LP.mount, sezione: LS.mount, puntosup: LU.mount, unavista: toolVista, inclinati: toolInclinati, tavole: function (el) { D.tavole(el, TAVOLE, testi); } };
 g.AtlasDisB2 = {
  version: '1.0', tools: TOOLS,
  mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var a = h('div', {}); el.appendChild(a); (FN[opts.tool] || LT.mount)(a, opts); g.DisBanco.sistema(a); },
- _core: { CAT: CAT, solido: solido, tagliato: tagliato, sezione: sezione, corda: corda, curva: curva, semi2: semi2, raggio: raggio, angGen: angGen, genTaglio: LT._core.domanda, genCurva: LP._core.genCurva, scarto: LP._core.scarto, genPunto: genPunto, chiede: chiede, genVista: genVista, semicorda: semicorda, suVera: suVera, ellisseVera: ellisseVera, inclinato: inclinato, INC: INC, genInclinato: genInclinato, firma: firma, trePosizioni: trePosizioni, TAVOLE: TAVOLE, TD: TD, P5: P5, P7: P7, TOOLS: TOOLS }
+ _core: { CAT: CAT, solido: solido, tagliato: tagliato, sezione: sezione, corda: corda, curva: curva, semi2: semi2, raggio: raggio, angGen: angGen, genTaglio: LT._core.domanda, genCurva: LP._core.genCurva, scarto: LP._core.scarto, genPunto: LU._core.genPunto, chiede: LU._core.chiede, genVista: genVista, semicorda: semicorda, suVera: suVera, ellisseVera: ellisseVera, inclinato: inclinato, INC: INC, genInclinato: genInclinato, firma: firma, trePosizioni: trePosizioni, TAVOLE: TAVOLE, TD: TD, P5: P5, P7: P7, TOOLS: TOOLS }
 };
 if (typeof module !== 'undefined') module.exports = g.AtlasDisB2;
 })(typeof window !== 'undefined' ? window : globalThis);
