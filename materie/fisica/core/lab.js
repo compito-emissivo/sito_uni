@@ -10,7 +10,8 @@
  *   comandi(C, st) → elementi (C.cur, C.menu, C.scelta, C.int legati ai parametri), rifai: [parametri che cambiano l'elenco dei comandi],
  *   tengono: [parametri che cambiano solo il punto di vista: il tempo resta dov'è],
  *   vincola(p, k): aggiusta gli altri parametri dopo aver cambiato k, vedi: [[id, nome, acceso]],
- *   letture: [{id, nome, unita}], valori(st) → {id: testo | [testo, stato, unita]}, sempre: [id mai coperti],
+ *   letture: [{id, nome, unita, t: 'avvio' | 'fine' se cambia durante il moto, false se non serve al pannello}], valori(st) → {id: testo | [testo, stato, unita]}, sempre: [id mai coperti],
+ *   grandezze, dipende: altri numeri e coppia di partenza del pannello "Come dipende?" (spiegati in core/dipende.js; i numeri vanno scritti con F.n o F.dec),
  *   conti(st) → [[nome, formula con i numeri]] (contiVivi: true se dipendono anche dall'istante), grafici: [{titolo, nome, x, y, alto, dati(st) → {serie, segni, x, y}, istante(st) → {punti, segni}}],
  *   domande: [[tipo, nome]], genera(tipo) → domanda, daDomanda(e, p) → p, svela(e, p) → p mostrati solo dopo la risposta (se quelli della
  *   domanda la rivelerebbero), momento(e, st) → istante in cui fermarsi dopo la risposta,
@@ -205,7 +206,7 @@ F.monta = function (el, rep, dati, c) {
  function lega(k, o, crea) {
   var s = o.scala || 1, x = crea({ nome: o.nome, min: o.min, max: o.max, passo: o.passo, val: typeof st.p[k] === 'number' ? st.p[k] * s : st.p[k], unita: o.unita, log: o.log, cifre: o.cifre, dec: o.dec, numero: o.numero, testo: o.testo, due: o.due, minVero: o.minVero, maxVero: o.maxVero, opzioni: o.opzioni, riga: o.riga,
    onch: function (v) { st.p[k] = typeof v === 'number' ? parseFloat((v / s).toPrecision(9)) : v; cambiato(k); } });
-  x.scala = s; (cur[k] = cur[k] || []).push(x); return x.el;
+  x.scala = s; x.o = o; x.trascina = crea === l.cursore; (cur[k] = cur[k] || []).push(x); return x.el;
  }
  var C = { cur: function (k, o) { return lega(k, o, l.cursore); }, menu: function (k, o) { return lega(k, o, l.menu); }, scelta: function (k, o) { return lega(k, o, l.scelta); }, int: function (k, o) { return lega(k, o, l.interruttore); },
   gruppo: l.gruppo, riga: function (K) { return h('div', { class: 'lb-riga' }, K); }, nota: function (t) { return h('p', { class: 'fl-nota', html: t }); }, pulsante: l.pulsante };
@@ -220,6 +221,10 @@ F.monta = function (el, rep, dati, c) {
   boxV.innerHTML = ''; if (c.vedi && c.vedi.length) boxV.appendChild(l.gruppo('Mostra nella figura', [h('div', { class: 'lb-coppia' }, c.vedi.map(function (v) { return l.interruttore({ nome: v[1], val: st.vedi[v[0]], onch: function (si) { st.vedi[v[0]] = si; S.ridisegna(); } }).el; }))]));
   K.forEach(function (e) { boxC.appendChild(e); }); for (var k in cur) cur[k].forEach(function (x) { x.attivo(!fisso(k)); });
  }
+ /* i comandi in vista, per il pannello "Come dipende?" (core/dipende.js) */
+ function elenco() { return Object.keys(cur).map(function (k) { return { k: k, x: cur[k][0] }; }); }
+ function cursori() { var K = elenco().filter(function (z) { return z.x.trascina; }); return K.filter(function (z) { return z.x.o.curva !== false; }).map(function (z) { return unisci({ k: z.k, altri: K.filter(function (w) { return w.k !== z.k; }).map(function (w) { return w.k; }) }, z.x.o); }); }
+ function comandiInVista() { return elenco().map(function (z) { var o = z.x.o; return { k: z.k, nome: o.nome, dillo: function (v) { var q = (o.opzioni || []).filter(function (w) { return w[0] === v; })[0]; return q ? q[1] : typeof v === 'boolean' ? (v ? 'sì' : 'no') : o.testo ? o.testo(v * z.x.scala) : l.corto(v * z.x.scala, 4) + (o.unita ? (o.unita === '°' ? '' : ' ') + o.unita : ''); } }; }); }
  /* ----- tutto quello che dipende dai parametri; il moto torna all'inizio */
  function rifai(tieni) { modello(); if (!tieni) { st.t = 0; st.stop = null; S.partita = false; } st.t = Math.min(st.t, st.T); if (S.viva && !tieni) S.ferma(false); sincronizza(); aggiorna(true); if (!(tieni && S.viva)) S.ferma(false); }
  A.metti = function (p, o) { o = o || {}; for (var k in p) st.p[k] = p[k]; st.compito = ''; if (o.fissi) st.fissi = o.fissi; if (o.vedi) for (var v in o.vedi) st.vedi[v] = o.vedi[v]; if (o.fissi || o.vedi || c.rifai) comandi(); rifai(); if (o.t !== undefined) A.tempo(o.t); if (o.via) { if (fermo()) A.tempo(st.T); else S.avvia(); } };
@@ -266,14 +271,16 @@ F.monta = function (el, rep, dati, c) {
  }
  B.sx.appendChild(S.el); if (c.letture) { R = l.letture(c.letture); B.sx.appendChild(R.el); }
  var tK = 0, kDl = h('dl', { class: 'fl-conti' }); boxK = c.conti ? l.gruppo('I conti', [kDl]) : null; boxM = B.sotto || B.dx;
- B.dx.appendChild(boxC); B.dx.appendChild(boxG); if (boxK) B.dx.appendChild(boxK); B.dx.appendChild(boxV); if (c.nota) B.dx.appendChild(h('p', { class: 'fl-nota', html: c.nota }));
+ var dip = F.dipende && c.valori && c.comandi ? F.dipende({ c: c, st: st, A: A, cursori: cursori, comandi: comandiInVista }) : null;
+ B.dx.appendChild(boxC); if (dip) B.dx.appendChild(dip.el); B.dx.appendChild(boxG); if (boxK) B.dx.appendChild(boxK); B.dx.appendChild(boxV); if (c.nota) B.dx.appendChild(h('p', { class: 'fl-nota', html: c.nota }));
  function aggiorna(tutto) {
   aggiornaTempo();
   if (R) { var v = c.valori(st); c.letture.forEach(function (q) { var y = v[q.id]; if (st.cop && (c.sempre || []).indexOf(q.id) < 0) { R.metti(q.id, null); return; } if (y === undefined || y === null) { R.mostra(q.id, false); return; } R.mostra(q.id, true); if (Array.isArray(y)) R.metti(q.id, y[0], y[1], y[2]); else R.metti(q.id, y); }); }
   Gr.forEach(function (G) { if (st.cop) return; var o = tutto ? G.d.dati(st) : {}, i = G.d.istante ? G.d.istante(st) : null, k; if (tutto) G.segni = o.segni || []; if (i) for (k in i) o[k] = k === 'segni' ? G.segni.concat(i.segni) : i[k]; if (tutto || i) G.g.metti(o); });
   if (boxK && !st.cop && (tutto || (c.contiVivi && (!S.viva || Date.now() - tK > 150)))) { tK = Date.now(); kDl.innerHTML = c.conti(st).filter(Boolean).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join(''); }
+  if (tutto && dip) dip.aggiorna();
  }
- function mostra() { var d = st.cop ? 'none' : 'contents'; boxC.style.display = boxG.style.display = boxV.style.display = d; if (boxK) boxK.style.display = st.cop ? 'none' : ''; }
+ function mostra() { var d = st.cop ? 'none' : 'contents'; boxC.style.display = boxG.style.display = boxV.style.display = d; if (boxK) boxK.style.display = st.cop ? 'none' : ''; if (dip) dip.vedi(!st.cop && st.modo === 'esplora'); }
 
  /* ----- prevedi */
  function nuova() {
