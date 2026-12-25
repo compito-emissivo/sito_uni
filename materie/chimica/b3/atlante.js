@@ -466,7 +466,7 @@ function vecchio(el, opts) {
 
 var TOOLS = [
  { id: 'nox', title: 'Numeri di ossidazione: a chi vanno gli elettroni', desc: 'Sposta le coppie di elettroni sulle strutture di Lewis, fai tornare la somma delle cariche gradino per gradino, sali e scendi la scala dei n.o. di un elemento.', units: ['d7-1', 'd7-2', 'd9-4'], largo: true },
- { id: 'nomi', title: 'Nome ↔ formula', units: ['d8-4', 'd8-1', 'd8-2', 'd8-3'] },
+ { id: 'nomi', title: 'Nomi e formule: ioni a incastro e desinenze', desc: 'Incastra cationi e anioni finché le cariche pareggiano, aggiungi ossigeni e H⁺ per vedere come cambia il nome, conta gli atomi con i prefissi.', units: ['d8-4', 'd8-1', 'd8-2', 'd8-3', 'd8-5'], largo: true },
  { id: 'bilancia', title: 'Bilancia l\'equazione', units: ['d9-1'] },
  { id: 'limitante', title: 'Reagente limitante', units: ['d9-2'] },
  { id: 'redox', title: 'Semireazioni redox', units: ['d9-5', 'd9-4'] },
@@ -474,13 +474,15 @@ var TOOLS = [
  { id: 'problemi', title: 'Problemi del compito', units: ['d9-2', 'd9-5', 'd9-6'] },
  { id: 'noxmedio', title: 'N.o. medio e carica formale', units: ['d7-2'], nascosto: true },
  { id: 'noscala', title: 'Ossidante, riducente, elettroni scambiati', units: ['d9-4'], nascosto: true },
+ { id: 'nomioni', title: 'Ossoanioni: numero romano e desinenza', units: ['d8-1'], nascosto: true }, { id: 'nomibin', title: 'Composti binari: prefissi e numero romano', units: ['d8-2'], nascosto: true },
+ { id: 'nomiacidi', title: 'Idrossidi, acidi e anidridi', units: ['d8-3'], nascosto: true }, { id: 'nomiextra', title: 'Perossidi', units: ['d8-5'], nascosto: true },
  { id: 'pbst', title: 'Problemi: stechiometria', units: ['d9-2'], nascosto: true },
  { id: 'pbrx', title: 'Problemi: semireazioni', units: ['d9-5'], nascosto: true },
  { id: 'pbrd', title: 'Problemi: redox', units: ['d9-4'], nascosto: true },
  { id: 'pbcb', title: 'Problemi: combustioni', units: ['d9-6'], nascosto: true }
 ];
 /* strumento nascosto → laboratorio in cui si apre */
-var MAPPA = { noxmedio: 'nox', noscala: 'nox' };
+var MAPPA = { noxmedio: 'nox', noscala: 'nox', nomioni: 'nomi', nomibin: 'nomi', nomiacidi: 'nomi', nomiextra: 'nomi' };
 function mount(el, opts) {
  opts = opts || {}; var id = MAPPA[opts.tool] || opts.tool, n = 0, lab = g.B3LAB && g.B3LAB[id];
  if (!lab) return vecchio(el, opts);

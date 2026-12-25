@@ -205,7 +205,7 @@ function banco(el, o) {
 /* ---------------------------------------------------------------- domande e sfide */
 /* o = {testo, opzioni: [[valore, testo]], giusta, spiega (testo o funzione(scelta)), onEsito(ok, scelta), dopo(ok), altra(): pulsante "Un'altra"} */
 function domanda(o) {
- var box = h('div', { class: 'lb-q' }, [h('p', { class: 'dom', text: o.testo })]), ops = h('div', { class: 'op', role: 'group', 'aria-label': 'Risposte' }), B = [], es = h('div', { class: 'fbk' });
+ var box = h('div', { class: 'lb-q' }, [h('p', { class: 'dom', html: ricco(o.testo) })]), ops = h('div', { class: 'op', role: 'group', 'aria-label': 'Risposte' }), B = [], es = h('div', { class: 'fbk' });
  o.opzioni.forEach(function (p) {
   var b = h('button', { type: 'button', class: 'lb-op', text: p[1], onclick: function () {
    var ok = p[0] === o.giusta, giusto = o.opzioni.filter(function (q) { return q[0] === o.giusta; })[0];
@@ -223,7 +223,7 @@ function domanda(o) {
 /* o = {testo, unita, giusta (numero), toll (relativa, 0,02 se manca) o tollAss, spiega, onEsito, dopo, altra} */
 function domandaNumero(o) {
  var id = nuovoId(), c = h('input', { type: 'text', inputmode: 'decimal', id: id, class: 'lb-num', autocomplete: 'off' }), es = h('div', { class: 'fbk' }), fatto = false;
- var bt = pulsante('Verifica', prova, { classe: 'pri' }), box = h('div', { class: 'lb-q' }, [h('p', { class: 'dom', text: o.testo }), h('div', { class: 'lb-riga' }, [h('label', { for: id, text: o.etichetta || 'La tua risposta' }), c, o.unita ? h('span', { class: 'lb-um', text: o.unita }) : null, bt]), es]);
+ var bt = pulsante('Verifica', prova, { classe: 'pri' }), box = h('div', { class: 'lb-q' }, [h('p', { class: 'dom', html: ricco(o.testo) }), h('div', { class: 'lb-riga' }, [h('label', { for: id, text: o.etichetta || 'La tua risposta' }), c, o.unita ? h('span', { class: 'lb-um', text: o.unita }) : null, bt]), es]);
  c.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); prova(); } };
  function prova() {
   if (fatto) return; var x = leggiNumero(c.value); es.innerHTML = '';
@@ -264,7 +264,7 @@ function ricco(t) { return esc(t).replace(/\^\(([^)]+)\)/g, '<sup>$1</sup>').rep
 function passi(el, righe) { el.innerHTML = '<ol class="lb-passi">' + righe.map(function (r) { return '<li>' + ricco(r) + '</li>'; }).join('') + '</ol>'; }
 /* I tre modi, uguali in ogni laboratorio: da passare a banco come onModo. o = {
  *  prepara(modo) riporta tutto allo stato normale, esplora() apre l'esperimento libero, sfide: elenco per Lab.sfide, esito(ok, sotto),
- *  domanda(rnd) → {testo, spiega (testo semplice), sotto (id dello strumento nascosto a cui va l'esito), opzioni + giusta | numero + toll o tollAss + unita + etichetta},
+ *  domanda(rnd) → {testo, spiega (testo semplice, con <b>…</b>), sotto (id dello strumento nascosto a cui va l'esito), opzioni + giusta | numero + toll o tollAss + unita + etichetta},
  *  copri(q) prepara la figura e copre i valori, scopri(q, ok) li fa vedere dopo la risposta } */
 function guida(B, o) {
  function nuova() {
