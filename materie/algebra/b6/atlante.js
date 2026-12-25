@@ -361,134 +361,6 @@ var PRESET_DIM = [
  ['rot', 'Rotazione di 90° (isomorfismo)', ['0 -1', '1 0']],
  ['zero', 'Trasformazione nulla 3 × 3', ['0 0 0', '0 0 0', '0 0 0']]
 ];
-function toolDimensione(el, opts) {
- var st = { s: 3, t: 3, T: [['1', '0', '0', '0'], ['0', '1', '0', '0'], ['0', '0', '0', '0'], ['0', '0', '0', '0']], vista: 'trasf', u: 1, ex: null, n: 0, punti: { ok: 0, tot: 0 } };
- var root = h('div', { class: 'av6' }); root.appendChild(h('style', { text: CSS }));
- var cv = h('canvas', {}), mxin = h('div', { class: 'mxin' }), merr = h('div', { class: 'err' }), vistaBox = h('div', { class: 'riga' }), animBox = h('div', { class: 'riga' });
- var selS = h('select', {}), selT = h('select', {});
- [1, 2, 3, 4].forEach(function (k) { selS.appendChild(h('option', { value: k, text: Rn(k) })); selT.appendChild(h('option', { value: k, text: Rn(k) })); });
- selS.onchange = function () { st.s = +selS.value; esci(true); costruisci(); upd(); };
- selT.onchange = function () { st.t = +selT.value; esci(true); costruisci(); upd(); };
- var psel = h('select', {});
- psel.onchange = function () { var P = PRESET_DIM.filter(function (x) { return x[0] === psel.value; })[0]; if (!P) return; caricaRighe(P[2]); esci(true); costruisci(); upd(); };
- var sl = h('input', { type: 'range', min: 0, max: 100, value: 100, style: 'width:140px;vertical-align:middle' });
- sl.oninput = function () { st.u = +sl.value / 100; vw.ridisegna(); };
- var anim = null, bPlay = h('button', { class: 'eb', text: '▶ da I ad A', onclick: function () {
-  if (anim) return; var t0 = null; st.u = 0;
-  function passo(ts) { if (t0 === null) t0 = ts; var u = Math.min(1, (ts - t0) / 1800); st.u = u; sl.value = Math.round(u * 100); vw.ridisegna(); if (u < 1) anim = (g.requestAnimationFrame || setTimeout)(passo); else anim = null; }
-  anim = (g.requestAnimationFrame || setTimeout)(passo);
- } });
- var kv = h('div', { class: 'kv' }), mats = h('div', { class: 'mxs' }), barre = h('div', {}), dati = h('div', {}, [barre, mats, kv]), qbox = h('div', { class: 'qbox' });
- var nota = h('p', { class: 'nt' });
- var tipi = [['rango', 'Rango?'], ['ker', 'dim Ker?'], ['iso', 'Iniettiva / suriettiva?'], ['colonne', 'Quali colonne?'], ['comp5', 'Domanda 5 del compitino']];
- var left = h('div', { class: 'pan' }, [h('h3', { text: 'Nucleo, immagine e rango–nullità · A(v) = av' }), cv, vistaBox, animBox, nota,
-  h('div', { class: 'riga' }, [h('label', { text: 'da' }), selT, h('label', { text: 'a' }), selS, psel]), mxin, merr]);
- var right = h('div', { class: 'pan' }, [h('h3', { text: 'Dati (esatti)' }), dati, h('h3', { text: '★ Prevedi e verifica', style: 'margin-top:14px' }),
-  h('div', {}, tipi.map(function (x) { return h('button', { class: 'eb', text: x[1], onclick: function () { nuova(x[0]); } }); })), qbox]);
- root.appendChild(h('div', { class: 'grid' }, [left, right])); el.appendChild(root);
- var vw = g.AlgVista3D.crea(cv, { L: 3 });
- function aperta() { return !!(st.ex && !st.esito); }
- function esci(silenzioso) { st.ex = null; st.esito = null; if (silenzioso !== true) { costruisci(); upd(); } }
- function caricaRighe(righe) { var M = righe.map(function (r) { return r.split(/\s+/); }); st.s = M.length; st.t = M[0].length; for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) st.T[i][j] = i < st.s && j < st.t ? M[i][j] : '0'; }
- function leggi() {
-  if (st.ex && st.ex.M) return st.ex.M;
-  var M = []; for (var i = 0; i < st.s; i++) { var r = []; for (var j = 0; j < st.t; j++) { var x = C.parseQ(String(st.T[i][j]).replace(/[−–]/g, '-')); if (!x) return null; r.push(x); } M.push(r); }
-  return M;
- }
- function vistePossibili() { var o = []; if (st.s === st.t && st.t <= 3 && st.t >= 2) o.push(['trasf', 'Trasformazione (si schiaccia)']); if (st.t <= 3 && st.t >= 2) o.push(['dom', 'Dominio ' + Rn(st.t) + ': nucleo']); if (st.s <= 3 && st.s >= 2) o.push(['cod', 'Codominio ' + Rn(st.s) + ': immagine']); return o; }
- function costruisci() {
-  selS.value = st.s; selT.value = st.t; selS.disabled = selT.disabled = psel.disabled = aperta();
-  psel.innerHTML = ''; psel.appendChild(h('option', { value: '', text: 'Esempi…' })); PRESET_DIM.forEach(function (x) { psel.appendChild(h('option', { value: x[0], text: x[1] })); });
-  mxin.innerHTML = ''; var t = h('table', { class: 'mx' });
-  for (var i = 0; i < st.s; i++) {
-   var tr = h('tr', {}); if (i === 0) tr.appendChild(h('td', { class: 'lb', rowspan: st.s }));
-   for (var j = 0; j < st.t; j++) (function (i, j) { var inp = h('input', { type: 'text', value: st.ex && st.ex.M ? fq(st.ex.M[i][j]) : st.T[i][j] }); inp.disabled = aperta(); inp.onchange = function () { st.T[i][j] = inp.value.trim(); upd(); }; tr.appendChild(h('td', {}, [inp])); })(i, j);
-   if (i === 0) tr.appendChild(h('td', { class: 'rb', rowspan: st.s })); t.appendChild(tr);
-  }
-  mxin.appendChild(h('div', { class: 'nt', text: 'Matrice a (' + st.s + ' × ' + st.t + '): A va da ' + Rn(st.t) + ' (numero di colonne) a ' + Rn(st.s) + ' (numero di righe).' })); mxin.appendChild(t);
-  var vp = vistePossibili(); if (!vp.some(function (x) { return x[0] === st.vista; })) st.vista = vp.length ? vp[0][0] : '';
-  vistaBox.innerHTML = ''; vp.forEach(function (x) { vistaBox.appendChild(h('button', { class: 'eb' + (st.vista === x[0] ? ' on' : ''), text: x[1], onclick: function () { st.vista = x[0]; costruisci(); vw.ridisegna(); } })); });
-  var d3 = (st.vista === 'trasf' && st.t === 3) || (st.vista === 'dom' && st.t === 3) || (st.vista === 'cod' && st.s === 3);
-  vw.imposta({ dim: d3 ? 3 : 2 }); if (d3) [['3d', 'Vista 3D'], ['xy', 'dall\'alto']].forEach(function (x) { vistaBox.appendChild(h('button', { class: 'eb', text: x[1], onclick: function () { vw.vista(x[0]); } })); });
-  animBox.innerHTML = ''; if (st.vista === 'trasf') { animBox.appendChild(bPlay); animBox.appendChild(h('label', { text: 'u' })); animBox.appendChild(sl); }
-  nota.textContent = !vp.length ? 'Con ' + Rn(4) + ' (o ' + Rn(1) + ') non si disegna: guarda le barre e i numeri a destra.'
-   : st.vista === 'trasf' ? 'L\'animazione passa per (1 − u)I + uA: la griglia (o il cubo) si deforma; le frecce sono A(e₁), A(e₂)' + (st.t === 3 ? ', A(e₃)' : '') + ' (le colonne). Il nucleo (rosso) è quello che finisce in 0: se non è solo l\'origine, lo spazio si schiaccia sull\'immagine (verde).'
-   : st.vista === 'dom' ? 'Nel dominio ' + Rn(st.t) + ': in rosso il nucleo, con i vettori di base dati da Gauss. dim Ker + rango = ' + st.t + '.'
-   : 'Nel codominio ' + Rn(st.s) + ': in verde l\'immagine, con le colonne di a (frecce); quelle dei pivot sono più spesse e formano una base di Im(A).';
- }
- vw.disegna(function (D) {
-  var M = leggi(); if (!M) return; var I = infoMatrice(M), cop = aperta();
-  var Fm = M.map(function (r) { return r.map(C.toNum); });
-  function disegnaSp(base, n, col, lab) {
-   var r = C.rank(base.length ? base : [new Array(n).fill(C.ZERO)]);
-   if (r === 0) { D.punto([0, 0, 0], col, lab + ' = {0}', 6); return; }
-   if (r === 1) { D.retta([0, 0, 0], F3(base[0]), col, lab); return; }
-   if (r === 2 && n === 3) { D.piano(F3(C.cross(base[0], base[1])), 0, col, lab); return; }
-   if (r === n) D.schermo(12, 22, lab + ' = tutto ' + Rn(n), col);
-  }
-  if (st.vista === 'trasf') {
-   var n = st.t, u = cop ? 0 : st.u, Ft = Fm.map(function (r, i) { return r.map(function (a, j) { return (1 - u) * (i === j ? 1 : 0) + u * a; }); });
-   var im = function (p) { var q = Ft.map(function (r) { return r.reduce(function (s, a, j) { return s + a * p[j]; }, 0); }); while (q.length < 3) q.push(0); return q; };
-   var k;
-   if (n === 2) {
-    for (k = -3; k <= 3; k++) { D.segmento(im([k, -3]), im([k, 3]), k ? 'rgba(159,180,255,0.35)' : 'rgba(159,180,255,0.7)', 1); D.segmento(im([-3, k]), im([3, k]), k ? 'rgba(159,180,255,0.35)' : 'rgba(159,180,255,0.7)', 1); }
-    D.poligono([im([0, 0]), im([1, 0]), im([1, 1]), im([0, 1])], 'rgba(81,207,102,0.22)', '#51cf66');
-   } else {
-    var V8 = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
-    [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]].forEach(function (e2) { D.segmento(V8[e2[0]], V8[e2[1]], 'rgba(255,255,255,0.15)', 1); D.segmento(im(V8[e2[0]]), im(V8[e2[1]]), '#51cf66', 2); });
-    for (k = -2; k <= 2; k++) { D.segmento(im([k, -2, 0]), im([k, 2, 0]), 'rgba(159,180,255,0.3)', 1); D.segmento(im([-2, k, 0]), im([2, k, 0]), 'rgba(159,180,255,0.3)', 1); }
-   }
-   if (!cop) { if (I.dimKer > 0 && u < 0.05) disegnaSp(I.ker, n, COLK, 'Ker A'); if (u > 0.95) { disegnaSp(I.imBase, n, COLI, 'Im A'); if (I.dimKer > 0) disegnaSp(I.ker, n, COLK, 'Ker A (va in 0)'); } }
-   for (k = 0; k < n; k++) { var ek = []; for (var j = 0; j < n; j++) ek.push(j === k ? 1 : 0); D.vettore([0, 0, 0], im(ek), COLE[k], 'A(e' + ped(k + 1) + ')'); }
-  }
-  if (st.vista === 'dom' && !cop) {
-   disegnaSp(I.ker, st.t, COLK, 'Ker A');
-   I.ker.forEach(function (v, i) { D.vettore([0, 0, 0], F3(v), COLK, 'k' + ped(i + 1), 2.4); });
-  }
-  if (st.vista === 'cod') {
-   var cols = M[0].map(function (_, j) { return M.map(function (r) { return r[j]; }); });
-   if (!cop) disegnaSp(I.imBase, st.s, COLI, 'Im A');
-   cols.forEach(function (c, j) { if (C.isNull(c)) return; var pv = !cop && I.pivots.indexOf(j) >= 0; D.vettore([0, 0, 0], F3(c), COLE[j % 3], 'col ' + (j + 1), pv ? 3.4 : 1.6); });
-  }
- });
- function barra(n, k, cls, etich) {
-  var b = h('div', { class: 'barra' }); for (var i = 0; i < n; i++) b.appendChild(h('span', { class: i < k[0] ? cls[0] : i < k[0] + k[1] ? cls[1] : cls[2], text: i < k[0] ? etich[0] : i < k[0] + k[1] ? etich[1] : etich[2] })); return b;
- }
- function upd() {
-  var M = leggi(); merr.textContent = M ? '' : 'Scrivi numeri interi o frazioni (3/4) in tutte le caselle.';
-  barre.innerHTML = ''; mats.innerHTML = ''; kv.innerHTML = '';
-  if (M) {
-   var I = infoMatrice(M), r = [];
-   barre.appendChild(h('div', { class: 'nt', text: 'Dominio ' + Rn(I.t) + ': ' + I.t + ' = dim Ker (' + I.dimKer + ') + rango (' + I.rank + ')' }));
-   barre.appendChild(barra(I.t, [I.dimKer, I.rank], ['k', 'i', 'f'], ['Ker', 'Im', '']));
-   barre.appendChild(h('div', { class: 'nt', text: 'Codominio ' + Rn(I.s) + ': rango ' + I.rank + (I.rank < I.s ? (I.s - I.rank === 1 ? ', manca 1 direzione' : ', mancano ' + (I.s - I.rank) + ' direzioni') + ' per essere suriettiva' : ' = ' + I.s + ': suriettiva') }));
-   barre.appendChild(barra(I.s, [0, I.rank], ['k', 'i', 'f'], ['', 'Im', '·']));
-   var piv = I.pivots.map(function (j, i) { return [i, j]; });
-   mats.appendChild(h('div', {}, [h('div', { class: 'cap', text: 'a (colonne dei pivot in verde)' }), tabMat(M, I.pivots)]));
-   mats.appendChild(h('div', {}, [h('div', { class: 'cap', text: 'forma a scalini ridotta' }), tabMat(I.R, null, piv)]));
-   r.push(['pivot', I.rank ? 'colonne ' + I.pivots.map(function (j) { return j + 1; }).join(', ') : 'nessuno (matrice nulla)']);
-   r.push(['base di Ker A', I.ker.length ? '{' + I.ker.map(fv).join(', ') + '} (un vettore per ogni variabile libera), dim ' + I.dimKer : '∅: Ker A = {0}, dim 0']);
-   r.push(['base di Im A', I.rank ? '{' + I.imBase.map(fv).join(', ') + '}: le colonne ' + I.pivots.map(function (j) { return j + 1; }).join(', ') + ' di a (non della forma ridotta), dim ' + I.rank : '∅: Im A = {0}']);
-   r.push(['iniettiva?', I.iniettiva ? 'sì: dim Ker = 0' : 'no: dim Ker = ' + I.dimKer + ' > 0']);
-   r.push(['suriettiva?', I.suriettiva ? 'sì: rango = ' + I.s + ' = dim ' + Rn(I.s) : 'no: rango ' + I.rank + ' < ' + I.s]);
-   r.push(['isomorfismo?', I.iso ? 'sì (Prop. 10.3)' : I.s !== I.t ? 'no: le dimensioni ' + I.t + ' e ' + I.s + ' sono diverse' : 'no: con dimensioni uguali iniettiva ⇔ suriettiva, e qui nessuna delle due']);
-   kv.innerHTML = kvHtml(r);
-  }
-  dati.classList.toggle('veil', aperta() || !!(st.ex && st.ex.tipo === 'comp5' && !st.esito));
-  pannelloDomanda(qbox, st, st.ex, esito, function () { costruisci(); upd(); }, function (e, txt) { return verificaNumero(txt, e.d); });
-  piedeDomanda(qbox, st, nuova, esci);
-  vw.ridisegna();
- }
- function esito(ok) { st.punti.tot++; if (ok) st.punti.ok++; if (typeof opts.onResult === 'function') opts.onResult('atlas-b6-' + st.ex.tool + '-' + (++st.n), ok); }
- function nuova(tp) {
-  var e = genDim(tp); if (!e) return;
-  st.ex = e; st.esito = null; st.scelta = undefined; st.ultimaRisposta = '';
-  if (e.M) { st.s = e.M.length; st.t = e.M[0].length; for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) st.T[i][j] = i < st.s && j < st.t ? fq(e.M[i][j]).replace(/−/g, "-") : "0"; }
-  costruisci(); upd();
- }
- caricaRighe(PRESET_DIM[0][2]); costruisci(); upd();
-}
-
 /* ======== V10c · Matrice di una trasformazione nelle basi E, F (R² → R²) ======== */
 var PRESET_MAT = [
  ['e1010', 'Appunti, Es. 10.10: A(x, y) = (x + 2y, 3x − y), E = F = ((1, 0), (1, 1))', ['1 2', '3 -1'], ['1 0', '1 1'], ['1 0', '1 1']],
@@ -578,7 +450,7 @@ function toolMatrice(el, opts) {
 
 var TOOLS = [
  { id: 'coordinate', title: 'Basi e coordinate', desc: 'A sinistra i vettori, a destra le coordinate: muovi v o cambia la base e guarda che cosa succede ai numeri. Con le basi di R², di R³ e di un piano, e con gli insiemi che basi non sono. Appunti, scheda 9 e Maffei passo per passo.', largo: true, units: ['d9-4', 'd9-1', 'd9-3'] },
- { id: 'dimensione', title: 'Nucleo, immagine e rango–nullità (con il cubo che si schiaccia)', units: ['d10-2', 'd10-3'] },
+ { id: 'dimensione', title: 'Dimensione, nucleo e immagine', desc: 'Una base del dominio entra in A un vettore alla volta: quanti finiscono in 0 e quanti restano. Basi di Ker(A) e Im(A) con Gauss animato, iniettiva e suriettiva, Ker e Im nello stesso spazio. Scheda 10 e sistemi omogenei passo per passo.', largo: true, units: ['d10-2', 'd10-3'] },
  { id: 'matrice', title: 'Matrice di una trasformazione nelle basi E e F', units: ['d10-5', 'd10-4'] },
  // nascosti: servono a rimettere "da rivedere" l'argomento giusto quando una domanda è sbagliata
  { id: 'cbase', title: 'È una base?', units: ['d9-1'], nascosto: true },
@@ -595,10 +467,10 @@ g.AtlasAlgB6 = {
  version: '1.0', tools: TOOLS,
  mount: function (el, opts) {
   opts = opts || {}; el.innerHTML = '';
-  if (opts.tool === 'coordinate') { var nn = 0; return g.ALGLAB.coordinate.mount(el, function (t, ok) { if (opts.onResult) opts.onResult('atlas-b6-' + t + '-' + (++nn), ok); }, opts.dati); }
-  var fn = { dimensione: toolDimensione, matrice: toolMatrice }[opts.tool];
+  if (opts.tool === 'coordinate' || opts.tool === 'dimensione') { var nn = 0; return g.ALGLAB[opts.tool].mount(el, function (t, ok) { if (opts.onResult) opts.onResult('atlas-b6-' + t + '-' + (++nn), ok); }, opts.dati); }
+  var fn = { matrice: toolMatrice }[opts.tool];
   if (fn) { var a = h('div', {}); el.appendChild(a); fn(a, opts); return; }
-  ['dimensione', 'matrice'].forEach(function (k, i) { var d = h('div', { style: i ? 'margin-top:16px' : '' }); el.appendChild(d); ({ dimensione: toolDimensione, matrice: toolMatrice })[k](d, opts); });
+  ['matrice'].forEach(function (k, i) { var d = h('div', { style: i ? 'margin-top:16px' : '' }); el.appendChild(d); ({ matrice: toolMatrice })[k](d, opts); });
  },
  _core: { leggiVett: leggiVett, leggiMatrice: leggiMatrice, baseInfo: baseInfo, coordinate: coordinate, formulaCoordinate: formulaCoordinate, strLin: strLin, infoMatrice: infoMatrice,
   matriceBasi: matriceBasi, rangoMax: rangoMax, minDimW: minDimW, minInter: minInter, verificaVettore: verificaVettore, verificaMatrice: verificaMatrice, verificaNumero: verificaNumero,

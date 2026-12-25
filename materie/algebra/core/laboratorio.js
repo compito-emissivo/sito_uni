@@ -15,6 +15,7 @@
  *     sfide [{nome, tool, testo, aiuto, spiega, e, vedi, mano, fine: e della soluzione, vediFine, prova(q) → [ok, che cosa manca], mostra(q, Z), campi(Z)}], vinta(q)
  *   Due figure affiancate (dominio e codominio): c.due(q, l) → scritta sopra il riquadro l (0 = dominio, 1 = codominio) e q.n = 10·t + s, per esempio 32 = da R³ a R².
  *     Allora nome = [{2, 3}, {2, 3}], vista = [{2, 3}, {2, 3}] se i riquadri hanno opzioni diverse, dove = {nome, nomi: {22: '...'}} cambia le scritte della scelta, e figura, legenda, descrivi, grandezza, guarda, maniglie(q, Z, l) e clic(q, p, Z, l) ricevono anche il riquadro; Z.ora(l) = la sua vista. AlgLab.lato(q, l) = dimensione di quel riquadro.
+ *     Con R⁴ da una parte (43, 34) si disegna solo l'altro riquadro, a tutta larghezza; c.due può dare anche HTML e si riscrive da solo. Un esempio con tema: 'id' si apre già su quel tema.
  *   AlgLab.compiti(modulo, strumento, blocco, esercizi, no) scrive nell'atlante quali domande del sito si aprono in quello strumento: tutti gli esercizi [{id} | id | {id: domanda, apre: esercizio}] tranne quelli elencati in no,
  *     che esistono solo nel laboratorio. "S8.4a" → b5-S8.4a; gli id che cominciano con "ex-" o con un blocco restano come sono. Vedi tests/compiti_algebra_test.js.
  *   Z = {st, info, ora(): vista in uso, agg(): riscrive tutto, carica(e, w), corri([{dur, fa(f, q), prima(q)}], fine), ferma(), libera(), pannello(), inquadra(), mia(): i dati non sono più quelli dell'esempio,
@@ -26,10 +27,10 @@ function nudo(s) { return String(s).replace(/<[^>]*>/g, ''); }
 function unisci(a, b) { for (var k in b || {}) a[k] = b[k]; return a; }
 /* dati di una domanda: quello che non c'è (null) resta com'era */
 function completa(e, base) { var r = unisci({}, base); for (var k in e) if (e[k] !== null && e[k] !== undefined) r[k] = e[k]; return r; }
-function dimensioni(E) { return [2, 3, 22, 32, 23, 33].filter(function (n) { return E.some(function (e) { return e.n === n; }); }); }
+function dimensioni(E) { return [2, 3, 22, 32, 23, 33, 43, 34].filter(function (n) { return E.some(function (e) { return e.n === n; }); }); }
 /* dimensione della figura nel riquadro l */
 function lato(q, l) { return q.n > 9 ? (l ? q.n % 10 : Math.floor(q.n / 10)) : q.n; }
-var NOMI = { 2: 'piano R²', 3: 'spazio R³', 22: 'R² → R²', 32: 'R³ → R²', 23: 'R² → R³', 33: 'R³ → R³' };
+var NOMI = { 2: 'piano R²', 3: 'spazio R³', 22: 'R² → R²', 32: 'R³ → R²', 23: 'R² → R³', 33: 'R³ → R³', 43: 'R⁴ → R³', 34: 'R³ → R⁴' };
 function compiti(modulo, strumento, blocco, E, no) {
  var V = E.map(function (e) { return e.id ? e : { id: e }; }).filter(function (e) { return (no || []).indexOf(e.id) < 0; }).map(function (e) { var id = /^(ex|b\d)-/.test(e.id) ? e.id : blocco + '-' + e.id; return e.apre ? { id: id, dati: e.apre } : id; });
  ((g[modulo] || {}).tools || []).forEach(function (t) { if (t.id === strumento) t.compiti = (t.compiti || []).concat(V); });
@@ -39,7 +40,7 @@ function monta(el, esito, dati, c) {
  var h = L.h, DIM = dimensioni(c.esempi), st = { modo: 'esplora', n: c.esempi[0].n, es: {}, d: {}, tema: c.temi ? c.temi[0][0] : null, eg: c.esercizi[0].id, parte: c.calc ? c.calc[0][0] : null, q: null, e: null, dom: null, sf: null, vinta: false, corre: false, E0: null }, RQ = c.due ? [0, 1] : [0];
  DIM.forEach(function (n) { var e = c.esempi.filter(function (x) { return x.n === n; })[0]; st.es[n] = e.id; st.d[n] = c.prendi(e); }); unisci(st, c.stato);
  var b = B.banco(el, { intro: c.intro, modi: ['esplora', 'Guidato', 'prevedi', 'sfida'], modo: 'esplora', onModo: modo }), testa = B.testata(b), alto = testa.el, fig = h('div', { class: 'alg-figk' }), sotto = h('div', { class: 'alg-cmk' }), posto = h('div', { style: 'display:contents' }), info = h('div'), boxP = h('div');
- var PS = null, ric = [], CU = [], K = null, play = null, menuE = null, altezza = 0, quiz, sfide, S = RQ.map(function () { return {}; }), TT = [], giro = null; b.sx.appendChild(fig); b.sotto.appendChild(posto);
+ var PS = null, ric = [], CU = [], K = null, play = null, menuE = null, altezza = 0, quiz, sfide, S = RQ.map(function () { return {}; }), TT = [], TS = [], coppia = null, giro = null; b.sx.appendChild(fig); b.sotto.appendChild(posto);
  var matrice = Q.guida({ b: b, testa: testa, scrivi: function (x) { return c.casella(x, st.e); }, colore: c.colore, attiva: function () { return st.modo === 'Guidato'; }, passi: function () { return PS.el; } });
  var Z = { st: st, b: b, S: S, info: info, ora: ora, agg: agg, carica: function (e, w) { carica(c.quadro(e, w)); tutto(); }, corri: corri, ferma: ferma, libera: function () { libera(); tutto(); inquadra(); }, pannello: pannello, inquadra: inquadra, allarga: allarga, dove: dove, menuEsempi: menuEsempi, sezioneTema: sezioneTema, calcola: calcola, mia: mia, passi: passi, comandi: comandi };
 
@@ -48,7 +49,7 @@ function monta(el, esito, dati, c) {
  function se(f, n, l, no) { return function () { return st.q && lato(st.q, l) === n ? f(l) : no; }; }
  function tutte(f) { RQ.forEach(function (l) { [2, 3].forEach(function (n) { if (S[l][n]) f(S[l][n], l, n); }); }); }
  (function () {
-  var coppia = c.due ? h('div', { class: 'alg-coppia' }) : fig, LG = [], grandi;
+  var LG = [], grandi; coppia = c.due ? h('div', { class: 'alg-coppia' }) : fig;
   RQ.forEach(function (l) {
    var box = coppia, lg = c.due ? h('div') : fig; LG.push(lg); if (c.due) coppia.appendChild(box = h('div', { class: 'alg-rq' }, [TT[l] = h('p', { class: 'alg-rt' })]));
    [2, 3].forEach(function (n) {
@@ -60,8 +61,10 @@ function monta(el, esito, dati, c) {
   fig.appendChild(sotto); tutte(function (V, l) { LG[l].appendChild(V.leg); }); if (c.due) fig.appendChild(h('div', { class: 'alg-leg2' }, LG));
  })();
  function vistaDi(l, n) { var v = Array.isArray(c.vista) ? c.vista[l] : c.vista; return v && v[n]; }
- function ora(l) { return S[l || 0][lato(st.q || st, l || 0)]; }
- function viste(f) { RQ.forEach(function (l) { f(ora(l), l); }); }
+ function ora(l) { return (S[l || 0] || {})[lato(st.q || st, l || 0)]; }
+ /* i riquadri che si possono disegnare: R⁴ non ha figura, di lui resta la scritta sopra */
+ function viste(f) { RQ.forEach(function (l) { var V = ora(l); if (V) f(V, l); }); }
+ function prima() { return ora(0) || ora(1); }
  /* due figure nello spazio: girando una gira anche l'altra, così si confrontano */
  function insieme(q) { return !!RQ[1] && lato(q, 0) === 3 && lato(q, 1) === 3; }
  function oggetti(l) {
@@ -85,21 +88,21 @@ function monta(el, esito, dati, c) {
  function aggiornaCursori() { CU.forEach(function (x) { if (x.k.limiti) { var a = x.k.limiti(st.q); x.u.limiti(a[0], a[1]); } x.u.metti(x.k.val(st.q)); }); }
  function bottone() { if (!play) return; var t = st.corre ? '⏸ Ferma' : K.play(st.q); play.style.visibility = t ? '' : 'hidden'; play.classList.toggle('pri', !st.corre); play.textContent = t || play.textContent || '▶'; }
  function ferma() { if (!st.corre) return; st.corre = false; tutte(function (V) { V.togli('via'); }); if (st.q && c.ferma) c.ferma(st.q); agg(); }
- function finisci() { for (var i = 0; st.corre && i < 40; i++) ora().finisci(); }
+ function finisci() { for (var i = 0; st.corre && i < 40; i++) prima().finisci(); }
  /* un pezzo di animazione dopo l'altro; fa(f, q) con f da 0 a 1 */
  function corri(P, fine) {
-  ferma(); var i = 0, V = ora(); if (!P.length) { if (fine) fine(st.q); agg(); return; } st.corre = true; bottone();
+  ferma(); var i = 0, V = prima(); if (!P.length) { if (fine) fine(st.q); agg(); return; } st.corre = true; bottone();
   (function avanti() {
    if (!st.corre) return; if (i >= P.length) { st.corre = false; if (fine) fine(st.q); agg(); allarga(); L.annuncia(nudo(c.titolo(st.q).slice(0, 2).join('. '))); return; }
-   var p = P[i++]; if (p.prima) p.prima(st.q); V.anima(p.dur, function (f) { p.fa(f, st.q); aggiornaCursori(); testata(); if (RQ[1]) ora(1).ridisegna(); }, avanti, 'via');
+   var p = P[i++]; if (p.prima) p.prima(st.q); V.anima(p.dur, function (f) { p.fa(f, st.q); aggiornaCursori(); testata(); if (ora(1) && ora(1) !== V) ora(1).ridisegna(); }, avanti, 'via');
   })();
  }
 
  /* ----- che cosa si vede ----- */
  function carica(q) { ferma(); if (q) { q.cop = q.cop || {}; tutte(function (V, l, n) { if (n === 3) V.nomi = q.nomi ? (c.due ? q.nomi[l] : q.nomi) || null : null; }); } st.q = q; comandi(); }
  function libera() { st.E0 = null; var w = c.libera(st), q = c.quadro(st.d[st.n], w); if (w.mano !== undefined) q.mano = w.mano; carica(q); }
- function tutto() { var q = st.q; tutte(function (V, l, n) { V.el.style.display = V.leg.style.display = q && lato(q, l) === n ? '' : 'none'; }); if (c.due) { fig.classList.toggle('vuota', !q); TT.forEach(function (e, l) { e.innerHTML = q ? c.due(q, l) : ''; }); } sotto.style.display = q ? '' : 'none'; testata(); scritte(); if (q) misura(); }
- function testata() { var G = st.modo === 'Guidato'; testa.guidata(G); if (!G && st.q) testa.scrivi(c.titolo(st.q)); }
+ function tutto() { var q = st.q; tutte(function (V, l, n) { V.el.style.display = V.leg.style.display = q && lato(q, l) === n ? '' : 'none'; }); if (c.due) { var sola = !!q && !(ora(0) && ora(1)); fig.classList.toggle('vuota', !q); if (coppia.classList.contains('sola') !== sola) { coppia.classList.toggle('sola', sola); altezza = 0; } } sotto.style.display = q ? '' : 'none'; testata(); scritte(); if (q) misura(); }
+ function testata() { var G = st.modo === 'Guidato'; TT.forEach(function (e, l) { var x = st.q ? c.due(st.q, l) : ''; if (TS[l] !== x) e.innerHTML = TS[l] = x; }); testa.guidata(G); if (!G && st.q) testa.scrivi(c.titolo(st.q)); }
  function scritte() { if (st.modo === 'esplora' && st.q && c.scritte) info.innerHTML = c.scritte(st.q); }
  function agg() { if (!st.q) return; aggiornaCursori(); bottone(); testata(); scritte(); viste(function (V) { V.ridisegna(); }); }
 
@@ -143,7 +146,7 @@ function monta(el, esito, dati, c) {
  sfide = L.sfide({ onEsito: function (i, ok) { esito(c.sfide[i].tool, ok); }, elenco: c.sfide.map(function (s) {
   return { nome: s.nome.replace(/^\d+ · /, ''), testo: s.testo, aiuto: s.aiuto, spiega: s.spiega,
    prepara: function () { st.sf = s; st.vinta = false; var q = c.quadro(s.e, s.vedi), z = c.quadro(s.fine || s.e, s.vediFine || s.vedi); if (s.mano) q.mano = s.mano; st.E0 = RQ.map(function (l) { return Math.max(c.grandezza(q, l), c.grandezza(z, l)); }); carica(q); if (st.modo === 'sfida') pannello(); tutto(); inquadra(); },
-   verifica: function () { ora().finisci(); finisci(); var r = s.prova(st.q); if (r[0] && !st.vinta) vinta(); return { ok: r[0], testo: r[0] ? '' : r[1] }; },
+   verifica: function () { prima().finisci(); finisci(); var r = s.prova(st.q); if (r[0] && !st.vinta) vinta(); return { ok: r[0], testo: r[0] ? '' : r[1] }; },
    mostra: function () { ferma(); s.mostra(st.q, Z); } };
  }) });
  function modo(M) {
@@ -151,7 +154,7 @@ function monta(el, esito, dati, c) {
   if (M === 'prevedi') { if (!quiz.ora() || quiz.ora().chiusa) quiz.nuova(); else { mostra(quiz.ora()); pannello(); tutto(); inquadra(true); } return; } if (M === 'sfida') { sfide.apri(sfide.ora()); return; } if (M === 'Guidato') { pannello(); return; }
   pannello(); libera(); tutto(); inquadra();
  }
- var e0 = dati && esercizio(dati), x0 = dati && !e0 && c.esempi.filter(function (e) { return e.id === dati; })[0]; if (x0) { st.n = x0.n; st.d[x0.n] = c.prendi(x0); st.es[x0.n] = x0.id; } if (e0) { st.eg = e0.id; b.modo('Guidato', true); } modo(e0 ? 'Guidato' : 'esplora'); inquadra(true);
+ var e0 = dati && esercizio(dati), x0 = dati && !e0 && c.esempi.filter(function (e) { return e.id === dati; })[0]; if (x0) { if (x0.tema) st.tema = x0.tema; st.n = x0.n; st.d[x0.n] = c.prendi(x0); st.es[x0.n] = x0.id; } if (e0) { st.eg = e0.id; b.modo('Guidato', true); } modo(e0 ? 'Guidato' : 'esplora'); inquadra(true);
  return Z;
 }
 
