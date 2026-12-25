@@ -51,14 +51,19 @@ function disegna(S, st) {
  var fermo = !st.T, su = M.A.eq.filter(function (e) { return Math.abs(e.th - Math.abs(q.th)) < 1e-6; })[0]; if (fermo && su) F.stato(S, su.stabile ? 'equilibrio stabile: resta qui' : 'equilibrio instabile: basta un soffio', su.stabile ? '#8df0c0' : '#ffb56b', { x: s2 ? 10 : 16, y: s2 ? 26 : 32 }); else F.stato(S, p.w > M.w0 ? 'ω > ω₀: il fondo non è più stabile' : 'ω < ω₀: torna verso il fondo', '#dfe7ff', { x: s2 ? 10 : 16, y: s2 ? 26 : 32 });
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(4, 'anello', [
+ { id: 'ex-A1-2526-1a', nome: 'posizioni di equilibrio', par: { R: 0.4, w: 7, th0: 90 }, nota: 'Il testo è a lettere; qui R = 0,4 m e ω = 7 rad/s, più di √(g/R) = 4,95 rad/s: equilibri a θ = 0, 180° e ±60,0°, con cos θ = g/(ω²R).' },
+ { id: 'ex-A1-2526-1b', nome: 'quali equilibri sono stabili', par: { R: 0.4, w: 4, th0: 35 }, nota: 'Con ω = 4 rad/s < √(g/R) = 4,95 rad/s c’è solo il fondo, stabile. Alza ω e riprova: il fondo diventa instabile.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'anello', nome: 'Perlina su una guida circolare che ruota', file: 'guida-rotante',
   intro: 'Prendi la perlina, lasciala con ▶ e guarda dove torna. Poi sposta ω nel grafico: oltre ω₀ = √(g/R) il fondo diventa instabile e nascono due equilibri ai lati.',
   par: { R: 0.4, w: 7, th0: 20, smorza: false }, larga: [860, 530], stretta: [390, 498], quota: 0.56,
   modello: modello, durata: function (p, M) { return M.T; }, disegna: disegna,
-  compiti: [{ id: 'ex-A1-2526-1a', nome: 'Appello 11/06/2026, es. 1: posizioni di equilibrio', par: { R: 0.4, w: 7, th0: 90 }, nota: 'Il testo è a lettere; qui R = 0,4 m e ω = 7 rad/s, più di √(g/R) = 4,95 rad/s: equilibri a θ = 0, 180° e ±60,0°, con cos θ = g/(ω²R).' },
-   { id: 'ex-A1-2526-1b', nome: 'Stesso appello: quali sono stabili', par: { R: 0.4, w: 4, th0: 35 }, nota: 'Con ω = 4 rad/s < √(g/R) = 4,95 rad/s c’è solo il fondo, stabile. Alza ω e riprova: il fondo diventa instabile.' }],
+  compiti: COMPITI,
   vedi: [['forze', 'Forze nel piano che ruota'], ['eq', 'Punti di equilibrio'], ['traccia', 'Traccia del moto']],
   comandi: function (C) {
    return [C.gruppo('Guida e perlina', [C.cur('w', { nome: 'rotazione ω', min: 0, max: 35, passo: 0.01, unita: 'rad/s', dec: 2 }), C.cur('R', { nome: 'raggio R', min: 0.1, max: 2, passo: 0.01, unita: 'm', dec: 2 }), C.cur('th0', { nome: 'parte da θ', min: -180, max: 180, passo: 0.5, unita: '°', dec: 1 }),
@@ -107,6 +112,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab4 = g.FisLab4 || {}; g.FisLab4.anello = { mount: mount, _core: { modello: modello, stato: stato, energia: energia } };
+g.FisLab4 = g.FisLab4 || {}; g.FisLab4.anello = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato, energia: energia } };
 if (typeof module !== 'undefined') module.exports = g.FisLab4.anello;
 })(typeof window !== 'undefined' ? window : globalThis);

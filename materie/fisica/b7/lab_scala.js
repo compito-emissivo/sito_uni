@@ -41,14 +41,20 @@ function disegna(S, st) {
  if (!cop) { var T = st.t === 0 ? ['senza attrito non può stare ferma', '#ffb56b'] : !q.via ? ['tocca muro e pavimento', '#8df0c0'] : [st.t >= M.T - 1e-9 ? 'a terra' : s2 ? 'staccata dal muro' : 'staccata: il muro spinge, non tira', '#ffb56b']; if (s2) F.stato(S, T[0], T[1], { x: S.x1 - 12, y: 26, a: 'right' }); else { S.scrivi(T[0], a, y + 14, { d: 16, p: 700, c: T[1] }); (q.via ? ['Niente spinge più di lato: il centro di massa tiene', 'la sua velocità orizzontale, ' + n3(M.vx) + ' m/s.'] : ['Finché tocca, il centro di massa corre sull’arco', 'tratteggiato, di raggio L/2 attorno allo spigolo.']).concat(['Tacca arancione: il peso, ' + n3(p.m * GR) + ' N.']).forEach(function (r, j) { S.scrivi(r, a, y + 38 + 19 * j, { d: 13, c: j < 2 ? '#dfe7ff' : '#ffb56b' }); }); } }
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(7, 'scala', [
+ { id: 'b7-S9.20b', nome: 'che curva fa il centro di massa', par: { L: 3, m: 10, a0: 70 }, nota: 'Finché tocca muro e pavimento il centro di massa resta a L/2 = 1,5 m dallo spigolo: la traccia è un arco di cerchio. Dopo il distacco non più.' },
+ { id: 'b7-S9.20d', nome: 'velocità del centro di massa', par: { L: 4, m: 12, a0: 75 }, nota: 'Finché tocca il muro v_cm = ½√(3gL(sin α₀ − sin α)): confronta con la lettura.' },
+ { id: 'b7-S9.20f', nome: 'dove si stacca', par: { L: 3, m: 10, a0: 60 }, nota: 'Da α₀ = 60° si stacca quando sin α = ⅔ sin 60°, cioè a 35,3°.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'scala', nome: 'Scala che scivola tra un muro e un pavimento senza attrito', file: 'scala-che-scivola',
   intro: 'Prendi la cima o il piede della scala, scegli l’inclinazione e lasciala. A un certo punto il muro smette di spingere: da lì la scala si stacca.',
   par: { L: 3, m: 10, a0: 70 }, larga: [860, 440], stretta: [390, 356], quota: 0.5,
   modello: modello, durata: function (p, M) { return M.T; }, disegna: disegna,
-  compiti: [{ id: 'b7-S9.20f', nome: 'Scheda 9, es. 20: dove si stacca', par: { L: 3, m: 10, a0: 60 }, nota: 'Da α₀ = 60° si stacca quando sin α = ⅔ sin 60°, cioè a 35,3°.' },
-   { id: 'b7-S9.20d', nome: 'Scheda 9, es. 20: velocità del centro di massa', par: { L: 4, m: 12, a0: 75 }, nota: 'Finché tocca il muro v_cm = ½√(3gL(sin α₀ − sin α)): confronta con la lettura.' }],
+  compiti: COMPITI,
   vedi: [['forze', 'Forze'], ['v', 'Velocità'], ['stacco', 'Posizione del distacco'], ['traccia', 'Traccia del CM']],
   comandi: function (C) { return [C.gruppo('Scala', [C.cur('a0', { nome: 'parte da α₀', min: 10, max: 89, passo: 1, unita: '°', dec: 0 }), C.cur('L', { nome: 'lunghezza L', min: 0.5, max: 8, passo: 0.1, unita: 'm', dec: 1 }), C.cur('m', { nome: 'massa m', min: 1, max: 60, passo: 0.5, unita: 'kg', dec: 1 }), C.nota('α è l’angolo col pavimento. Muro e pavimento lisci: spingono solo in perpendicolare.')])]; },
   maniglie: function (S, st, A) {
@@ -87,6 +93,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab7 = g.FisLab7 || {}; g.FisLab7.scala = { mount: mount, _core: { modello: modello, stato: stato } };
+g.FisLab7 = g.FisLab7 || {}; g.FisLab7.scala = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato } };
 if (typeof module !== 'undefined') module.exports = g.FisLab7.scala;
 })(typeof window !== 'undefined' ? window : globalThis);

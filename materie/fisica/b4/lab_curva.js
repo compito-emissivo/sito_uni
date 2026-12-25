@@ -64,6 +64,14 @@ function disegna(S, st) {
  if (!s2) { S.scrivi('verso l’esterno', bx, by + 38, { d: 12, c: '#b8c1e3' }); S.scrivi('verso l’interno', bx + bw, by + 38, { a: 'right', d: 12, c: '#b8c1e3' }); }
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(4, 'curva', [
+ { id: 'b4-Q10', nome: 'curva piana di 50 m', par: { tipo: 'strada', th: 0, ms: 0.8, R: 50, v: 19.8 }, nota: 'Solo l’attrito tiene in curva: mv²/R ≤ μ_s mg, quindi v ≤ √(0,8·9,81·50) = 19,8 m/s. La massa non conta.' },
+ { id: 'b4-Q11', nome: 'quanto inclinare la strada', par: { tipo: 'strada', th: 22.2, ms: 0, R: 100, v: 20 }, nota: 'Senza attrito basta N: tan θ = v²/(gR) = 0,408, cioè 22,2°. Cambia v di poco e l’auto scivola.' },
+ { id: 'b4-S5.14', nome: 'corsia interna o esterna', par: { tipo: 'strada', th: 0, ms: 0.8, R: 50, v: 19.8 }, nota: 'Numeri scelti qui: corsie a 50 e 54 m. La massima √(μgR) passa da 19,8 a 20,6 m/s, il 4% in più; l’arco è l’8% più lungo: esce prima l’interna.' },
+ { id: 'b4-S5.16', nome: 'massa nell’imbuto che gira', par: { tipo: 'imbuto', th: 30, ms: 0.5, R: 0.0981, v: 0.6 }, nota: 'Pareti a 60° dall’asse = 30° dall’orizzontale, R = 9,81 cm. Tiene tra 0,240 e 1,21 m/s, cioè per ω = v/R tra 2,45 e 12,3 rad/s.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'curva', nome: 'Curva sopraelevata: sezione della strada, vista dall’alto e tachimetro', file: 'curva-sopraelevata',
@@ -71,7 +79,7 @@ function mount(el, rep, dati) {
   par: { tipo: 'strada', th: 20, ms: 0.4, R: 100, v: 15 }, rifai: ['tipo'], larga: [860, 520], stretta: [390, 446], quota: 0.52,
   modello: modello, durata: function (p, M) { return M.T; }, ciclo: function (st) { return st.M.tiene; }, disegna: disegna,
   vincola: function (p, k) { if (k === 'tipo') { if (p.tipo === 'imbuto') { p.R = 0.1; p.v = 0.6; } else { p.R = 100; p.v = 15; } } },
-  compiti: [{ id: 'b4-S5.16', nome: 'Scheda 5, es. 16: massa nell’imbuto che gira', par: { tipo: 'imbuto', th: 30, ms: 0.5, R: 0.0981, v: 0.6 }, nota: 'Pareti a 60° dall’asse = 30° dall’orizzontale, R = 9,81 cm. Tiene tra 0,240 e 1,21 m/s, cioè per ω = v/R tra 2,45 e 12,3 rad/s.' }],
+  compiti: COMPITI,
   vedi: [['forze', 'Forze'], ['ris', 'Risultante mv²/R'], ['traccia', 'Traccia dall’alto']],
   comandi: function (C, st) {
    var imb = st.p.tipo === 'imbuto'; return [C.gruppo('Curva e velocità', [C.scelta('tipo', { nome: 'Che cosa gira', riga: true, opzioni: [['strada', 'auto in curva'], ['imbuto', 'massa in un imbuto']] }),
@@ -117,6 +125,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab4 = g.FisLab4 || {}; g.FisLab4.curva = { mount: mount, _core: { modello: modello, stato: stato, corsia: corsia, fondoScala: fondoScala } };
+g.FisLab4 = g.FisLab4 || {}; g.FisLab4.curva = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato, corsia: corsia, fondoScala: fondoScala } };
 if (typeof module !== 'undefined') module.exports = g.FisLab4.curva;
 })(typeof window !== 'undefined' ? window : globalThis);

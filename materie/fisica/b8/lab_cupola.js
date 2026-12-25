@@ -38,13 +38,18 @@ function disegna(S, st) {
  if (!cop && !s2) { var ms = q.via ? 0 : R.muServe(q.th); F.pannello(S, a - 10, y, w + 20, 82); S.scrivi(q.via ? 'In volo continua a girare a ' + n3(q.w) + ' rad/s.' : 'Per rotolare qui serve attrito μ ≥ ' + (ms > 99 ? 'enorme' : n3(ms)), a, y + 24, { d: 14, p: 600, c: ms > 1 ? '#ffb56b' : '#dfe7ff' }); S.scrivi('Vicino al distacco N va a zero: nessun attrito basta e', a, y + 47, { d: 13, c: '#b8c1e3' }); S.scrivi('un corpo vero striscia un attimo prima di staccarsi.', a, y + 65, { d: 13, c: '#b8c1e3' }); }
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(8, 'cupola', [
+ { id: 'b8-S9.39', nome: 'pallina su una semisfera', par: { corpo: 'sfera', Rc: 1, r: 0.1, m: 1 }, nota: 'Si stacca a cos θ = 10/17 (54,0°) con ω = √(10g(R + r)/(17r²)): con R = 1 m e r = 0,1 m fa 25,2 rad/s.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'cupola', nome: 'Corpo che rotola giù da una cupola', file: 'cupola',
   intro: 'Fai scendere il corpo, oppure prendilo e spostalo lungo la cupola: la spinta N cala finché il corpo si stacca.',
   par: { corpo: 'cilindro', Rc: 1, r: 0.1, m: 1 }, larga: [860, 416], stretta: [390, 414], quota: 0.52,
   modello: modello, durata: function (p, M) { return M.T; }, ritmo: function (p, T) { return T < 2.5 ? 0.5 : 1; }, disegna: disegna,
-  compiti: [{ id: 'b8-S9.39', nome: 'Scheda 9, es. 39: pallina su una semisfera', par: { corpo: 'sfera', Rc: 1, r: 0.1, m: 1 }, nota: 'Si stacca a cos θ = 10/17 (54,0°) con ω = √(10g(R + r)/(17r²)): con R = 1 m e r = 0,1 m fa 25,2 rad/s.' }],
+  compiti: COMPITI,
   vedi: [['forze', 'Forze'], ['v', 'Velocità'], ['stacco', 'Angolo del distacco'], ['traccia', 'Foto in sequenza']],
   comandi: function (C) { return [C.gruppo('Corpo e cupola', [C.menu('corpo', { nome: 'corpo', opzioni: ORD.map(function (k) { return [k, NOMI[k] + ' · I = ' + (k === 'anello' ? '' : FR[k] + '·') + 'mr²']; }) }), C.cur('Rc', { nome: 'cupola R', min: 0.5, max: 3, passo: 0.01, unita: 'm', dec: 2 }), C.cur('r', { nome: 'corpo r', min: 0.02, max: 0.3, passo: 0.01, unita: 'm', dec: 2 }), C.cur('m', { nome: 'massa m', min: 0.5, max: 10, passo: 0.5, unita: 'kg', dec: 1 }), C.nota('Parte quasi da fermo (a 3° dalla cima) e rotola senza strisciare.')])]; },
   maniglie: function (S, st, A) {
@@ -87,6 +92,6 @@ function mount(el, rep, dati) {
  });
 }
 var SOL = 1.76; // cupola che fa atterrare la sfera di raggio 0,10 m a 2,00 m (ricalcolata nel test)
-g.FisLab8 = g.FisLab8 || {}; g.FisLab8.cupola = { mount: mount, _core: { modello: modello, stato: stato, quando: quando, SOL: SOL } };
+g.FisLab8 = g.FisLab8 || {}; g.FisLab8.cupola = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato, quando: quando, SOL: SOL } };
 if (typeof module !== 'undefined') module.exports = g.FisLab8.cupola;
 })(typeof window !== 'undefined' ? window : globalThis);

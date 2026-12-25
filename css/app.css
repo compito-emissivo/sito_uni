@@ -181,7 +181,8 @@ sub,sup{font-size:.74em;line-height:0;pointer-events:none}
 html{scroll-padding-top:calc(var(--testata,0px) + 12px)}
 body{line-height:var(--si-righe,1.5)}button{font-family:inherit}
 main:focus,h1:focus,.fb:focus,.rq:focus,[id^=atlas]:focus{outline:none}
-.si-voce{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.si-nellab{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.si-voce{user-select:none;position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .si-salta{position:fixed;left:12px;top:-60px;z-index:50;background:#fff;color:#0f1424;padding:10px 16px;border-radius:8px;font-weight:600}.si-salta:focus{top:10px}
 .si-rv{color:var(--rv)}
 /* testata: una riga; se non ci sta tutto testata.js aggiunge le classi si-1 ... si-4 */
@@ -212,8 +213,8 @@ main:focus,h1:focus,.fb:focus,.rq:focus,[id^=atlas]:focus{outline:none}
 #q-lista b{display:block;font-weight:600;font-size:1rem;line-height:1.3}#q-lista small{font-size:.875rem;color:var(--mu)}
 .si-nulla{padding:10px 12px;color:var(--mu)}
 #si-aa{min-width:44px;min-height:38px;border:1px solid var(--bd2);border-radius:999px;background:#222b4d;color:var(--tx);font:inherit;font-weight:600;cursor:pointer}#si-aa:hover,#si-aa[aria-expanded=true]{border-color:var(--hd)}
-#si-aspetto{position:absolute;right:16px;top:calc(100% + 8px);width:330px;max-width:94vw;background:var(--card);border:1px solid var(--bd2);border-radius:12px;padding:8px 14px;box-shadow:0 12px 32px rgba(0,0,0,.5);z-index:22}#si-aspetto[hidden]{display:none}
-.si-riga{display:flex;align-items:center;gap:10px;min-height:44px}.si-riga>span:first-child{margin-right:auto}.si-riga output{min-width:3.4em;text-align:center}
+#si-aspetto{position:absolute;right:16px;top:calc(100% + 8px);width:max(330px,21rem);max-width:94vw;background:var(--card);border:1px solid var(--bd2);border-radius:12px;padding:8px 14px;box-shadow:0 12px 32px rgba(0,0,0,.5);z-index:22}#si-aspetto[hidden]{display:none}
+.si-riga{display:flex;align-items:center;gap:10px;min-height:44px}.si-riga>span:first-child{margin-right:auto}.si-riga output{min-width:3.4em;text-align:center}#si-aspetto>.si-riga:first-child{flex-wrap:wrap}.si-mis{display:flex;align-items:center;gap:10px}
 .si-riga input[type=checkbox]{width:20px;height:20px;flex:none}label.si-riga{cursor:pointer}
 #cd,#bnav{display:none}
 /* avvisi del timer ed elenco dei tasti di un disegno */
@@ -279,7 +280,7 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;padding:1px 6px;borde
  #si-timer:not([hidden])+#si-prova{left:50%;border-left-width:1px}#si-timer:has(+#si-prova:not([hidden])){right:50%}
  #cd{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.7em,1fr));gap:6px;padding:0 12px 8px}#cd:empty{display:none}#cd a{display:flex;flex-direction:column;justify-content:center;min-height:44px;text-align:center;color:var(--tx);text-decoration:none;font-size:.875rem;line-height:1.25;background:#222b4d;border:1px solid var(--bd);border-radius:8px;padding:3px}#cd b{color:var(--s);font-size:.8125rem;font-weight:600}
  #bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#121a33;border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
- #bnav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0 7px;color:var(--mu);text-decoration:none;font-size:.875rem;min-height:56px}
+ #bnav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0 7px;color:var(--mu);text-decoration:none;font-size:min(.875rem,4.1vw);min-height:56px}
  #bnav a span{font-size:1.3125rem;line-height:1.2}#bnav a.on{color:#fff;background:rgba(58,92,255,.3)}
  body{padding-bottom:calc(var(--piede,61px) + var(--striscia,0px) + 15px)}html{scroll-padding-bottom:calc(var(--piede,61px) + var(--striscia,0px) + 23px)}#si-avviso{bottom:calc(var(--piede,61px) + var(--striscia,0px) + 25px)}
  .si-mat{grid-template-columns:minmax(0,1fr)}.si-mat .si-cont{justify-self:stretch}

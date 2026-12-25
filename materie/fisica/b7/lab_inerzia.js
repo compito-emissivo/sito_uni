@@ -52,12 +52,20 @@ function disegna(S, st) {
   if (!cop) { S.scrivi(p.d > 0 ? 'Le due strisce sono divise allo stesso modo: v = ωd,' : 'Asse per il centro di massa: è il più piccolo possibile.', a, y + 6, { d: 13, c: '#dfe7ff' }); if (p.d > 0) S.scrivi('quindi ½Mv² = ½(Md²)ω².', a, y + 24, { d: 13, c: '#dfe7ff' }); } }
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(7, 'inerzia', [
+ { id: 'b7-Q4', nome: 'asta attorno a un estremo', par: { forma: 'asta', M: 2, D: 1.2, d: 0.6 }, nota: 'Asse a L/2 = 0,6 m dal centro: ML²/12 + Md² = 0,24 + 0,72 = 0,96 kg·m².' },
+ { id: 'b7-Q5', nome: 'disco attorno a un punto del bordo', par: { forma: 'disco', M: 3, D: 0.2, d: 0.2 }, nota: 'Asse sul bordo, d = R: ½MR² + MR² = 0,06 + 0,12 = 0,18 kg·m².' },
+ { id: 'b7-Q11', nome: 'energia di un disco che gira', par: { forma: 'disco', M: 4, D: 0.5, d: 0, w: 10 }, nota: 'I = ½·4·0,5² = 0,5 kg·m², quindi ½Iω² = 25 J. Sposta l’asse dal centro: a parità di ω l’energia cresce.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'inerzia', nome: 'Corpo che gira attorno a un asse', file: 'momento-di-inerzia',
   intro: 'Prendi il corpo e allontanalo dall’asse, o allargalo dal bordo. Il colore dice quanto conta ogni grammo: il doppio della distanza vale quattro volte tanto.',
   par: { forma: 'asta', M: 2, D: 1, d: 0.5, w: 5 }, larga: [860, 476], stretta: [390, 398], quota: 0.52,
   modello: modello, durata: function (p, M) { return M.T; }, ciclo: true, disegna: disegna,
+  compiti: COMPITI,
   vedi: [['giro', 'Raggio d’inerzia'], ['v', 'Velocità del CM']],
   comandi: function (C, st) {
    var mis = { asta: 'lunghezza L', quadrato: 'lato a' }[st.p.forma] || 'raggio R'; return [C.gruppo('Corpo e asse', [C.menu('forma', { nome: 'corpo', opzioni: Object.keys(NOMI).map(function (k) { return [k, NOMI[k] + ' · ' + COEF[k]]; }) }), C.cur('d', { nome: 'distanza asse–CM d', min: 0, max: 2, passo: 0.01, unita: 'm', dec: 2 }), C.cur('D', { nome: mis, min: 0.1, max: 2, passo: 0.05, unita: 'm', dec: 2 }), C.cur('M', { nome: 'massa M', min: 0.1, max: 20, passo: 0.1, unita: 'kg', dec: 1 }), C.cur('w', { nome: 'velocità angolare ω', min: 0.5, max: 30, passo: 0.5, unita: 'rad/s', dec: 1 }), C.nota('L’asse esce dalla figura, sempre parallelo a quello indicato per il centro di massa.')])];
@@ -95,6 +103,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab7 = g.FisLab7 || {}; g.FisLab7.inerzia = { mount: mount, _core: { modello: modello, celle: celle, pezzi: pezzi } };
+g.FisLab7 = g.FisLab7 || {}; g.FisLab7.inerzia = { mount: mount, compiti: COMPITI, _core: { modello: modello, celle: celle, pezzi: pezzi } };
 if (typeof module !== 'undefined') module.exports = g.FisLab7.inerzia;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -57,15 +57,23 @@ function disegna(S, st) {
  } else if (!cop) F.stato(S, q.rotola ? 'rotola' : 'striscia', q.rotola ? '#8df0c0' : '#ffb56b', { x: S.x1 - 12, y: 26, a: 'right' });
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(8, 'biliardo', [
+ { id: 'b8-Q8', nome: 'palla lanciata a 6 m/s senza rotazione', par: { m: 0.17, R: 0.028, J: 1.02, hq: 1, mu: 0.2 }, nota: 'Colpo al centro: v₀ = J/m = 6 m/s e nessun giro. Alla fine v = 5v₀/7 = 4,29 m/s, dopo t = 2v₀/(7μg) = 0,874 s. Massa e raggio non contano.' },
+ { id: 'b8-Q9', nome: 'per quanto tempo striscia', par: { m: 0.17, R: 0.028, J: 1.02, hq: 1, mu: 0.2 }, nota: 'L’attrito rallenta il centro e fa girare la palla: si mettono d’accordo dopo 2v₀/(7μg) = 0,874 s. Massa e raggio non contano.' },
+ { id: 'ex-A3-2425-1a', nome: 'colpo a quota R/2: per quanto striscia', par: { m: 0.17, R: 0.028, J: 0.3, hq: 0.5, mu: 0.2 }, nota: 'Colpita sotto il centro gira all’indietro: t* = 9J/(14μmg), poi rotola in avanti a 5J/(14m).' },
+ { id: 'ex-A3-2425-1b', nome: 'colpo a quota R/2: quanta strada', par: { m: 0.17, R: 0.028, J: 0.3, hq: 0.5, mu: 0.2 }, nota: 'Numeri scelti qui: x = 171J²/(392μm²g) = 0,692 m mentre striscia. Porta il tempo alla fine dello strisciamento.' },
+ { id: 'ex-A3-2425-1c', nome: 'colpo a quota R/2: velocità finale', par: { m: 0.17, R: 0.028, J: 0.3, hq: 0.5, mu: 0.2 }, nota: 'Numeri scelti qui: v = 5J/(14m) = 0,630 m/s, ancora in avanti. Da lì rotola senza strisciare e non rallenta più.' },
+ { id: 'ex-A2-2526-2', nome: 'parte a v₀ e finisce a 9v₀/7', par: { m: 0.17, R: 0.028, J: 0.3, hq: 1.8, mu: 0.2 }, nota: 'A h = 9R/5 parte a v₀ ma gira troppo in fretta: l’attrito la spinge fino a 9v₀/7.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'biliardo', nome: 'Palla da biliardo: striscia, poi rotola', file: 'palla-da-biliardo',
   intro: 'Alza o abbassa la punta della stecca e tirala indietro per un colpo più forte. La palla striscia finché v e ωR non diventano uguali.',
   par: { m: 0.17, R: 0.028, J: 0.3, hq: 1, mu: 0.2 }, larga: [860, 420], stretta: [390, 424], quota: 0.52,
   modello: modello, durata: function (p, M) { return M.T; }, disegna: disegna,
-  compiti: [{ id: 'b8-Q8', nome: 'Palla lanciata a 6 m/s senza rotazione', par: { m: 0.17, R: 0.028, J: 1.02, hq: 1, mu: 0.2 }, nota: 'Colpo al centro: v₀ = J/m = 6 m/s e nessun giro. Alla fine v = 5v₀/7 = 4,29 m/s, dopo t = 2v₀/(7μg) = 0,874 s. Massa e raggio non contano.' },
-   { id: 'ex-A3-2425-1a', nome: 'Appello 3, 2024/25: colpo a quota R/2', par: { m: 0.17, R: 0.028, J: 0.3, hq: 0.5, mu: 0.2 }, nota: 'Colpita sotto il centro gira all’indietro: t* = 9J/(14μmg), poi rotola in avanti a 5J/(14m).' },
-   { id: 'ex-A2-2526-2', nome: 'Appello 2, 2025/26: finisce a 9v₀/7', par: { m: 0.17, R: 0.028, J: 0.3, hq: 1.8, mu: 0.2 }, nota: 'A h = 9R/5 parte a v₀ ma gira troppo in fretta: l’attrito la spinge fino a 9v₀/7.' }],
+  compiti: COMPITI,
   vedi: [['v', 'Velocità'], ['forze', 'Attrito'], ['traccia', 'Foto in sequenza']],
   comandi: function (C) { return [C.gruppo('Colpo e palla', [C.cur('hq', { nome: 'quota del colpo h/R', min: 0.1, max: 1.9, passo: 0.01, dec: 2 }), C.cur('J', { nome: 'forza del colpo J', min: 0.05, max: 0.6, passo: 0.005, unita: 'N·s', dec: 3, maxVero: 2 }), C.cur('mu', { nome: 'attrito μ', min: 0.05, max: 0.5, passo: 0.01, dec: 2 }), C.cur('m', { nome: 'massa m', min: 0.1, max: 0.3, passo: 0.01, unita: 'kg', dec: 2 }), C.cur('R', { nome: 'raggio R', min: 20, max: 40, passo: 1, scala: 1000, unita: 'mm', dec: 0 }), C.nota('Colpo orizzontale e brusco: J è l’impulso della stecca. Sul tavolo in scala la palla è un po’ ingrandita quando serve.')])]; },
   maniglie: function (S, st, A) {
@@ -106,6 +114,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab8 = g.FisLab8 || {}; g.FisLab8.biliardo = { mount: mount, _core: { modello: modello, stato: stato } };
+g.FisLab8 = g.FisLab8 || {}; g.FisLab8.biliardo = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato } };
 if (typeof module !== 'undefined') module.exports = g.FisLab8.biliardo;
 })(typeof window !== 'undefined' ? window : globalThis);

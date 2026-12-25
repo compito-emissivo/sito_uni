@@ -55,12 +55,17 @@ function disegna(S, st) {
  else S.scrivi('Δt = ' + n3(p.dt) + ' s', Math.min(xf + 14, a0 + w0 - 110), R[1].b + R[1].h - 10, { d: 14, p: 700, c: '#ffe49a', f: 'rgba(9,13,30,.84)' });
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(1, 'eulero', [
+ { id: 'b1-Q19', nome: 'dimezzare Δt: che cosa fa l’errore?', par: { mod: 'viscoso', v0: 10, k: 1, dt: 0.2 }, nota: 'Numeri scelti qui. Con Δt = 0,2 s l’errore più grande su x è 0,402 m, con 0,1 s è 0,192 m: circa la metà.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'eulero', nome: 'Metodo di Eulero, passo per passo', file: 'eulero-passo-per-passo',
   intro: 'Per un tempo Δt Eulero tiene ferme velocità e accelerazione: v va lungo la tangente, x cresce del rettangolo v·Δt. Tira il pomello per cambiare Δt e confronta con il moto vero.',
   par: { mod: 'viscoso', v0: 10, k: 1, x0: 1, w: 2, dt: 0.5, dur: 4 }, larga: [860, 532], stretta: [390, 408], quota: 0.54, rifai: ['mod'], modello: modello, durata: function (p, M) { return M.T; }, disegna: disegna,
-  compiti: [{ id: 'b1-Q19', nome: 'Dimezzare Δt: che cosa fa l’errore?', par: { mod: 'viscoso', v0: 10, k: 1, dt: 0.2 }, nota: 'Numeri scelti qui. Con Δt = 0,2 s l’errore più grande su x è 0,402 m, con 0,1 s è 0,192 m: circa la metà.' }],
+  compiti: COMPITI,
   vedi: [['rett', 'Rettangoli v·Δt']],
   comandi: function (C, st) {
    return [C.gruppo('Moto', [C.menu('mod', { nome: 'accelerazione', opzioni: [['viscoso', 'a = −kv: resistenza'], ['molla', 'a = −ω²x: molla']] })].concat(st.p.mod === 'viscoso' ? [C.cur('v0', { nome: 'velocità v₀', min: 1, max: 20, passo: 0.5, unita: 'm/s', dec: 1 }), C.cur('k', { nome: 'k', min: 0.1, max: 3, passo: 0.05, unita: 's⁻¹', dec: 2 })] : [C.cur('x0', { nome: 'partenza x₀', min: 0.2, max: 3, passo: 0.1, unita: 'm', dec: 1 }), C.cur('w', { nome: 'ω', min: 0.5, max: 4, passo: 0.1, unita: 'rad/s', dec: 1 })])),
@@ -100,6 +105,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab1 = g.FisLab1 || {}; g.FisLab1.eulero = { mount: mount, _core: { modello: modello, stato: stato, erroreCon: erroreCon, crescita: crescita } };
+g.FisLab1 = g.FisLab1 || {}; g.FisLab1.eulero = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato, erroreCon: erroreCon, crescita: crescita } };
 if (typeof module !== 'undefined') module.exports = g.FisLab1.eulero;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -36,13 +36,19 @@ function disegna(S, st) {
   if (st.vedi.imp && !s2) { var yy2 = y + 62; F.pannello(S, a, yy2, w, 118); S.scrivi('in ogni millesimo di secondo', a + 12, yy2 + 22, { d: 13, c: '#b8c1e3' }); S.scrivi('arrivano λv·Δt = ' + n3(M.lam * q.v) + ' g di corda a ' + n3(q.v) + ' m/s', a + 12, yy2 + 46, { d: 14 }); S.scrivi('per fermarli serve λv²·Δt di impulso, cioè', a + 12, yy2 + 70, { d: 14 }); S.scrivi('una forza λv² = ' + n3(q.urto) + ' N', a + 12, yy2 + 96, { d: 15, p: 700, c: F.C.attrito }); } }
 }
 
+/* esercizi veri che si aprono già impostati; i numeri delle note sono rifatti in tests/esercizi_lab_fisica_test.js */
+var COMPITI = F.esercizi(6, 'corda', [
+ { id: 'b6-Q15', nome: 'quando tocca l’ultimo pezzo', par: { m: 2, L: 1.5 }, nota: 'Lunghezza scelta qui: non conta. Alla fine segna 3mg = 58,9 N: un terzo è peso già arrivato, il resto ferma gli anelli che cadono.' },
+ { id: 'b6-S8.15', nome: 'quanto segna la bilancia', par: { m: 2, L: 1.5 }, nota: 'N = 3mg²t²/(2L): cresce come t², arriva a 3mg quando tocca l’ultimo anello e un attimo dopo torna a mg.' }
+]);
+
 function mount(el, rep, dati) {
  F.monta(el, rep, dati, {
   id: 'corda', nome: 'Corda che cade sul piatto di una bilancia', file: 'corda-sulla-bilancia',
   intro: 'La corda sfiora il piatto. Lasciala con ▶ o porta avanti il tempo: la bilancia non regge solo il peso arrivato, deve anche fermare gli anelli che arrivano.',
   par: { m: 2, L: 1.5 }, larga: [860, 520], stretta: [390, 356], quota: 0.5,
   modello: modello, durata: function (p, M) { return M.T; }, disegna: disegna,
-  compiti: [{ id: 'b6-S8.15', nome: 'Scheda 8, es. 15: quanto segna la bilancia', par: { m: 2, L: 1.5 }, nota: 'N = 3mg²t²/(2L): cresce come t², arriva a 3mg quando tocca l’ultimo anello e un attimo dopo torna a mg.' }],
+  compiti: COMPITI,
   vedi: [['v', 'Velocità degli anelli'], ['imp', 'Impulso anello per anello']],
   comandi: function (C) { return [C.gruppo('Corda', [C.cur('L', { nome: 'lunghezza L', min: 0.2, max: 3, passo: 0.05, unita: 'm', dec: 2 }), C.cur('m', { nome: 'massa m', min: 0.1, max: 10, log: true, cifre: 3, unita: 'kg', numero: true }), C.nota('Gli anelli arrivati si fermano subito e non spingono quelli ancora in aria, che cadono liberi.')])]; },
   maniglie: function (S, st, A) { var z = S.car0; if (!z || st.t > 0) return []; return [A.man({ par: 'L', nome: 'lunghezza della corda', x: z.cx, y: z.my - (S.stretta ? 14 : 21), r: 15, verso: 'y', val: function (x, y) { return (z.yp - y - (S.stretta ? 22 : 33)) / z.k; }, passo: 0.05, min: 0.2, max: 3, unita: 'm', dec: 2 })]; },
@@ -70,6 +76,6 @@ function mount(el, rep, dati) {
   }
  });
 }
-g.FisLab6 = g.FisLab6 || {}; g.FisLab6.corda = { mount: mount, _core: { modello: modello, stato: stato } };
+g.FisLab6 = g.FisLab6 || {}; g.FisLab6.corda = { mount: mount, compiti: COMPITI, _core: { modello: modello, stato: stato } };
 if (typeof module !== 'undefined') module.exports = g.FisLab6.corda;
 })(typeof window !== 'undefined' ? window : globalThis);

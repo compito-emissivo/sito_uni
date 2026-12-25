@@ -291,12 +291,13 @@ function piano(s) { return String(s).normalize('NFKD').replace(/[\u0300-\u036f^_
 function testo(F) { var f = F.f.replace(/<[^>]+>/g, ''); return piano(F.t + ' ' + F.id + ' ' + f + ' ' + F.cond + ' ' + (F.nota || '') + ' ' + f.replace(/\s+/g, '') + ' ' + (g.CERCA ? g.CERCA.greche(f + F.cond + (F.nota || '')) : '')); }
 function trovate(D, q) { var P = piano(q).trim().split(/\s+/).filter(Boolean); return P.length ? D.formule.filter(function (F) { var x = testo(F); return P.every(function (p) { return x.indexOf(p) >= 0; }); }) : D.formule; }
 function visibili() { var D = FD(); return D ? trovate(D, ST.q).filter(function (F) { return !ST.b || F.b === ST.b; }) : []; }
+function parlata(h) { return g.MATE ? g.MATE.parlata(h, ST.mat) : h; }                              // il disegno per chi guarda, le parole per chi ascolta
 function voceF(F, ctx) {
  var aperto = !!ST.open[ckey(F)], n = (F.voci || []).filter(function (id) { return ctx.voce(ST.mat, id); }).length;
  var calc = F.eq || F.fn || F.reaz;
  return '<details class="fx" data-fx="' + F.id + '" id="f-' + F.id + '"' + (aperto ? ' open' : '') + '><summary><div class="fx-sum"><b>' + esc(F.t) + '</b>' +
   (calc ? '<span class="fx-t">calcolatrice</span>' : '') + (n ? '<span class="fx-t">' + n + (n === 1 ? ' esercizio' : ' esercizi') + '</span>' : '') + '</div>' +
-  '<div class="fx-f' + (ST.nascondi && !aperto ? ' fx-hid' : '') + '" title="' + (ST.nascondi ? 'Prova a scriverla a mente, poi apri' : '') + '">' + F.f + '</div></summary>' +
+  '<div class="fx-f' + (ST.nascondi && !aperto ? ' fx-hid' : '') + '" title="' + (ST.nascondi ? 'Prova a scriverla a mente, poi apri' : '') + '">' + (ST.nascondi && !aperto ? '<span class="si-voce">Formula coperta: apri la scheda per averla</span><span aria-hidden="true">' + F.f + '</span>' : parlata(F.f)) + '</div></summary>' +
   (aperto ? corpoHTML(F, ctx) : '') + '</details>';
 }
 /* una cartella (details) per blocco: chiusa di base, aperta se scelta, se c'è una ricerca o se contiene la formula cercata */
@@ -376,7 +377,7 @@ function html(route, ctx) {
   '<div class="card"><h2>' + esc(D.titolo) + '</h2>' + introHTML(D) +
   '<div class="row first" style="margin-top:8px"><input class="fx-cerca" type="search" aria-label="Cerca tra le formule" placeholder="' + esc(D.cerca || 'Cerca (es. Nernst, pH, ΔG, molalità)') + '" value="' + esc(ST.q) + '" oninput="Formulario.cerca(this.value)">' +
   '<label class="pg"><input type="checkbox"' + (ST.nascondi ? ' checked' : '') + ' onchange="Formulario.nascondi(this.checked)"> Ripasso: copri le formule</label><button type="button" class="b" onclick="Formulario.stampa(0)"><span aria-hidden="true">🖨</span> Stampa tutte</button></div></div>';
- if (D.costanti && D.costanti.length) h += '<div class="card"><details data-k="fx-costanti"><summary class="si-ap"><h2><span class="si-fr" aria-hidden="true">▸</span> ' + esc(D.costantiTitolo || 'Costanti e conversioni') + '</h2></summary><table class="fx-cost">' + D.costanti.map(function (c) { return '<tr><td class="fx-f" style="font-size:1rem;line-height:1.3">' + c[0] + '</td><td><b>' + c[1] + '</b><div class="pg">' + c[2] + ' (appunti ' + c[3] + ')</div></td></tr>'; }).join('') + '</table></details></div>';
+ if (D.costanti && D.costanti.length) h += '<div class="card"><details data-k="fx-costanti"><summary class="si-ap"><h2><span class="si-fr" aria-hidden="true">▸</span> ' + esc(D.costantiTitolo || 'Costanti e conversioni') + '</h2></summary><table class="fx-cost">' + D.costanti.map(function (c) { return '<tr><td class="fx-f" style="font-size:1rem;line-height:1.3">' + parlata(c[0]) + '</td><td><b>' + parlata(c[1]) + '</b><div class="pg">' + c[2] + ' (appunti ' + c[3] + ')</div></td></tr>'; }).join('') + '</table></details></div>';
  return h + '<div id="fx-lista">' + listaHTML(ctx) + '</div>';
 }
 function dopo(main, route) {
@@ -402,7 +403,7 @@ if (typeof document !== 'undefined') {
   ST.open[ST.mat + '/' + id] = d.open;
   if (d.open && F && !d.querySelector('.fx-body') && CTX) {
    d.insertAdjacentHTML('beforeend', corpoHTML(F, CTX));
-   var f = d.querySelector('.fx-f'); if (f) f.classList.remove('fx-hid');
+   var f = d.querySelector('.fx-f'); if (f && f.classList.contains('fx-hid')) { f.classList.remove('fx-hid'); f.innerHTML = parlata(F.f); }
   }
  }, true);
 }

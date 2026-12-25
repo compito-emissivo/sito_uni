@@ -5,7 +5,7 @@
 var path = require('path'), R = path.join(__dirname, '..');
 global.FisNum = require(R + '/materie/fisica/core/num.js'); global.FisUI = require(R + '/materie/fisica/core/ui.js');
 require(R + '/js/lab/lab.js'); require(R + '/js/lab/grafico.js'); require(R + '/js/lab/oggetti.js');
-var F = require(R + '/materie/fisica/core/lab.js'), seme = 20270212, BRUTTO = /NaN|undefined|\bnull\b|Infinity|\[object/;
+var F = require(R + '/materie/fisica/core/lab.js'), seme = 20270212, BRUTTO = /NaN|undefined|\bnull\b|Infinity|\[object|·10⁻[¹²³][⁰¹²³⁴⁵⁶⁷⁸⁹]|(^|[^\d,])−0(,0+)?(?![\d,])/; // anche i resti di arrotondamento (1,3·10⁻¹⁵) e i "meno zero"
 function caso() { seme = (seme * 16807) % 2147483647; return seme / 2147483647; }
 function copia(o) { return JSON.parse(JSON.stringify(o)); }
 
@@ -43,6 +43,7 @@ function comandiFinti(campi) {
 }
 
 function apri(n, tool) {
+ require(R + '/materie/fisica/b' + n + '/atlante.js'); // prima dell'atlante il laboratorio non saprebbe dove scrivere i suoi esercizi, come nella pagina
  var preso = null, vero = F.monta; F.monta = function (el, rep, dati, c) { preso = c; return {}; };
  var m = require(R + '/materie/fisica/b' + n + '/lab_' + tool + '.js'); m.mount({}, null); F.monta = vero;
  var c = preso, st = { p: copia(c.par), M: null, T: 0, t: 0, rit: 1, cop: false, modo: 'esplora', vedi: {}, ex: null, fissi: [], stop: null, compito: '' }, A = { st: st, avviato: false }, X = { c: c, st: st, A: A, core: m._core, campi: {} };
@@ -89,6 +90,23 @@ function guarda(X, stretta) {
  return out;
 }
 function dove(X) { return JSON.stringify(X.st.p) + ' t = ' + X.st.t; }
+/* voci di fisica per id, con il quesito: dati.js di tutti i blocchi e lezioni.js */
+var VOCI = null;
+function voci() {
+ if (VOCI) return VOCI; var vecchio = global.SITO, B = {}; VOCI = {};
+ global.SITO = { materia: function () {}, risposte: function () {}, risposteProblemi: function () {}, lezioni: function () {}, blocco: function (b) { B[b.id] = b; metti(b, b); }, aggiungi: function (m, b, x) { metti(B[b], x); } };
+ function metti(b, x) { (x.voci || []).forEach(function (v) { VOCI[v.id] = { v: v, b: b, q: (x.quesiti || {})[v.id] || null }; }); }
+ for (var i = 1; i <= 8; i++) { delete require.cache[require.resolve(R + '/materie/fisica/b' + i + '/dati.js')]; require(R + '/materie/fisica/b' + i + '/dati.js'); }
+ delete require.cache[require.resolve(R + '/materie/fisica/lezioni.js')]; require(R + '/materie/fisica/lezioni.js'); global.SITO = vecchio; return VOCI;
+}
+/* parametri che nessun comando potrebbe dare: numeri oltre gli estremi, scelte che non ci sono */
+function fuori(X) {
+ return Object.keys(X.campi).filter(function (k) { return k.indexOf('__'); }).map(function (k) {
+  var q = X.campi[k], o = q.o, v = X.st.p[k]; if (q.tipo === 'int') return typeof v === 'boolean' ? '' : k + ' non è sì/no';
+  if (q.tipo !== 'cur') return o.opzioni.some(function (z) { return z[0] === v; }) ? '' : k + ' = ' + v + ' non è tra le scelte';
+  v *= o.scala || 1; var a = o.minVero === undefined ? o.min : o.minVero, b = o.maxVero === undefined ? o.max : o.maxVero, e = 1e-6 * Math.max(1, Math.abs(b)); return v >= a - e && v <= b + e ? '' : k + ' = ' + v + ' fuori da ' + a + '…' + b;
+ }).filter(Boolean);
+}
 
 /* controlli comuni; o = {giri, domande} */
 function controlli(t, n, tool, o) {
@@ -122,8 +140,10 @@ function controlli(t, n, tool, o) {
   for (var f in fissi) if (fissi[f] !== st.p[f]) segna(['mostra cambia il parametro bloccato ' + f]);
   t(nome + ': sfida ' + (k + 1) + ' «' + z.nome + '» parte da risolvere e «Mostrami come» la risolve', !prima.ok && dopo.ok && !bad.length && !!z.aiuto && !!z.spiega && !!z.testo && !BRUTTO.test([testoPrima, dopo.testo, z.spiega, z.aiuto].join(' ')), 'prima: ' + testoPrima + ' dopo: ' + (dopo.testo || '') + ' ' + bad.join(' ')); bad = [];
  });
- if (c.compiti) { var B = null, vecchio = global.SITO; global.SITO = { blocco: function (b) { B = b; }, risposte: function () {}, aggiungi: function () {} }; delete require.cache[require.resolve(R + '/materie/fisica/b' + n + '/dati.js')]; require(R + '/materie/fisica/b' + n + '/dati.js'); global.SITO = vecchio;
-  c.compiti.forEach(function (q) { st.fissi = []; st.p = copia(c.par); for (var k in q.par) { if (!(k in c.par)) segna(['parametro ' + k]); st.p[k] = q.par[k]; } X.modello(); segna(guarda(X, false)); A.tempo(st.T); segna(guarda(X, true)); t(nome + ': i dati di «' + q.nome + '» si aprono e l’esercizio esiste', !bad.length && B.voci.some(function (v) { return v.id === q.id; }), bad.join(' ')); bad = []; }); }
+ if (c.compiti) { var V = voci(), noti = {}; c.compiti.forEach(function (q) {
+   st.fissi = []; st.p = copia(c.par); for (var k in q.par) { if (!(k in c.par)) segna(['parametro ' + k]); st.p[k] = q.par[k]; } for (k in q.vedi || {}) if (!(c.vedi || []).some(function (v) { return v[0] === k; })) segna(['non si può mostrare ' + k]); st.t = 0; X.modello(); segna(fuori(X)); segna(guarda(X, false)); A.tempo(st.T); segna(guarda(X, true)); if (noti[q.id]) segna(['due volte ' + q.id]); noti[q.id] = 1;
+   t(nome + ': i dati di «' + q.nome + '» (' + q.id + ') si aprono, stanno nei comandi e l’esercizio esiste', !bad.length && !!V[q.id], bad.join(' ')); bad = []; });
+  t(nome + ': l’atlante del blocco conosce gli stessi esercizi', JSON.stringify(me.compiti) === JSON.stringify(c.compiti.map(function (q) { return q.id; })), JSON.stringify(me.compiti)); }
  return X;
 }
-module.exports = { apri: apri, controlli: controlli, caso: caso, F: F, guarda: guarda, scena: scena };
+module.exports = { apri: apri, controlli: controlli, caso: caso, F: F, guarda: guarda, scena: scena, voci: voci, fuori: fuori };
