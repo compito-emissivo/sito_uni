@@ -1,20 +1,9 @@
 /* Generato da strumenti/calendario.js: impegni di studio dal calendario (solo argomenti). Non modificare a mano. */
 window.CALENDARIO = {
- "aggiornato": "2026-12-25T12:30:54.783Z",
- "da": "2026-12-25",
- "a": "2026-12-31",
+ "aggiornato": "2026-12-26T11:52:47.893Z",
+ "da": "2026-12-26",
+ "a": "2027-01-01",
  "eventi": [
-  {
-   "d": "2026-12-25",
-   "fascia": "sera",
-   "tipo": "Revisione",
-   "materia": "chimica",
-   "titolo": "Da rivedere (slot serale)",
-   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
   {
    "d": "2026-12-26",
    "fascia": "mattina",
@@ -344,6 +333,54 @@ window.CALENDARIO = {
    "materia": "chimica",
    "titolo": "PH di acidi e basi",
    "testo": "Calcola il pH di un acido forte, uno debole, una base debole e un sale idrolizzato, verificando le ipotesi.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-01",
+   "fascia": "mattina",
+   "tipo": "Recupero attivo",
+   "materia": "chimica",
+   "titolo": "Acidi e basi",
+   "testo": "A libro chiuso: quando si puo usare l approssimazione, perche un acido forte molto diluito non ha pH 7 ma sempre minore di 7.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-01",
+   "fascia": "mattina",
+   "tipo": "Teoria",
+   "materia": "chimica",
+   "titolo": "Dispensa 19 (prodotto di solubilita)",
+   "testo": "Dispensa 19: Kps, solubilita molare, Q contro Kps, effetto dello ione comune, precipitazione selettiva.",
+   "voci": [],
+   "dispense": [
+    "d19"
+   ],
+   "blocchi": [
+    "b6"
+   ]
+  },
+  {
+   "d": "2027-01-01",
+   "fascia": "pomeriggio",
+   "tipo": "Esercizi",
+   "materia": "chimica",
+   "titolo": "Kps e solubilita",
+   "testo": "Un problema di solubilita da Kps e uno con ione comune.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-01",
+   "fascia": "sera",
+   "tipo": "Revisione",
+   "materia": "chimica",
+   "titolo": "Da rivedere (slot serale)",
+   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
    "voci": [],
    "dispense": [],
    "blocchi": []
