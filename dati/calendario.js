@@ -1,11 +1,11 @@
 /* Generato da strumenti/calendario.js: impegni di studio dal calendario (solo argomenti). Non modificare a mano. */
 window.CALENDARIO = {
- "aggiornato": "2026-12-27T11:58:07.553Z",
+ "aggiornato": "2026-12-27T17:16:36.917Z",
  "da": "2026-12-27",
  "a": "2027-01-02",
  "eventi": [
   {
-   "d": "2026-12-27",
+   "d": "2026-12-28",
    "fascia": "mattina",
    "tipo": "Recupero attivo",
    "materia": "chimica",
@@ -18,7 +18,7 @@ window.CALENDARIO = {
    ]
   },
   {
-   "d": "2026-12-27",
+   "d": "2026-12-28",
    "fascia": "mattina",
    "tipo": "Teoria",
    "materia": "chimica",
@@ -34,7 +34,7 @@ window.CALENDARIO = {
    ]
   },
   {
-   "d": "2026-12-27",
+   "d": "2026-12-28",
    "fascia": "pomeriggio",
    "tipo": "Esercizi",
    "materia": "chimica",
@@ -45,7 +45,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2026-12-27",
+   "d": "2026-12-28",
    "fascia": "pomeriggio",
    "tipo": "Revisione",
    "materia": "chimica",
@@ -56,7 +56,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2026-12-27",
+   "d": "2026-12-28",
    "fascia": "sera",
    "tipo": "Revisione",
    "materia": "chimica",
@@ -67,7 +67,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2026-12-28",
+   "d": "2026-12-29",
    "fascia": "mattina",
    "tipo": "Recupero attivo",
    "materia": "chimica",
@@ -78,7 +78,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2026-12-28",
+   "d": "2026-12-29",
    "fascia": "mattina",
    "tipo": "Teoria",
    "materia": "chimica",
@@ -94,7 +94,7 @@ window.CALENDARIO = {
    ]
   },
   {
-   "d": "2026-12-28",
+   "d": "2026-12-29",
    "fascia": "pomeriggio",
    "tipo": "Ripasso",
    "materia": "chimica",
@@ -105,7 +105,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2026-12-28",
+   "d": "2026-12-29",
    "fascia": "pomeriggio",
    "tipo": "Algebra lineare",
    "materia": "algebra",
@@ -116,7 +116,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2026-12-28",
+   "d": "2026-12-29",
    "fascia": "sera",
    "tipo": "Revisione",
    "materia": "chimica",
@@ -127,7 +127,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2026-12-29",
+   "d": "2026-12-30",
    "fascia": "mattina",
    "tipo": "Recupero attivo",
    "materia": "chimica",
@@ -138,7 +138,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2026-12-29",
+   "d": "2026-12-30",
    "fascia": "mattina",
    "tipo": "Esercizi",
    "materia": "chimica",
@@ -151,7 +151,7 @@ window.CALENDARIO = {
    ]
   },
   {
-   "d": "2026-12-29",
+   "d": "2026-12-30",
    "fascia": "pomeriggio",
    "tipo": "Ripasso",
    "materia": "chimica",
@@ -167,7 +167,7 @@ window.CALENDARIO = {
    ]
   },
   {
-   "d": "2026-12-29",
+   "d": "2026-12-30",
    "fascia": "pomeriggio",
    "tipo": "Fisica",
    "materia": "fisica",
@@ -178,7 +178,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2026-12-29",
+   "d": "2026-12-30",
    "fascia": "sera",
    "tipo": "Revisione",
    "materia": "chimica",
@@ -189,7 +189,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2026-12-30",
+   "d": "2026-12-31",
    "fascia": "mattina",
    "tipo": "Recupero attivo",
    "materia": "chimica",
@@ -202,7 +202,7 @@ window.CALENDARIO = {
    ]
   },
   {
-   "d": "2026-12-30",
+   "d": "2026-12-31",
    "fascia": "mattina",
    "tipo": "Teoria",
    "materia": "chimica",
@@ -217,7 +217,7 @@ window.CALENDARIO = {
    ]
   },
   {
-   "d": "2026-12-30",
+   "d": "2026-12-31",
    "fascia": "pomeriggio",
    "tipo": "Esercizi",
    "materia": "chimica",
@@ -228,7 +228,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2026-12-30",
+   "d": "2026-12-31",
    "fascia": "pomeriggio",
    "tipo": "Fisica",
    "materia": "fisica",
@@ -239,7 +239,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2026-12-30",
+   "d": "2026-12-31",
    "fascia": "sera",
    "tipo": "Revisione",
    "materia": "chimica",
@@ -250,7 +250,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2026-12-31",
+   "d": "2027-01-01",
    "fascia": "mattina",
    "tipo": "Recupero attivo",
    "materia": "chimica",
@@ -261,7 +261,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2026-12-31",
+   "d": "2027-01-01",
    "fascia": "mattina",
    "tipo": "Teoria",
    "materia": "chimica",
@@ -276,7 +276,7 @@ window.CALENDARIO = {
    ]
   },
   {
-   "d": "2026-12-31",
+   "d": "2027-01-01",
    "fascia": "pomeriggio",
    "tipo": "Esercizi",
    "materia": "chimica",
@@ -287,7 +287,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2027-01-01",
+   "d": "2027-01-02",
    "fascia": "mattina",
    "tipo": "Recupero attivo",
    "materia": "chimica",
@@ -298,7 +298,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2027-01-01",
+   "d": "2027-01-02",
    "fascia": "mattina",
    "tipo": "Teoria",
    "materia": "chimica",
@@ -313,71 +313,12 @@ window.CALENDARIO = {
    ]
   },
   {
-   "d": "2027-01-01",
+   "d": "2027-01-02",
    "fascia": "pomeriggio",
    "tipo": "Esercizi",
    "materia": "chimica",
    "titolo": "Kps e solubilita",
    "testo": "Un problema di solubilita da Kps e uno con ione comune.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2027-01-01",
-   "fascia": "sera",
-   "tipo": "Revisione",
-   "materia": "chimica",
-   "titolo": "Da rivedere (slot serale)",
-   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2027-01-02",
-   "fascia": "mattina",
-   "tipo": "Recupero attivo",
-   "materia": "chimica",
-   "titolo": "Kps",
-   "testo": "A libro chiuso: dal valore di Kps alla solubilita molare, quando precipita un sale.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2027-01-02",
-   "fascia": "mattina",
-   "tipo": "Teoria",
-   "materia": "chimica",
-   "titolo": "Dispensa 20 (elettrochimica)",
-   "testo": "Dispensa 20: pila di Daniell, potenziali standard, f.e.m., G = -nFE, equazione di Nernst, K da E.",
-   "voci": [],
-   "dispense": [
-    "d20"
-   ],
-   "blocchi": [
-    "b6"
-   ]
-  },
-  {
-   "d": "2027-01-02",
-   "fascia": "pomeriggio",
-   "tipo": "Esercizi",
-   "materia": "chimica",
-   "titolo": "Elettrochimica",
-   "testo": "Calcola E della cella, la spontaneita e la f.e.m. con Nernst per concentrazioni diverse da quelle standard.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2027-01-02",
-   "fascia": "pomeriggio",
-   "tipo": "Algebra lineare",
-   "materia": "algebra",
-   "titolo": "Recupero complessi, Euclide e vettori",
-   "testo": "Cap. 1-3 (numeri complessi, algoritmo di Euclide, vettori in R3): 10 domande a libro chiuso con autovalutazione.",
    "voci": [],
    "dispense": [],
    "blocchi": []
