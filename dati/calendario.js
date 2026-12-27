@@ -1,60 +1,9 @@
 /* Generato da strumenti/calendario.js: impegni di studio dal calendario (solo argomenti). Non modificare a mano. */
 window.CALENDARIO = {
- "aggiornato": "2026-12-26T11:52:47.893Z",
- "da": "2026-12-26",
- "a": "2027-01-01",
+ "aggiornato": "2026-12-27T11:58:07.553Z",
+ "da": "2026-12-27",
+ "a": "2027-01-02",
  "eventi": [
-  {
-   "d": "2026-12-26",
-   "fascia": "mattina",
-   "tipo": "Teoria",
-   "materia": "chimica",
-   "titolo": "Dispense 12 + 13 (teoria cinetica, gas reali)",
-   "testo": "Dispensa 12 (modello cinetico, velocita quadratica media, Graham, Maxwell) e dispensa 13 (fattore z, van der Waals, liquefazione, punto critico, tensione di vapore).",
-   "voci": [],
-   "dispense": [
-    "d12",
-    "d13"
-   ],
-   "blocchi": [
-    "b4"
-   ]
-  },
-  {
-   "d": "2026-12-26",
-   "fascia": "mattina",
-   "tipo": "Esercizi",
-   "materia": "chimica",
-   "titolo": "Conversioni e gas misti",
-   "testo": "Problemi con dati in unita miste (mL, mmHg, gradi C) e pressioni parziali.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2026-12-26",
-   "fascia": "mattina",
-   "tipo": "Esercizi",
-   "materia": "chimica",
-   "titolo": "Blocco 4 (parte)",
-   "testo": "Sezione Esercizi e domande da esame del blocco 4 (pag. 157 degli appunti): i quesiti da pretest su stati e gas.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": [
-    "b4"
-   ]
-  },
-  {
-   "d": "2026-12-26",
-   "fascia": "sera",
-   "tipo": "Revisione",
-   "materia": "chimica",
-   "titolo": "Da rivedere (slot serale)",
-   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
   {
    "d": "2026-12-27",
    "fascia": "mattina",
@@ -376,6 +325,65 @@ window.CALENDARIO = {
   },
   {
    "d": "2027-01-01",
+   "fascia": "sera",
+   "tipo": "Revisione",
+   "materia": "chimica",
+   "titolo": "Da rivedere (slot serale)",
+   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-02",
+   "fascia": "mattina",
+   "tipo": "Recupero attivo",
+   "materia": "chimica",
+   "titolo": "Kps",
+   "testo": "A libro chiuso: dal valore di Kps alla solubilita molare, quando precipita un sale.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-02",
+   "fascia": "mattina",
+   "tipo": "Teoria",
+   "materia": "chimica",
+   "titolo": "Dispensa 20 (elettrochimica)",
+   "testo": "Dispensa 20: pila di Daniell, potenziali standard, f.e.m., G = -nFE, equazione di Nernst, K da E.",
+   "voci": [],
+   "dispense": [
+    "d20"
+   ],
+   "blocchi": [
+    "b6"
+   ]
+  },
+  {
+   "d": "2027-01-02",
+   "fascia": "pomeriggio",
+   "tipo": "Esercizi",
+   "materia": "chimica",
+   "titolo": "Elettrochimica",
+   "testo": "Calcola E della cella, la spontaneita e la f.e.m. con Nernst per concentrazioni diverse da quelle standard.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-02",
+   "fascia": "pomeriggio",
+   "tipo": "Algebra lineare",
+   "materia": "algebra",
+   "titolo": "Recupero complessi, Euclide e vettori",
+   "testo": "Cap. 1-3 (numeri complessi, algoritmo di Euclide, vettori in R3): 10 domande a libro chiuso con autovalutazione.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-02",
    "fascia": "sera",
    "tipo": "Revisione",
    "materia": "chimica",
