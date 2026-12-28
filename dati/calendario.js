@@ -1,8 +1,8 @@
 /* Generato da strumenti/calendario.js: impegni di studio dal calendario (solo argomenti). Non modificare a mano. */
 window.CALENDARIO = {
- "aggiornato": "2026-12-27T17:16:36.917Z",
- "da": "2026-12-27",
- "a": "2027-01-02",
+ "aggiornato": "2026-12-28T14:43:42.425Z",
+ "da": "2026-12-28",
+ "a": "2027-01-03",
  "eventi": [
   {
    "d": "2026-12-28",
@@ -122,9 +122,20 @@ window.CALENDARIO = {
    "materia": "chimica",
    "titolo": "Da rivedere (slot serale)",
    "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
+   "voci": [
+    "b4-Q4.10",
+    "b4-Q4.9",
+    "b4-RA8",
+    "b4-RA13"
+   ],
+   "dispense": [
+    "d12",
+    "d5"
+   ],
+   "blocchi": [
+    "b4",
+    "b2"
+   ]
   },
   {
    "d": "2026-12-30",
@@ -325,6 +336,65 @@ window.CALENDARIO = {
   },
   {
    "d": "2027-01-02",
+   "fascia": "sera",
+   "tipo": "Revisione",
+   "materia": "chimica",
+   "titolo": "Da rivedere (slot serale)",
+   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-03",
+   "fascia": "mattina",
+   "tipo": "Recupero attivo",
+   "materia": "chimica",
+   "titolo": "Kps",
+   "testo": "A libro chiuso: dal valore di Kps alla solubilita molare, quando precipita un sale.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-03",
+   "fascia": "mattina",
+   "tipo": "Teoria",
+   "materia": "chimica",
+   "titolo": "Dispensa 20 (elettrochimica)",
+   "testo": "Dispensa 20: pila di Daniell, potenziali standard, f.e.m., G = -nFE, equazione di Nernst, K da E.",
+   "voci": [],
+   "dispense": [
+    "d20"
+   ],
+   "blocchi": [
+    "b6"
+   ]
+  },
+  {
+   "d": "2027-01-03",
+   "fascia": "pomeriggio",
+   "tipo": "Esercizi",
+   "materia": "chimica",
+   "titolo": "Elettrochimica",
+   "testo": "Calcola E della cella, la spontaneita e la f.e.m. con Nernst per concentrazioni diverse da quelle standard.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-03",
+   "fascia": "pomeriggio",
+   "tipo": "Algebra lineare",
+   "materia": "algebra",
+   "titolo": "Recupero complessi, Euclide e vettori",
+   "testo": "Cap. 1-3 (numeri complessi, algoritmo di Euclide, vettori in R3): 10 domande a libro chiuso con autovalutazione.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-03",
    "fascia": "sera",
    "tipo": "Revisione",
    "materia": "chimica",
