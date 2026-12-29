@@ -28,6 +28,42 @@ T.scritta = function (x, y, s, o) {
  return '<text x="' + x + '" y="' + y + '" font-size="' + (o.g || 14) + '" fill="' + (o.c || 'var(--tx)') + '" text-anchor="' + (o.a || 'start') + '"' + (o.b ? ' font-weight="700"' : '') + '>' + t + '</text>';
 };
 
+/* ---- attrezzi per i disegni: le pagine di teoria di ogni materia usano questi ---- */
+var C = T.C = { p: 'var(--p)', d: 'var(--d)', s: 'var(--s)', ok: 'var(--ok)', rv: 'var(--rv)', mu: 'var(--mu)', tx: 'var(--tx)' }, n1 = function (x) { return +x.toFixed(1); };
+T.linea = function (x1, y1, x2, y2, c, tr, w) { return '<line x1="' + n1(x1) + '" y1="' + n1(y1) + '" x2="' + n1(x2) + '" y2="' + n1(y2) + '" stroke="' + (c || C.tx) + '" stroke-width="' + (w || 2) + '"' + (tr ? ' stroke-dasharray="5 4"' : '') + '/>'; };
+T.freccia = function (x1, y1, x2, y2, c, tr) {
+ var a = Math.atan2(y2 - y1, x2 - x1), p = function (d) { return n1(x2 - 9 * Math.cos(a + d)) + ',' + n1(y2 - 9 * Math.sin(a + d)); };
+ return T.linea(x1, y1, x2 - 5 * Math.cos(a), y2 - 5 * Math.sin(a), c, tr) + '<polygon points="' + n1(x2) + ',' + n1(y2) + ' ' + p(0.42) + ' ' + p(-0.42) + '" fill="' + (c || C.tx) + '"/>';
+};
+/* pallina, con una scritta dentro se serve (scura: il colore di fondo delle palline è chiaro) */
+T.palla = function (x, y, r, c, t, o) { return '<circle cx="' + n1(x) + '" cy="' + n1(y) + '" r="' + r + '" fill="' + (c || C.p) + '"' + (o ? ' opacity="' + o + '"' : '') + '/>' + (t ? T.scritta(x, y + 5, t, { a: 'middle', b: 1, c: 'var(--bg)' }) : ''); };
+/* rettangolo; o = { c: colore del bordo, f: riempimento, op: opacità del riempimento, r: arrotondamento } */
+T.riq = function (x, y, w, h, o) { o = o || {}; return '<rect x="' + n1(x) + '" y="' + n1(y) + '" width="' + n1(w) + '" height="' + n1(h) + '" rx="' + (o.r === undefined ? 4 : o.r) + '" fill="' + (o.f || 'none') + '"' + (o.op ? ' fill-opacity="' + o.op + '"' : '') + ' stroke="' + (o.c || 'none') + '" stroke-width="2"/>'; };
+/* scritte su più righe, centrate in x */
+T.righe = function (x, y, R, o) { o = Object.assign({ a: 'middle', g: 13 }, o); return R.map(function (t, i) { return T.scritta(x, y + i * 17, t, o); }).join(''); };
+/* grafico: o = { w, h, titolo, alt, x: [da, a, nome], y: [da, a, nome], tx / ty: [[valore, scritta]], curve: [{ f, c, da, a, tr }], aree: [{ f, g, da, a, c }],
+ *  seg: [[x1, y1, x2, y2, colore, tratteggio]], punti: [[x, y, colore]], testi: [[x, y, scritta, opzioni]], sx: margine a sinistra } */
+T.grafico = function (o) {
+ var W = o.w || 330, H = o.h || 230, sx = o.sx || 34, su = o.titolo ? 34 : 16, giu = o.tx ? 40 : 26, h = '', X = function (v) { return sx + (v - o.x[0]) / (o.x[1] - o.x[0]) * (W - sx - 16); }, Y = function (v) { return H - giu - (v - o.y[0]) / (o.y[1] - o.y[0]) * (H - giu - su); };
+ var via = function (f, da, a) { var P = [], i, x; for (i = 0; i <= 80; i++) { x = da + (a - da) * i / 80; P.push(n1(X(x)) + ',' + n1(Y(f(x)))); } return P; };
+ (o.aree || []).forEach(function (a) { h += '<polygon points="' + via(a.f, a.da, a.a).concat(via(a.g || function () { return o.y[0]; }, a.da, a.a).reverse()).join(' ') + '" fill="' + a.c + '" fill-opacity=".28"/>'; });
+ h += T.freccia(sx, H - giu, W - 8, H - giu) + T.freccia(sx, H - giu, sx, su - 8);
+ if (o.titolo) h += T.scritta(W / 2 + 8, 18, o.titolo, { a: 'middle', b: 1 });
+ (o.seg || []).forEach(function (s) { h += T.linea(X(s[0]), Y(s[1]), X(s[2]), Y(s[3]), s[4] || C.mu, s[5]); });
+ (o.curve || []).forEach(function (c) { h += '<polyline points="' + via(c.f, c.da === undefined ? o.x[0] : c.da, c.a === undefined ? o.x[1] : c.a).join(' ') + '" fill="none" stroke="' + (c.c || C.p) + '" stroke-width="2.5"' + (c.tr ? ' stroke-dasharray="6 4"' : '') + '/>'; });
+ (o.punti || []).forEach(function (p) { h += T.palla(X(p[0]), Y(p[1]), 5, p[2] || C.s); });
+ (o.tx || []).forEach(function (t) { h += T.linea(X(t[0]), H - giu - 3, X(t[0]), H - giu + 4) + T.scritta(X(t[0]), H - giu + 17, t[1], { a: 'middle', g: 12.5 }); });
+ (o.ty || []).forEach(function (t) { h += T.linea(sx - 4, Y(t[0]), sx + 3, Y(t[0])) + T.scritta(sx - 6, Y(t[0]) + 4, t[1], { a: 'end', g: 12.5 }); });
+ (o.testi || []).forEach(function (t) { h += T.scritta(X(t[0]), Y(t[1]), t[2], Object.assign({ g: 13 }, t[3])); });
+ h += T.scritta(W - 8, H - (o.tx ? 5 : 8), o.x[2], { a: 'end', g: 13, c: C.mu }) + T.scritta(sx + 8, su + 2, o.y[2], { g: 13, c: C.mu });
+ return T.svg(W, H, o.alt, h);
+};
+/* livelli di energia: L = [[x da, x a, y, scritta, colore]], F = [[x, y1, y2, scritta, colore]] in punti del disegno */
+T.livelli = function (w, h, alt, L, F, nome) {
+ return T.svg(w, h, alt, (nome ? T.freccia(14, h - 12, 14, 14, C.mu) + T.scritta(22, 20, nome, { g: 13, c: C.mu }) : '') + L.map(function (l) { return T.linea(l[0], l[2], l[1], l[2], l[4] || C.tx, 0, 3) + T.scritta((l[0] + l[1]) / 2, l[2] - 9, l[3], { a: 'middle', g: 13 }); }).join('') +
+  F.map(function (f) { return T.freccia(f[0], f[1], f[0], f[2], f[4] || C.s) + T.scritta(f[0] + 7, (f[1] + f[2]) / 2 + 4, f[3], { g: 13, c: f[4] || C.s }); }).join(''));
+};
+
 T.pezzo = function (x, k) {
  var c = function (nome, dentro, tag) { tag = tag || 'div'; return '<' + tag + ' class="' + nome + '">' + dentro + '</' + tag + '>'; };
  switch (x[0]) {

@@ -29,7 +29,7 @@ js/testata.js, tastiera.js  testata, suggerimenti e pannello Aa; tasti rapidi
 js/formulario.js            pagina Formule
 materie/<materia>/materia.js        dati della materia (nome, data d'esame, tipi di voce, piano dei blocchi)
 materie/<materia>/b<N>/dati.js      contenuti di un blocco
-materie/<materia>/b<N>/teoria.js    teoria spiegata del blocco (facoltativa, dopo dati.js)
+materie/<materia>/b<N>/teoria*.js   teoria spiegata del blocco (facoltativa, dopo dati.js); un file per dispensa: teoria_d<NN>.js
 materie/<materia>/b<N>/atlante.js   strumenti interattivi del blocco (facoltativo)
 tests/                      test Node: `node tests/run.js`
 strumenti/                  calendario automatico e prove nel browser (interfaccia.js, accessibilita.js)
@@ -44,7 +44,8 @@ strumenti/                  calendario automatico e prove nel browser (interfacc
 
 ## Teoria di un blocco (`SITO.teoria(materia, blocco, {...})`)
 Facoltativa: senza questo file la scheda Teoria non compare e tutto resta com'era. Per ogni unità di `dispense`: `'<unita>': {domanda, pezzi: [[tipo, ...], ...]}`; per una dispensa: `'<dispensa>': {filo}` (di che cosa parla, in poche righe). Le unità ancora senza teoria non sono un errore; un id che non esiste sì. La teoria non crea voci da valutare: "Sicura / Da rivedere" in fondo è quella dell'unità.
-Tipi di pezzo (`js/core/teoria.js`): `h` titolo, `p` testo, `ul` elenco, `f` formula con i simboli, `passi` ricavo con il perché di ogni riga, `fig` figura SVG, `tab` tabella, `es` esempio con svolgimento coperto, `idea`, `err` errore tipico, `slide` errore o svista delle slide, `int` in più rispetto alle slide, `ricorda` da dire a libro chiuso, `prova` domande con risposta coperta. Esempio completo: `materie/chimica/b5/teoria.js`, test `tests/teoria_b5_test.js`.
+Tipi di pezzo (`js/core/teoria.js`): `h` titolo, `p` testo, `ul` elenco, `f` formula con i simboli, `passi` ricavo con il perché di ogni riga, `fig` figura SVG, `tab` tabella, `es` esempio con svolgimento coperto, `idea`, `err` errore tipico, `slide` errore o svista delle slide, `int` in più rispetto alle slide, `ricorda` da dire a libro chiuso, `prova` domande con risposta coperta.
+Disegni (`TEORIA`, stesso file): `svg(w ≤ 340, h, descrizione, dentro)`, `scritta`, `linea`, `freccia`, `palla`, `riq`, `grafico({x, y, curve, aree, seg, punti, testi})`, `livelli` (diagrammi di energia); colori in `TEORIA.C`. `SITO.teoria` si può chiamare più volte per lo stesso blocco, con unità diverse. Esempio completo: `materie/chimica/b5/teoria.js`, test `tests/teoria_b5_test.js`.
 
 ## Contratto degli strumenti interattivi
 `window.AtlasBn = {version, tools:[{id, title, units:[...]}], mount(el, opts), _core}`. Facoltativi in un tool: `desc` (una riga per la tessera e per la ricerca), `largo: true` (usa tutta la larghezza della finestra, fino a 1500 px; `false` = mai; se manca decide il sito: largo solo se così il laboratorio diventa più basso).
