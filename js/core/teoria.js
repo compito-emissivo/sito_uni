@@ -18,6 +18,8 @@ var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '
 var NOMI = { idea: ['💡', 'L’idea'], err: ['⚠️', 'Errore tipico'], slide: ['🔎', 'Nella slide qualcosa non torna'], 'int': ['➕', 'In più rispetto alle slide'] };
 T.TIPI = ['h', 'p', 'ul', 'f', 'passi', 'fig', 'tab', 'es', 'idea', 'err', 'slide', 'int', 'ricorda', 'prova'];
 
+/* vettore: la lettera con la freccia sopra (.fx-v in css/app.css) */
+T.vet = function (x) { return '<span class="fx-v">' + x + '</span>'; };
 T.fr = function (a, b) { return '<span class="fx-fr"><span>' + a + '</span><span>' + b + '</span></span>'; };
 /* disegno largo w (al più 340, così sul telefono le scritte restano leggibili); alt = che cosa si vede */
 T.svg = function (w, h, alt, dentro) { return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + esc(alt) + '" style="max-width:' + Math.round(w * 1.3) + 'px">' + dentro + '</svg>'; };
@@ -64,7 +66,8 @@ T.livelli = function (w, h, alt, L, F, nome) {
   F.map(function (f) { return T.freccia(f[0], f[1], f[0], f[2], f[4] || C.s) + T.scritta(f[0] + 7, (f[1] + f[2]) / 2 + 4, f[3], { g: 13, c: f[4] || C.s }); }).join(''));
 };
 
-T.pezzo = function (x, k) {
+/* nomi = titoli dei riquadri diversi per materia, es. { slide: 'Nel libro qualcosa non torna' } (materia.etichette.riquadri) */
+T.pezzo = function (x, k, nomi) {
  var c = function (nome, dentro, tag) { tag = tag || 'div'; return '<' + tag + ' class="' + nome + '">' + dentro + '</' + tag + '>'; };
  switch (x[0]) {
  case 'h': return '<h3 class="si-te-h">' + x[1] + '</h3>';
@@ -79,10 +82,10 @@ T.pezzo = function (x, k) {
  case 'prova': return '<h3 class="si-te-h">Controlla se hai capito</h3>' + x[1].map(function (y, i) { return '<details class="si-te-sv si-te-dom" data-k="' + k + '-' + i + '"><summary>' + y[0] + '</summary><p>' + y[1] + '</p></details>'; }).join('');
  }
  if (!NOMI[x[0]]) throw new Error('teoria: pezzo sconosciuto ' + x[0]);
- return c('si-te-box si-te-' + x[0], c('si-te-et', '<span aria-hidden="true">' + NOMI[x[0]][0] + '</span> ' + NOMI[x[0]][1]) + '<p>' + x[1] + '</p>');
+ return c('si-te-box si-te-' + x[0], c('si-te-et', '<span aria-hidden="true">' + NOMI[x[0]][0] + '</span> ' + (nomi && nomi[x[0]] || NOMI[x[0]][1])) + '<p>' + x[1] + '</p>');
 };
 /* chiave = inizio dei nomi dei riquadri che si aprono: "Indietro" li ritrova aperti */
-T.html = function (pezzi, chiave) { return '<div class="si-te">' + pezzi.map(function (x, i) { return T.pezzo(x, chiave + '-' + i); }).join('') + '</div>'; };
+T.html = function (pezzi, chiave, nomi) { return '<div class="si-te">' + pezzi.map(function (x, i) { return T.pezzo(x, chiave + '-' + i, nomi); }).join('') + '</div>'; };
 /* solo le parole, per la ricerca e per i test */
 T.parole = function (pezzi) { return T.html(pezzi, '').replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' '); };
 })(typeof window !== 'undefined' ? window : globalThis);

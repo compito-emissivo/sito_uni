@@ -17,7 +17,8 @@ SITO.materia({
   dispensa: 'capitolo', dispense: 'capitoli',
   perArgomenti: 'per capitolo, in ordine',
   perTipo: 'per tipo: domande brevi, esercizi delle schede, compiti veri',
-  studiato: 'Hai studiato questo argomento sugli appunti?'
+  studiato: 'Hai studiato questo argomento sugli appunti?',
+  riquadri: { slide: 'Nel libro delle lezioni qualcosa non torna', 'int': 'In più' }
  },
  timer: [['Compitino: 3 esercizi in 3 ore', 180], ['Un esercizio di compito', 60]],
  tipi: [
