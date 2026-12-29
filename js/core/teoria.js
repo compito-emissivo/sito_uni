@@ -37,6 +37,9 @@ T.freccia = function (x1, y1, x2, y2, c, tr) {
  var a = Math.atan2(y2 - y1, x2 - x1), p = function (d) { return n1(x2 - 9 * Math.cos(a + d)) + ',' + n1(y2 - 9 * Math.sin(a + d)); };
  return T.linea(x1, y1, x2 - 5 * Math.cos(a), y2 - 5 * Math.sin(a), c, tr) + '<polygon points="' + n1(x2) + ',' + n1(y2) + ' ' + p(0.42) + ' ' + p(-0.42) + '" fill="' + (c || C.tx) + '"/>';
 };
+/* curva t → [x, y] in punti del disegno; arco di centro (x, y), angoli in gradi in senso antiorario */
+T.via = function (f, a, b, c, tr, w) { var Q = [], i, p; for (i = 0; i <= 60; i++) { p = f(a + (b - a) * i / 60); Q.push(p[0].toFixed(1) + ',' + p[1].toFixed(1)); } return '<polyline points="' + Q.join(' ') + '" fill="none" stroke="' + (c || C.p) + '" stroke-width="' + (w || 2.5) + '"' + (tr ? ' stroke-dasharray="6 4"' : '') + '/>'; };
+T.arco = function (x, y, r, a, b, c, tr, w) { return T.via(function (q) { q *= Math.PI / 180; return [x + r * Math.cos(q), y - r * Math.sin(q)]; }, a, b, c, tr, w); };
 /* pallina, con una scritta dentro se serve (scura: il colore di fondo delle palline è chiaro) */
 T.palla = function (x, y, r, c, t, o) { return '<circle cx="' + n1(x) + '" cy="' + n1(y) + '" r="' + r + '" fill="' + (c || C.p) + '"' + (o ? ' opacity="' + o + '"' : '') + '/>' + (t ? T.scritta(x, y + 5, t, { a: 'middle', b: 1, c: 'var(--bg)' }) : ''); };
 /* rettangolo; o = { c: colore del bordo, f: riempimento, op: opacità del riempimento, r: arrotondamento } */

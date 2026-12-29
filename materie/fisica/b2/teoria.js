@@ -6,10 +6,7 @@
 if (!g.TEORIA) return;
 var T = g.TEORIA, V = T.vet, fr = T.fr, s = T.scritta, C = T.C, G = T.grafico, L = T.linea, F = T.freccia, P = T.palla;
 var intg = function (a, b) { return '∫<sub>' + a + '</sub><sup>' + b + '</sup> '; }, R = Math.PI / 180;
-/* polilinea da una funzione t → [x, y] in punti del disegno */
-var via = function (f, a, b, c, tr) { var Q = [], i, p; for (i = 0; i <= 60; i++) { p = f(a + (b - a) * i / 60); Q.push(p[0].toFixed(1) + ',' + p[1].toFixed(1)); } return '<polyline points="' + Q.join(' ') + '" fill="none" stroke="' + (c || C.p) + '" stroke-width="2.5"' + (tr ? ' stroke-dasharray="6 4"' : '') + '/>'; };
-/* arco di centro (x, y), angoli in gradi contati in senso antiorario */
-var arco = function (x, y, r, a, b, c, tr) { return via(function (q) { return [x + r * Math.cos(q * R), y - r * Math.sin(q * R)]; }, a, b, c, tr); };
+var via = T.via, arco = T.arco;
 
 function figCorda() {
  var f = function (u) { return [70 + 190 * u, 150 - 210 * u + 150 * u * u]; }, a = f(0.05), b = f(0.8);
