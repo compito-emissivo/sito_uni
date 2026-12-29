@@ -40,6 +40,9 @@ T.freccia = function (x1, y1, x2, y2, c, tr) {
 /* curva t → [x, y] in punti del disegno; arco di centro (x, y), angoli in gradi in senso antiorario */
 T.via = function (f, a, b, c, tr, w) { var Q = [], i, p; for (i = 0; i <= 60; i++) { p = f(a + (b - a) * i / 60); Q.push(p[0].toFixed(1) + ',' + p[1].toFixed(1)); } return '<polyline points="' + Q.join(' ') + '" fill="none" stroke="' + (c || C.p) + '" stroke-width="' + (w || 2.5) + '"' + (tr ? ' stroke-dasharray="6 4"' : '') + '/>'; };
 T.arco = function (x, y, r, a, b, c, tr, w) { return T.via(function (q) { q *= Math.PI / 180; return [x + r * Math.cos(q), y - r * Math.sin(q)]; }, a, b, c, tr, w); };
+/* terreno; corpo rettangolare con scritta, eventualmente ruotato attorno al suo centro (gradi, orario) */
+T.suolo = function (x1, x2, y) { return T.linea(x1, y, x2, y, C.mu, 0, 3); };
+T.cassa = function (x, y, w, h, t, gr) { var q = T.riq(x, y, w, h, { c: C.tx, f: C.mu, op: 0.25 }) + (t ? T.scritta(x + w / 2, y + h / 2 + 5, t, { a: 'middle' }) : ''); return gr ? '<g transform="rotate(' + gr + ' ' + (x + w / 2).toFixed(1) + ' ' + (y + h / 2).toFixed(1) + ')">' + q + '</g>' : q; };
 /* pallina, con una scritta dentro se serve (scura: il colore di fondo delle palline è chiaro) */
 T.palla = function (x, y, r, c, t, o) { return '<circle cx="' + n1(x) + '" cy="' + n1(y) + '" r="' + r + '" fill="' + (c || C.p) + '"' + (o ? ' opacity="' + o + '"' : '') + '/>' + (t ? T.scritta(x, y + 5, t, { a: 'middle', b: 1, c: 'var(--bg)' }) : ''); };
 /* rettangolo; o = { c: colore del bordo, f: riempimento, op: opacità del riempimento, r: arrotondamento } */
