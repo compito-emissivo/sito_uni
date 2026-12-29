@@ -79,6 +79,15 @@ SITO.aLezione = function (v) {
  return { fatto: L.unita[v.u] && (v.typ === 'ra' || v.typ === 'q' || v.typ === 'd') ? 'tema' : '', date: [] };
 };
 
+/* Teoria di un blocco: file teoria.js, caricato dopo dati.js. T = { '<dispensa>': { filo: testo }, '<unità>': { domanda, pezzi } }
+ * (pezzi: vedi js/core/teoria.js). Si può chiamare più volte: ogni dispensa aggiunge le sue unità. Non crea voci da valutare. */
+SITO.teoria = function (materia, blocco, T) {
+ var b = ((SITO.byMateria[materia] || {}).blocchi || []).filter(function (x) { return x.id === blocco; })[0];
+ if (!b) throw new Error('teoria: blocco sconosciuto ' + materia + '/' + blocco + ' (caricare prima dati.js)');
+ b.teoria = b.teoria || {};
+ for (var id in T) { if (b.teoria[id]) throw new Error('teoria doppia: ' + materia + '/' + id); b.teoria[id] = T[id]; }
+};
+
 /* Chiave globale di una voce nel tracker: "<materia>/<id>". Gli id delle unità sono "<blocco>-u-<unita>". */
 SITO.key = function (materia, id) { return materia + '/' + id; };
 SITO.unitId = function (blocco, unita) { return blocco + '-u-' + unita; };
@@ -116,6 +125,11 @@ SITO.controlla = function () {
     if (!Array.isArray(q.o) || q.o.length < 2) err.push(m.id + '/' + id + ': opzioni mancanti');
     if (q.a !== null && !(Number.isInteger(q.a) && q.a >= 0 && q.a < q.o.length)) err.push(m.id + '/' + id + ': risposta fuori range');
     if (q.a === null && !q.f) err.push(m.id + '/' + id + ': correzione disattivata senza motivo');
+   });
+   Object.keys(b.teoria || {}).forEach(function (id) {
+    if (b.dispense.some(function (d) { return d.id === id; })) return;
+    if (!unita[id]) err.push(m.id + '/' + id + ': teoria di un\'unità inesistente');
+    else if (!b.teoria[id].domanda || !(b.teoria[id].pezzi || []).length) err.push(m.id + '/' + id + ': teoria vuota');
    });
    Object.keys(b.testi).forEach(function (id) { if (!seen[id]) err.push(m.id + '/' + id + ': testo senza voce'); });
    Object.keys(b.risposte).forEach(function (id) { if (!b.testi[id] && !b.quesiti[id]) err.push(m.id + '/' + id + ': risposta senza domanda'); });

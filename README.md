@@ -19,6 +19,7 @@ js/core/cerca.js            CERCA: ricerca in tutto il sito (funzioni pure, test
 js/core/domande.js          DOMANDE: testo di una domanda diviso in punti a) b) c) e riga che dice di che cosa parla (funzioni pure, testate)
 js/core/errori.js           ERRORI: registro degli errori legato alle domande sbagliate (funzioni pure, testate)
 js/core/prove.js            PROVE: prove simulate in corso, lette dallo stato dei simulatori (funzioni pure, testate)
+js/core/teoria.js           TEORIA: i pezzi delle pagine di teoria (testo, formula, passaggi, figura, esempio, avviso...) (funzioni pure, testate)
 js/core/mate.js             MATE: una formula scritta in una riga (da copiare) o a parole (da ascoltare); la copia dalla pagina
 js/core/aspetto.js          ASPETTO: le scelte del pannello Aa
 js/core/accesso.js          ACCESSO: nomi per i lettori di schermo, esiti letti ad alta voce, selezione che resta al suo posto
@@ -28,6 +29,7 @@ js/testata.js, tastiera.js  testata, suggerimenti e pannello Aa; tasti rapidi
 js/formulario.js            pagina Formule
 materie/<materia>/materia.js        dati della materia (nome, data d'esame, tipi di voce, piano dei blocchi)
 materie/<materia>/b<N>/dati.js      contenuti di un blocco
+materie/<materia>/b<N>/teoria.js    teoria spiegata del blocco (facoltativa, dopo dati.js)
 materie/<materia>/b<N>/atlante.js   strumenti interattivi del blocco (facoltativo)
 tests/                      test Node: `node tests/run.js`
 strumenti/                  calendario automatico e prove nel browser (interfaccia.js, accessibilita.js)
@@ -40,6 +42,10 @@ strumenti/                  calendario automatico e prove nel browser (interfacc
 - `quesiti`: `{id: {t, o:[opzioni], a: indice corretto | null, f: avviso | null}}`. `a:null` = correzione disattivata, `f` ne dice il motivo.
 - `testi`: `{id: {t}}` per le domande aperte.
 
+## Teoria di un blocco (`SITO.teoria(materia, blocco, {...})`)
+Facoltativa: senza questo file la scheda Teoria non compare e tutto resta com'era. Per ogni unità di `dispense`: `'<unita>': {domanda, pezzi: [[tipo, ...], ...]}`; per una dispensa: `'<dispensa>': {filo}` (di che cosa parla, in poche righe). Le unità ancora senza teoria non sono un errore; un id che non esiste sì. La teoria non crea voci da valutare: "Sicura / Da rivedere" in fondo è quella dell'unità.
+Tipi di pezzo (`js/core/teoria.js`): `h` titolo, `p` testo, `ul` elenco, `f` formula con i simboli, `passi` ricavo con il perché di ogni riga, `fig` figura SVG, `tab` tabella, `es` esempio con svolgimento coperto, `idea`, `err` errore tipico, `slide` errore o svista delle slide, `int` in più rispetto alle slide, `ricorda` da dire a libro chiuso, `prova` domande con risposta coperta. Esempio completo: `materie/chimica/b5/teoria.js`, test `tests/teoria_b5_test.js`.
+
 ## Contratto degli strumenti interattivi
 `window.AtlasBn = {version, tools:[{id, title, units:[...]}], mount(el, opts), _core}`. Facoltativi in un tool: `desc` (una riga per la tessera e per la ricerca), `largo: true` (usa tutta la larghezza della finestra, fino a 1500 px; `false` = mai; se manca decide il sito: largo solo se così il laboratorio diventa più basso).
 `opts.tool` apre uno strumento; `opts.dati` è la parte finale dell'indirizzo (`#m/<materia>/<blocco>/vis/<strumento>/<dati>`), per aprire un laboratorio con valori già scelti; `opts.onResult(itemId, ok)` con `itemId = "atlas-b<n>-<tool>-<k>"`: un errore rimette "da rivedere" la prima unità di `tools[].units`.
@@ -49,7 +55,7 @@ La correttezza viene prima di tutto: ogni risposta è calcolata dal codice o ver
 
 ## Interfaccia (js/app.js, css/app.css)
 - Testata su una riga: Oggi, le materie con i giorni che mancano, Ripasso, Laboratori, Formule, Altro (Punti deboli, Errori, Timer, Dati), Cerca, Aa. Se non ci sta, `js/testata.js` toglie un pezzo alla volta. Sul telefono: barra in basso con cinque voci (Oggi, Materie, Ripasso, Formule, Altro) e conto alla rovescia sotto la ricerca.
-- Indirizzi: `#oggi`, `#materie`, `#laboratori[/<materia>]`, `#m/<materia>`, `#m/<materia>/<blocco>/disp[/<unità>[/<voce>]]` (Argomenti, con la voce già aperta), `/tipo` (Esercizi), `/vis` (Laboratori del blocco), `/vis/<strumento>[/<dati>]` (un laboratorio), `#formule/<materia>[/<id formula> | /b<N>]`, `#cerca/<testo>`, `#rapido`, `#punti`, `#errori`, `#timer`, `#dati`, `#altro`. Gli indirizzi non si cambiano: sono nei segnalibri e nei testi dei blocchi.
+- Indirizzi: `#oggi`, `#materie`, `#laboratori[/<materia>]`, `#m/<materia>`, `#m/<materia>/<blocco>/disp[/<unità>[/<voce>]]` (Argomenti, con la voce già aperta), `/teoria[/<unità>]` (Teoria, solo nei blocchi che ce l'hanno), `/tipo` (Esercizi), `/vis` (Laboratori del blocco), `/vis/<strumento>[/<dati>]` (un laboratorio), `#formule/<materia>[/<id formula> | /b<N>]`, `#cerca/<testo>`, `#rapido`, `#punti`, `#errori`, `#timer`, `#dati`, `#altro`. Gli indirizzi non si cambiano: sono nei segnalibri e nei testi dei blocchi.
 - "Indietro" ritrova la pagina com'era: punto dello scorrimento e riquadri aperti.
 - Ricerca: `js/core/cerca.js` (test `tests/cerca_test.js` e `tests/cerca_tutto_test.js`): codici (Q2.15, P1.1 c, D2.3) o parole, singolare e plurale insieme, correzione degli errori di battitura.
 - Stampa: ogni pagina esce su carta bianca, senza menu (`@media print` in `css/app.css`); in Formule, "Stampa queste formule" e "Stampa tutte" preparano un foglio su due colonne (test `tests/stampa_test.js`).

@@ -68,8 +68,8 @@ C.trova = function (indice, domanda, max) {
 };
 
 /* ---------- tutto il sito ---------- */
-C.TIPI = [['pag', 'Pagine e blocchi'], ['arg', 'Argomenti'], ['lab', 'Laboratori'], ['for', 'Formule'], ['dom', 'Domande ed esercizi']];
-var PESO = { pag: 6, arg: 5, lab: 4, 'for': 3, dom: 0 };
+C.TIPI = [['pag', 'Pagine e blocchi'], ['arg', 'Argomenti'], ['teo', 'Teoria'], ['lab', 'Laboratori'], ['for', 'Formule'], ['dom', 'Domande ed esercizi']];
+var PESO = { pag: 6, arg: 5, teo: 4.5, lab: 4, 'for': 3, dom: 0 };
 /* solo lettere e cifre, una spazio tra una parola e l'altra e ai due capi: " legge di hess " */
 var parole = function (s) { return C.norm(s).replace(/[^a-z0-9\u0370-\u03ff.]+/g, ' ').replace(/\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim(); };
 var senzaTag = function (s) { return String(s || '').replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;|&#\d+;/g, ' '); };
@@ -98,6 +98,8 @@ C.tutto = function (SITO, opz) {
     if (v.typ === 'u') metti('arg', base, nome[v.u], dove, m.id, b.n, [v.label, v.pg, disp[v.u]], { key: key });
     else metti('dom', v.u ? base + '/' + v.id : 'm/' + m.id + '/' + b.id + '/tipo', v.label, dove, m.id, b.n, [v.label, v.pg, q ? q.t + ' ' + q.o.join(' ') : '', tx ? tx.t : '', disp[v.u]], { key: key });
    });
+   // pagine di teoria, solo se chi chiama dà la funzione che ne ricava le parole
+   if (opz.teoria) Object.keys(b.teoria || {}).forEach(function (u) { if (nome[u]) metti('teo', 'm/' + m.id + '/' + b.id + '/teoria/' + u, nome[u], dove, m.id, b.n, [nome[u], b.teoria[u].domanda, opz.teoria(b.teoria[u].pezzi)]); });
    (opz.moduli ? opz.moduli(b) : []).forEach(function (A) { A.tools.forEach(function (t) {
     if (!t.nascosto) metti('lab', 'm/' + m.id + '/' + b.id + '/vis/' + t.id, t.title, dove, m.id, b.n, [t.title, t.desc].concat((t.units || []).map(function (u) { return nome[u]; })), { desc: t.desc });
    }); });
