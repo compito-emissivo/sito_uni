@@ -272,10 +272,14 @@ function vicine() {
  return SITO.materie.map(function (m, i) { return [g(m), i, m]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
 }
 /* ---------- impegni dal calendario (dati/calendario.js) ---------- */
+/* la dispensa ha almeno una pagina di teoria? */
+function haTeoria(b, d) { return !!b.teoria && d.unita.some(function (u) { return b.teoria[u.id]; }); }
 function linkBlocchi(e) {
  var m = SITO.byMateria[e.materia]; if (!m) return '';
  var L = [];
- (e.dispense || []).forEach(function (did) { m.blocchi.forEach(function (b) { b.dispense.forEach(function (d) { if (d.id === did) L.push('<a class="pill" href="#m/' + m.id + '/' + b.id + '/disp">' + esc(d.nome.split(' – ')[0]) + '</a>'); }); }); });
+ (e.dispense || []).forEach(function (did) { m.blocchi.forEach(function (b) { b.dispense.forEach(function (d) { if (d.id !== did) return; var n = esc(d.nome.split(' – ')[0]), q = '#m/' + m.id + '/' + b.id, T = e.tipo === 'Teoria' && haTeoria(b, d);
+  if (T) L.push('<a class="pill" href="' + q + '/teoria/' + d.id + '">' + ico('💡') + n + ' · teoria</a>');
+  L.push('<a class="pill" href="' + q + '/disp">' + n + (T ? ' · argomenti' : '') + '</a>'); }); }); });
  (e.blocchi || []).forEach(function (bid) { m.blocchi.forEach(function (b) { if (b.id === bid) L.push('<a class="pill" href="#m/' + m.id + '/' + b.id + '/tipo">Blocco ' + b.n + ' · esercizi</a>'); }); });
  return L.length ? '<div class="sub" style="margin:6px 0 2px">' + L.join('') + '</div>' : '';
 }
@@ -541,10 +545,10 @@ function listaLab(scelta) {
 }
 /* unità del blocco che hanno una pagina di teoria, in ordine di dispensa */
 function unitaTeoria(b) { var U = []; if (b.teoria) b.dispense.forEach(function (d) { d.unita.forEach(function (u) { if (b.teoria[u.id]) U.push(u); }); }); return U; }
-/* scheda Teoria: senza unità l'indice, con l'unità la pagina da leggere */
+/* scheda Teoria: senza unità l'indice (con il nome di una dispensa, solo quella: è il link dal programma di oggi), con l'unità la pagina da leggere */
 function vTeoria(m, b, id) {
- var U = unitaTeoria(b), base = 'm/' + m.id + '/' + b.id + '/', u = U.filter(function (x) { return x.id === id; })[0], nomi = nomiUnita(b), k = U.indexOf(u);
- if (!u) return b.dispense.map(function (d) {
+ var U = unitaTeoria(b), base = 'm/' + m.id + '/' + b.id + '/', u = U.filter(function (x) { return x.id === id; })[0], nomi = nomiUnita(b), k = U.indexOf(u), sola = b.dispense.filter(function (d) { return d.id === id && haTeoria(b, d); });
+ if (!u) return (sola.length ? '<p class="si-tit"><a href="#' + base + 'teoria">' + ico('‹') + 'Tutta la teoria del blocco</a></p>' : '') + (sola.length ? sola : b.dispense).map(function (d) {
   var L = d.unita.filter(function (x) { return b.teoria[x.id]; }), D = b.teoria[d.id] || {};
   return L.length ? '<div class="card"><h2>' + esc(d.nome) + '</h2>' + (D.filo ? '<p class="si-te-filo">' + D.filo + '</p>' : '') + L.map(function (x, i) { return '<a class="riga-link' + (i ? '' : ' first') + '" href="#' + base + 'teoria/' + x.id + '"><b>' + esc(x.nome) + '</b><span class="pg">' + b.teoria[x.id].domanda + '</span></a>'; }).join('') + '</div>'
    : '<div class="card"><h2>' + esc(d.nome) + '</h2><div class="mu">Teoria ancora da scrivere.</div></div>';
@@ -553,7 +557,12 @@ function vTeoria(m, b, id) {
  return '<div class="card"><div class="si-tit si-riga1"><a href="#' + base + 'teoria">' + ico('‹') + 'Tutta la teoria del blocco</a><span class="pg">' + esc(u.rif || '') + '</span></div><h2 class="si-te-tit">' + esc(nomi[u.id]) + '</h2><p class="si-te-q">' + b.teoria[u.id].domanda + '</p>' +
   TEORIA.html(b.teoria[u.id].pezzi, 'te-' + u.id) +
   '<h3 class="si-te-h">E adesso</h3><div class="si-coll">' + (n ? '<a class="b" href="#' + base + 'disp/' + u.id + '">' + ico('✏️') + 'Fai gli esercizi di questo argomento (' + n + ')</a>' : '') + '</div>' + collegati(m, b, u.id) +
-  '<div class="val" role="group" aria-label="' + esc(et(m, 'studiato')) + '"><span class="pg">' + esc(et(m, 'studiato')) + '</span> ' + btns(uk) + '</div><div class="si-pp si-succ">' + avantiIndietro('argomento', v(U[k - 1]), v(U[k + 1])) + '</div></div>';
+  '<div class="val" role="group" aria-label="' + esc(et(m, 'studiato')) + '"><span class="pg">' + esc(et(m, 'studiato')) + '</span> ' + btns(uk) + '</div><div class="si-pp si-succ si-nomi">' + vicini(v(U[k - 1]), v(U[k + 1])) + '</div></div>';
+}
+/* come avantiIndietro, ma con il nome dell'argomento sempre scritto, anche sul telefono */
+function vicini(pr, su) {
+ return (pr ? '<a class="b" rel="prev" href="#' + pr[0] + '"><small>' + ico('‹') + 'Precedente<span class="si-voce">: </span></small>' + esc(pr[1]) + '</a>' : '') +
+  (su ? '<a class="b" rel="next" href="#' + su[0] + '"><small>Successivo<span class="si-voce">: </span> <span aria-hidden="true">›</span></small>' + esc(su[1]) + '</a>' : '');
 }
 function vBlocco(m, b, sub, id) {
  sub = sub || 'disp';
