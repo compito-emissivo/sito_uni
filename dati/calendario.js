@@ -1,71 +1,9 @@
 /* Generato da strumenti/calendario.js: impegni di studio dal calendario (solo argomenti). Non modificare a mano. */
 window.CALENDARIO = {
- "aggiornato": "2026-12-28T14:43:42.425Z",
- "da": "2026-12-28",
- "a": "2027-01-03",
+ "aggiornato": "2026-12-29T00:19:28.375Z",
+ "da": "2026-12-29",
+ "a": "2027-01-04",
  "eventi": [
-  {
-   "d": "2026-12-28",
-   "fascia": "mattina",
-   "tipo": "Recupero attivo",
-   "materia": "chimica",
-   "titolo": "Blocco 4",
-   "testo": "A libro chiuso: van der Waals, Tc e forze intermolecolari, perche la T misura l energia cinetica media.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": [
-    "b4"
-   ]
-  },
-  {
-   "d": "2026-12-28",
-   "fascia": "mattina",
-   "tipo": "Teoria",
-   "materia": "chimica",
-   "titolo": "Dispense 14 + 15a (soluzioni, primo principio)",
-   "testo": "Dispensa 14 (concentrazioni, Raoult, proprieta colligative, pressione osmotica) e dispensa 15 prima parte (sistema, lavoro, calore, primo principio).",
-   "voci": [],
-   "dispense": [
-    "d14",
-    "d15"
-   ],
-   "blocchi": [
-    "b5"
-   ]
-  },
-  {
-   "d": "2026-12-28",
-   "fascia": "pomeriggio",
-   "tipo": "Esercizi",
-   "materia": "chimica",
-   "titolo": "Soluzioni e proprieta colligative",
-   "testo": "Problemi su molalita, frazione molare, Raoult, abbassamento crioscopico e fattore di van t Hoff.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2026-12-28",
-   "fascia": "pomeriggio",
-   "tipo": "Revisione",
-   "materia": "chimica",
-   "titolo": "Settimanale (errori + mini-pretest)",
-   "testo": "Rifai da zero, senza soluzioni, gli errori più duri ancora 'da rivedere' (mole e composizione per primi). Poi un mini-pretest misto: 10 quesiti in 20 minuti da blocchi diversi. Alla fine tira una riga: 'sicuro' / 'da rivedere' (punto preciso) + errori ricorrenti.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2026-12-28",
-   "fascia": "sera",
-   "tipo": "Revisione",
-   "materia": "chimica",
-   "titolo": "Da rivedere (slot serale)",
-   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
   {
    "d": "2026-12-29",
    "fascia": "mattina",
@@ -395,6 +333,70 @@ window.CALENDARIO = {
   },
   {
    "d": "2027-01-03",
+   "fascia": "sera",
+   "tipo": "Revisione",
+   "materia": "chimica",
+   "titolo": "Da rivedere (slot serale)",
+   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-04",
+   "fascia": "mattina",
+   "tipo": "Recupero attivo",
+   "materia": "chimica",
+   "titolo": "Elettrochimica",
+   "testo": "A libro chiuso: catodo e anodo, E cella e spontaneita, il legame tra Q contro K e Nernst.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-04",
+   "fascia": "mattina",
+   "tipo": "Esercizi",
+   "materia": "chimica",
+   "titolo": "Blocco 6 (pretest + problemi)",
+   "testo": "Sezione Esercizi e domande da esame del blocco 6 (pag. 254 degli appunti). Senza guardare le soluzioni.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": [
+    "b6"
+   ]
+  },
+  {
+   "d": "2027-01-04",
+   "fascia": "pomeriggio",
+   "tipo": "Ripasso",
+   "materia": "chimica",
+   "titolo": "Quesiti misti blocchi 1-6",
+   "testo": "Quesiti e problemi che mescolano piu blocchi, come nei compiti d esame. Segna le difficolta ricorrenti.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": [
+    "b1",
+    "b2",
+    "b3",
+    "b4",
+    "b5",
+    "b6"
+   ]
+  },
+  {
+   "d": "2027-01-04",
+   "fascia": "pomeriggio",
+   "tipo": "Revisione",
+   "materia": "chimica",
+   "titolo": "Settimanale (errori + mini-pretest)",
+   "testo": "Rifai da zero, senza soluzioni, gli errori più duri ancora 'da rivedere' (mole e composizione per primi). Poi un mini-pretest misto: 10 quesiti in 20 minuti da blocchi diversi. Alla fine tira una riga: 'sicuro' / 'da rivedere' (punto preciso) + errori ricorrenti.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-04",
    "fascia": "sera",
    "tipo": "Revisione",
    "materia": "chimica",
