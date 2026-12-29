@@ -6,7 +6,7 @@
 if (!g.TEORIA) return;
 var T = g.TEORIA, V = T.vet, fr = T.fr, s = T.scritta, C = T.C, G = T.grafico, L = T.linea, F = T.freccia, P = T.palla, Q = T.riq, arco = T.arco, R = Math.PI / 180;
 var intg = function (a, b) { return '∫<sub>' + a + '</sub><sup>' + b + '</sup> '; }, SF = 'Σ' + V('F');
-var suolo = function (x1, x2, y) { return L(x1, y, x2, y, C.mu, 0, 3); }, cassa = function (x, y, w, h, t) { return Q(x, y, w, h, { c: C.tx, f: C.mu, op: 0.25 }) + (t ? s(x + w / 2, y + h / 2 + 5, t, { a: 'middle' }) : ''); };
+var suolo = T.suolo, cassa = T.cassa;
 
 function figCarrello() {
  return [G({ w: 200, h: 180, titolo: 'da terra', alt: 'Velocità del disco vista da terra: una retta orizzontale, costante.', x: [0, 5, 't'], y: [-4, 5, 'v_x'], curve: [{ f: function () { return 2; }, da: 0, a: 4.4 }], seg: [[0, 0, 4.8, 0, C.mu, 1]], testi: [[1.2, 2.7, 'costante', {}]] }),
@@ -30,7 +30,7 @@ function figAscensore() {
 }
 function figPiano() {
  var q = 25 * R, x = 170, y = 170 - (300 - 170) * Math.tan(q), cx = x - 17 * Math.sin(q), cy = y - 17 * Math.cos(q), W = 88, dx = Math.cos(q), dy = Math.sin(q), n = W * Math.cos(q), p = W * Math.sin(q);
- return T.svg(330, 215, 'Blocco su un piano inclinato di 25 gradi. La normale è perpendicolare al piano; il peso si scompone in una parte lungo il piano e una perpendicolare.', '<polygon points="22,170 300,170 22,' + (170 - 278 * Math.tan(q)).toFixed(1) + '" fill="' + C.mu + '" fill-opacity=".14" stroke="' + C.mu + '" stroke-width="2"/>' + '<g transform="rotate(25 ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ')">' + cassa(cx - 22, cy - 17, 44, 34) + '</g>' +
+ return T.svg(330, 215, 'Blocco su un piano inclinato di 25 gradi. La normale è perpendicolare al piano; il peso si scompone in una parte lungo il piano e una perpendicolare.', '<polygon points="22,170 300,170 22,' + (170 - 278 * Math.tan(q)).toFixed(1) + '" fill="' + C.mu + '" fill-opacity=".14" stroke="' + C.mu + '" stroke-width="2"/>' + cassa(cx - 22, cy - 17, 44, 34, '', 25) +
   F(cx, cy, cx + n * Math.sin(q), cy - n * Math.cos(q), C.p) + F(cx, cy, cx, cy + W, C.d) + F(cx, cy, cx + p * dx, cy + p * dy, C.s) + F(cx, cy, cx - n * Math.sin(q), cy + n * Math.cos(q), C.s, 1) + arco(300, 170, 44, 155, 180, C.tx) + s(238, 165, 'θ', {}) +
   s(cx + n * Math.sin(q) + 8, cy - n * Math.cos(q) + 10, 'N', { c: C.p, b: 1 }) + s(cx + 6, cy + W + 4, 'mg', { c: C.d, b: 1 }) + s(cx + p * dx + 6, cy + p * dy - 6, 'mg sin θ', { c: C.s, g: 13 }) + s(cx - n * Math.sin(q) - 10, cy + n * Math.cos(q) - 2, 'mg cos θ', { c: C.s, g: 13, a: 'end' }));
 }
