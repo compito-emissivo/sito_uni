@@ -35,7 +35,7 @@
 - Serve a capire, non a riassumere: ogni unità parte da una domanda concreta, poi l'intuizione, poi la formula con ogni simbolo spiegato, poi un esempio svolto. Frasi corte, tono da compagno di corso, niente linguaggio da manuale. 800-1100 parole a unità.
 - Le slide vanno guardate come immagini, una per una: figure, grafici e tabelle non escono dal testo del PDF. I disegni si rifanno in SVG con funzioni (`TEORIA.svg`, `TEORIA.scritta`), non si copiano.
 - Simboli della prof. Errori delle slide: riquadro `slide` con il numero della slide e il conto giusto. Ciò che le slide non dicono: riquadro `int`. Esempi inventati: dirlo nel titolo dell'esempio.
-- Ogni unità ha almeno una figura, un `err`, un `ricorda` e un `prova`. Ogni risultato è ricalcolato in `tests/teoria_d<NN>_test.js` (aiuto: `tests/teoria_comune.js`, `scritto(unità, testo, valore)`); `tests/teoria_test.js` prova da solo tutte le pagine: completezza delle dispense, HTML, scritte dentro le figure, conti scritti per esteso.
+- Ogni unità ha almeno una figura, un `err`, un `ricorda` e un `prova`. Ogni risultato è ricalcolato in `tests/teoria_d<NN>_test.js`, per Fisica `tests/teoria_fisica_b<N>_test.js` (aiuto: `tests/teoria_comune.js`, `scritto(unità, testo, valore)`); `tests/teoria_test.js` prova da solo tutte le pagine: completezza delle dispense, HTML, scritte dentro le figure, conti scritti per esteso.
 - Pedici: `X_A`, `ΔT_{eb}`; con tre o più lettere prima di `_` non funziona. Frazioni con `TEORIA.fr(sopra, sotto)`. Guardare sempre le pagine nel browser: una formula giusta nel file può vedersi male.
 - Si aggiunge una dispensa alla volta, nello stesso file del blocco; js/ e css/ non vanno toccati.
 
