@@ -269,6 +269,22 @@ main summary{min-height:24px}.crumb a,.crumb span{display:inline-block;padding:3
 dialog{max-width:640px;width:92vw;max-height:88vh;overflow:auto;background:var(--card);color:var(--tx);border:1px solid var(--bd2);border-radius:14px;padding:18px}dialog::backdrop{background:rgba(5,8,18,.7)}
 dialog h3{margin:14px 0 4px;color:var(--hd)}dialog dl{margin:0}dialog dl>div{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:5px 0;border-top:1px solid var(--bd)}dialog dd{margin:0}
 kbd{display:inline-block;min-width:1.7em;text-align:center;padding:1px 6px;border:1px solid var(--bd2);border-bottom-width:3px;border-radius:6px;background:#222b4d;font:inherit;font-size:.875rem}
+/* pagine di teoria (js/core/teoria.js): si leggono, quindi testo più grande e righe corte */
+.si-te{font-size:1.0625rem;line-height:var(--si-righe,1.65)}.si-te>p,.si-te>ul,.si-te-box,.si-te-f,.si-te-passi,.si-te-es,.si-te-q,.si-te-filo{max-width:74ch}
+.si-te p{margin:0 0 12px}.si-te ul,.si-te ol{margin:4px 0 12px;padding-left:22px}.si-te li{margin:4px 0}.si-te b{color:#fff}
+.si-te-tit{font-size:1.5rem;color:#fff;margin:8px 0}.si-te-q{font-size:1.1875rem;line-height:1.5;color:var(--s);margin:0 0 14px}.si-te-filo{line-height:1.6;margin:4px 0 10px}
+.si-te-h{font-size:1.1875rem;color:var(--hd);margin:24px 0 8px}
+.si-te-et{font-size:.875rem;font-weight:700;margin-bottom:4px}
+.si-te-f{background:var(--bg);border:1px solid var(--bd2);border-radius:12px;padding:10px 14px;margin:12px 0;overflow-x:auto}.si-te-f .fx-f{font-size:1.3125rem}
+.si-te-f dl{margin:6px 0 0;font-size:.9375rem;line-height:1.5}.si-te-f dl>div{display:flex;gap:10px;padding:2px 0}.si-te-f dt{flex:none;min-width:3.2em;color:var(--hd)}.si-te-f dd{margin:0}
+.si-te .fx-fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.35}.si-te .fx-fr>span{padding:1px 4px}.si-te .fx-fr>span:first-child{border-bottom:1.5px solid currentColor}
+.si-te-passi{border-left:3px solid var(--bd2);padding:2px 0 2px 14px;margin:12px 0}.si-te-passi li{overflow-x:auto}.si-te-passi .fx-f{line-height:1.9}.si-te-pq{font-size:.9375rem;color:var(--mu)}
+.si-te-box{border:1px solid var(--bd2);border-left-width:5px;border-radius:10px;padding:10px 14px;margin:14px 0;background:var(--bg)}.si-te-box>:last-child{margin-bottom:0}
+.si-te-idea{border-left-color:var(--s)}.si-te-idea .si-te-et{color:var(--s)}.si-te-err,.si-te-slide{border-left-color:var(--rv)}.si-te-err .si-te-et,.si-te-slide .si-te-et{color:var(--rv)}.si-te-int{border-left-color:var(--hd)}.si-te-int .si-te-et{color:var(--hd)}.si-te-ricorda{border-left-color:var(--ok)}.si-te-ricorda .si-te-et{color:var(--ok)}
+.si-te-es{border:1px solid var(--bd2);border-radius:12px;padding:12px 14px;margin:14px 0}.si-te-es .si-te-et{color:var(--hd)}.si-te-es p{margin-bottom:8px}
+.si-te-sv{border:0;padding:0}.si-te-sv>summary{color:var(--hd);font-weight:600;padding:8px 0}.si-te-sv>summary::before{content:"▸ "}.si-te-sv[open]>summary::before{content:"▾ "}.si-te-sv>p{margin-left:16px}.si-te-sv li{overflow-x:auto}.si-te-dom{border-top:1px solid var(--bd);max-width:74ch}.si-te-ris{color:var(--ok)}
+.si-te-fig{margin:16px 0}.si-te-dis{display:flex;flex-wrap:wrap;gap:12px}.si-te-dis svg{flex:1 1 280px;width:100%;height:auto;background:var(--bg);border:1px solid var(--bd);border-radius:12px;font-family:system-ui,sans-serif}.si-te-fig figcaption{font-size:.9375rem;color:var(--mu);margin-top:6px;max-width:80ch}
+.si-te-tab{margin:12px 0;overflow-x:auto}.si-te-tab table{border-collapse:collapse;font-size:.9375rem;line-height:1.5}.si-te-tab th,.si-te-tab td{border-bottom:1px solid var(--bd);padding:7px 12px 7px 0;text-align:left;vertical-align:top}.si-te-tab thead th{color:var(--hd)}
 /* telefono e tablet: testata che scorre via, conto alla rovescia sotto, menu fisso in basso */
 @media (max-width:900px){
  #testata{position:static;backdrop-filter:none}.si-barra{padding:8px 12px;min-height:0}      /* con la sfocatura quello che è "fixed" dentro la testata scorrerebbe via con lei */
@@ -308,6 +324,7 @@ html[data-fermo] *,html[data-fermo] *::before,html[data-fermo] *::after{animatio
  main *:not(canvas):not(svg):not(svg *){background:none!important;box-shadow:none!important;color:#000!important;border-color:#aaa!important}
  main canvas,main svg{print-color-adjust:exact;-webkit-print-color-adjust:exact;max-width:100%}
  .card{border:0;border-top:1px solid #aaa;border-radius:0;padding:8px 0;margin:0 0 8px}
+ .si-te-box,.si-te-f,.si-te-fig,.si-te-es p{break-inside:avoid}
  .row,.opt,.ex,.fx>summary,.labs a,tr,li,canvas,svg{break-inside:avoid}h1,h2,h3{break-after:avoid}
  main .opt{min-height:0;padding:3px 10px;font-size:10.5pt}
 }

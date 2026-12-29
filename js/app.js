@@ -539,17 +539,34 @@ function listaLab(scelta) {
  }).join('');
  return (ok ? '<p class="mu" role="status">' + (n ? quanti(n, 'laboratorio', 'laboratori') + ' per «' + esc(LQ) + '»' : 'Nessun laboratorio per «' + esc(LQ) + '»') + '</p>' : '') + h;
 }
-function vBlocco(m, b, sub) {
+/* unità del blocco che hanno una pagina di teoria, in ordine di dispensa */
+function unitaTeoria(b) { var U = []; if (b.teoria) b.dispense.forEach(function (d) { d.unita.forEach(function (u) { if (b.teoria[u.id]) U.push(u); }); }); return U; }
+/* scheda Teoria: senza unità l'indice, con l'unità la pagina da leggere */
+function vTeoria(m, b, id) {
+ var U = unitaTeoria(b), base = 'm/' + m.id + '/' + b.id + '/', u = U.filter(function (x) { return x.id === id; })[0], nomi = nomiUnita(b), k = U.indexOf(u);
+ if (!u) return b.dispense.map(function (d) {
+  var L = d.unita.filter(function (x) { return b.teoria[x.id]; }), D = b.teoria[d.id] || {};
+  return L.length ? '<div class="card"><h2>' + esc(d.nome) + '</h2>' + (D.filo ? '<p class="si-te-filo">' + D.filo + '</p>' : '') + L.map(function (x, i) { return '<a class="riga-link' + (i ? '' : ' first') + '" href="#' + base + 'teoria/' + x.id + '"><b>' + esc(x.nome) + '</b><span class="pg">' + b.teoria[x.id].domanda + '</span></a>'; }).join('') + '</div>'
+   : '<div class="card"><h2>' + esc(d.nome) + '</h2><div class="mu">Teoria ancora da scrivere.</div></div>';
+ }).join('');
+ var uk = SITO.key(m.id, SITO.unitId(b.id, u.id)), n = b.voci.filter(function (v) { return v.u === u.id; }).length, v = function (x) { return x ? [base + 'teoria/' + x.id, nomi[x.id]] : null; };
+ return '<div class="card"><div class="si-tit si-riga1"><a href="#' + base + 'teoria">' + ico('‹') + 'Tutta la teoria del blocco</a><span class="pg">' + esc(u.rif || '') + '</span></div><h2 class="si-te-tit">' + esc(nomi[u.id]) + '</h2><p class="si-te-q">' + b.teoria[u.id].domanda + '</p>' +
+  TEORIA.html(b.teoria[u.id].pezzi, 'te-' + u.id) +
+  '<h3 class="si-te-h">E adesso</h3><div class="si-coll">' + (n ? '<a class="b" href="#' + base + 'disp/' + u.id + '">' + ico('✏️') + 'Fai gli esercizi di questo argomento (' + n + ')</a>' : '') + '</div>' + collegati(m, b, u.id) +
+  '<div class="val" role="group" aria-label="' + esc(et(m, 'studiato')) + '"><span class="pg">' + esc(et(m, 'studiato')) + '</span> ' + btns(uk) + '</div><div class="si-pp si-succ">' + avantiIndietro('argomento', v(U[k - 1]), v(U[k + 1])) + '</div></div>';
+}
+function vBlocco(m, b, sub, id) {
  sub = sub || 'disp';
  var labs = strumentiDi(b), voci = SITO.vociBlocco(b).map(function (v) { v.key = SITO.key(m.id, v.id); return v; });
  var vb = function (id) { return BYKEY[SITO.key(m.id, id)]; };
  var base = '#m/' + m.id + '/' + b.id + '/', nomi = nomiUnita(b), nf = nFormule(m, b), k = m.blocchi.indexOf(b);
- var v = function (x) { return x ? ['m/' + m.id + '/' + x.id + (sub === 'disp' || (sub === 'vis' && !strumentiDi(x).length) ? '' : '/' + sub), x.n + ' · ' + titoloBlocco(x)] : null; };
+ var v = function (x) { return x ? ['m/' + m.id + '/' + x.id + (sub === 'disp' || (sub === 'vis' && !strumentiDi(x).length) || (sub === 'teoria' && !x.teoria) ? '' : '/' + sub), x.n + ' · ' + titoloBlocco(x)] : null; };
  var h = '<div class="testa"><div class="si-tit si-riga1">' + crumb([['Materie', 'materie'], [breve(m), 'm/' + m.id], ['Blocco ' + b.n]]) + '<div class="si-pp">' + avantiIndietro('Blocco', v(m.blocchi[k - 1]), v(m.blocchi[k + 1])) + '</div></div><h1 class="tit">' + esc(titoloBlocco(b)) + '</h1>' + sumHTML(voci.map(function (v) { return v.key; })) +
   (b.nota ? '<details class="note" data-k="note-' + b.id + '"><summary class="pg">' + ico('ⓘ') + 'Note sulle fonti</summary><div class="mu">' + esc(b.nota) + '</div></details>' : '') + '</div>';
  var tab = function (id, ico, nome, desc) { return '<a class="' + (sub === id ? 'on' : '') + '"' + (sub === id ? ' aria-current="page"' : '') + ' href="' + (id.indexOf('formule') ? base : '#') + id + '"><span aria-hidden="true">' + ico + '</span> ' + nome + '<small>' + desc + '</small></a>'; };
- h += '<nav class="tabs" aria-label="Viste del blocco">' + tab('disp', '📖', 'Argomenti', et(m, 'perArgomenti')) + tab('tipo', '✏️', 'Esercizi', et(m, 'perTipo')) + (labs.length ? tab('vis', '🔬', 'Laboratori', 'visuale: modelli interattivi') : '') + (nf ? tab('formule/' + m.id + '/' + b.id, '📐', 'Formule', quanti(nf, 'formula', 'formule') + ' del blocco') : '') + '</nav>';
+ h += '<nav class="tabs" aria-label="Viste del blocco">' + tab('disp', '📖', 'Argomenti', et(m, 'perArgomenti')) + (b.teoria ? tab('teoria', '💡', 'Teoria', 'spiegata, con esempi svolti') : '') + tab('tipo', '✏️', 'Esercizi', et(m, 'perTipo')) + (labs.length ? tab('vis', '🔬', 'Laboratori', 'visuale: modelli interattivi') : '') + (nf ? tab('formule/' + m.id + '/' + b.id, '📐', 'Formule', quanti(nf, 'formula', 'formule') + ' del blocco') : '') + '</nav>';
  if (sub === 'vis' && labs.length) return h + '<div class="card"><h2>Laboratori del Blocco ' + b.n + '</h2><div class="labs">' + labs.map(function (t) { return tessera(b, t, nomi); }).join('') + '</div></div>';
+ if (sub === 'teoria' && b.teoria) return h + vTeoria(m, b, id);
  h += filtri(m, voci);
  if (!voci.some(function (v) { return passa(m, v); })) return h + '<div class="card"><p>' + (QUALI === 'rv' ? 'Qui non c\'è niente da rivedere.' : 'Qui hai già fatto tutto.') + '</p><button class="b" onclick="App.mostra(\'' + m.id + '\')">Mostra tutto il blocco</button></div>';
  if (sub === 'tipo') {
@@ -567,7 +584,7 @@ function vBlocco(m, b, sub) {
    var uk = SITO.key(m.id, SITO.unitId(b.id, u.id)), its = b.voci.filter(function (v) { return v.u === u.id; }).map(function (v) { return vb(v.id); }).filter(function (v) { return passa(m, v); }), nl = strumentiDi(b, u.id).length, dopo = U[U.indexOf(u) + 1];
    if (!its.length && !passa(m, BYKEY[uk])) return;
    h += '<details class="arg" data-k="' + uk + '"><summary><div class="row first"><div class="lab"><b>' + esc(u.nome) + '</b><br><span class="pg">' + [esc(u.rif || ''), its.length ? quanti(its.length, 'esercizio', 'esercizi') : '', nl ? '🔬 ' + quanti(nl, 'laboratorio', 'laboratori') : ''].filter(Boolean).join(' · ') + '</span>' + (m.lezioni ? '<br>' + tagLez(BYKEY[uk]) : '') + '</div>' + '<span class="si-st si-breve">' + tagStato(uk) + '</span><span class="apri"><span>Apri </span><i aria-hidden="true">▸</i></span></div></summary>';
-   h += '<div class="dentro"><div class="val" role="group" aria-label="' + esc(et(m, 'studiato')) + '"><span class="pg">' + esc(et(m, 'studiato')) + '</span> ' + btns(uk) + '</div>' + collegati(m, b, u.id) + (its.length ? its.map(function (v, i) { return row(v, i === 0, true); }).join('') : '<div class="mu">Nessun esercizio collegato.</div>') +
+   h += '<div class="dentro"><div class="val" role="group" aria-label="' + esc(et(m, 'studiato')) + '"><span class="pg">' + esc(et(m, 'studiato')) + '</span> ' + btns(uk) + '</div>' + (b.teoria && b.teoria[u.id] ? '<div class="si-coll"><a class="b" href="' + base + 'teoria/' + u.id + '">' + ico('💡') + 'Leggi la teoria</a></div>' : '') + collegati(m, b, u.id) + (its.length ? its.map(function (v, i) { return row(v, i === 0, true); }).join('') : '<div class="mu">Nessun esercizio collegato.</div>') +
     (dopo ? '<a class="b si-succ" href="' + base + 'disp/' + dopo.id + '">Argomento successivo: ' + esc(nomi[dopo.id]) + ' <span aria-hidden="true">›</span></a>' : '') + '</div></details>';
   });
   h += '</div>';
@@ -820,9 +837,9 @@ function vAltro() {
 var TUTTO = null, CF = { q: null, tipo: null, mat: null }, MAXR = 40;
 function indice() {
  var P = [['oggi', 'Oggi', 'Calendario, ripassi in scadenza, piano di ogni materia'], ['materie', 'Materie', 'Tutte le materie con i progressi']].concat(SCORTA, ALTRO);
- return TUTTO || (TUTTO = CERCA.tutto(SITO, { formule: window.FORMULARI, moduli: moduli, pagine: P }));
+ return TUTTO || (TUTTO = CERCA.tutto(SITO, { formule: window.FORMULARI, moduli: moduli, pagine: P, teoria: TEORIA.parole }));
 }
-var TIPO1 = { pag: ['📄', 'Pagina'], arg: ['📖', 'Argomento'], lab: ['🔬', 'Laboratorio'], 'for': ['📐', 'Formula'], dom: ['✏️', 'Domanda'] };
+var TIPO1 = { pag: ['📄', 'Pagina'], arg: ['📖', 'Argomento'], teo: ['💡', 'Teoria'], lab: ['🔬', 'Laboratorio'], 'for': ['📐', 'Formula'], dom: ['✏️', 'Domanda'] };
 /* indirizzo di una voce nella pagina del suo blocco: l'argomento e la domanda si aprono da soli */
 function dovE(v) { return 'm/' + v.materia + '/' + v.blocco + (v.u ? '/disp/' + v.u + (v.typ === 'u' ? '' : '/' + v.id) : '/tipo'); }
 function rigaCerca(x) {
@@ -856,6 +873,7 @@ function vista() {
   x = t.length === 1 && !route[4] ? t[0] : t.filter(function (y) { return y.id === route[4]; })[0];
   if (x) return { html: vLab(m, b, x), t: x.title, lab: { m: m, b: b, t: x }, dopo: montaLab };
  }
+ if (b && b.teoria && route[3] === 'teoria') { x = unitaTeoria(b).filter(function (u) { return u.id === route[4]; })[0]; return { html: vBlocco(m, b, 'teoria', route[4]), t: (x ? nomiUnita(b)[x.id] : titoloBlocco(b)) + ' · Teoria', dopo: function () { DEEP = null; if (x) segnaUltimo(m, route.slice(0, 5).join('/'), 'Teoria · ' + nomiUnita(b)[x.id]); } }; }
  if (b) return { html: vBlocco(m, b, route[3]), t: titoloBlocco(b) + ' · ' + breve(m), dopo: apriVoce };
  if (m) return { html: vMateria(m), t: m.nome };
  switch (route[0]) {
@@ -906,7 +924,7 @@ document.getElementById('main').addEventListener('click', function (e) {
  LAB.t = t; route = linkLab(LAB.b, t).split('/'); ULTIMA = pagina(); try { history.replaceState(history.state, '', '#' + route.join('/')); } catch (err) {}
  document.querySelector('#main h1').textContent = t.title; titolo(t.title); document.getElementById('si-scelta').value = t.id; segnaUltimo(LAB.m, route.join('/'), 'Laboratorio · ' + t.title);
 }, true);
-function pagina() { return route.slice(0, route[0] === 'm' ? (route[3] === 'vis' ? 5 : 4) : 3).join('/'); }
+function pagina() { return route.slice(0, route[0] === 'm' ? (route[3] === 'vis' || route[3] === 'teoria' ? 5 : 4) : 3).join('/'); }
 function scrivi(id, h) { var e = document.getElementById(id); if (e.siH !== h) { e.siH = h; e.innerHTML = h; } }
 /* menu e conti alla rovescia: gli stessi su ogni pagina */
 function cornice() {

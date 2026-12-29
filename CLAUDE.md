@@ -31,6 +31,14 @@
 - Laboratori di fisica animati: `var an = U.animazione(st, durata, upd)` (▶, cursore del tempo, velocità) e in `upd` `an.tempo(cop)` (null = figura ferma). Il moto è una funzione pura in `_core` (`moto…`, `pos…`), controllata in `tests/animazioni_fisica_test.js`. Scritte sui canvas con `U.scrivi`/`testo` (pedici veri). In `upd` non chiamare `an` altre variabili.
 - Le classi CSS dei laboratori valgono in tutta la pagina e viceversa: prima di usarne una nuova in `css/app.css` controllare che i laboratori non la usino già (`.pr` era un pulsante).
 
+## Teoria spiegata (`b<N>/teoria.js`; formato nel README, esempio `materie/chimica/b5/teoria.js`)
+- Serve a capire, non a riassumere: ogni unità parte da una domanda concreta, poi l'intuizione, poi la formula con ogni simbolo spiegato, poi un esempio svolto. Frasi corte, tono da compagno di corso, niente linguaggio da manuale. 800-1100 parole a unità.
+- Le slide vanno guardate come immagini, una per una: figure, grafici e tabelle non escono dal testo del PDF. I disegni si rifanno in SVG con funzioni (`TEORIA.svg`, `TEORIA.scritta`), non si copiano.
+- Simboli della prof. Errori delle slide: riquadro `slide` con il numero della slide e il conto giusto. Ciò che le slide non dicono: riquadro `int`. Esempi inventati: dirlo nel titolo dell'esempio.
+- Ogni unità ha almeno una figura, un `err`, un `ricorda` e un `prova`. Ogni numero scritto è ricalcolato in `tests/teoria_b<N>_test.js`.
+- Pedici: `X_A`, `ΔT_{eb}`; con tre o più lettere prima di `_` non funziona. Frazioni con `TEORIA.fr(sopra, sotto)`. Guardare sempre le pagine nel browser: una formula giusta nel file può vedersi male.
+- Si aggiunge una dispensa alla volta, nello stesso file del blocco; js/ e css/ non vanno toccati.
+
 ## Laboratori con la base comune (`js/lab/`)
 - Modello da copiare: `materie/chimica/b6/lab_pila.js` (o `lab_kps.js`). Un laboratorio = un file `lab_<nome>.js` con parte pura in `_core` (provata in node) e `mount(el, esito(ok), dati)`; l'atlante del blocco lo chiama nel `m` del tool. `dati` = id di un compito da aprire già impostato (`App.openAtlas(materia, blocco, tool, dati)`).
 - `lab.js` (Lab): `banco` (figura a sinistra, comandi a destra, modi Esplora/Prevedi/Sfida), `scena` (canvas con maniglie trascinabili, tastiera, ▶, descrizione per lettori di schermo), `cursore`, `menu`, `scelta`, `interruttore`, `pulsante`, `letture`, `gruppo`, `domanda`, `domandaNumero`, `sfide`, `num`/`dec` (numeri all'italiana). `grafico.js`: `Lab.grafico` (una sola asse y, legenda, valori con mouse e tastiera, tabella). `oggetti.js`: `Lab.ogg` (becher, cilindro, bussola Q/K, lente, barre logaritmiche...). `particelle.js`: `Lab.sciame`. `materie/chimica/core/molecole.js`: ChiMol.
