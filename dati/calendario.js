@@ -1,8 +1,8 @@
 /* Generato da strumenti/calendario.js: impegni di studio dal calendario (solo argomenti). Non modificare a mano. */
 window.CALENDARIO = {
- "aggiornato": "2026-12-29T18:31:40.824Z",
- "da": "2026-12-29",
- "a": "2027-01-04",
+ "aggiornato": "2026-12-30T13:03:18.298Z",
+ "da": "2026-12-30",
+ "a": "2027-01-05",
  "eventi": [
   {
    "d": "2026-12-30",
@@ -355,6 +355,59 @@ window.CALENDARIO = {
   },
   {
    "d": "2027-01-04",
+   "fascia": "sera",
+   "tipo": "Revisione",
+   "materia": "chimica",
+   "titolo": "Da rivedere (slot serale)",
+   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-05",
+   "fascia": "mattina",
+   "tipo": "Recupero attivo",
+   "materia": "chimica",
+   "titolo": "Elettrochimica",
+   "testo": "A libro chiuso: catodo e anodo, E cella e spontaneita, il legame tra Q contro K e Nernst.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-05",
+   "fascia": "mattina",
+   "tipo": "Esercizi",
+   "materia": "chimica",
+   "titolo": "Blocco 6 (pretest + problemi)",
+   "testo": "Sezione Esercizi e domande da esame del blocco 6 (pag. 254 degli appunti). Senza guardare le soluzioni.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": [
+    "b6"
+   ]
+  },
+  {
+   "d": "2027-01-05",
+   "fascia": "pomeriggio",
+   "tipo": "Ripasso",
+   "materia": "chimica",
+   "titolo": "Quesiti misti blocchi 1-6",
+   "testo": "Quesiti e problemi che mescolano piu blocchi, come nei compiti d esame. Segna le difficolta ricorrenti.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": [
+    "b1",
+    "b2",
+    "b3",
+    "b4",
+    "b5",
+    "b6"
+   ]
+  },
+  {
+   "d": "2027-01-05",
    "fascia": "sera",
    "tipo": "Revisione",
    "materia": "chimica",
