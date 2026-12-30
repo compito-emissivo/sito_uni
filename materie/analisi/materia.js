@@ -10,6 +10,7 @@ SITO.materia({
  breve: 'Analisi',
  icona: '📈',
  esame: '2027-02-20',
+ ripasso: 'Ripasso generale del 1° semestre',
  prova: '1° compitino',
  fonte: 'Blocchi sulle lezioni della prof.ssa Ghisi (1–69). "lez. N p. X" = pagina X del file della lezione N. Compitino il 20/02/2027; programma esatto non ancora comunicato.',
  etichette: {
@@ -17,7 +18,8 @@ SITO.materia({
   dispensa: 'lezione', dispense: 'lezioni',
   perArgomenti: 'per lezione, in ordine',
   perTipo: 'per tipo: domande da test, esercizi, dimostrazioni',
-  studiato: 'Hai studiato questo argomento sulle lezioni?'
+  studiato: 'Hai studiato questo argomento sulle lezioni?',
+  riquadri: { slide: 'Nella lezione qualcosa non torna', 'int': 'In più rispetto alle lezioni' }
  },
  timer: [['Test (regole 2024/25): 16 domande in 30 minuti', 30], ['Scritto (regole 2024/25): 4 problemi in 3 ore', 180]],
  tipi: [
