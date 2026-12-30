@@ -50,6 +50,7 @@ const fr = (a, b) => '<span class="fx-fr"><span>' + a + '</span><span>' + b + '<
 uguale('chimica: concentrazione', M.voce('[H<sub>3</sub>O<sup>+</sup>]', 'chimica'), 'concentrazione di H 3 O più');
 uguale('chimica: la freccia dà', M.voce('A → B', 'chimica'), 'A dà B');
 uguale('analisi: la freccia è un limite', M.voce('lim<sub><i>x</i> → 0</sub> <i>f</i>(<i>x</i>)', 'analisi'), 'limite per x che tende a 0 di f di x');
+uguale('analisi, 2° semestre, si legge come analisi', M.voce('∫<sub>0</sub><sup>1</sup> <i>f</i> → 0', 'analisi2'), M.voce('∫<sub>0</sub><sup>1</sup> <i>f</i> → 0', 'analisi'));
 uguale('fisica: prodotto scalare', M.voce('<i>F</i>·<i>v</i>', 'fisica'), 'F scalare v');
 uguale('fisica: tra numeri è una moltiplicazione', M.voce('2·3', 'fisica'), '2 per 3');
 uguale('algebra: due vettori', M.voce('⟨v, w⟩', 'algebra'), 'prodotto scalare di v e w');
