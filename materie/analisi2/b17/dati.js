@@ -6,7 +6,7 @@ SITO.blocco({
  id: 'b17',
  n: 17,
  titolo: 'Blocco 17 – Funzioni integrali',
- atlante: [],
+ atlante: ['AtlasAnB17'],
  nota: 'Costruito sulle lezioni 106–108 della prof.ssa Ghisi del 2025/26. Le domande sono scritte per questo sito; i risultati sono ricalcolati dai test integrando numericamente.',
  dispense: [
   { id: 'l17a', nome: 'Studiare e derivare', nota: 'lez. 106–107 (25-26)', unita: [

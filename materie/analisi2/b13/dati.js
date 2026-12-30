@@ -6,7 +6,7 @@ SITO.blocco({
  id: 'b13',
  n: 13,
  titolo: 'Blocco 13 – Funzioni razionali e sostituzioni che ci portano lì',
- atlante: [],
+ atlante: ['AtlasAnB13'],
  nota: 'Costruito sulle lezioni 73–78 e sull\'inizio della 79 della prof.ssa Ghisi del 2025/26. Le domande sono scritte per questo sito; i risultati sono ricalcolati dai test.',
  dispense: [
   { id: 'l13a', nome: 'Funzioni razionali', nota: 'lez. 73–75 (25-26)', unita: [

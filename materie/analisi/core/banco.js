@@ -111,7 +111,7 @@ function laboratorio(el, opts, blocco, c) {
  comandi(); viste(); upd();
 }
 /* scritture superflue che escono dai numeri a caso: (3)/(…) → 3/(…), x^{1} → x, /(x) → /x */
-function pulisci(s) { return s.replace(/\^\{1\}(?!\d)/g, '').replace(/(^|In |di |= )\((−?\d*(?:x²?)?(?:\^\{\d+\})?)\)\//g, '$1$2/').replace(/([^a-zà-ú)]) ?\/\(([a-z]|\d+)\)/gi, '$1/$2').replace(/([A-C)])\/\(([a-z]|\d+)\)/g, '$1/$2'); }
+function pulisci(s) { return s.replace(/([^}∫])\^\{1\}(?!\d)/g, '$1').replace(/(^|[^\d,.])1\/1(?![\d.,])/g, '$11').replace(/(^|[ (=])1·(?=[a-z√(])/g, '$1').replace(/(^|[}=] )\((\d+|[a-z])\)·/g, '$1$2·').replace(/(^|In |di |= )\((−?\d*(?:x²?)?(?:\^\{\d+\})?)\)\//g, '$1$2/').replace(/([^a-zà-ú)]) ?\/\(([a-z]|\d+)\)/gi, '$1/$2').replace(/([A-C)])\/\(([a-z]|\d+)\)/g, '$1/$2'); }
 function domanda(c, tipo) { var d = (c.domande || c.tipi).filter(function (z) { return z[0] === tipo; })[0], e = d[3](); e.tipo = tipo; e.tool = tipo; e.testo = pulisci(e.testo); if (e.sol) e.sol = pulisci(e.sol); return e; }
 
 /* ================= palestra ================= */

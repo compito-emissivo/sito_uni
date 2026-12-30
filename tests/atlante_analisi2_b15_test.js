@@ -1,0 +1,25 @@
+/* Test dei laboratori del Blocco 15 (equazioni differenziali): ogni risposta si rimette nell'equazione letta dal testo, o si ritrova integrando al computer. */
+var K = require('./conti_analisi2.js'), m = K.m, n = K.num, T = [0.13, 0.31, 0.47, 0.62, 0.79, 0.95, 1.1];
+/* «u″ + b u′ + c u = f(t)» → {L(u)(t), f} con i coefficienti letti */
+function lin2(s) { var q = s.split(' = '), r = q[0].match(/^u″(?: ([+−]) (\d*)u′)?(?: ([+−]) (\d*)u)?$/); if (!r) throw new Error('equazione ' + s); function c(g, k) { return g ? (g === '−' ? -1 : 1) * (k === '' ? 1 : +k) : 0; } var b = c(r[1], r[2]), d = c(r[3], r[4]); return { b: b, c: d, L: function (u) { return function (t) { return K.d2(u, t) + b * K.d1(u, t) + d * u(t); }; }, f: K.fz(q[1], 't') }; }
+function log(s) { return K.fz(s)(0); }
+/* u′ = F(t, u) letta dal testo */
+function primo(s) { return function (t, u) { return K.fz(s, null, { t: t, u: u })(0); }; }
+function risolve(e) { // la soluzione scritta soddisfa equazione e dati del testo
+ var r = m(e, /^Risolvi (.*?)(?:, per [^,]*)?, u\((.*?)\) = (.*?)(?:, u′\((.*?)\) = (.*?))?$/), u = K.fz(e.soluzione, 't'), t0 = n(r[2]), P; if (!K.vic(u(t0), n(r[3])) || r[4] && !K.vic(K.d1(u, n(r[4])), n(r[5]))) throw new Error('dato iniziale: ' + u(t0));
+ P = [0.02, 0.05, 0.09].map(function (h) { return t0 + h; });
+ if (/^u″/.test(r[1])) { var q = lin2(r[1]); P.concat(0.6).forEach(function (t) { if (!K.vic(q.L(u)(t), q.f(t), 1e-5)) throw new Error('equazione in ' + t); }); }
+ else { var F = primo(r[1].replace('u′ = ', '')); P.forEach(function (t) { if (!K.vic(K.d1(u, t, 1e-3), F(t, u(t)), 1e-5)) throw new Error('equazione in ' + t); }); } return true; }
+K.corri(15, {
+ blow: function (e) { if (/muore/.test(e.testo)) { var q = m(e, /^u′ = (.*), u\(0\) = (.*)\. In quale/), G = primo(q[1]); return K.quad(function (u) { return 1 / G(0, u); }, n(q[2]), 0, 50); } var r = m(e, /^u′ = (.*), u\(0\) = (.*)\. In quale/), g = primo(r[1]), y = -1 / n(r[2]), t = 0, h = 1e-4; while (y < 0 && t < 50) { y += h * g(t + h / 2, 1); t += h; } return Math.round(t * 1000) / 1000 === 0 ? t : t - y / g(t, 1); }, // w = −1/u: w′ = coefficiente di u²
+ costanti: function (e) { if (/^Quante/.test(e.testo)) { var q = primo(m(e, /ha u′ = (.*)\?/)[1]), c = 0, u; for (u = -8.013; u < 8; u += 0.05) if (q(1, u) * q(1, u + 0.05) < 0 && q(2.3, u) * q(2.3, u + 0.05) < 0) c++; return e.opz ? String(c) : c; } var r = m(e, /u′ = (.*), u\(0\) = (.*) è:/), F = primo(r[1]); return function (o) { if (o === 'non esiste') return false; var u = K.fz(o.replace('u = ', '').replace(' per ogni t', ''), 't'); return K.vic(u(0), n(r[2])) && T.every(function (t) { return K.vic(K.d1(u, t / 2), F(t / 2, u(t / 2)), 1e-5); }); }; },
+ valeu: function (e) { var r = m(e, /^u′ = (.*), u\(0\) = (.*)\. Quanto vale u\((.*)\)\?/), F = primo(r[1]); return K.rk(function (t, y) { return [F(t, y[0])]; }, [n(r[2])], 0, log(r[3]), 60)[0]; },
+ radpol: function (e) { var q = lin2(m(e, /generale di (.*) è:/)[1]); return function (o) { if (!/B/.test(o)) return false; if (/C/.test(o)) return false; var u = [[1, 0], [0, 1]].map(function (z) { return K.fz(o, 't', { A: z[0], B: z[1], C: 0 }); }), w = u[0](0.3) * K.d1(u[1], 0.3) - u[1](0.3) * K.d1(u[0], 0.3); return Math.abs(w) > 1e-6 && u.every(function (f) { return T.every(function (t) { return Math.abs(q.L(f)(t)) < 1e-4 * (1 + Math.abs(K.d2(f, t))); }); }); }; },
+ tentativo: function (e) { var q = lin2(m(e, /^Per (.*) il tentativo/)[1]); return function (o) { var col = ['a', 'b', 'c'].filter(function (l) { return new RegExp('(^|[^a-z])' + l + '(?![a-z])').test(o); }).map(function (l) { var p = { a: 0, b: 0, c: 0 }; p[l] = 1; var u = K.fz(o, 't', p); return T.map(q.L(u)); }); return K.dentro(col, T.map(q.f)); }; },
+ coefpart: function (e) { var r = m(e, /particolare di (.*) è a·(.*)\. Quanto/), q = lin2(r[1]); return q.f(0.4) / q.L(K.fz(r[2], 't'))(0.4); },
+ risonanza: function (e) { var q = lin2(m(e, /soluzioni di (.*) sono:/)[1]), y = [0, 0], M = [0, 0]; if (Math.abs(q.b) > 0) throw new Error('smorzata'); for (var k = 0; k < 200; k++) { y = K.rk(function (t, z) { return [z[1], q.f(t) - q.c * z[0]]; }, y, k, k + 1, 40); M[k < 100 ? 0 : 1] = Math.max(M[k < 100 ? 0 : 1], Math.abs(y[0])); } return M[1] > 1.6 * M[0] ? 'tutte illimitate' : 'tutte limitate'; },
+ espsis: function (e) { var r = m(e, /^u′ = (.*), v′ = (.*)\. Gli/); function c(s) { return [[1, 0], [0, 1]].map(function (z) { return K.fz(s, null, { u: z[0], v: z[1] })(0); }); } var A = c(r[1]), B = c(r[2]); return function (o) { var l = o.split(' e ').map(n); return K.vic(l[0] + l[1], A[0] + B[1]) && K.vic(l[0] * l[1], A[0] * B[1] - A[1] * B[0]); }; },
+ triang: function (e) { var r = m(e, /^u′ = (.*), v′ = (.*), u\(0\) = (.*), v\(0\) = (.*)\. Quanto vale u\((.*)\)\?/); function c(s) { return [[1, 0], [0, 1]].map(function (z) { return K.fz(s, null, { u: z[0], v: z[1] })(0); }); } var A = c(r[1]), B = c(r[2]); return K.rk(function (t, y) { return [A[0] * y[0] + A[1] * y[1], B[0] * y[0] + B[1] * y[1]]; }, [n(r[3]), n(r[4])], 0, log(r[5]), 400)[0]; },
+ psep: risolve, plin1: risolve, pomog: risolve, pnonom: risolve
+}, 40);
+K.fine();
