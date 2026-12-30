@@ -16,7 +16,8 @@ SITO.materia({
   dispensa: 'settimana', dispense: 'settimane',
   perArgomenti: 'per settimana, in ordine',
   perTipo: 'per tipo: compitino (1ª parte), esercizi, compitini veri',
-  studiato: 'Hai studiato questo argomento sugli appunti?'
+  studiato: 'Hai studiato questo argomento sugli appunti?',
+  riquadri: { slide: 'Nelle note qualcosa non torna', 'int': 'In più rispetto alle note' }
  },
  timer: [['Prima parte del compitino: 5 domande in 40 minuti', 40]],
  tipi: [
