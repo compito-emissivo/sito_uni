@@ -262,7 +262,7 @@ function toolPalestra(el, opts) {
   var q = st.ex || st.mio, cop = !!(st.ex && !st.esito); G.aggiorna();
   if (q) { UI.kv.innerHTML = U.kvHtml([['f(x)', q.scritto], ['limite', q.lim !== undefined ? (q.lim === null ? 'gli sviluppi non bastano: guarda la tabella e il grafico' : q.lim.lim ? C.testo(q.lim.lim) + ' (valore esatto, con gli sviluppi)' : q.lim.no ? 'non esiste: +∞ da un lato e −∞ dall\'altro' : q.lim.inf > 0 ? '+∞' : '−∞') : q.esatto]]);
    tab.innerHTML = '<table style="width:100%;font-size:14px;border-collapse:collapse;margin-top:8px"><tr style="color:var(--mu);text-align:left"><th>x</th><th>f(x)</th></tr>' + avvicina(q.a, q.x0).map(function (x) { var y = q.f(x); return '<tr><td>' + N.fmt(x, 6) + '</td><td>' + (y === y ? N.fmt(y, 6) : 'non definita') + '</td></tr>'; }).join('') + '</table><div class="nt">La tabella suggerisce, non dimostra: con x molto piccolo o molto grande anche gli arrotondamenti del computer possono ingannare.</div>'; }
-  UI.dati.classList.toggle('veil', cop); U.pannelloDomanda(UI.qbox, st, st.ex, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; calcola(); });
+  UI.dati.classList.toggle('veil', cop); U.pannelloDomanda(UI.qbox, st, st.ex, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; upd(); calcola(); });
  }
  function nuova(tp) { var e = buona(function () { return genPalestra(tp); }); e.testo = 'Calcola il limite per ' + PUN[e.a] + ' di ' + e.scritto; azzera(st, e); vista(); upd(); }
  calcola();

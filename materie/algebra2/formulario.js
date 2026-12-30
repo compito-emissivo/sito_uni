@@ -5,7 +5,7 @@
 (function (g) {
 'use strict';
 var W = g;
-function M(s) { return g.FORMULARI.analisi._M(s.replace(/§t\{[^}]*\}|(^|[^A-Za-zà-ú])(det|tr|dim|Ker|rango)(?![A-Za-zà-ú])/g, function (t, a, w) { return w ? a + '§t{' + w + '}' : t; })); }
+function M(s) { var F = g.FORMULARI.analisi; if (!F) return s; return F._M(s.replace(/§t\{[^}]*\}|(^|[^A-Za-zà-ú])(det|tr|dim|Ker|rango)(?![A-Za-zà-ú])/g, function (t, a, w) { return w ? a + '§t{' + w + '}' : t; })); }
 function T(s) { return s === undefined ? undefined : s.replace(/\$([^$]+)\$/g, function (_, x) { return '<span class="fx-in">' + M(x) + '</span>'; }); }
 function no(s) { throw new Error(s); }
 function valore(s, nome) { var v = W.AnCalc.numero(s); if (v === null || !isFinite(v)) { var q = /[a-wyz]/i.test(s.replace(/√/g, '')) ? { errore: 1 } : W.AnCalc.formula(s); v = q.errore || /x/.test(s) ? NaN : q.f(0); } if (!isFinite(v)) no(nome + ': "' + s + '" non è un numero.'); return v; }

@@ -3,6 +3,7 @@
 (function (g) {
 'use strict';
 var nodo = typeof require !== 'undefined' && typeof module !== 'undefined';
+if (!nodo && !g.AnBanco) return; // letto da solo, senza impaginazione: niente laboratori
 var B = g.AnBanco || (nodo ? require('../../analisi/core/banco.js') : null), A = g.AlgLab2 || (nodo ? require('../core/lab.js') : null), N = g.FisNum || (nodo ? require('../../fisica/core/num.js') : null), U = g.FisUI || (nodo ? require('../../fisica/core/ui.js') : null), COL = A.COL;
 var fmt = function (x, c) { return N.fmt(Math.abs(x) < 1e-10 ? 0 : x, c || 4); }, rnd = U.rnd, pick = U.pick, nu = A.nu, mt = A.mt, vt = A.vt, O = [0, 0];
 function nz(a, b) { var x; do x = rnd(a, b); while (!x); return x; }
