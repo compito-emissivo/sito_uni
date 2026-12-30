@@ -1,0 +1,97 @@
+/* Analisi 1, 2° semestre · Blocco 17 – Funzioni integrali.
+ * Argomenti e ordine: lezioni 106–108 della prof.ssa Ghisi, anno 2025/26. Domande ed esercizi scritti per questo sito, non copiati dalle lezioni;
+ * risposte ricalcolate in tests/dati_analisi2_b17_test.js. Gli id degli argomenti non contengono il numero di lezione: si riallinea solo `rif`. */
+SITO.blocco({
+ materia: 'analisi2',
+ id: 'b17',
+ n: 17,
+ titolo: 'Blocco 17 – Funzioni integrali',
+ atlante: [],
+ nota: 'Costruito sulle lezioni 106–108 della prof.ssa Ghisi del 2025/26. Le domande sono scritte per questo sito; i risultati sono ricalcolati dai test integrando numericamente.',
+ dispense: [
+  { id: 'l17a', nome: 'Studiare e derivare', nota: 'lez. 106–107 (25-26)', unita: [
+   { id: 'l17a-1', nome: '1 · Una funzione definita da un integrale', rif: 'lez. 106 p. 1–3 (25-26)' },
+   { id: 'l17a-2', nome: '2 · Dove è definita, e quante soluzioni ha', rif: 'lez. 106 p. 2–6 (25-26)' },
+   { id: 'l17a-3', nome: '3 · Derivare con estremi variabili', rif: 'lez. 107 p. 2–3 (25-26)' }
+  ] },
+  { id: 'l17b', nome: 'Limiti, Taylor, ricorrenze', nota: 'lez. 106–108 (25-26)', unita: [
+   { id: 'l17b-1', nome: '1 · Hôpital e Taylor senza calcolare l\'integrale', rif: 'lez. 106 p. 1–2, 6–7, 107 p. 1–2 (25-26)' },
+   { id: 'l17b-2', nome: '2 · Limiti con estremi che si muovono', rif: 'lez. 107 p. 3–6 (25-26)' },
+   { id: 'l17b-3', nome: '3 · Ricorrenze con un integrale dentro', rif: 'lez. 108 p. 1–6 (25-26)' }
+  ] }
+ ],
+ voci: [
+  { id: 'b17-RA1', label: 'Recupero attivo – domanda 1', pg: 'lez. 106 p. 1–3', typ: 'ra', u: 'l17a-1' },
+  { id: 'b17-RA2', label: 'Recupero attivo – domanda 2', pg: 'lez. 106 p. 2–6', typ: 'ra', u: 'l17a-2' },
+  { id: 'b17-RA3', label: 'Recupero attivo – domanda 3', pg: 'lez. 107 p. 2–3', typ: 'ra', u: 'l17a-3' },
+  { id: 'b17-RA4', label: 'Recupero attivo – domanda 4', pg: 'lez. 106 p. 1–2, 6–7, 107 p. 1–2', typ: 'ra', u: 'l17b-1' },
+  { id: 'b17-RA5', label: 'Recupero attivo – domanda 5', pg: 'lez. 107 p. 3–6', typ: 'ra', u: 'l17b-2' },
+  { id: 'b17-RA6', label: 'Recupero attivo – domanda 6', pg: 'lez. 108 p. 1–6', typ: 'ra', u: 'l17b-3' },
+  { id: 'b17-Q1', label: 'Domanda breve 1', pg: 'lez. 106 p. 1–3', typ: 'q', u: 'l17a-1' },
+  { id: 'b17-Q2', label: 'Domanda breve 2', pg: 'lez. 106 p. 2–6', typ: 'q', u: 'l17a-2' },
+  { id: 'b17-Q3', label: 'Domanda breve 3', pg: 'lez. 106 p. 2–6', typ: 'q', u: 'l17a-2' },
+  { id: 'b17-Q4', label: 'Domanda breve 4', pg: 'lez. 107 p. 2–3', typ: 'q', u: 'l17a-3' },
+  { id: 'b17-Q5', label: 'Domanda breve 5', pg: 'lez. 106 p. 1–2, 6–7, 107 p. 1–2', typ: 'q', u: 'l17b-1' },
+  { id: 'b17-Q6', label: 'Domanda breve 6', pg: 'lez. 107 p. 3–6', typ: 'q', u: 'l17b-2' },
+  { id: 'b17-Q7', label: 'Domanda breve 7', pg: 'lez. 108 p. 1–6', typ: 'q', u: 'l17b-3' },
+  { id: 'b17-P1', label: 'Esercizio 1', pg: 'lez. 106 p. 1–3', typ: 'p', u: 'l17a-1' },
+  { id: 'b17-P2', label: 'Esercizio 2', pg: 'lez. 106 p. 1–3', typ: 'p', u: 'l17a-1' },
+  { id: 'b17-P3', label: 'Esercizio 3', pg: 'lez. 106 p. 1–3', typ: 'p', u: 'l17a-1' },
+  { id: 'b17-P4', label: 'Esercizio 4', pg: 'lez. 106 p. 2–6', typ: 'p', u: 'l17a-2' },
+  { id: 'b17-P5', label: 'Esercizio 5', pg: 'lez. 106 p. 2–6', typ: 'p', u: 'l17a-2' },
+  { id: 'b17-P6', label: 'Esercizio 6', pg: 'lez. 106 p. 2–6', typ: 'p', u: 'l17a-2' },
+  { id: 'b17-P7', label: 'Esercizio 7', pg: 'lez. 107 p. 2–3', typ: 'p', u: 'l17a-3' },
+  { id: 'b17-P8', label: 'Esercizio 8', pg: 'lez. 107 p. 2–3', typ: 'p', u: 'l17a-3' },
+  { id: 'b17-P9', label: 'Esercizio 9', pg: 'lez. 107 p. 2–3', typ: 'p', u: 'l17a-3' },
+  { id: 'b17-P10', label: 'Esercizio 10', pg: 'lez. 106 p. 1–2, 6–7, 107 p. 1–2', typ: 'p', u: 'l17b-1' },
+  { id: 'b17-P11', label: 'Esercizio 11', pg: 'lez. 106 p. 1–2, 6–7, 107 p. 1–2', typ: 'p', u: 'l17b-1' },
+  { id: 'b17-P12', label: 'Esercizio 12', pg: 'lez. 106 p. 1–2, 6–7, 107 p. 1–2', typ: 'p', u: 'l17b-1' },
+  { id: 'b17-P13', label: 'Esercizio 13', pg: 'lez. 106 p. 1–2, 6–7, 107 p. 1–2', typ: 'p', u: 'l17b-1' },
+  { id: 'b17-P14', label: 'Esercizio 14', pg: 'lez. 107 p. 3–6', typ: 'p', u: 'l17b-2' },
+  { id: 'b17-P15', label: 'Esercizio 15', pg: 'lez. 107 p. 3–6', typ: 'p', u: 'l17b-2' },
+  { id: 'b17-P16', label: 'Esercizio 16', pg: 'lez. 107 p. 3–6', typ: 'p', u: 'l17b-2' },
+  { id: 'b17-P17', label: 'Esercizio 17', pg: 'lez. 107 p. 3–6', typ: 'p', u: 'l17b-2' },
+  { id: 'b17-P18', label: 'Esercizio 18', pg: 'lez. 108 p. 1–6', typ: 'p', u: 'l17b-3' },
+  { id: 'b17-P19', label: 'Esercizio 19', pg: 'lez. 108 p. 1–6', typ: 'p', u: 'l17b-3' },
+  { id: 'b17-P20', label: 'Esercizio 20', pg: 'lez. 108 p. 1–6', typ: 'p', u: 'l17b-3' },
+  { id: 'b17-P21', label: 'Esercizio 21', pg: 'lez. 108 p. 1–6', typ: 'p', u: 'l17b-3' }
+ ],
+ quesiti: {
+  'b17-Q1': { t: 'F(x) = ∫_{0}^{x} e^{t²} dt è:', o: ['a) pari e strettamente crescente', 'b) dispari e strettamente decrescente', 'c) dispari e strettamente crescente', 'd) pari, con minimo in 0'], a: 2, f: 'L\'integranda è pari e positiva.' },
+  'b17-Q2': { t: 'F(x) = ∫_{2}^{x} 1/log²t dt. Il dominio più grande è:', o: ['a) [1, +∞[', 'b) ]1, +∞[', 'c) ]0, +∞[', 'd) ]0, 1[ ∪ ]1, +∞['], a: 1, f: 'In 1 l\'integrale diverge come ∫ 1/y², quindi non si passa.' },
+  'b17-Q3': { t: 'F(x) = ∫_{1}^{x} e^{t}/√t dt, per x → 0⁺:', o: ['a) tende a −∞', 'b) tende a 0', 'c) tende a +∞', 'd) tende a un numero negativo'], a: 3, f: 'e^{t}/√t è come 1/√t, integrabile in 0; gli estremi sono al contrario.' },
+  'b17-Q4': { t: 'La derivata di ∫_{x}^{0} g(t) dt, con g continua, è:', o: ['a) −g(x)', 'b) g(x)', 'c) g(0) − g(x)', 'd) −g′(x)'], a: 0, f: 'L\'estremo variabile è quello in basso.' },
+  'b17-Q5': { t: 'Se f(x) = o(x⁹) per x → 0 e f è derivabile, allora:', o: ['a) f′(x) = o(x⁸)', 'b) f′(x) = o(x⁹)', 'c) di f′ non si può dire niente', 'd) f′(x) → 0'], a: 2, f: 'Un termine piccolo può oscillare in fretta.' },
+  'b17-Q6': { t: '∫_{1}^{+∞} h converge. Allora, per x → +∞, ∫_{x}^{x²} h(t) dt:', o: ['a) tende all\'integrale di h', 'b) tende a 0', 'c) può non avere limite', 'd) tende a +∞'], a: 1, f: 'F(x²) − F(x), con F che ha limite finito.' },
+  'b17-Q7': { t: 'Se 0 < g(t) < 1 per ogni t > 0 e x₀ > 0, la successione x_{n+1} = ∫_{0}^{x_n} g(t) dt:', o: ['a) cresce', 'b) è costante', 'c) oscilla', 'd) decresce'], a: 3, f: '∫_{0}^{x} g < ∫_{0}^{x} 1 = x.' },
+  'b17-P1': { t: 'F(x) = ∫_{1}^{x} (t² − 4) dt, per x > 0. Il punto di minimo è x =', o: ['a) 2', 'b) 1', 'c) 4', 'd) 0'], a: 0, f: 'F′ = x² − 4: negativa prima di 2, positiva dopo.' },
+  'b17-P2': { t: 'F(x) = ∫_{3}^{x} cos(t²) dt. Quanto vale F(3) + F′(0)?', o: ['a) 0', 'b) cos 9', 'c) 1', 'd) 2'], a: 2, f: 'F(3) = 0 e F′(0) = cos 0.' },
+  'b17-P3': { t: 'F(x) = ∫_{1}^{x} e^{t}/√t dt, x > 0. Il flesso è in x =', o: ['a) 1', 'b) 1/2', 'c) 2', 'd) 1/4'], a: 1, f: 'F″ ha il segno di x − 1/2.' },
+  'b17-P4': { t: 'F(x) = ∫_{2}^{x} 1/log²t dt. La funzione F(x) − x ha massimo in x =', o: ['a) 2', 'b) 1/e', 'c) e²', 'd) e'], a: 3, f: 'g′ > 0 ⇔ log²x < 1, con x > 1.' },
+  'b17-P5': { t: 'Quante soluzioni ha ∫_{2}^{x} 1/log²t dt = x per x > 1?', o: ['a) 0', 'b) 1', 'c) 2', 'd) 3'], a: 0, f: 'Il massimo di g vale meno di 0.' },
+  'b17-P6': { t: 'Quante soluzioni ha ∫_{0}^{x} e^{−t²} dt = x/2?', o: ['a) 1', 'b) 2', 'c) 3', 'd) 0'], a: 2, f: 'x = 0 e due simmetriche: in 0 la pendenza è 1, poi F resta limitata.' },
+  'b17-P7': { t: 'F(x) = ∫_{2x}^{3x} e^{t²} dt. Quanto vale F′(0)?', o: ['a) 0', 'b) 1', 'c) 5', 'd) 2'], a: 1, f: '3·e^{0} − 2·e^{0}.' },
+  'b17-P8': { t: 'F(x) = ∫_{x²}^{x⁴} arctg t dt. Quanto vale F′(1)?', o: ['a) π/4', 'b) 0', 'c) π', 'd) π/2'], a: 3, f: '4·arctg 1 − 2·arctg 1.' },
+  'b17-P9': { t: 'F(x) = ∫_{0}^{x³} cos(t²) dt. La derivata è:', o: ['a) 3x²·cos(x⁶)', 'b) cos(x⁶)', 'c) 3x²·cos(x⁵)', 'd) 3x²·cos(x²)'], a: 0, f: 'g(b(x))·b′(x), con b = x³ e b² = x⁶.' },
+  'b17-P10': { t: 'Il limite per x → 0 di (∫_{0}^{x} e^{t²} dt − x)/(arctg x − x) è:', o: ['a) 1', 'b) −1/3', 'c) −1', 'd) 0'], a: 2, f: 'Sopra x³/3, sotto −x³/3.' },
+  'b17-P11': { t: 'Nello sviluppo di ∫_{0}^{x} e^{−t²} dt il coefficiente di x⁵ è:', o: ['a) 1/5', 'b) 1/10', 'c) 1/2', 'd) −1/10'], a: 1, f: 't⁴/2 integrato dà x⁵/10.' },
+  'b17-P12': { t: 'Nello sviluppo di ∫_{0}^{x} sen(t⁴) dt il coefficiente di x^{13} è:', o: ['a) −1/6', 'b) 1/78', 'c) −1/13', 'd) −1/78'], a: 3, f: '−t^{12}/6 integrato dà −x^{13}/(6·13).' },
+  'b17-P13': { t: 'Il limite per x → +∞ di e^{−x}·∫_{1}^{x} e^{t}/√t dt è:', o: ['a) 0', 'b) 1', 'c) +∞', 'd) 1/e'], a: 0, f: 'Hôpital: 1/√x.' },
+  'b17-P14': { t: 'Quanto vale ∫_{x}^{3x} 1/t dt per x > 0?', o: ['a) 0', 'b) 3', 'c) log 3', 'd) 2/3'], a: 2, f: 'log 3x − log x.' },
+  'b17-P15': { t: 'Il limite per x → 0⁺ di ∫_{x}^{x²} 1/(√t + sen t) dt è:', o: ['a) 1', 'b) 0', 'c) −1', 'd) −∞'], a: 1, f: 'L\'integrale in 0 converge, come 1/√t.' },
+  'b17-P16': { t: 'Il limite per x → +∞ di ∫_{x}^{x+1} t/(t + 1) dt è:', o: ['a) 0', 'b) +∞', 'c) log 2', 'd) 1'], a: 3, f: 'L\'intervallo è lungo 1 e l\'integranda tende a 1.' },
+  'b17-P17': { t: 'f(x) = ∫_{x}^{x²} e^{−t}/√t dt, x > 0. Dove è negativa?', o: ['a) per 0 < x < 1', 'b) per x > 1', 'c) mai', 'd) sempre'], a: 0, f: 'L\'integranda è positiva: conta se x² < x.' },
+  'b17-P18': { t: 'x_{n+1} = ∫_{0}^{x_n} e^{−t²} dt, x₀ = 4. Il limite è:', o: ['a) √(π)/2', 'b) 1', 'c) 0', 'd) 4'], a: 2, f: 'Decresce, e l\'unico punto fisso è 0.' },
+  'b17-P19': { t: 'x_{n+1} = ∫_{x_n}^{3x_n} arctg t dt, x₀ = 1/1000. Il limite è:', o: ['a) 1/1000', 'b) 0', 'c) 1/4', 'd) +∞'], a: 1, f: 'x_{n+1} ≤ 4x_n², perché arctg t ≤ t.' },
+  'b17-P20': { t: 'Stessa regola con l\'arcotangente, ma x₀ = 1000. Il limite è:', o: ['a) 0', 'b) 1000', 'c) π/2', 'd) +∞'], a: 3, f: 'x_{n+1} ≥ (π/2)·x_n.' },
+  'b17-P21': { t: 'x_{n+1} = ∫_{0}^{x_n} 2t dt, x₀ = 1/2. Quanto vale x₃?', o: ['a) 1/256', 'b) 1/16', 'c) 1/64', 'd) 1/8'], a: 0, f: 'x_{n+1} = x_n².' }
+ },
+ testi: {
+  'b17-RA1': { t: 'Che cosa puoi dire di F(x) = ∫_{a}^{x} f(t) dt senza calcolare l\'integrale?' },
+  'b17-RA2': { t: 'Come trovi il dominio di F(x) = ∫_{a}^{x} f(t) dt? E come conti le soluzioni di F(x) = x?' },
+  'b17-RA3': { t: 'Come si deriva F(x) = ∫_{a(x)}^{b(x)} g(t) dt? Perché?' },
+  'b17-RA4': { t: 'Come calcoli limiti e sviluppi di Taylor di una funzione integrale? Gli o-piccoli si integrano? Si derivano?' },
+  'b17-RA5': { t: 'a(x) e b(x) vanno tutte e due a +∞. Che cosa fa ∫_{a(x)}^{b(x)} h(t) dt?' },
+  'b17-RA6': { t: 'Come si studia x_{n+1} = ∫_{0}^{x_n} g(t) dt?' }
+ }
+});
