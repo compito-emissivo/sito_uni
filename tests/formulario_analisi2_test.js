@@ -12,7 +12,7 @@ D.formule.forEach(function (F) {
  if (F.fn) t(F.id + ': esempio', JSON.stringify(F.fn(F.es.d)).indexOf(F.es.r) >= 0, JSON.stringify(F.fn(F.es.d)));
 });
 t('ogni blocco pubblicato ha formule', SITO.byMateria.analisi2.blocchi.every(function (b) { return b.sim || b.n === 20 || D.blocchi[b.n]; }));
-t('ogni unità ha almeno una formula', Object.keys(unita).every(function (u) { return usate[u]; }), Object.keys(unita).filter(function (u) { return !usate[u]; }).join());
+t('ogni unità ha almeno una formula (simulatore escluso)', Object.keys(unita).every(function (u) { return usate[u] || /^sim-/.test(u); }), Object.keys(unita).filter(function (u) { return !usate[u] && !/^sim-/.test(u); }).join());
 function fn(id) { return D.formule.filter(function (F) { return F.id === id; })[0].fn; }
 function err(id, d) { try { fn(id)(d); return false; } catch (e) { return !/undefined|not a function/.test(e.message); } }
 /* le calcolatrici sui risultati delle voci del sito */

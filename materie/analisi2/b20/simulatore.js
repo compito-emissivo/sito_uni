@@ -6,7 +6,7 @@
 (function (g) {
 'use strict';
 var req = typeof require !== 'undefined' ? require : null;
-var P = g.An2Prove || req('./prove.js'), U = g.FisUI || req('../../fisica/core/ui.js');
+var P = g.An2Prove || req('./prove.js'), U = g.FisUI || (req ? req('../../fisica/core/ui.js') : {});      // senza interfaccia (test, indice) restano i dati
 var h = U.h, KSIM = 'sito_uni_an2_b20_sim', KTEST = 'sito_uni_an2_b20_test', KSTO = 'sito_uni_an2_b20_storico', KBL = 'sito_uni_an2_b20_blocchi', DUR = 180, DURT = 30;
 var RIP = { integrali: ['b12', 'b13', 'b14'], cauchy: ['b15', 'b18'], lineari: ['b15'], ricorrenze: ['b16'], funzioni: ['b17'] };
 function leggi(k, d) { try { var v = JSON.parse(g.localStorage.getItem(k) || 'null'); return v === null ? d : v; } catch (e) { return d; } }

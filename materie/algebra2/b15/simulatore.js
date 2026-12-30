@@ -5,7 +5,7 @@
 (function (g) {
 'use strict';
 var req = typeof require !== 'undefined' ? require : null;
-var P = g.Alg2Prove || req('./prove.js'), U = g.FisUI || req('../../fisica/core/ui.js');
+var P = g.Alg2Prove || req('./prove.js'), U = g.FisUI || (req ? req('../../fisica/core/ui.js') : {});      // senza interfaccia (test, indice) restano i dati
 var h = U.h, KSIM = 'sito_uni_alg2_b15_sim', KSTO = 'sito_uni_alg2_b15_storico', DUR = 120;
 var RIP = { parametro: ['b9', 'b10', 'b13'], spettrale: ['b13'], metrica: ['b11', 'b12'], coniche: ['b14'], quadriche: ['b13', 'b14'] };
 function leggi(k, d) { try { var v = JSON.parse(g.localStorage.getItem(k) || 'null'); return v === null ? d : v; } catch (e) { return d; } }

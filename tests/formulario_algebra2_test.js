@@ -13,7 +13,7 @@ D.formule.forEach(function (F) {
  if (F.fn) t(F.id + ': esempio', JSON.stringify(F.fn(F.es.d)).indexOf(F.es.r) >= 0, JSON.stringify(F.fn(F.es.d)));
 });
 t('ogni blocco pubblicato ha formule', SITO.byMateria.algebra2.blocchi.every(function (b) { return b.sim || b.n === 15 || D.blocchi[b.n]; }));
-t('ogni unità ha almeno una formula', Object.keys(unita).every(function (u) { return usate[u]; }), Object.keys(unita).filter(function (u) { return !usate[u]; }).join());
+t('ogni unità ha almeno una formula (simulatore escluso)', Object.keys(unita).every(function (u) { return usate[u] || /^sim-/.test(u); }), Object.keys(unita).filter(function (u) { return !usate[u] && !/^sim-/.test(u); }).join());
 t('ogni voce richiama almeno una formula', Object.keys(voci).every(function (w) { return D.formule.some(function (F) { return F.voci.indexOf(w) >= 0; }); }), Object.keys(voci).filter(function (w) { return !D.formule.some(function (F) { return F.voci.indexOf(w) >= 0; }); }).join());
 function fn(id) { return D.formule.filter(function (F) { return F.id === id; })[0].fn; }
 function ha(id, d) { var s = JSON.stringify(fn(id)(d)); return [].slice.call(arguments, 2).every(function (x) { var c = s.indexOf(x) >= 0; if (!c) console.log('  manca ' + x + ' in ' + s); return c; }); }
