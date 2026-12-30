@@ -1,0 +1,22 @@
+{
+ "name": "Studio · Ingegneria Meccanica",
+ "short_name": "Studio",
+ "description": "Teoria, laboratori, formule, esercizi e ripasso per gli esami del primo anno.",
+ "lang": "it",
+ "id": "./",
+ "start_url": "./#oggi",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0f1424",
+ "theme_color": "#0f1424",
+ "icons": [
+  { "src": "icone/icona-192.png", "sizes": "192x192", "type": "image/png" },
+  { "src": "icone/icona-512.png", "sizes": "512x512", "type": "image/png" },
+  { "src": "icone/icona-piena-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+ ],
+ "shortcuts": [
+  { "name": "Ripasso rapido", "url": "./#rapido" },
+  { "name": "Formule", "url": "./#formule" },
+  { "name": "Laboratori", "url": "./#laboratori" }
+ ]
+}

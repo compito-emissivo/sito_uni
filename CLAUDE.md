@@ -5,6 +5,7 @@
 - Il sito deve funzionare aperto da file (`file://`): solo `<script>` classici, niente `fetch`, niente moduli ES, niente librerie esterne o CDN.
 - Nuovo blocco: crea `materie/<materia>/b<N>/dati.js` (e se serve `atlante.js`), aggiungi gli script in `index.html`, aggiungi i test.
 - In `index.html` fuori dai `<template>` stanno solo `dati.js`, `formule.js`, `materia.js`, `lezioni.js` e il motore; teoria, atlanti, laboratori, simulatori e risposte vanno nel `<template data-gruppo="<materia>/b<N>" data-serve="...">` del blocco, con in `data-serve` ogni gruppo di cui usano qualcosa (con laboratori sempre `comune`, direttamente o tramite il `core`). Dopo ogni modifica a quei file: `node strumenti/indice.js`, poi i test. Codice che gira "a pagina pronta": controllare `document.readyState`, perché quei file arrivano dopo `DOMContentLoaded`.
+- Dopo ogni modifica a un file del sito, per ultimo (dopo `strumenti/indice.js`): `node strumenti/app.js`, che riscrive `sw.js` (app da telefono, README). Se due rami lo hanno cambiato, non unire a mano: rilanciarlo.
 - In `js/app.js` un blocco può non essere ancora arrivato: usare `haRisposta(b, id)` e `POI.pronto(gr(b))`, non dedurre dall'assenza di `b.risposte[id]`.
 - Nuova materia: `materie/<materia>/materia.js` + blocchi, registrati in `index.html` prima di `js/app.js`.
 - Gli id delle voci non vanno rinominati: sono le chiavi dei progressi salvati (`<materia>/<id>`).

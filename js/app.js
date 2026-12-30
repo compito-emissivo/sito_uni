@@ -834,7 +834,7 @@ function vRapidoFine() {
 
 /* ---------- render ---------- */
 /* Menu. Sul PC una riga sola: le voci che non ci stanno passano in "Altro" (testata.js misura e sceglie). Sul telefono barra in basso con cinque voci. */
-var ALTRO = [['punti', 'Punti deboli', 'Gli argomenti dove sbagli di più, con gli esercizi da rifare'], ['errori', 'Errori', 'Registro degli errori ricorrenti (segni, unità, formule...)'], ['timer', 'Timer', 'Recupero attivo, blurting, pretest a tempo, sessione lunga'], ['dati', 'Dati', 'Salvataggio, backup dei progressi e controllo dei contenuti']];
+var ALTRO = [['punti', 'Punti deboli', 'Gli argomenti dove sbagli di più, con gli esercizi da rifare'], ['errori', 'Errori', 'Registro degli errori ricorrenti (segni, unità, formule...)'], ['timer', 'Timer', 'Recupero attivo, blurting, pretest a tempo, sessione lunga'], ['dati', 'Dati', 'Salvataggio, backup dei progressi e controllo dei contenuti'], ['app', 'App', 'Sul telefono come un\'app, anche senza rete']];
 var SCORTA = [['rapido', 'Ripasso rapido', 'Domande una alla volta, corrette dal sito'], ['laboratori', 'Laboratori', 'Tutti i laboratori, per materia o cercando una parola'], ['formule', 'Formule', 'Formule con calcolatrice ed esercizi collegati']];
 function corrente() { return route[0] === 'm' ? 'm/' + route[1] : route[0]; }
 var cc = function (on, cl) { return ' class="' + (cl || '') + (on ? ' on' : '') + '"' + (on ? ' aria-current="page"' : ''); };
@@ -926,6 +926,7 @@ function vista() {
  case 'errori': return { html: vErr(), t: 'Errori' };
  case 'timer': return { html: vTimer(), t: 'Timer', dopo: tdraw };
  case 'dati': return { html: vDati(), t: 'Dati' };
+ case 'app': return { html: testa('App', 'Il sito tra le app del telefono, senza passare dal browser.') + INSTALLA.pagina(), t: 'App' };
  }
  return { html: vOggi(), t: 'Oggi' };
 }
@@ -1103,7 +1104,9 @@ window.App = {
  rapEsci: function () { var da = RAP.da; RAP.mazzo = null; RAP.da = ''; if (da) go(da); else render(); },
  startT: startT, stopT: fermaT, pausaT: pausaT, startPre: startPre, nextQ: nextQ,
  exp: function () {
-  var bl = new Blob([JSON.stringify(S)], { type: 'application/json' }), a = document.createElement('a'), n = 'sito_uni_progressi_' + R.today() + '.json'; a.href = URL.createObjectURL(bl); a.download = n; a.click();
+  var bl = new Blob([JSON.stringify(S)], { type: 'application/json' }), a = document.createElement('a'), n = 'sito_uni_progressi_' + R.today() + '.json';
+  if (INSTALLA.manda(bl, n)) { COPIE.salvato(CASSETTO, S, R.today()); render(); return; }
+  a.href = URL.createObjectURL(bl); a.download = n; a.click();
   COPIE.salvato(CASSETTO, S, R.today()); render(); avviso('File mandato ai download: ' + n);
  },
  rimandaFile: function () { COPIE.rimanda(CASSETTO, R.today()); render(); },
