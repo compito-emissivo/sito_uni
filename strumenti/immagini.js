@@ -1,0 +1,15 @@
+/* Immagini fuori dal sito vero e proprio: node strumenti/immagini.js (serve playwright, come strumenti/interfaccia.js)
+ * avvio/anteprima.png: quella che si vede quando si manda il link; avvio/LxA.png: schermata di apertura dell'app su iPhone, una per formato.
+ * Stanno fuori da icone/ perché l'uso senza rete non deve scaricarle: iPhone le prende quando si aggiunge l'app. Stampa le righe <link> da tenere in index.html. */
+'use strict';
+var fs = require('fs'), path = require('path'), R = path.join(__dirname, '..'), C = require('../js/core/copertine.js'), URL = 'https://compito-emissivo.github.io/sito_uni/avvio/';
+var I = [[375, 667, 2], [414, 896, 2], [375, 812, 3], [390, 844, 3], [393, 852, 3], [402, 874, 3], [414, 896, 3], [420, 912, 3], [428, 926, 3], [430, 932, 3], [440, 956, 3]];
+module.exports = { formati: I, link: function (f) { return '<link rel="apple-touch-startup-image" media="(device-width:' + f[0] + 'px) and (device-height:' + f[1] + 'px) and (-webkit-device-pixel-ratio:' + f[2] + ') and (orientation:portrait)" href="' + URL + f[0] * f[2] + 'x' + f[1] * f[2] + '.png">'; } };
+if (require.main === module) (async function () {
+ var b = await require('playwright').chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), css = fs.readFileSync(path.join(R, 'css/app.css'), 'utf8'), ic = 'data:image/png;base64,' + fs.readFileSync(path.join(R, 'icone/icona-512.png')).toString('base64');
+ var foto = async function (l, a, k, corpo, nome) { var p = await b.newPage({ viewport: { width: l, height: a }, deviceScaleFactor: k }); await p.setContent('<style>' + css + '</style><style>body{margin:0;padding:0!important;background:#0f1424;font-family:system-ui,sans-serif;color:#eef2ff}</style>' + corpo); await p.screenshot({ path: path.join(R, 'avvio', nome) }); await p.close(); };
+ await foto(1200, 630, 1, '<div style="position:relative;width:1200px;height:630px;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:36px;padding:40px 64px 30px"><img src="' + ic + '" width="150" height="150"><div><div style="font-size:82px;font-weight:800;line-height:1.05">Studio</div><div style="font-size:36px;color:#b9c6f2;margin-top:8px">Ingegneria Meccanica · Pisa</div></div></div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:0 64px">' +
+  ['chimica', 'fisica', 'analisi', 'algebra', 'algebra2', 'disegno'].map(function (m) { return C.di(m).replace('class="si-cop"', 'class="si-cop og"'); }).join('') + '</div></div><style>.og{height:auto!important;aspect-ratio:4.4/1;border-radius:16px}</style>', 'anteprima.png');
+ for (var f of I) { await foto(f[0], f[1], f[2], '<div style="height:' + f[1] + 'px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px"><img src="' + ic + '" width="112" height="112"><div style="font-size:26px;font-weight:700">Studio</div></div>', f[0] * f[2] + 'x' + f[1] * f[2] + '.png'); console.log(module.exports.link(f)); }
+ await b.close();
+})();
