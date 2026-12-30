@@ -1,0 +1,15 @@
+/* Teoria del Blocco 9 (determinanti e campi): i conti delle pagine, rifatti con un determinante per permutazioni. */
+'use strict';
+var P = require('./teoria_comune.js').prova('algebra2', 'b9'), t = P.t, K = require('./conti_matrici.js'), det = K.det, um = K.um, pr = K.pr;
+t('d12-1 aree', det([[3, 1], [1, 2]]) === 5 && det([[3, 1], [1, 4]]) === 11 && det([[2, 7], [0, 3]]) === 6 && det([[1, 3], [2, 6]]) === 0);
+t('d12-1 triangolo: stesso valore da ogni vertice', [[[1, 1], [4, 2], [2, 5]], [[4, 2], [2, 5], [1, 1]], [[2, 5], [1, 1], [4, 2]]].every(function (q) { return Math.abs(det([[q[1][0] - q[0][0], q[1][1] - q[0][1]], [q[2][0] - q[0][0], q[2][1] - q[0][1]]])) === 11; }));
+t('d12-2 le cinque mosse', (function () { var u = [5, 0, 0], v = [2, 1, 0], w = [1, 7, 1], c = function (a, x, b, y) { return x.map(function (z, i) { return a * z + b * y[i]; }); }; return det([u, v, w]) === 5 && det([v, u, w]) === -5 && det([c(2, u, 0, v), v, w]) === 10 && det([c(1, u, 3, v), v, w]) === 5 && det([c(2, u, 0, v), c(2, v, 0, v), c(2, w, 0, v)]) === 40 && det([u, v, c(1, u, -2, v)]) === 0; })());
+t('d12-3 esempi', det([[0, 2, 1], [1, 1, 3], [2, 4, 1]]) === 12 && -det([[1, 1, 3], [0, 2, 1], [0, 2, -5]]) === 12 && -det([[1, 1, 3], [0, 2, 1], [0, 0, -6]]) === 12 && det([[6, 9], [2, 5]]) === 12 && det([[1, 2, 3], [2, 4, 6], [5, 0, 1]]) === 0);
+t('d12-3 parametro', [-2, 0, 1, 4].every(function (k) { return det([[1, 1, 1], [1, k, 1], [1, 1, k]]) === (k - 1) * (k - 1); }));
+t('d12-4 esempi', det([[2, 0, 1], [3, 0, -2], [1, 4, 5]]) === 28 && det([[2, 1], [3, -2]]) === -7 && det([[1, 2, 1], [3, 1, 4], [2, 5, 1]]) === 4 && det([[1, 0, 0], [3, -5, 1], [2, 1, -1]]) === 4 && um(pr([[5, 2], [7, 3]], [[3, -2], [-7, 5]]), K.I(2)));
+t('d12-4 a · [A_ij] = det(a) · I con la convenzione delle note', (function () { var a = [[2, 0, 1], [3, 0, -2], [1, 4, 5]], A = a.map(function (_, i) { return a.map(function (_, j) { return Math.pow(-1, i + j) * det(a.filter(function (_, r) { return r !== j; }).map(function (r) { return r.filter(function (_, c) { return c !== i; }); })); }); }); return um(pr(a, A), K.I(3).map(function (r) { return r.map(function (x) { return 28 * x; }); })); })());
+t('d12-5 Binet', um(pr([[2, 1], [1, 3]], [[1, 4], [0, 2]]), [[2, 10], [1, 10]]) && det([[2, 10], [1, 10]]) === 10 && det([[2, 1], [1, 3]]) === 5);
+t('d12-5 parametro e nuclei', [-3, -2, 0, 3, 5].every(function (k) { return det([[k, 2], [3, k - 1]]) === (k - 3) * (k + 2); }) && um(pr([[3, 2], [3, 2]], [[2], [-3]]), [[0], [0]]) && um(pr([[-2, 2], [3, -3]], [[1], [1]]), [[0], [0]]));
+t('d12-6 volume', det([[1, 0, 2], [0, 3, 1], [1, 1, 0]]) === -7 && um([K.croce([0, 3, 1], [1, 1, 0])], [[-1, 1, -3]]) && K.dot([1, 0, 2], [-1, 1, -3]) === -7);
+t('d12-7 complessi', (function () { var m = function (z, w) { return [z[0] * w[0] - z[1] * w[1], z[0] * w[1] + z[1] * w[0]]; }, i = [0, 1]; return m(i, i)[0] === -1 && m(i, i)[1] === 0 && String(m([1, 1], [1, -1])) === '2,0' && String(m([0, -1], [1, 0])) === '0,-1' && m([0, -1], [1, 0])[1] + m(i, [1, 0])[1] === 0 && Math.abs((1 + Math.SQRT2) * (Math.SQRT2 - 1) - 1) < 1e-12; })());
+P.fine();
