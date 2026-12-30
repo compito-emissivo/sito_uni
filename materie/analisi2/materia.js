@@ -30,6 +30,8 @@ SITO.materia({
   [12, 'Integrali: definizione e calcolo (lezioni 67–72 del 2025/26)'],
   [13, 'Funzioni razionali e sostituzioni (lezioni 73–79)'],
   [14, 'Integrali impropri, confronto con le serie (lezioni 79–85)'],
-  [15, 'Equazioni differenziali e sistemi (lezioni 86–96)']
+  [15, 'Equazioni differenziali e sistemi (lezioni 86–96)'],
+  [16, 'Successioni per ricorrenza (lezioni 97–105)'],
+  [17, 'Funzioni integrali (lezioni 106–108)']
  ]
 });

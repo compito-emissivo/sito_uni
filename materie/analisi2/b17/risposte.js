@@ -1,0 +1,9 @@
+/* Risposte svolte di Blocco 17 – Funzioni integrali (Analisi 1, 2° semestre). Scritte per questo sito. */
+SITO.risposte('analisi2', 'b17', {
+ 'b17-RA1': 'F(a) = 0.\nSe f è continua, F′(x) = f(x): il segno di f dà la monotonia di F.\nF″ = f′: la monotonia di f dà la convessità di F.\nSe f > 0: F(x) > 0 per x > a, F(x) < 0 per x < a.\nSe f è pari e a = 0, F è dispari.\nIl limite a +∞ è l\'integrale improprio da a a +∞.',
+ 'b17-RA2': 'Parto da a e mi allargo finché f è definita. Se incontro un punto p dove f esplode, guardo se l\'integrale fino a p converge: se sì, p entra nel dominio; se diverge, mi fermo prima.\nSe diverge in p non posso saltarlo.\nPer F(x) = x studio g(x) = F(x) − x: g′ = f(x) − 1, monotonia, limiti, segno del massimo o del minimo.',
+ 'b17-RA3': 'Se G è una primitiva di g, F(x) = G(b(x)) − G(a(x)).\nDerivando le composte: F′(x) = b′(x)·g(b(x)) − a′(x)·g(a(x)).\nServe g continua e a, b derivabili. G non va calcolata.',
+ 'b17-RA4': 'Limiti 0/0 o ∞/∞: Hôpital, perché la derivata dell\'integrale è l\'integranda.\nTaylor in 0: sviluppo l\'integranda e integro termine a termine.\nSe g è continua e g(t) = o(t^k), allora ∫_{0}^{x} g = o(x^{k+1}).\nLa derivata invece no: x^{10} + x^{15}·sen(1/x^{10}) è o(x⁹), ma la sua derivata non è o(x⁸).',
+ 'b17-RA5': 'Se l\'integrale improprio di h fino a +∞ converge, tende a 0: è differenza di due quantità con lo stesso limite.\nLo stesso se gli estremi vanno tutti e due verso un punto p e l\'integrale lì converge.\nSe diverge dipende: ∫_{x}^{2x} 1/t dt = log 2 sempre, ∫_{x}^{x²} t dt → +∞.',
+ 'b17-RA6': 'È x_{n+1} = f(x_n) con f funzione integrale: vale il piano con la monotonia.\nPer confrontare f(x) con x studio h(x) = f(x) − x: h(0) = 0 e h′ = g(x) − 1.\nOppure stimo l\'integranda: g(t) ≤ 1 dà f(x) ≤ x.\nAl limite: l = ∫_{0}^{l} g(t) dt, e lo confronto con lo studio di h.'
+});
