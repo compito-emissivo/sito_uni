@@ -8,7 +8,7 @@
 (function (g) {
 'use strict';
 var nodo = typeof require !== 'undefined' && typeof module !== 'undefined';
-var B = g.AnBanco || (nodo ? require('../../analisi/core/banco.js') : null), N = g.FisNum || (nodo ? require('../../fisica/core/num.js') : null), COL = (g.AnGraf || (nodo ? require('../../analisi/core/grafico.js') : null)).COL;
+var B = g.AnBanco || (nodo ? require('../../analisi/core/banco.js') : null), N = g.FisNum || (nodo ? require('../../fisica/core/num.js') : null), COL = (g.AnGraf || (nodo ? require('../../analisi/core/grafico.js') : null) || {}).COL || {};
 var A = { COL: COL };
 function meno(s) { return String(s).replace(/-/g, '−'); }
 /* 0,5 → 1/2; un numero che non è una frazione con denominatore ≤ 60 resta decimale */
