@@ -1,0 +1,36 @@
+/* Test dei dati del Blocco 10 di Algebra 2 (autovalori e diagonalizzazione): autovettori rimoltiplicati, dimensioni degli autospazi dal rango,
+ * polinomi caratteristici confrontati in più punti di quanto serve per determinarli. */
+var P = require('./dati_comune_algebra2.js').prova('b10', ['d13', 'd14a'], 7), t = P.t, G = P.giusta, det = P.det, geo = P.geo, auto = P.auto, meno = P.meno, vic = P.vic, mm = P.mm, rk = P.rk;
+function car(a, rad) { return [-7, -4.5, -3, -1, 0, 0.5, 1, 2, 3, 6.5].every(function (x) { return Math.abs(det(meno(a, x)) - rad.reduce(function (p, r) { return p * (r - x); }, 1)) < 1e-6; }); } // radici con molteplicità
+function diag(a, L) { return L.reduce(function (s, l) { return s + geo(a, l); }, 0) === a.length; }
+function c(id, a) { return P.b.quesiti['b10-' + id] ? P.b.quesiti['b10-' + id].t.indexOf(P.testo(a)) >= 0 : false; }
+t('Q1', 4 - 3 * -2 === 10 && /autovalore 10/.test(G('b10-Q1')));
+t('Q2', 1 - 2 + 5 === 4 && 1 * -2 * 5 === -10 && G('b10-Q2') === '−10');
+t('Q3', c('Q3', [[2, 3], [3, 2]]) && car([[2, 3], [3, 2]], [5, -1]) && G('b10-Q3') === '5 e −1');
+t('Q4: 2 + 2 + almeno 1 = 5', G('b10-Q4') === 'A è diagonalizzabile');
+t('Q5', (function () { var b = [[1, 1], [2, -1]], a = [[1 / 3, 4 / 3], [8 / 3, 5 / 3]]; return vic(mm(a, b), mm(b, [[3, 0], [0, -1]])) && vic(mm(a, [[2], [1]]), [[2], [7]]); })() && G('b10-Q5') === '(2, 7)');
+t('Q6', c('Q6', [[4, 1], [0, 4]]) === false && G('b10-Q6') === '[[4, 1], [0, 4]]' && geo([[4, 1], [0, 4]], 4) === 1 && diag([[1, 5], [0, 2]], [1, 2]) && diag([[0, 1], [1, 0]], [1, -1]));
+t('Q7', /rango\(a − I\) = 2 e rango\(a \+ 3I\) = 2/.test(G('b10-Q7')));
+t('Q8', G('b10-Q8') === 'k > −1' && geo([[0, 1], [-1, 2]], 1) === 1 && [-0.5, 0, 3].every(function (k) { var r = Math.sqrt(1 + k); return car([[0, 1], [k, 2]], [1 + r, 1 - r]); }));
+(function () { var a = [[2, 5, 0, 0, 0], [0, 2, 0, 0, 0], [0, 0, 4, 2, 0], [0, 0, 3, 5, 0], [0, 0, 0, 0, 7]]; t('scheda 13, es. 1', car(a, [2, 2, 2, 7, 7]) && geo(a, 2) === 2 && geo(a, 7) === 2 && /2 \(tre volte\) e 7/.test(G('b10-S13.1'))); })();
+[['a', [[1, 4], [2, 3]], [5, -1], [[5, [1, 1]], [-1, [2, -1]]], true, /V₅ = ⟨\(1, 1\)⟩, V₋₁ = ⟨\(2, −1\)⟩/],
+ ['b', [[1, -3, 3], [3, -5, 3], [6, -6, 4]], [4, -2, -2], [[4, [1, 1, 2]], [-2, [1, 1, 0]], [-2, [-1, 0, 1]]], true, /^sì: autovalori −2 \(autospazio di dimensione 2\)/],
+ ['c', [[-3, 1, -1], [-7, 5, -1], [-6, 6, -2]], [4, -2, -2], [[-2, [1, 1, 0]], [4, [0, 1, 1]]], false, /^no: −2 è radice doppia/],
+ ['d', [[1, 2, 3], [0, 2, 3], [0, 0, 3]], [1, 2, 3], [[1, [1, 0, 0]], [2, [2, 1, 0]], [3, [9, 6, 2]]], true, /^\(9, 6, 2\)$/],
+ ['e', [[1, 1, 0, 0], [-1, -1, 0, 0], [-2, -2, 2, 1], [1, 1, -1, 0]], [0, 0, 1, 1], [[0, [1, -1, 0, 0]], [1, [0, 0, 1, -1]]], false, /dimensione 1: non diag/]].forEach(function (x) {
+ t('scheda 13, es. 2' + x[0], c('S13.2' + x[0], x[1]) && car(x[1], x[2]) && x[3].every(function (y) { return auto(x[1], y[0], y[1]); }) && diag(x[1], Array.from(new Set(x[2]))) === x[4] && x[5].test(G('b10-S13.2' + x[0]))); });
+t('scheda 13, es. 2e: entrambi gli autospazi hanno dimensione 1', geo([[1, 1, 0, 0], [-1, -1, 0, 0], [-2, -2, 2, 1], [1, 1, -1, 0]], 0) === 1 && geo([[1, 1, 0, 0], [-1, -1, 0, 0], [-2, -2, 2, 1], [1, 1, -1, 0]], 1) === 1);
+t('scheda 13, es. 3 e 4', /stessi autovettori/.test(G('b10-S13.3')) && G('b10-S13.4') === 'sì, sempre');
+(function () { var a = [[0, 1, 1], [1, 0, 1], [1, 1, 0]], p = P.id(3), i; for (i = 0; i < 10; i++) p = mm(p, a); t('scheda 13, es. 5', car(a, [2, -1, -1]) && geo(a, -1) === 2 && det(a) === 2 && auto(p, 1024, [1, 1, 1]) && geo(p, 1) === 2 && /1024 e 1$/.test(G('b10-S13.5b')) && /V₂ = ⟨\(1, 1, 1\)⟩ e V₋₁ = \{x/.test(G('b10-S13.5a'))); })();
+t('scheda 13, es. 6', [2, 3, 4, 5].every(function (n) { return geo(P.id(n).map(function (r, i) { return r.map(function (_, j) { return j === i + 1 ? 1 : 0; }); }), 0) === 1; }) && /nessun campo/.test(G('b10-S13.6')));
+t('scheda 14, es. 1', [[1, 2], [-3, 1], [2, -5]].every(function (q) { var a = q[0], b = q[1], m = [[a, b, b], [b, a, b], [b, b, a]]; return car(m, [a + 2 * b, a - b, a - b]) && geo(m, a - b) === 2; }) && /^α \+ 2β e α − β/.test(G('b10-S14.1')));
+function s2(a, b) { var r = [a, a, a, a, a, b], s = [b, a, a, a, a, a]; return [r, r, r, s, s, s]; }
+function s3(a, b, n) { return Array.from({ length: 2 * n }, function (_, i) { return Array(2 * n).fill(i % 2 ? b : a); }); }
+t('scheda 14, es. 2', [[1, 2], [1, -5], [1, 1], [0, 3], [2, 0], [0, 0], [-2, 10]].every(function (q) { var a = q[0], b = q[1], m = s2(a, b); return auto(m, 5 * a + b, [1, 1, 1, 1, 1, 1]) && auto(m, a - b, [1, 1, 1, -1, -1, -1]) && diag(m, Array.from(new Set([0, 5 * a + b, a - b]))) === !(b === -5 * a && a !== 0); }) && /^5α \+ β e α − β$/.test(G('b10-S14.2a')) && /β = −5α con α ≠ 0/.test(G('b10-S14.2b')));
+t('scheda 14, es. 3', [[1, 2], [1, -1], [0, 0], [0, 3], [2, 2]].every(function (q) { return [2, 3].every(function (n) { var m = s3(q[0], q[1], n); return diag(m, Array.from(new Set([0, n * (q[0] + q[1])]))) === (q[0] + q[1] !== 0 || !q[0] && !q[1]); }); }) && /α \+ β ≠ 0 oppure/.test(G('b10-S14.3')));
+(function () { var a = [[0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1], [1, 0, 0, 0]]; t('scheda 14, es. 4', c('S14.4', a) && [-2, 0, 1, 2, 3].every(function (x) { return det(meno(a, x)) === Math.pow(x, 4) - 1; }) && geo(a, 1) === 1 && geo(a, -1) === 1 && /semplici: non/.test(G('b10-S14.4'))); })();
+t('26/05/2026 es. 1', [-3, -0.5, 0, 1, 2, 4].every(function (x) { var a = [[1.5 * x, 0, 1 - x / 2], [0, -2, 0], [1 - x / 2, 0, 1.5 * x]]; return car(a, [-2, x + 1, 2 * x - 1]) && (new Set([-2, x + 1, 2 * x - 1]).size < 3) === [-3, -0.5, 2].includes(x); }) && G('ex-P2-20260526-1a') === 't = −3, t = −1/2, t = 2');
+(function () { var r = Math.sqrt(3), m = function (g) { return [[1, 0, 3], [0, 1 + g, 1], [1, 0, 1]]; }; t('01/07/2026 es. 1', [r, -r, 0, -1, 2].every(function (g) { return car(m(g), [1 + g, 1 + r, 1 - r]); }) && geo(m(r), 1 + r) === 1 && geo(m(-r), 1 - r) === 1 && /√3 e γ ≠ −√3/.test(G('ex-C-20260701-1b')) && [Math.SQRT2 - 1, -Math.SQRT2 - 1].every(function (g) { return Math.abs((1 + g) * (1 + g) - 2) < 1e-12; }) && Math.abs((1 - r) * (1 - r) - 2) > 1 && Math.abs((1 + r) * (1 + r) - 2) > 1 && /√2 − 1 e/.test(G('ex-C-20260701-1c'))); })();
+(function () { var f = Array.from({ length: 9 }, function (_, k) { return Array.from({ length: 9 }, function (_, h) { var i = k / 3 | 0, j = k % 3; return (h === k ? 0.5 : 0) - (h === 3 * j + i ? 0.5 : 0); }); }), s = meno(f, 1).map(function (r) { return r.map(function (x) { return -x; }); }); t('21/07/2026 es. 1', geo(f, 0) === 6 && geo(f, 1) === 3 && rk(P.tr(f).concat(P.tr(s))) === 9 && /0 \(dimensione 6\) e 1 \(dimensione 3\)/.test(G('ex-C-20260721-1a')) && G('ex-C-20260721-1c') === '9'); })();
+(function () { var m = function (k) { return [[1, 0, 1 - k * k], [-1 - k, -k, k * k - 1], [2 * k - 1, k, k * k + k - 1]]; }; t('14/09/2026 es. 1', [-2, -1, 0, 0.5, 1, 3].every(function (k) { return car(m(k), [k * k, k, -k]) && diag(m(k), Array.from(new Set([k * k, k, -k].map(function (x) { return x + 0; })))) === (k !== 0) && (Math.abs(k) !== 1 || rk(meno(m(k), 1)) === 1); }) && G('ex-C-20260914-1a') === 'k e −k' && G('ex-C-20260914-1c') === 'k = 0'); })();
+P.fine();
