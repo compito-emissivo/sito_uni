@@ -13,10 +13,10 @@ function num(d, k, nome, min) { var v = W.AnCalc.numero(String(d[k]).trim()); if
 function pos(d, k, nome) { return num(d, k, nome, 0); }
 function n(x, c) { var s = (+x.toFixed(c === undefined ? 2 : c)).toString().replace('.', ',').replace('-', '−'); return s === '−0' ? '0' : s; }
 function r(nome, che, val) { return [nome, che, val, '', '']; }
-/* senza i dati del blocco (g.SITO assente, come in tests/mate_test.js) restano solo i testi.
+/* senza i dati del blocco (come in tests/mate_test.js e tests/stampa_test.js) restano solo i testi.
  * f(id, unità, titolo, formula, condizione, { nota, v, fn, es, voci }); più formule nella stessa unità: indicare voci */
 function blocco(num, titolo, scrivi) {
- blocchi[num] = titolo; var solo = !g.SITO, b = solo ? { dispense: [], voci: [] } : g.SITO.byMateria.disegno.blocchi.filter(function (x) { return x.n === num; })[0], U = {};
+ blocchi[num] = titolo; var m = g.SITO && g.SITO.byMateria && g.SITO.byMateria.disegno, b = m && m.blocchi.filter(function (x) { return x.n === num; })[0], solo = !b, U = {}; if (solo) b = { dispense: [], voci: [] };
  b.dispense.forEach(function (d) { var s = /^(Slide|Esercitazione) \d+/.exec(d.nome); d.unita.forEach(function (u) { U[u.id] = [u.rif || '', s ? s[0].toLowerCase() + ', ' : '']; }); });
  scrivi(function (id, u, t, form, cond, x) {
   if (F.some(function (q) { return q.id === id; })) no('formula doppia: ' + id); if (!solo && !U[u]) no('unità sconosciuta: ' + u); x = x || {};

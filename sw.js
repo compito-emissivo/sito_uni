@@ -471,7 +471,7 @@ var FILE = {
  "materie/analisi2/b17/formule.js": "c0576456a7acc35d",
  "materie/analisi2/b18/formule.js": "0d3417f7c08a3b54",
  "materie/analisi2/b19/formule.js": "063947bef09c0501",
- "materie/disegno/formulario.js": "011d81899ee3e795",
+ "materie/disegno/formulario.js": "05dc7219e470fe9a",
  "materie/algebra2/formulario.js": "b960466b4bf9310b",
  "materie/algebra2/b9/formule.js": "0fa769406c072ee3",
  "materie/algebra2/b10/formule.js": "d0a22602656f9865",
