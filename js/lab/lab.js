@@ -466,7 +466,8 @@ function decora() {
  if (aperto && !aperto.el.isConnected) { var bt = aperto.bt; aperto = null; D.documentElement.classList.remove('lb-blocca'); if (D.fullscreenElement && D.exitFullscreen) D.exitFullscreen(); scrittaPieno(bt, false); }
 }
 if (D && g.MutationObserver) {
- D.addEventListener('DOMContentLoaded', function () { var m = D.getElementById('main') || D.body; new MutationObserver(decora).observe(m, { childList: true }); decora(); });
+ var via = function () { var m = D.getElementById('main') || D.body; new MutationObserver(decora).observe(m, { childList: true }); decora(); };
+ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', via); else via();      // caricato a pagina già aperta (js/core/poi.js)
  D.addEventListener('fullscreenchange', function () { if (!D.fullscreenElement && aperto) pieno(aperto.el, aperto.bt, false); });
  D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && aperto && !D.fullscreenElement && !e.defaultPrevented) pieno(aperto.el, aperto.bt, false); });
 }

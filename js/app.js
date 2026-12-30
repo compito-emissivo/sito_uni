@@ -148,13 +148,18 @@ function nelLab(v) {
  return !L.length ? '' : '<div class="si-nellab">' + L.map(function (x) { return '<a class="b" href="#' + x.a + '">' + ico('🔬') + 'Aprilo nel laboratorio con questi numeri' + (L.length > 1 ? ': ' + esc(x.t) : '') + '</a>'; }).join('') + '</div>';
 }
 /* Spiegazione di un quiz (dopo la risposta) e risposta svolta di una domanda aperta (coperta finché non la si apre) */
+/* Risposte svolte, teoria e laboratori di un blocco arrivano quando servono (js/core/poi.js). Finché non ci sono: un segnaposto, riempito sul posto da riempi() */
+function gr(b) { return b.materia + '/' + b.id; }
+function haRisposta(b, id) { return !!b.risposte[id] || (!POI.pronto(gr(b)) && (SITO.abbozzi.senza[gr(b)] || []).indexOf(id) < 0); }
+function attesa(b, v, che) { return '<div class="spiega si-attesa" data-gr="' + gr(b) + '" data-v="' + v.key + '" data-che="' + che + '">' + ATT + '</div>'; }
 function spiega(b, id) {
+ if (!POI.pronto(gr(b)) && haRisposta(b, id)) return attesa(b, BYKEY[SITO.key(b.materia, id)], 'spiega');
  var q = b.quesiti[id], t = [q.f, b.risposte[id]].filter(Boolean).join('\n');
  return t ? '<div class="spiega"><b>Spiegazione</b>' + SITO.testo(t.charAt(0).toUpperCase() + t.slice(1)) + '</div>' : '';
 }
 function svolta(b, v) {
- var r = b.risposte[v.id];
- return r ? '<details class="sol" data-k="sol-' + v.key + '"><summary>Mostra la risposta <i aria-hidden="true">▸</i></summary><div class="spiega">' + SITO.testo(r) + '</div>' + nelLab(v) + '</details>' : '';
+ var r = b.risposte[v.id], poi = !POI.pronto(gr(b)) && haRisposta(b, v.id);
+ return r || poi ? '<details class="sol" data-k="sol-' + v.key + '"><summary>Mostra la risposta <i aria-hidden="true">▸</i></summary>' + (poi ? attesa(b, v, 'svolta') : '<div class="spiega">' + SITO.testo(r) + '</div>') + nelLab(v) + '</details>' : '';
 }
 /* testo di una domanda: titolo in evidenza, ogni punto a) b) c) su una riga con in risalto quello della voce, note in fondo */
 function testoDi(v, b, t) {
@@ -170,7 +175,7 @@ function testoDi(v, b, t) {
 }
 function corpo(v) {
  var b = bloccoDi(v), q = b.quesiti[v.id], tx = b.testi[v.id], k = v.key;
- if (tx) return '<div class="ex">' + testoDi(v, b, tx.t) + '<div class="pg" style="margin-top:6px">Risposta aperta: rispondi a libro chiuso' + (b.risposte[v.id] ? ', confronta con la risposta svolta e valuta tu' : ', poi valuta tu') + ' con i pulsanti qui sotto.</div>' + svolta(b, v) + '</div>';
+ if (tx) return '<div class="ex">' + testoDi(v, b, tx.t) + '<div class="pg" style="margin-top:6px">Risposta aperta: rispondi a libro chiuso' + (haRisposta(b, v.id) ? ', confronta con la risposta svolta e valuta tu' : ', poi valuta tu') + ' con i pulsanti qui sotto.</div>' + svolta(b, v) + '</div>';
  if (!q) return '';
  var s = SEL[k], fatto = s !== undefined && q.a !== null, h = '<div class="ex">' + testoDi(v, b, q.t) + '<div class="opts" role="group" aria-label="Risposte">';
  q.o.forEach(function (o, i) {
@@ -851,10 +856,10 @@ function vAltro() {
  return testa('Altro') + '<div class="card">' + [SCORTA[1]].concat(ALTRO).map(function (x, i) { return '<a class="riga-link' + (i ? '' : ' first') + '" href="#' + x[0] + '"><b>' + esc(x[1]) + '</b><span class="pg">' + esc(x[2]) + '</span></a>'; }).join('') + '</div>';
 }
 /* ---------- ricerca in tutto il sito (js/core/cerca.js); i suggerimenti mentre si scrive sono in testata.js ---------- */
-var TUTTO = null, CF = { q: null, tipo: null, mat: null }, MAXR = 40;
+var PAROLE = null, TUTTO = null, CF = { q: null, tipo: null, mat: null }, MAXR = 40;
 function indice() {
  var P = [['oggi', 'Oggi', 'Calendario, ripassi in scadenza, piano di ogni materia'], ['materie', 'Materie', 'Tutte le materie con i progressi']].concat(SCORTA, ALTRO);
- return TUTTO || (TUTTO = CERCA.tutto(SITO, { formule: window.FORMULARI, moduli: moduli, pagine: P, teoria: TEORIA.parole }));
+ return TUTTO || (TUTTO = CERCA.tutto(SITO, { formule: window.FORMULARI, moduli: moduli, pagine: P, teoria: function (p, b, u) { return PAROLE ? PAROLE[gr(b) + '/' + u] || '' : p ? TEORIA.parole(p) : ''; } }));
 }
 var TIPO1 = { pag: ['📄', 'Pagina'], arg: ['📖', 'Argomento'], teo: ['💡', 'Teoria'], lab: ['🔬', 'Laboratorio'], 'for': ['📐', 'Formula'], dom: ['✏️', 'Domanda'] };
 /* indirizzo di una voce nella pagina del suo blocco: l'argomento e la domanda si aprono da soli */
@@ -883,14 +888,31 @@ function vCerca(q) {
 }
 /* ---------- pagina attuale ---------- */
 /* { html, t: titolo della scheda, largo, dopo: da fare quando la pagina è scritta } */
+/* pagina che aspetta i suoi file: titolo e "Sto aprendo"; appena sono arrivati (pronta()) la pagina si disegna come se si aprisse in quel momento */
+var ATT = 'Sto aprendo…', ATTESA = null;
+function aspetta(gruppo, t, pronta) {
+ return { html: '<div class="testa"><h1 class="tit">' + esc(t) + '</h1></div><div class="card" id="si-aspetta"><p class="si-carica">' + ATT + '<span>Ci mette più del solito: controlla la connessione.</span></p></div>', t: t, attesa: { gr: gruppo, pronta: pronta || function () { return POI.pronto(gruppo); } } };
+}
+function nonArrivato(gruppo) { return 'Non è arrivato dalla rete. <button type="button" class="b" onclick="App.riprova(\'' + gruppo + '\')">Riprova</button>'; }
+function chiama(gruppo) { POI.apri(gruppo, function (ok) { if (ok) riempi(gruppo); else segnaposti(gruppo).forEach(function (e) { e.innerHTML = nonArrivato(gruppo); }); }); }
+function segnaposti(gruppo) { return Array.prototype.filter.call(document.querySelectorAll('#main .si-attesa'), function (e) { return e.dataset.gr === gruppo; }).concat(ATTESA && ATTESA.gr === gruppo ? [document.querySelector('#si-aspetta .si-carica')].filter(Boolean) : []); }
+function riempi(gruppo) {
+ segnaposti(gruppo).forEach(function (e) {
+  var v = BYKEY[e.dataset.v], b = v && bloccoDi(v); if (!v) return;
+  e.outerHTML = e.dataset.che === 'spiega' ? spiega(b, v.id) : '<div class="spiega">' + SITO.testo(b.risposte[v.id] || '') + '</div>';
+ });
+}
+/* risposte da far arrivare: quelle in vista e quelle delle domande aperte (non quelle chiuse: la pagina Oggi ne ha di tanti blocchi) */
+function chiamaRisposte(r) { var G = {}; Array.prototype.forEach.call(r.querySelectorAll('.si-attesa'), function (e) { var d = e.closest('details.voce') || e.closest('details.sol'); if (!d || d.open) G[e.dataset.gr] = 1; }); Object.keys(G).forEach(chiama); }
 function vista() {
  var m = route[0] === 'm' && SITO.byMateria[route[1]], b = m && route[2] && blocco(m, route[2]), t = b && route[3] === 'vis' && strumentiDi(b), x;
  if (t && t.length) {
   // un blocco con un solo laboratorio si apre subito lì
   x = t.length === 1 && !route[4] ? t[0] : t.filter(function (y) { return y.id === route[4]; })[0];
+  if (x && !POI.pronto(gr(b))) return aspetta(gr(b), x.title);
   if (x) return { html: vLab(m, b, x), t: x.title, lab: { m: m, b: b, t: x }, dopo: montaLab };
  }
- if (b && b.teoria && route[3] === 'teoria') { x = unitaTeoria(b).filter(function (u) { return u.id === route[4]; })[0]; return { html: vBlocco(m, b, 'teoria', route[4]), t: (x ? nomiUnita(b)[x.id] : titoloBlocco(b)) + ' · Teoria', dopo: function () { DEEP = null; if (x) segnaUltimo(m, route.slice(0, 5).join('/'), 'Teoria · ' + nomiUnita(b)[x.id]); } }; }
+ if (b && b.teoria && route[3] === 'teoria') { x = unitaTeoria(b).filter(function (u) { return u.id === route[4]; })[0]; if (x && b.teoria[x.id].poi) return aspetta(gr(b), nomiUnita(b)[x.id], function () { return !b.teoria[x.id].poi; }); return { html: vBlocco(m, b, 'teoria', route[4]), t: (x ? nomiUnita(b)[x.id] : titoloBlocco(b)) + ' · Teoria', dopo: function () { DEEP = null; if (x) segnaUltimo(m, route.slice(0, 5).join('/'), 'Teoria · ' + nomiUnita(b)[x.id]); } }; }
  if (b) return { html: vBlocco(m, b, route[3]), t: titoloBlocco(b) + ' · ' + breve(m), dopo: apriVoce };
  if (m) return { html: vMateria(m), t: m.nome };
  switch (route[0]) {
@@ -898,9 +920,9 @@ function vista() {
  case 'laboratori': return { html: vLaboratori(route[1]), t: 'Laboratori' };
  case 'punti': return { html: vPunti(), t: 'Punti deboli' };
  case 'altro': return { html: vAltro(), t: 'Altro' };
- case 'cerca': return { html: vCerca(dec(route.slice(1).join('/'))), t: 'Cerca: ' + dec(route.slice(1).join('/')) };
+ case 'cerca': if (!PAROLE && !POI.caduto('ricerca')) return aspetta('ricerca', 'Cerca', function () { return PAROLE || POI.caduto('ricerca'); }); return { html: vCerca(dec(route.slice(1).join('/'))), t: 'Cerca: ' + dec(route.slice(1).join('/')) };
  case 'rapido': return { html: vRapido(), t: 'Ripasso rapido' };
- case 'formule': if (window.Formulario) return { html: Formulario.html(route, { row: row, esc: esc, nome: function (mid) { var m = SITO.byMateria[mid]; return ico(icona(m)) + esc(breve(m)); }, voce: function (mid, id) { return BYKEY[SITO.key(mid, id)]; } }), t: 'Formule', dopo: function (main, V, torna) { return torna ? null : Formulario.dopo(main, route); } }; break;
+ case 'formule': if (window.Formulario && !POI.pronto('formule/' + Formulario.materiaDi(route))) return aspetta('formule/' + Formulario.materiaDi(route), 'Formule'); if (window.Formulario) return { html: Formulario.html(route, { row: row, esc: esc, nome: function (mid) { var m = SITO.byMateria[mid]; return ico(icona(m)) + esc(breve(m)); }, voce: function (mid, id) { return BYKEY[SITO.key(mid, id)]; } }), t: 'Formule', dopo: function (main, V, torna) { return torna ? null : Formulario.dopo(main, route); } }; break;
  case 'errori': return { html: vErr(), t: 'Errori' };
  case 'timer': return { html: vTimer(), t: 'Timer', dopo: tdraw };
  case 'dati': return { html: vDati(), t: 'Dati' };
@@ -951,12 +973,29 @@ function cornice() {
  scrivi('cd', vicine().filter(cdBreve).map(function (m) { return '<a href="#m/' + m.id + '">' + esc(breve(m)) + ' <b>' + cdBreve(m) + '</b></a>'; }).join(''));
  TESTATA.adatta();
 }
+/* file da far arrivare per la pagina aperta: quelli che aspetta, il suo blocco (intanto che si legge), le risposte delle domande aperte */
+function servono(main) {
+ var b = route[0] === 'm' && blocco(SITO.byMateria[route[1]] || { blocchi: [] }, route[2]);
+ if (ATTESA) chiama(ATTESA.gr); if (b) chiama(gr(b));
+ if (route[0] === 'rapido' && RAP.mazzo) RAP.mazzo.slice(RAP.i, RAP.i + 2).forEach(function (c) { chiama(gr(bloccoDi(BYKEY[c.key]))); });
+ chiamaRisposte(main);
+}
+POI.passo = function () { if (ATTESA && ATTESA.pronta()) { var a = ATTESA; ATTESA = null; ULTIMA = a.da; render({ torna: a.torna }); } };
+/* parole delle pagine di teoria (js/parole.js): si caricano quando si va a cercare */
+SITO.paroleTeoria = function (pagine, righe) {
+ PAROLE = {}; var P = pagine.map(function () { return []; });
+ righe.split('\n').forEach(function (r) { var x = r.split(' '), i = 0; for (var k = 1; k < x.length; k++) { i += parseInt(x[k], 36); P[i].push(x[0]); } });
+ pagine.forEach(function (p, i) { PAROLE[p] = P[i].join(' '); }); TUTTO = null;
+ var q = document.getElementById('q'); if (document.activeElement === q && q.value) q.dispatchEvent(new Event('input'));
+ if (route[0] === 'laboratori' && LQ) App.labFiltro(LQ);
+};
+document.getElementById('q').addEventListener('focus', function () { chiama('ricerca'); });
 /* Ridisegna la pagina. o.torna = com'era quando la si è lasciata (posizione e riquadri aperti); o.fuoco = che cosa selezionare. */
 function render(o) {
  o = o || {}; parse(); LAB = null; if (pagina() !== ULTIMA) { FERMO = null; TUTTI = {}; } if (route[0] !== 'm' || !route[2]) QUALI = ''; cornice();
  var qi = document.getElementById('q'); if (document.activeElement !== qi) qi.value = route[0] === 'cerca' ? dec(route.slice(1).join('/')) : '';
  var main = document.getElementById('main'), pag = pagina(), nuova = pag !== ULTIMA, primo = ULTIMA === null, fuoco = nuova ? null : ACCESSO.ricorda(), apri = nuova ? (o.torna ? o.torna.aperti : []) : aperti(), V;
- leggiProve(); V = vista();
+ leggiProve(); V = vista(); ATTESA = V.attesa ? { gr: V.attesa.gr, pronta: V.attesa.pronta, da: nuova || !ATTESA ? ULTIMA : ATTESA.da, torna: nuova || !ATTESA ? o.torna : ATTESA.torna } : null;
  main.innerHTML = V.html; titolo(V.t);
  Array.prototype.forEach.call(main.querySelectorAll('details[data-k]'), function (d) { if (d.open) d.dataset.daSola = 1; if (apri.indexOf(d.dataset.k) >= 0) d.open = true; else if (apri.indexOf('-' + d.dataset.k) >= 0) d.open = false; });
  // pagina nuova: si riparte dall'alto, o da dove la si era lasciata; non quando si ridisegna la stessa pagina dopo un clic
@@ -966,7 +1005,7 @@ function render(o) {
  ULTIMA = pag;
  var meta = V.dopo && V.dopo(main, V, o.torna) || (o.fuoco && main.querySelector(o.fuoco));
  if (nuova && o.torna) window.scrollTo(0, o.torna.y);
- ACCESSO.sistema(main); orologioProva();
+ ACCESSO.sistema(main); orologioProva(); servono(main);
  // il fuoco segue: stesso comando se la pagina è la stessa, titolo se è nuova (così Tab riparte da lì e il titolo viene letto)
  if (!meta && nuova && !primo) meta = main.querySelector('h1');
  if (meta) { if (!meta.matches('a,button,summary,input,select')) meta.tabIndex = -1; meta.focus({ preventScroll: true }); } else if (fuoco) ACCESSO.rimetti(fuoco);
@@ -989,7 +1028,8 @@ window.App = {
  avviso: avviso,
  piani: function (tutti) { ASPETTO.set('piani', tutti); render(); },
  lab: function (id) { go(linkLab(LAB.b, { id: id })); },
- labFiltro: function (q) { LQ = q; var r = document.getElementById('si-recenti'); if (r) r.hidden = !!q; document.getElementById('si-labs').innerHTML = listaLab(SITO.byMateria[route[1]]); },
+ riprova: function (g) { segnaposti(g).forEach(function (e) { e.textContent = ATT; }); chiama(g); },
+ labFiltro: function (q) { LQ = q; chiama('ricerca'); var r = document.getElementById('si-recenti'); if (r) r.hidden = !!q; document.getElementById('si-labs').innerHTML = listaLab(SITO.byMateria[route[1]]); },
  filtro: function (k, v) { if (k === 'tipo') CF.max = 0; CF[k] = v; render(); },
  lezFiltro: function (mid, on) { scelta(KLEZ + '_' + mid, on ? '1' : '0'); render(); },
  quali: function (q) { QUALI = QUALI === q ? '' : q; FERMO = null; render(); },
@@ -1090,6 +1130,7 @@ window.addEventListener('hashchange', function () { segnaPasso(); if (FAI) avvis
 window.addEventListener('pagehide', segnaPasso);
 // argomento aperto = da qui si riprende la prossima volta
 document.getElementById('main').addEventListener('toggle', function (e) {
+ if (e.target.open && e.target.matches('.voce,.sol')) chiamaRisposte(e.target);
  var v = e.target.open && e.target.classList.contains('arg') && BYKEY[e.target.dataset.k];
  if (v) segnaUltimo(SITO.byMateria[v.materia], dovE(v), 'Blocco ' + bloccoDi(v).n + ' · ' + nomiUnita(bloccoDi(v))[v.u]);
 }, true);

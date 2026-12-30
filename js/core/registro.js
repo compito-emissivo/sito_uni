@@ -85,7 +85,19 @@ SITO.teoria = function (materia, blocco, T) {
  var b = ((SITO.byMateria[materia] || {}).blocchi || []).filter(function (x) { return x.id === blocco; })[0];
  if (!b) throw new Error('teoria: blocco sconosciuto ' + materia + '/' + blocco + ' (caricare prima dati.js)');
  b.teoria = b.teoria || {};
- for (var id in T) { if (b.teoria[id]) throw new Error('teoria doppia: ' + materia + '/' + id); b.teoria[id] = T[id]; }
+ for (var id in T) { if (b.teoria[id] && !b.teoria[id].poi) throw new Error('teoria doppia: ' + materia + '/' + id); b.teoria[id] = T[id]; }
+};
+
+/* Contenuti che arrivano dopo (js/core/poi.js): js/indice.js, generato da strumenti/indice.js, dice subito quali laboratori, pagine di teoria
+ * e risposte svolte esistono. Le voci con poi: true vengono sostituite da quelle vere quando si carica il file; quelle già arrivate restano. */
+SITO.abbozza = function (X, dove) {
+ SITO.abbozzi = X;
+ Object.keys(X.teoria).forEach(function (k) {
+  var p = k.split('/'), T = {}, b = SITO.byMateria[p[0]].blocchi.filter(function (x) { return x.id === p[1]; })[0], c0 = b && b.teoria || {};
+  for (var u in X.teoria[k]) if (!c0[u]) { T[u] = { poi: true }; for (var c in X.teoria[k][u]) T[u][c] = X.teoria[k][u][c]; }
+  SITO.teoria(p[0], p[1], T);
+ });
+ Object.keys(X.strumenti).forEach(function (n) { if (!dove[n]) dove[n] = { poi: true, tools: X.strumenti[n] }; });
 };
 
 /* Chiave globale di una voce nel tracker: "<materia>/<id>". Gli id delle unità sono "<blocco>-u-<unita>". */
@@ -129,7 +141,7 @@ SITO.controlla = function () {
    Object.keys(b.teoria || {}).forEach(function (id) {
     if (b.dispense.some(function (d) { return d.id === id; })) return;
     if (!unita[id]) err.push(m.id + '/' + id + ': teoria di un\'unità inesistente');
-    else if (!b.teoria[id].domanda || !(b.teoria[id].pezzi || []).length) err.push(m.id + '/' + id + ': teoria vuota');
+    else if (!b.teoria[id].poi && (!b.teoria[id].domanda || !(b.teoria[id].pezzi || []).length)) err.push(m.id + '/' + id + ': teoria vuota');
    });
    Object.keys(b.testi).forEach(function (id) { if (!seen[id]) err.push(m.id + '/' + id + ': testo senza voce'); });
    Object.keys(b.risposte).forEach(function (id) { if (!b.testi[id] && !b.quesiti[id]) err.push(m.id + '/' + id + ': risposta senza domanda'); });
