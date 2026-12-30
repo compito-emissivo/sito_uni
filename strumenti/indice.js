@@ -19,7 +19,7 @@ function carica(files) {
  files.forEach(function (f) { vm.runInContext(fs.readFileSync(path.join(R, f), 'utf8'), c, f); });
  return c;
 }
-var SALTA = /^js\/((app|testata|tastiera|indice|parole)\.js|core\/(testo|aspetto|poi)\.js)/;
+var SALTA = /^js\/((app|installa|testata|tastiera|indice|parole)\.js|core\/(testo|aspetto|poi)\.js)/;
 function sito() { return carica(elenco().L.map(function (x) { return x.f; }).filter(function (f) { return !SALTA.test(f); })); }
 
 /* parole diverse di una pagina di teoria, come le vede js/core/cerca.js */

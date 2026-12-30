@@ -29,6 +29,7 @@ js/core/disegni.js          DISEGNI: usare i disegni dei laboratori senza mouse
 js/app.js                   le pagine del sito
 js/testata.js, tastiera.js  testata, suggerimenti e pannello Aa; tasti rapidi
 js/formulario.js            pagina Formule
+js/installa.js, sw.js       INSTALLA: il sito come app del telefono, senza rete (pagina App; vedi "App da telefono")
 materie/<materia>/materia.js        dati della materia (nome, data d'esame, tipi di voce, piano dei blocchi)
 materie/<materia>/b<N>/dati.js      contenuti di un blocco
 materie/<materia>/b<N>/teoria*.js   teoria spiegata del blocco (facoltativa, dopo dati.js); un file per dispensa: teoria_d<NN>.js (Fisica: per capitolo, teoria_c<N>.js)
@@ -42,6 +43,12 @@ All'apertura partono solo il motore, le domande (`dati.js`), i registri delle le
 - In `index.html` ci sono sempre tutti i file, in ordine. Quelli dentro `<template data-gruppo="materia/blocco" data-serve="altri gruppi">` il browser non li scarica: li chiede `js/core/poi.js`, prima i gruppi di `data-serve`, poi i file del gruppo, uno dopo l'altro. Funziona anche da `file://`.
 - Finché un blocco non è arrivato, elenchi e menu usano `js/indice.js`; la pagina di teoria o il laboratorio aperto dice "Sto aprendo", e se la rete cade compare "Riprova" sul posto.
 - Dopo aver cambiato teoria, risposte o l'elenco degli strumenti: `node strumenti/indice.js` (se ci si dimentica, `tests/indice_test.js` lo dice).
+
+## App da telefono
+Il sito si installa come app (pagina **App**, `#app`) e nell'app funziona tutto anche senza rete. `sw.js` tiene sul dispositivo ogni file con la sua impronta: una versione nuova scarica solo i file cambiati, si prepara da sola e si usa dalla prossima apertura; se un file non arriva resta tutta la versione di prima. Chi apre il sito nel browser non scarica niente in più.
+- `sw.js` è generato da `node strumenti/app.js` a partire da `strumenti/sw.modello.js`: va rilanciato per ultimo dopo ogni modifica a un file del sito (`tests/app_test.js` lo dice). Senza, chi usa l'app non riceve la modifica.
+- `dati/calendario.js` è fuori dall'elenco: l'app lo chiede alla rete e, senza, usa l'ultimo arrivato.
+- I progressi restano nel singolo dispositivo (su iPhone Safari e l'app li tengono separati): si uniscono con il file della pagina Dati.
 
 ## Formato di un blocco (`SITO.blocco({...})`)
 - `materia`, `id` (es. `b1`), `n` (numero), `titolo`, `nota`, `atlante` (nome della variabile globale degli strumenti, es. `AtlasB1`).
@@ -63,8 +70,8 @@ Disegni (`TEORIA`, stesso file): `svg(w ≤ 340, h, descrizione, dentro)`, `scri
 La correttezza viene prima di tutto: ogni risposta è calcolata dal codice o verificata, e coperta da un test. Nel dubbio, correzione disattivata con l'avviso, mai una risposta inventata.
 
 ## Interfaccia (js/app.js, css/app.css)
-- Testata su una riga: Oggi, le materie con i giorni che mancano, Ripasso, Laboratori, Formule, Altro (Punti deboli, Errori, Timer, Dati), Cerca, Aa. Se non ci sta, `js/testata.js` toglie un pezzo alla volta. Sul telefono: barra in basso con cinque voci (Oggi, Materie, Ripasso, Formule, Altro) e conto alla rovescia sotto la ricerca.
-- Indirizzi: `#oggi`, `#materie`, `#laboratori[/<materia>]`, `#m/<materia>`, `#m/<materia>/<blocco>/disp[/<unità>[/<voce>]]` (Argomenti, con la voce già aperta), `/teoria[/<unità>]` (Teoria, solo nei blocchi che ce l'hanno), `/tipo` (Esercizi), `/vis` (Laboratori del blocco), `/vis/<strumento>[/<dati>]` (un laboratorio), `#formule/<materia>[/<id formula> | /b<N>]`, `#cerca/<testo>`, `#rapido`, `#punti`, `#errori`, `#timer`, `#dati`, `#altro`. Gli indirizzi non si cambiano: sono nei segnalibri e nei testi dei blocchi.
+- Testata su una riga: Oggi, le materie con i giorni che mancano, Ripasso, Laboratori, Formule, Altro (Punti deboli, Errori, Timer, Dati, App), Cerca, Aa. Se non ci sta, `js/testata.js` toglie un pezzo alla volta. Sul telefono: barra in basso con cinque voci (Oggi, Materie, Ripasso, Formule, Altro) e conto alla rovescia sotto la ricerca.
+- Indirizzi: `#oggi`, `#materie`, `#laboratori[/<materia>]`, `#m/<materia>`, `#m/<materia>/<blocco>/disp[/<unità>[/<voce>]]` (Argomenti, con la voce già aperta), `/teoria[/<unità>]` (Teoria, solo nei blocchi che ce l'hanno), `/tipo` (Esercizi), `/vis` (Laboratori del blocco), `/vis/<strumento>[/<dati>]` (un laboratorio), `#formule/<materia>[/<id formula> | /b<N>]`, `#cerca/<testo>`, `#rapido`, `#punti`, `#errori`, `#timer`, `#dati`, `#app`, `#altro`. Gli indirizzi non si cambiano: sono nei segnalibri e nei testi dei blocchi.
 - "Indietro" ritrova la pagina com'era: punto dello scorrimento e riquadri aperti.
 - Ricerca: `js/core/cerca.js` (test `tests/cerca_test.js` e `tests/cerca_tutto_test.js`): codici (Q2.15, P1.1 c, D2.3) o parole, singolare e plurale insieme, correzione degli errori di battitura.
 - Stampa: ogni pagina esce su carta bianca, senza menu (`@media print` in `css/app.css`); in Formule, "Stampa queste formule" e "Stampa tutte" preparano un foglio su due colonne (test `tests/stampa_test.js`).
