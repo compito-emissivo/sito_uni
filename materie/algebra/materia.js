@@ -8,6 +8,7 @@ SITO.materia({
  breve: 'Algebra', // barra in basso sul telefono
  icona: '🧮',
  esame: '2027-02-22',
+ ripasso: 'Ripasso generale del 1° semestre',
  prova: '1° compitino', // nome mostrato nel conto alla rovescia
  fonte: 'Primo compitino il 22/02/2027 (settimane 1–11). Pagine "p. X" = appunti LaTeX di Edoardo (settimane 1–11); "D\'Adderio p. X" = note del prof.',
  // parole dell'interfaccia adattate ad algebra (scelte da Edoardo il 20/12/2026); chimica usa quelle predefinite di js/app.js

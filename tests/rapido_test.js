@@ -30,6 +30,11 @@ t('conteggi', c.scadute === 2 && c.nuove === 2 && c.future === 1 && c.sicure ===
 // mescolamento: con rnd diversi le nuove cambiano ordine ma restano tutte
 var seen = {}; for (var i = 0; i < 30; i++) seen[RP.mazzo(carte, S, 10, { oggi: oggi }).slice(2, 4).map(function (x) { return x.key; }).join()] = 1;
 t('le nuove escono in ordine casuale', Object.keys(seen).length === 2, Object.keys(seen).join(' | '));
+// ripasso generale: una carta per blocco a turno, senza perderne; le scadute restano davanti
+var gen = ['a1', 'a2', 'a3', 'a4', 'b1', 'c1', 'c2'].map(function (k) { return { key: k, tipo: 'quiz' }; }), ini = function (x) { return x.key[0]; };
+for (var gi = 0, bene = true; gi < 50; gi++) { var gm = RP.mazzo(gen, R.nuovo(), 99, { oggi: oggi, aTurno: ini }); if (gm.length !== 7 || gm.slice(0, 3).map(ini).sort().join('') !== 'abc' || gm.slice(3, 5).map(ini).sort().join('') !== 'ac') bene = false; }
+t('a turno: ogni blocco compare nel primo giro e nessuna carta si perde', bene);
+t('a turno: le scadute restano davanti', RP.mazzo(carte, S, 2, { oggi: oggi, aTurno: ini }).map(function (x) { return x.key; }).join() === 'A,B');
 // dati reali: ogni quiz del sito con risposta corretta entra nel mazzo, nessuno con a:null
 var g = globalThis; ['../js/core/registro.js', '../materie/chimica/materia.js'].forEach(function (f) { require(f); });
 var fs = require('fs'), path = require('path'), html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');

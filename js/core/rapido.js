@@ -36,7 +36,15 @@ function mescola(a, rnd) {
  return a;
 }
 
-/* Mazzo di al più n carte. opts: { oggi, rnd, soloDaRivedere, soloScadute } */
+/* Una carta per gruppo a turno (gruppo = di(carta), per esempio il blocco): così un mazzo corto tocca tutti i gruppi. */
+function aTurno(a, di) {
+ var per = {}, nomi = [], out = [];
+ a.forEach(function (c) { var k = di(c); if (!per[k]) { per[k] = []; nomi.push(k); } per[k].push(c); });
+ for (var i = 0; out.length < a.length; i++) nomi.forEach(function (k) { if (per[k][i]) out.push(per[k][i]); });
+ return out;
+}
+
+/* Mazzo di al più n carte. opts: { oggi, rnd, soloDaRivedere, soloScadute, aTurno: funzione carta → gruppo } */
 RP.mazzo = function (carte, S, n, opts) {
  opts = opts || {};
  var oggi = opts.oggi, rnd = opts.rnd || Math.random, G = [[], [], [], []], visti = {};
@@ -45,6 +53,7 @@ RP.mazzo = function (carte, S, n, opts) {
  G[0].sort(function (a, b) { return due(a).localeCompare(due(b)); });
  G[2].sort(function (a, b) { return due(a).localeCompare(due(b)); });
  mescola(G[1], rnd); mescola(G[3], rnd);
+ if (opts.aTurno) { G[1] = aTurno(G[1], opts.aTurno); G[3] = aTurno(G[3], opts.aTurno); }
  var tutte = opts.soloScadute ? G[0] : opts.soloDaRivedere ? G[0].concat(G[2]) : G[0].concat(G[1], G[2], G[3]);
  return tutte.slice(0, n);
 };

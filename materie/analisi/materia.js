@@ -1,7 +1,7 @@
 /* Materia: Analisi matematica 1 (12 CFU, annuale; prof.ssa Marina Ghisi, Ing. Meccanica, Università di Pisa).
  * Fonte dei riferimenti "lez. N p. X": lezioni scritte a mano dalla prof (M26-27-LezioneNN.pdf, 1–69 al 23/12/2026).
  * I testi e gli esercizi del sito sono scritti apposta sugli stessi argomenti: non sono copiati dalle lezioni né dall'eserciziario.
- * La data del primo compitino non è ancora nota: finché manca `esame` non compaiono conto alla rovescia e piano.
+ * Data del primo compitino confermata da Edoardo il 30/12/2026; il programma esatto non è ancora comunicato.
  * Calcoli: core/calc.js (AnCalc: frazioni, sviluppi di Taylor esatti, lettura di una formula); grafici: core/grafico.js (AnGraf);
  * pannelli delle domande: materie/fisica/core/ui.js (FisUI), caricato prima. */
 SITO.materia({
@@ -9,8 +9,9 @@ SITO.materia({
  nome: 'Analisi 1',
  breve: 'Analisi',
  icona: '📈',
+ esame: '2027-02-20',
  prova: '1° compitino',
- fonte: 'Blocchi sulle lezioni della prof.ssa Ghisi (1–69). "lez. N p. X" = pagina X del file della lezione N. Data e programma del compitino non ancora comunicati: quando li sai, si aggiunge il conto alla rovescia.',
+ fonte: 'Blocchi sulle lezioni della prof.ssa Ghisi (1–69). "lez. N p. X" = pagina X del file della lezione N. Compitino il 20/02/2027; programma esatto non ancora comunicato.',
  etichette: {
   tipi: { u: 'Argomento', q: 'Domanda da test', p: 'Esercizio', ex: 'Compito vero' },
   dispensa: 'lezione', dispense: 'lezioni',

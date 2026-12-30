@@ -9,6 +9,7 @@ SITO.materia({
  nome: 'Algebra lineare, 2° semestre',
  breve: 'Algebra 2',
  icona: '🔷',
+ ripasso: 'Ripasso generale del 2° semestre',
  prova: '2° compitino',
  fonte: 'Settimane 12–20 sul programma 2025/26, da riallineare con quello di quest\'anno. Pagine "D\'Adderio p. X" = note del prof. La data del 2° compitino non è ancora nota.',
  etichette: {

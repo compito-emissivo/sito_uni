@@ -180,7 +180,7 @@ SITO.teoria('chimica', 'b6', {
 ] },
 
 'd20-5': { domanda: 'Per ricaricare, o per cromare un paraurti, quanta corrente serve e per quanto tempo?', pezzi: [
- ['slide', 'Le slide nominano solo l’elettrolisi (slide 3 e 32). Le leggi di Faraday sono un’<b>integrazione</b>: servono per gli esercizi di questo blocco sul sito. Chiedi alla prof se le vuole all’esame.'],
+ ['slide', 'Le slide nominano solo l’elettrolisi (slide 3 e 32). Le leggi di Faraday sono un’<b>integrazione</b>: ma studiale, perché servono in tre problemi d’appello del 2024 (P6.24, P6.26 e P6.28).'],
  ['h', 'Una pila al contrario'],
  ['p', 'Se E_{cella} è negativo la reazione non va da sola. Ma se attacchi un generatore che spinge più forte, la obblighi. È l’<b>elettrolisi</b>: energia elettrica che diventa energia chimica. Così si ricarica un telefono, si produce l’alluminio, si croma il metallo.'],
  ['fig', figElettrolisi(), 'Il generatore pompa gli elettroni: li toglie all’anodo e li spinge nel catodo.'],
