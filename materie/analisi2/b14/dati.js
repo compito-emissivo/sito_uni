@@ -6,7 +6,7 @@ SITO.blocco({
  id: 'b14',
  n: 14,
  titolo: 'Blocco 14 – Integrali impropri',
- atlante: [],
+ atlante: ['AtlasAnB14'],
  nota: 'Costruito sulla seconda parte della lezione 79 e sulle lezioni 80–85 della prof.ssa Ghisi del 2025/26. Le domande sono scritte per questo sito; i risultati sono ricalcolati dai test.',
  dispense: [
   { id: 'l14a', nome: 'Che cos\'è un integrale improprio', nota: 'lez. 79 (25-26)', unita: [

@@ -6,7 +6,7 @@ SITO.blocco({
  id: 'b15',
  n: 15,
  titolo: 'Blocco 15 – Equazioni differenziali e sistemi',
- atlante: [],
+ atlante: ['AtlasAnB15'],
  nota: 'Costruito sulle lezioni 86–96 della prof.ssa Ghisi del 2025/26. u′ è la u con il puntino delle lezioni. Le domande sono scritte per questo sito; i risultati sono ricalcolati dai test.',
  dispense: [
   { id: 'l15a', nome: 'Che cos\'è un\'equazione differenziale', nota: 'lez. 86–87 (25-26)', unita: [

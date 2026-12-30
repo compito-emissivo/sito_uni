@@ -6,7 +6,7 @@ SITO.blocco({
  id: 'b12',
  n: 12,
  titolo: 'Blocco 12 – Integrali: che cosa sono e come si calcolano',
- atlante: [],
+ atlante: ['AtlasAnB12'],
  nota: 'Costruito sulle lezioni 67–72 della prof.ssa Ghisi del 2025/26: quando arriveranno quelle di quest\'anno si aggiornano i riferimenti. Domande ed esercizi sono scritti per questo sito; i risultati sono ricalcolati dai test.',
  dispense: [
   { id: 'l12a', nome: 'Che cos\'è un integrale', nota: 'lez. 67–68 (25-26)', unita: [

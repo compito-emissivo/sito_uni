@@ -6,7 +6,7 @@ SITO.blocco({
  id: 'b18',
  n: 18,
  titolo: 'Blocco 18 – Studio qualitativo delle equazioni differenziali',
- atlante: [],
+ atlante: ['AtlasAnB18'],
  nota: 'Costruito sulle lezioni 109–112 della prof.ssa Ghisi del 2025/26. Le domande sono scritte per questo sito; i risultati sono ricalcolati dai test risolvendo le equazioni al computer.',
  dispense: [
   { id: 'l18a', nome: 'Equazioni autonome: il metodo', nota: 'lez. 109–110 (25-26)', unita: [

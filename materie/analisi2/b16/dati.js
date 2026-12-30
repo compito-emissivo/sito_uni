@@ -6,7 +6,7 @@ SITO.blocco({
  id: 'b16',
  n: 16,
  titolo: 'Blocco 16 – Successioni per ricorrenza',
- atlante: [],
+ atlante: ['AtlasAnB16'],
  nota: 'Costruito sulle lezioni 97–105 della prof.ssa Ghisi del 2025/26. Le domande sono scritte per questo sito; i risultati sono ricalcolati dai test facendo girare le successioni.',
  dispense: [
   { id: 'l16a', nome: 'Lineari del primo ordine', nota: 'lez. 97–98 (25-26)', unita: [

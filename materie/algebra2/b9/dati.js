@@ -7,7 +7,7 @@ SITO.blocco({
  id: 'b9',
  n: 9,
  titolo: 'Blocco 9 – Determinanti e campi',
- atlante: [],
+ atlante: ['AtlasAlgB9'],
  nota: 'Pagine = note di D\'Adderio 2025/26 (p. 72–79). La scheda della settimana 12 non ha soluzioni: le risposte sono calcolate per questo sito e ricontrollate dai test, non sono del prof. Le domande brevi e quelle aperte sono scritte per questo sito a partire dalle note. Matrici per righe: [[1, 2], [3, 4]] ha prima riga 1, 2.',
  dispense: [
   { id: 'd12', nome: 'Settimana 12 – Determinanti e campi', nota: 'D\'Adderio p. 72–79', unita: [

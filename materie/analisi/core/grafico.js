@@ -3,6 +3,7 @@
  * var G = AnGraf.crea({ vista: [xmin, xmax, ymin, ymax], classe: 'medio', disegna: function (G) { ... } });  G.nodo → da inserire; G.aggiorna().
  * Dentro disegna: G.funzione(f, {col, larg, tratt, da, a, et: nome della curva}), G.punto(x, y, {col, et, vuoto, r}), G.vert(x, {col, et, tratt}), G.oriz(y, ...),
  *  G.fasciaX(a, b, col), G.fasciaY(a, b, col), G.segmento(x1, y1, x2, y2, {...}), G.testo(s, x, y, col), G.px, G.py.
+ * iso: 1 → stessa scala sui due assi (cerchi rotondi, angoli retti veri); gira: [giro, altezza] in gradi → figura nello spazio senza griglia: trascinando o con le frecce cambiano G.az e G.el.
  * tratti(f, a, b, larghezza, ymin, ymax) (pura, provata nei test) campiona f in tante colonne: ogni colonna dà minimo e massimo. */
 (function (g) {
 'use strict';
@@ -37,10 +38,14 @@ function tratti(f, a, b, n, ymin, ymax) {
 }
 function passo(r) { var p = Math.pow(10, Math.floor(Math.log10(r / 5))), m = r / 5 / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
 function crea(o) {
- var h = U.h, cv = h('canvas', { class: o.classe || 'medio', style: 'cursor:grab;touch-action:pan-y' }), V = o.vista.slice(), base = V.slice(), G = { V: V, cv: cv }, ctx, W, H, dpr;
+ var h = U.h, cv = h('canvas', { class: o.classe || 'medio', style: 'cursor:grab;touch-action:pan-y' }), V = o.vista.slice(), base = V.slice(), G = { V: V, cv: cv, az: o.gira ? o.gira[0] : 0, el: o.gira ? o.gira[1] : 0 }, ctx, W, H, dpr;
  var L = 6, R = 6, T = 6, B = 6, curve = [];
  function bottone(t, titolo, fn) { return h('button', { class: 'eb', text: t, title: titolo, 'aria-label': titolo, onclick: fn }); }
- var barra = h('div', { class: 'riga' }, [bottone('+', 'ingrandisci', function () { zoom(0.6); }), bottone('−', 'rimpicciolisci', function () { zoom(1 / 0.6); }), bottone('↔', 'allarga in orizzontale', function () { zoom(1 / 0.6, 1); }), bottone('↕', 'allarga in verticale', function () { zoom(1, 1 / 0.6); }), bottone('↺ vista', 'torna alla vista iniziale', function () { G.vista(base); }), h('span', { class: 'nt', style: 'margin:0', text: 'trascina o doppio clic per spostarti, oppure frecce' })]);
+ var barra = h('div', { class: 'riga' }, [bottone('+', 'ingrandisci', function () { zoom(0.6); }), bottone('−', 'rimpicciolisci', function () { zoom(1 / 0.6); }), o.iso || o.gira ? null : bottone('↔', 'allarga in orizzontale', function () { zoom(1 / 0.6, 1); }), o.iso || o.gira ? null : bottone('↕', 'allarga in verticale', function () { zoom(1, 1 / 0.6); }), bottone('↺ vista', 'torna alla vista iniziale', function () { inizio(); }), h('span', { class: 'nt', style: 'margin:0', text: o.gira ? 'trascina per girare la figura, oppure frecce' : 'trascina o doppio clic per spostarti, oppure frecce' })].filter(Boolean));
+ function inizio() { if (o.gira) { G.az = o.gira[0]; G.el = o.gira[1]; } G.vista(base); }
+ function gira(dx, dy) { G.az = (G.az + dx + 360) % 360; G.el = Math.max(-89, Math.min(89, G.el + dy)); G.aggiorna(); }
+ /* stessa scala: si allarga l'asse che ha più posto, il centro resta fermo */
+ function scala() { var ux = (W - L - R) / (V[1] - V[0]), uy = (H - T - B) / (V[3] - V[2]), i = ux > uy ? 0 : 2, m = (V[i] + V[i + 1]) / 2, d = (V[i + 1] - V[i]) / 2 * Math.max(ux / uy, uy / ux); if (isFinite(d) && d > 0) { V[i] = m - d; V[i + 1] = m + d; } }
  G.nodo = h('div', {}, [cv, barra]);
  function lim(k, v) { return Math.max(1e-7, Math.min(1e7, v)) * k; }
  function zoom(kx, ky, cx, cy) { if (ky === undefined) ky = kx; cx = cx === undefined ? (V[0] + V[1]) / 2 : cx; cy = cy === undefined ? (V[2] + V[3]) / 2 : cy; var rx = lim(1, (V[1] - V[0]) * kx) / (V[1] - V[0]), ry = lim(1, (V[3] - V[2]) * ky) / (V[3] - V[2]); V[0] = cx - (cx - V[0]) * rx; V[1] = cx + (V[1] - cx) * rx; V[2] = cy - (cy - V[2]) * ry; V[3] = cy + (V[3] - cy) * ry; G.aggiorna(); }
@@ -87,7 +92,7 @@ function crea(o) {
  }
  G.aggiorna = function () {
   dpr = g.devicePixelRatio || 1; W = cv.clientWidth || 600; H = cv.clientHeight || 400; cv.width = W * dpr; cv.height = H * dpr; ctx = G.ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); G.W = W; G.H = H; ctx.clearRect(0, 0, W, H);
-  curve = []; if (o.sfondo) o.sfondo(G); griglia(); o.disegna(G); nomi();
+  curve = []; if (o.iso || o.gira) scala(); if (o.sfondo) o.sfondo(G); if (!o.gira) griglia(); o.disegna(G); nomi();
  };
  /* trascinamento con mouse o un dito, due dita per lo zoom */
  var dita = {}, ult = null;
@@ -95,18 +100,19 @@ function crea(o) {
  cv.onpointerdown = function (e) { dita[e.pointerId] = pos(e); ult = null; if (cv.setPointerCapture) try { cv.setPointerCapture(e.pointerId); } catch (x) {} cv.style.cursor = 'grabbing'; };
  cv.onpointermove = function (e) {
   if (!dita[e.pointerId]) return; var p = pos(e), q = dita[e.pointerId], K = Object.keys(dita);
+  if (K.length === 1 && o.gira) { dita[e.pointerId] = p; gira((p[0] - q[0]) * 0.5, e.pointerType === 'touch' ? 0 : (p[1] - q[1]) * 0.5); return; }
   if (K.length === 1) { var dx = (p[0] - q[0]) / (W - L - R) * (V[1] - V[0]), dy = (p[1] - q[1]) / (H - T - B) * (V[3] - V[2]); V[0] -= dx; V[1] -= dx; if (e.pointerType !== 'touch') { V[2] += dy; V[3] += dy; } dita[e.pointerId] = p; G.aggiorna(); return; }
   dita[e.pointerId] = p; var A = dita[K[0]], C = dita[K[1]], d = Math.hypot(A[0] - C[0], A[1] - C[1]); if (ult) { var k = ult / Math.max(d, 1); zoom(k, k, G.ix((A[0] + C[0]) / 2), G.iy((A[1] + C[1]) / 2)); } ult = d;
  };
  cv.onpointerup = cv.onpointercancel = function (e) { delete dita[e.pointerId]; ult = null; cv.style.cursor = 'grab'; };
  cv.addEventListener('wheel', function (e) { if (!e.ctrlKey && !(g.DISEGNI ? g.DISEGNI.rotella(cv) : document.activeElement === cv)) return; /* solo dopo un clic sul grafico: la pagina deve poter scorrere */ e.preventDefault(); var p = pos(e), k = Math.exp(e.deltaY * 0.0015); zoom(k, k, G.ix(p[0]), G.iy(p[1])); }, { passive: false });
- cv.addEventListener('dblclick', function (e) { var p = pos(e), x = G.ix(p[0]), y = G.iy(p[1]), a = (V[1] - V[0]) / 2, b = (V[3] - V[2]) / 2; V[0] = x - a; V[1] = x + a; V[2] = y - b; V[3] = y + b; zoom(0.6); });      // spostarsi senza trascinare
+ cv.addEventListener('dblclick', function (e) { if (o.gira) return; var p = pos(e), x = G.ix(p[0]), y = G.iy(p[1]), a = (V[1] - V[0]) / 2, b = (V[3] - V[2]) / 2; V[0] = x - a; V[1] = x + a; V[2] = y - b; V[3] = y + b; zoom(0.6); });      // spostarsi senza trascinare
  cv.setAttribute('aria-label', o.titolo || 'grafico');
  if (g.DISEGNI) g.DISEGNI.tasti(cv, {
-  tasti: 'frecce = spostano il grafico (Maiusc = di più) · + − = zoom · 0 = vista iniziale',
-  frecce: function (dx, dy, tanto) { var k = tanto ? 0.5 : 0.1, a = -dx * k * (V[1] - V[0]), b = -dy * k * (V[3] - V[2]); V[0] += a; V[1] += a; V[2] += b; V[3] += b; G.aggiorna(); },
-  zoom: function (f) { zoom(1 / f); }, iniziale: function () { G.vista(base); },
-  dillo: function () { return 'x da ' + N.fmt(V[0], 3) + ' a ' + N.fmt(V[1], 3) + ', y da ' + N.fmt(V[2], 3) + ' a ' + N.fmt(V[3], 3); }
+  tasti: (o.gira ? 'frecce = girano la figura' : 'frecce = spostano il grafico') + ' (Maiusc = di più) · + − = zoom · 0 = vista iniziale',
+  frecce: function (dx, dy, tanto) { if (o.gira) return gira(dx * (tanto ? 30 : 6), dy * (tanto ? 30 : 6)); var k = tanto ? 0.5 : 0.1, a = -dx * k * (V[1] - V[0]), b = -dy * k * (V[3] - V[2]); V[0] += a; V[1] += a; V[2] += b; V[3] += b; G.aggiorna(); },
+  zoom: function (f) { zoom(1 / f); }, iniziale: function () { inizio(); },
+  dillo: function () { return o.gira ? 'girata di ' + Math.round(G.az) + ' gradi, vista da ' + Math.round(G.el) + ' gradi di altezza' : 'x da ' + N.fmt(V[0], 3) + ' a ' + N.fmt(V[1], 3) + ', y da ' + N.fmt(V[2], 3) + ' a ' + N.fmt(V[3], 3); }
  });
  if (g.addEventListener) g.addEventListener('resize', function () { if (cv.isConnected) G.aggiorna(); });
  return G;

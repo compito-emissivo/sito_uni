@@ -6,7 +6,7 @@ SITO.blocco({
  id: 'b19',
  n: 19,
  titolo: 'Blocco 19 – Complementi e test d\'esame',
- atlante: [],
+ atlante: ['AtlasAnB19'],
  nota: 'Costruito sulle lezioni 113–114 e 118–120 della prof.ssa Ghisi del 2025/26. Le lezioni 115–117 (limsup e liminf) sono già nel blocco 10 del primo semestre. Le domande in stile test sono scritte per questo sito, non copiate dai test.',
  dispense: [
   { id: 'l19a', nome: 'Complementi', nota: 'lez. 113–114 (25-26)', unita: [

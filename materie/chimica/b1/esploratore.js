@@ -9,6 +9,7 @@
  * Contratto: window.EsploratoreB1 = {version, tools, mount(el, opts), _core}; opts.onResult("atlas-b1-<tool>-<n>", ok). */
 (function (g) {
 'use strict';
+function scritte(cv) { var x = cv.getContext('2d'); return g.DISEGNI && DISEGNI.scritte ? DISEGNI.scritte(cv, x) : x; }
 var A = g.AtlasB1;
 if (!A && typeof require !== 'undefined') { require('./atlante.js'); A = g.AtlasB1; }
 var C = A._core, D = C.C, LETT = 'spdf';
@@ -116,8 +117,8 @@ function h(tag, attrs, kids) {
 }
 var CSS = '.esp{color:var(--tx)}.esp .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:14px;margin-top:14px}' +
  '.esp .pan{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}.esp h3{color:var(--hd,#9fb4ff);font-size:15px;margin:0 0 8px}' +
- '.esp #ept{display:grid;grid-template-columns:repeat(18,1fr);gap:3px}.esp .c{aspect-ratio:1;border-radius:6px;font-size:12px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#111;font-weight:700;min-width:0;border:0;padding:0}' +
- '.esp .c small{font-size:8px;font-weight:400}.esp .c.cur{outline:3px solid #fff;outline-offset:1px}.esp .c:hover{filter:brightness(1.1)}' +
+ '.esp #ept{display:grid;grid-template-columns:repeat(18,minmax(32px,1fr));gap:3px;overflow-x:auto;padding:4px}.esp .c{min-height:44px;line-height:1.15;border-radius:6px;font-size:13px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#111;font-weight:700;min-width:0;border:0;padding:0}' +
+ '.esp .c small{font-size:13px;letter-spacing:-.04em;font-weight:400}.esp .c.cur{outline:3px solid #fff;outline-offset:1px}.esp .c:hover{filter:brightness(1.1)}' +
  '.esp canvas{background:#0b1020;border-radius:10px;width:100%;display:block;touch-action:none}.esp .nt{font-size:13px;color:var(--mu);line-height:1.45;margin:6px 0 0}' +
  '.esp .big{font-size:28px;font-weight:800}.esp .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0;font-size:15px}.esp .kv b{color:var(--mu);font-weight:600}' +
  '.esp .sub{display:flex;align-items:center;margin:3px 0}.esp .sub b{width:40px}.esp .box{width:30px;height:30px;border:1.5px solid #7f8ab5;margin-right:3px;text-align:center;line-height:27px;font-size:16px;border-radius:6px;cursor:pointer;background:transparent;color:var(--tx);padding:0}' +
@@ -281,7 +282,7 @@ function mount(el, opts) {
  function rpx(r, rm) { return 250 * Math.sqrt(Math.min(r / rm, 1.12)); }
  function drawCloud() {
   buildCloud();
-  var g2 = cv.getContext('2d'), S = cloud.subs, cx = 280, cy = 280; g2.clearRect(0, 0, 560, 560);
+  var g2 = scritte(cv), S = cloud.subs, cx = 280, cy = 280; g2.clearRect(0, 0, 560, 560);
   if (!S.length) { leg.textContent = ''; return; }
   var rm = Math.max.apply(null, S.map(function (s) { return s.mean; })) * 1.8;
   S.forEach(function (s) {
@@ -289,9 +290,9 @@ function mount(el, opts) {
    g2.strokeStyle = COL[s.l]; g2.globalAlpha = on ? 0.6 : 0.12; g2.setLineDash([4, 5]); g2.beginPath(); g2.arc(cx, cy, d, 0, 7); g2.stroke(); g2.setLineDash([]);
    g2.fillStyle = COL[s.l]; g2.globalAlpha = on ? 0.55 : 0.07;
    s.pts.forEach(function (p) { var r = rpx(p[0], rm); g2.fillRect(cx + r * Math.cos(p[1]), cy + r * Math.sin(p[1]), 2, 2); });
-   g2.globalAlpha = 1; g2.fillStyle = on ? COL[s.l] : '#667'; g2.font = '13px sans-serif'; g2.fillText(s.k, cx + d * 0.71 + 4, cy - d * 0.71);
+   g2.globalAlpha = 1; g2.fillStyle = on ? COL[s.l] : '#667'; g2.font = '14px sans-serif'; g2.fillText(s.k, cx + d * 0.71 + 4, cy - d * 0.71);
   });
-  g2.fillStyle = '#ff9a3c'; g2.beginPath(); g2.arc(cx, cy, 5, 0, 7); g2.fill(); g2.fillStyle = '#e8ecf8'; g2.font = '12px sans-serif'; g2.fillText('+' + st.Z, cx + 8, cy + 4);
+  g2.fillStyle = '#ff9a3c'; g2.beginPath(); g2.arc(cx, cy, 5, 0, 7); g2.fill(); g2.fillStyle = '#e8ecf8'; g2.font = '16px sans-serif'; g2.fillText('+' + st.Z, cx + 8, cy + 4);
   var s = S.filter(function (x) { return x.k === st.selSub; })[0];
   leg.innerHTML = s ? '<b>' + s.k + '</b>: ' + s.e + ' e⁻ · Z_eff (Slater) ≈ ' + s.ze.toFixed(2) + ' · ⟨r⟩ ≈ ' + s.mean.toFixed(2) + ' a₀'
    : S.map(function (x) { return '<span style="color:' + COL[x.l] + '">' + x.k + supS(x.e) + '</span>'; }).join(' · ');
@@ -303,6 +304,8 @@ function mount(el, opts) {
   S.forEach(function (s) { var dd = Math.abs(rpx(s.mean, rm) - d); if (dd < bd) { bd = dd; best = s.k; } });
   st.selSub = st.selSub === best ? null : best; drawCloud();
  };
+ function passaSub(v) { var L = [null].concat(cloud.subs.map(function (x) { return x.k; })), i = L.indexOf(st.selSub === undefined ? null : st.selSub); st.selSub = L[(Math.max(0, i) + v + L.length) % L.length]; drawCloud(); }
+ if (g.DISEGNI && DISEGNI.tasti) DISEGNI.tasti(cv, { nome: 'Nuvole elettroniche per sottoguscio', tasti: 'frecce: sottoguscio dopo o prima · 0: tutti', frecce: function (dx, dy) { passaSub(dx || dy); }, iniziale: function () { st.selSub = null; drawCloud(); }, dillo: function () { return st.selSub ? 'sottoguscio ' + st.selSub : 'tutti i sottogusci'; } });
 
  /* orbitale 3D (campionamento del core) */
  function buildSel() {
@@ -311,14 +314,14 @@ function mount(el, opts) {
  }
  function draw3() {
   var o = C.orb(st.orb); if (!pts) pts = C.sample(o, 4500);
-  var ext = [0, 7, 18, 34][o.n], g3 = o3.getContext('2d'); g3.clearRect(0, 0, 520, 420);
+  var ext = [0, 7, 18, 34][o.n], g3 = scritte(o3); g3.clearRect(0, 0, 520, 420);
   if (ang.auto) ang.ry += 0.008;
   var sc = 185 / ext, cyy = Math.cos(ang.ry), syy = Math.sin(ang.ry), cxx = Math.cos(ang.rx), sxx = Math.sin(ang.rx);
   function pr(x, y, z) { var X = x * cyy + z * syy, Z2 = -x * syy + z * cyy, Y = y * cxx - Z2 * sxx; Z2 = y * sxx + Z2 * cxx; return [260 + X * sc, 210 - Y * sc, Z2]; }
   // assi: x, y orizzontali, z verticale (come negli appunti)
   [['x', '#f66', [1, 0, 0]], ['y', '#6f6', [0, 0, 1]], ['z', '#69f', [0, 1, 0]]].forEach(function (a) {
    var p0 = pr(0, 0, 0), p1 = pr(a[2][0] * ext * 0.9, a[2][1] * ext * 0.9, a[2][2] * ext * 0.9);
-   g3.strokeStyle = a[1]; g3.lineWidth = 1; g3.beginPath(); g3.moveTo(p0[0], p0[1]); g3.lineTo(p1[0], p1[1]); g3.stroke(); g3.fillStyle = a[1]; g3.font = '12px sans-serif'; g3.fillText(a[0], p1[0] + 3, p1[1]);
+   g3.strokeStyle = a[1]; g3.lineWidth = 1; g3.beginPath(); g3.moveTo(p0[0], p0[1]); g3.lineTo(p1[0], p1[1]); g3.stroke(); g3.fillStyle = a[1]; g3.font = '14px sans-serif'; g3.fillText(a[0], p1[0] + 3, p1[1]);
   });
   var arr = [], i;
   for (i = 0; i < pts.length / 4; i++) arr.push([pr(pts[4 * i], pts[4 * i + 2], pts[4 * i + 1]), pts[4 * i + 3]]);
@@ -331,10 +334,13 @@ function mount(el, opts) {
  o3.onpointermove = function (e) { if (!drag) return; ang.ry += (e.clientX - lx) * 0.01; ang.rx += (e.clientY - ly) * 0.01; lx = e.clientX; ly = e.clientY; };
  o3.onpointerup = o3.onpointercancel = function () { drag = false; };
  o3.ondblclick = function () { ang.auto = !ang.auto; };
+ if (g.DISEGNI && DISEGNI.tasti) {
+  DISEGNI.tasti(o3, { nome: 'Orbitale in 3D', tasti: 'frecce: gira · spazio: ferma o fa ripartire · 0: vista iniziale', frecce: function (dx, dy, gr) { var q = gr ? 0.5 : 0.15; ang.auto = false; ang.ry += dx * q; ang.rx -= dy * q; }, iniziale: function () { ang.auto = false; ang.ry = 0.6; ang.rx = 0.35; }, altri: { ' ': function () { ang.auto = !ang.auto; } }, dillo: function () { return ang.auto ? 'gira da solo' : 'fermo'; } });
+ }
 
  /* radiale dell'orbitale scelto (core: P, radialNodes) */
  function drawRad() {
-  var o = C.orb(st.orb), g4 = rd.getContext('2d'), ext = [0, 8, 20, 34][o.n], M = 300, P = [], pm = 0, k, v, nodes = C.radialNodes(o.n, o.l);
+  var o = C.orb(st.orb), g4 = scritte(rd), ext = [0, 8, 20, 34][o.n], M = 300, P = [], pm = 0, k, v, nodes = C.radialNodes(o.n, o.l);
   g4.clearRect(0, 0, 520, 240);
   for (k = 0; k <= M; k++) { v = C.P(o.n, o.l, k / M * ext); P.push(v); pm = Math.max(pm, v); }
   g4.strokeStyle = '#556'; g4.beginPath(); g4.moveTo(30, 210); g4.lineTo(505, 210); g4.stroke();
@@ -342,24 +348,24 @@ function mount(el, opts) {
   P.forEach(function (p, i) { var X = 30 + i / M * 470, Y = 210 - p / pm * 180; if (i) g4.lineTo(X, Y); else g4.moveTo(X, Y); }); g4.stroke(); g4.lineWidth = 1;
   g4.strokeStyle = '#ff9a3c'; g4.setLineDash([4, 4]);
   nodes.forEach(function (r) { var X = 30 + r / ext * 470; g4.beginPath(); g4.moveTo(X, 25); g4.lineTo(X, 210); g4.stroke(); }); g4.setLineDash([]);
-  g4.fillStyle = '#889'; g4.font = '12px sans-serif'; g4.fillText('P(r) = r²R(r)²', 34, 18); g4.fillText('r (a₀) → ' + ext, 430, 230); g4.fillText('orbitale ' + o.lab.replace('_', ''), 220, 18);
+  g4.fillStyle = '#889'; g4.font = '14px sans-serif'; g4.fillText('P(r) = r²R(r)²', 34, 18); g4.fillText('r (a₀) → ' + ext, 430, 230); g4.fillText('orbitale ' + o.lab.replace('_', ''), 220, 18);
   var vel = st.prev && !st.svelato && st.dom && st.dom.tipo === 'espnodi';
   rinfo.innerHTML = vel ? 'Rispondi alla domanda per vedere il conteggio dei nodi.' : '<b>' + o.lab.replace('_', '') + '</b>: nodi radiali = n − l − 1 = ' + (o.n - o.l - 1) + (nodes.length ? ' (a r ≈ ' + nodes.map(function (x) { return x.toFixed(2); }).join(', ') + ' a₀)' : '') + ' · angolari = l = ' + o.l + ' · totali = n − 1 = ' + (o.n - 1) + '. ⟨r⟩ = ' + C.meanR(o.n, o.l).toFixed(1) + ' a₀ (Z = 1).';
   rd.classList.toggle('veil', vel);
  }
  /* energia: ordine di riempimento con frecce dalla configurazione attuale */
  function drawEnergy() {
-  var g5 = en.getContext('2d'), occ = occOf(st.Z, st.q), vel = st.prev && !st.svelato; g5.clearRect(0, 0, 520, 300);
+  var g5 = scritte(en), occ = occOf(st.Z, st.q), vel = st.prev && !st.svelato; g5.clearRect(0, 0, 520, 300);
   C.ORDER.forEach(function (p, i) {
    var n = p[0], l = p[1], k = n + LETT[l], y = 285 - i * 25, m = 2 * l + 1, e = occ[k] || 0, j, bx;
-   g5.fillStyle = '#889'; g5.font = '13px sans-serif'; g5.fillText(k, 6, y + 4);
+   g5.fillStyle = '#889'; g5.font = '14px sans-serif'; g5.fillText(k, 6, y + 4);
    for (j = 0; j < m; j++) {
     bx = 48 + j * 38; g5.strokeStyle = COL[l]; g5.lineWidth = 2; g5.beginPath(); g5.moveTo(bx, y); g5.lineTo(bx + 30, y); g5.stroke();
     if (vel) continue;
     g5.fillStyle = COL[l]; g5.font = '15px sans-serif'; if (e > j) g5.fillText('↑', bx + 5, y - 3); if (e > m + j) g5.fillText('↓', bx + 16, y - 3);
    }
   });
-  g5.fillStyle = '#889'; g5.font = '12px sans-serif'; g5.fillText('energia ↑ (ordine n + l)', 330, 18);
+  g5.fillStyle = '#889'; g5.font = '14px sans-serif'; g5.fillText('energia ↑ (ordine n + l)', 330, 18);
  }
  (function loop() { if (!document.body.contains(root)) { raf = null; return; } draw3(); raf = requestAnimationFrame(loop); })();
  nuovaDomanda(st.Z); upd();

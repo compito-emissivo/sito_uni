@@ -237,7 +237,7 @@ function toolPalestra(el, opts) {
   var e = st.ex, cop = !!(e && !st.esito); G.aggiorna();
   if (e) { UI.kv.innerHTML = U.kvHtml([['limite', e.tipo === 'prap' ? e.lim : e.r]]); UI.extra.innerHTML = tabella(['n', 'a_n'].concat(e.tipo === 'prap' ? ['a_{n+1}/a_n'] : []), [10, 50, 100, 1000, 10000].map(function (n) { return [String(n), f4(val(e, n))].concat(e.tipo === 'prap' ? [f4(Math.exp(e.ln(n + 1) - e.ln(n)))] : []); })); }
   else if (st.r) { UI.kv.innerHTML = U.kvHtml([['a_n', st.r.s]]); UI.extra.innerHTML = tabella(['n', 'a_n'], st.r.R.map(function (z) { return [f3(z[0]), isFinite(z[1]) ? f5(z[1]) : isNaN(z[1]) ? 'non definita' : 'troppo grande']; })); }
-  UI.dati.classList.toggle('veil', cop); U.pannelloDomanda(UI.qbox, st, e, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; prova(); });
+  UI.dati.classList.toggle('veil', cop); U.pannelloDomanda(UI.qbox, st, e, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; upd(); prova(); });
  }
  function nuova(tp) { var e = buona(tp === 'prac' ? genRacc : tp === 'prap' ? genRapp : genRad); azzera(st, e); st.fg = function (n) { return val(e, n); }; var y = []; for (var n = 8; n <= 60; n++) { var v = st.fg(n); if (isFinite(v)) y.push(v); } y.sort(function (a, b) { return a - b; }); var a = y[0], b = y[Math.floor(y.length * 0.9)], m = (b - a) * 0.15 + 1e-3; G.setBase([0, 60, Math.min(0, a) - m, Math.max(0, b) + m]); upd(); }
  prova();

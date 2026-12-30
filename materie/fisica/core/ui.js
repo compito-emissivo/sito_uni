@@ -55,7 +55,7 @@ function kvHtml(r) { return r.map(function (z) { return '<b>' + esc(z[0]) + '</b
 /* cursore con etichetta e valore */
 function cursore(etichetta, min, max, passo, val, unita, onch, cifre) {
  var out = h('output', {}), r = h('input', { type: 'range', min: min, max: max, step: passo, value: val });
- function mostra() { out.textContent = N.fmt(+r.value, cifre || 3) + (unita ? ' ' + unita : ''); }
+ function mostra() { out.textContent = N.fmt(+(+r.value).toFixed(9), cifre || 3) + (unita ? ' ' + unita : ''); }
  r.oninput = function () { mostra(); onch(+r.value); }; mostra();
  var riga = h('div', { class: 'riga cur' }, [h('label', { text: etichetta }), r, out]);
  riga.set = function (v) { r.value = v; mostra(); }; riga.input = r;

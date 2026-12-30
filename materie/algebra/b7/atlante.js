@@ -278,7 +278,7 @@ function tabMat(M, op) {
   var tr = h('tr', {}); if (i === 0) tr.appendChild(h('td', { class: 'lb', rowspan: M.length }));
   riga.forEach(function (x, j) {
    var cl = (op.cls ? op.cls(i, j) : '') + (op.sep === j ? ' sep' : '') + (op.click ? ' cl' : '');
-   var td = h('td', { class: cl, text: fq(x) }); if (op.click) td.onclick = function () { op.click(i, j); }; tr.appendChild(td);
+   var td = h('td', { class: cl, text: fq(x) }); if (op.click) { td.onclick = function () { op.click(i, j); }; td.setAttribute('data-premi', 'riga ' + (i + 1) + ', colonna ' + (j + 1) + ': ' + fq(x)); } tr.appendChild(td);
   });
   if (i === 0) tr.appendChild(h('td', { class: 'rb', rowspan: M.length })); t.appendChild(tr);
  });

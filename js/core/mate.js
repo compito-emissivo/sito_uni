@@ -96,7 +96,7 @@ var PRODOTTO = 'per', CROCE = 'per';                                            
 function dillo(s, corsivo) {
  return s.replace(/[\u0100-\u024f\u1e00-\u1eff]/g, function (c) { return c.normalize('NFD'); }).replace(/ \/ /g, '; oppure ').replace(/([a-zà-ù]{3,}) → (?=[a-zà-ù]{3,})/g, '$1, poi ')   // ẋ e z̄: la lettera, poi 'punto' o 'barra'
   .replace(/(\S*)([\s\u00a0]{3,})(?=(\S))/g, function (x, a, b, c) { return !a || /[,;:.=⇒⇔→]$|^(con|se|per|e|in)$/.test(a) || /[,;:.=⇒⇔→]/.test(c) ? a + ' ' : a + '; '; }).replace(/([a-zà-ù]{3,}) · (?=[a-zà-ù]{3,})/g, '$1; ').replace(/°([CF])\b/g, function (x, c) { return c === 'C' ? ' gradi Celsius ' : ' gradi Fahrenheit '; })
-  .replace(/(\d)°/g, '$1 gradi ').replace(/°/g, ' zero ').replace(/∃!/g, ' esiste un solo ').replace(/(^|[^\d\s])-(?=[\d\w])/g, '$1−')
+  .replace(/⌀/g, ' diametro ').replace(/□/g, ' quadro ').replace(/(\d)°/g, '$1 gradi ').replace(/°/g, ' zero ').replace(/∃!/g, ' esiste un solo ').replace(/(^|[^\d\s])-(?=[\d\w])/g, '$1−')
   .replace(/[A-Za-z]+/g, function (w) { return FUNZ[w] ? ' ' + FUNZ[w] + ' ' : corsivo && w.length > 1 && w.length < 4 ? w.split('').join(' ') : w; })
   .replace(/[^\s\wà-ù.,;:’']/g, function (c) { return GR[c] ? ' ' + GR[c] + ' ' : c === '·' ? ' ' + PRODOTTO + ' ' : c === '×' ? ' ' + CROCE + ' ' : SEGNI[c] ? ' ' + SEGNI[c] + ' ' : c; });
 }

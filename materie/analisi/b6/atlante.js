@@ -293,7 +293,7 @@ function toolPalestra(el, opts) {
   var m = mostra(), cop = !!(st.ex && !st.esito); G.aggiorna();
   if (m && m.c) { var dopo = m.c[m.n + 1], v = m.x0 ? 'h' : 'x'; UI.kv.innerHTML = U.kvHtml([['f(x)', m.s], ['sviluppo', (m.S ? C.testoSerie(m.S, m.n) : testoDec(m.c, m.n, v)) + ' + ' + resto(m.n, v)], ['centro', m.x0 ? 'x₀ = ' + f4(m.x0) + ', h = x − x₀' : 'x₀ = 0'], ['coefficienti', m.S ? 'esatti' : 'decimali arrotondati (il valore esatto non è razionale o il centro non è 0)'], ['termine successivo', Math.abs(dopo) < 1e-12 ? 'nullo: lo sviluppo è esatto anche all\'ordine ' + (m.n + 1) : f4(dopo) + '·' + v + '^' + (m.n + 1)]]); }
   else if (m) UI.kv.innerHTML = U.kvHtml([['f(x)', m.s], ['limite in 0', m.esatto]]);
-  UI.dati.classList.toggle('veil', cop); U.pannelloDomanda(UI.qbox, st, st.ex, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; calcola(); });
+  UI.dati.classList.toggle('veil', cop); U.pannelloDomanda(UI.qbox, st, st.ex, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; upd(); calcola(); });
  }
  function nuova(tp) { azzera(st, buona({ psvil: genSvil, plim: genLim, pparte: genParte, pcentro: genCentro }[tp])); vista(); upd(); }
  calcola();
