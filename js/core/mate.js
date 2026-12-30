@@ -156,7 +156,7 @@ M.voce = function (html, materia) {
  var t = String(html || '').replace(/[⁰¹²³⁴-⁹⁺⁻ⁿ]+|[₀-₉]+/g, function (s) { return s.split('').map(function (c) { return SUGIU[c]; }).join('').replace(/<\/sup><sup>|<\/sub><sub>/g, ''); });   // x² e H₂ già scritti così
  PRODOTTO = materia === 'fisica' ? 'scalare' : 'per'; CROCE = materia === 'fisica' ? 'vettoriale' : 'per';
  var s = pulito(voce(M.albero(t))).replace(/ freccia /g, { chimica: ' dà ', analisi: ' tende a ' }[materia] || ' freccia ');
- if (materia === 'algebra') s = s.replace(/: ([^:;]*?) freccia /g, ': da $1 a ').replace(/ freccia /g, ' diventa ').replace(/\b([vwu]) per (?=[vwu]\b)/g, '$1 vettoriale ').replace(/aperta quadra ([^,;]+?) chiusa quadra ([A-Z](?: primo)?)\b/g, 'coordinate di $1 nella base $2');
+ if (/^algebra/.test(materia)) s = s.replace(/: ([^:;]*?) freccia /g, ': da $1 a ').replace(/ freccia /g, ' diventa ').replace(/\b([vwu]) per (?=[vwu]\b)/g, '$1 vettoriale ').replace(/aperta quadra ([^,;]+?) chiusa quadra ([A-Z](?: primo)?)\b/g, 'coordinate di $1 nella base $2');
  if (materia === 'analisi') s = s.replace(/ diventa /g, ' a cui tende ');
  if (materia === 'fisica') s = s.replace(/(\d) (scalare|vettoriale) (?=\d)/g, '$1 per ');
  if (materia === 'chimica') s = s.replace(/aperta quadra ([^,;]*?) chiusa quadra/g, 'concentrazione di $1').replace(/ di s in equilibrio/, ' solido in equilibrio').replace(/ di (prodotti|reagenti)\b/g, ' dei $1').replace(/aperta tonda (prodotti|reagenti) chiusa tonda/g, 'dei $1');
