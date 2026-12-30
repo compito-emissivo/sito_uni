@@ -93,6 +93,12 @@
 - Test di un blocco: `dati_analisi_b<N>_test.js` ricalcola ogni risposta senza AnCalc e controlla che coincida solo l'opzione giusta; `atlante_analisi_b<N>_test.js`; `formulario_analisi_test.js` è comune.
 - Simulatore (`b11/prove.js`, AnProve): `genera(tipo, seme, famiglia)` ricostruisce sempre lo stesso problema dal seme (la prova in corso salva solo i semi: cambiare i generatori cambia le prove in corso); il test pesca dai `quesiti` dei blocchi 1–10 con `a` non nullo. Il test rilegge i testi e ricalcola tutto in virgola mobile.
 
+## Analisi 1, 2° semestre (`materie/analisi2/`)
+- Blocchi 12–19 sulle lezioni 67–120 del 2025/26: materia separata, così il piano del compitino di `analisi` non cambia. Senza `esame` in `materia.js` non ci sono conto alla rovescia né piano: aggiungerlo quando la data è nota.
+- Id senza numero di lezione: unità `l<N><lettera>-<k>`, voci `b<N>-RA|Q|P|D<k>`. Per riallineare i blocchi con il corso in arrivo si cambiano solo `rif`, nomi e note, mai gli id.
+- Solo domande, risposte e teoria (niente atlante né formulario). Test: `dati_analisi2_b<N>_test.js` (aiuto `dati_comune_analisi2.js`) e `teoria_analisi2_b<N>_test.js`.
+- Limsup e liminf (lezioni 115–117 del 2025/26) stanno in `analisi/b10`.
+
 ## Disegno tecnico (`materie/disegno`)
 - Motore comune in `core/`: `solidi.js` (DisSolidi: pezzi come unione/differenza di prismi, cilindri, coni, sfere → viste, sezioni, tratteggi, zone), `pezzi.js` (DisPezzi: catalogo e `casuale(seme, livello)`), `foglio.js` (DisFoglio: SVG in mm, posti delle viste, pezzo 3D da girare), `tavolo.js` (DisTavolo: `confronta`, `monta`, `stampa`), `curve.js` (DisCurve), `agganci.js` (DisAgganci), `lente.js` (DisLente). Usa anche `materie/fisica/core/ui.js` (FisUI), che va caricato prima.
 - Assi: X destra, Y verso il fondo, Z alto; pezzi con lo spigolo in (0, 0, 0) e misure multiple di 5. Viste A–F come nella slide 5, p. 49. Mai disegnare a mano una vista: farla calcolare da `vista(...)`.

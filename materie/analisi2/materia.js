@@ -32,6 +32,8 @@ SITO.materia({
   [14, 'Integrali impropri, confronto con le serie (lezioni 79–85)'],
   [15, 'Equazioni differenziali e sistemi (lezioni 86–96)'],
   [16, 'Successioni per ricorrenza (lezioni 97–105)'],
-  [17, 'Funzioni integrali (lezioni 106–108)']
+  [17, 'Funzioni integrali (lezioni 106–108)'],
+  [18, 'Studio qualitativo delle equazioni differenziali (lezioni 109–112)'],
+  [19, 'Complementi e test d\'esame (lezioni 113–114, 118–120)']
  ]
 });
