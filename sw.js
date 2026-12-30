@@ -4,7 +4,7 @@
  * giusto, non si installa: restano tutti quelli di prima. Vecchi e nuovi non si mescolano mai. */
 'use strict';
 var FILE = {
- "index.html": "ef3e8ea8456f3fb8",
+ "index.html": "0a1cf44715b0d44a",
  "app.webmanifest": "4d517d8174f19826",
  "css/app.css": "7e749e483db48a51",
  "js/core/aspetto.js": "c75f4704cccfd54e",
@@ -333,7 +333,7 @@ var FILE = {
  "materie/analisi2/b17/risposte.js": "69fd42e16d13995d",
  "materie/analisi2/b18/dati.js": "429c47cc538e6f62",
  "materie/analisi2/b18/teoria.js": "9d2cd53bff09e7e4",
- "materie/analisi2/b18/atlante.js": "6ebb82c4a5c16ea4",
+ "materie/analisi2/b18/atlante.js": "34eb3117d83f7d0f",
  "materie/analisi2/b18/risposte.js": "aa0b4bc62898f196",
  "materie/analisi2/b19/dati.js": "b1f056df99b1b493",
  "materie/analisi2/b19/teoria.js": "0bad22887409ff6d",
@@ -454,6 +454,15 @@ var FILE = {
  "materie/analisi/b8/formule.js": "0cfcf6dfc0fbf888",
  "materie/analisi/b9/formule.js": "13e704b80e33d7c3",
  "materie/analisi/b10/formule.js": "b9f08ce88304bce1",
+ "materie/analisi2/formulario.js": "2321be1f2e052e98",
+ "materie/analisi2/b12/formule.js": "29de859429c5b51f",
+ "materie/analisi2/b13/formule.js": "e5648b1db7554bc1",
+ "materie/analisi2/b14/formule.js": "830cb5c306be9e42",
+ "materie/analisi2/b15/formule.js": "37fc6d32de64f5bf",
+ "materie/analisi2/b16/formule.js": "242275df9e6f0497",
+ "materie/analisi2/b17/formule.js": "c0576456a7acc35d",
+ "materie/analisi2/b18/formule.js": "f804e7494e56e141",
+ "materie/analisi2/b19/formule.js": "063947bef09c0501",
  "js/formulario.js": "c40458c71587b71a",
  "js/parole.js": "085a76fa2739c516",
  "js/indice.js": "9217e1595c894504",

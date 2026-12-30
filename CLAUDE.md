@@ -99,7 +99,7 @@
 ## Analisi 1, 2° semestre (`materie/analisi2/`)
 - Blocchi 12–19 sulle lezioni 67–120 del 2025/26: materia separata, così il piano del compitino di `analisi` non cambia. Senza `esame` in `materia.js` non ci sono conto alla rovescia né piano: aggiungerlo quando la data è nota.
 - Id senza numero di lezione: unità `l<N><lettera>-<k>`, voci `b<N>-RA|Q|P|D<k>`. Per riallineare i blocchi con il corso in arrivo si cambiano solo `rif`, nomi e note, mai gli id.
-- Solo domande, risposte e teoria (niente atlante né formulario). Test: `dati_analisi2_b<N>_test.js` (aiuto `dati_comune_analisi2.js`) e `teoria_analisi2_b<N>_test.js`.
+- Laboratori `b<N>/atlante.js` (`AtlasAnB<N>`) fatti con `AnBanco` di `analisi/core/banco.js`; formule `b<N>/formule.js` con `FORMULARI.analisi2.blocco(N, titolo, function (f, A) {...})`, dove `A` ha `txt, num, fun, area` per le calcolatrici. Test: `atlante_analisi2_b<N>_test.js` (attrezzi in `conti_analisi2.js`: ogni tipo di domanda ha un controllo che rilegge il testo; un tipo nuovo senza controllo fa fallire il test), `formulario_analisi2_test.js`, `dati_analisi2_b<N>_test.js` (aiuto `dati_comune_analisi2.js`) e `teoria_analisi2_b<N>_test.js`.
 - Limsup e liminf (lezioni 115–117 del 2025/26) stanno in `analisi/b10`.
 
 ## Disegno tecnico (`materie/disegno`)
