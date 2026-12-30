@@ -24,7 +24,7 @@ var COMPITI = [
  { id: 'slide 10', nome: 'Slide 10 · metà e metà, P°A = 2 P°B', e: 'miscela', c: '2a', x: 0.5, prova: 'Nel vapore 2/3 di A e 1/3 di B: A evapora il doppio.' },
  { id: 'slide 12', nome: 'Slide 11–12 · cinque cicli di distillazione', e: 'distilla', c: '2a', x: 0.5, n: 5, prova: 'Ogni ciclo raddoppia il rapporto x_A/x_B: dopo 5 cicli 32 a 1, cioè 0,97.' },
  { id: 'slide 16', nome: 'Slide 16 · deviazione positiva (etanolo e benzene)', e: 'miscela', c: 'be', x: 0.5, D: 1.8, prova: 'P sta sopra la retta di Raoult: la miscela evapora più facilmente e bolle a temperatura più bassa.' },
- { id: 'slide 17', nome: 'Slide 17 · deviazione negativa', e: 'miscela', c: 'ac', x: 0.5, D: -0.9, prova: 'P sta sotto la retta di Raoult. La slide porta come esempio acetone–acqua per i legami a idrogeno; nei dati sperimentali quella miscela devia in realtà in positivo, e l’esempio classico è questo, acetone–cloroformio. La regola da sapere resta quella delle forze A–B.' }
+ { id: 'slide 17', nome: 'Slide 17 · deviazione negativa', e: 'miscela', c: 'ac', x: 0.5, D: -0.9, prova: 'P sta sotto la retta di Raoult. L’esempio classico è acetone–cloroformio: le forze A–B sono più forti di quelle nei liquidi puri.' }
 ];
 
 /* ---------- parte pura ---------- */

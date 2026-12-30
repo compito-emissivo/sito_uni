@@ -448,7 +448,7 @@ f({ id: 'diluizione', b: 5, u: 'd14-1', t: 'Diluizione e mescolamento', f: i('c'
  voci: ['b3-P3.9c', 'b6-P6.14', 'b6-P6.15', 'b6-P6.17', 'b6-P6.19a', 'b6-P6.20a', 'b6-P6.21a'] });
 f({ id: 'raoult', b: 5, u: 'd14-2', t: 'Legge di Raoult (due liquidi volatili)', f: i('P') + ' = ' + i('X') + '<sub>A</sub>' + i('P') + '°<sub>A</sub> + (1 − ' + i('X') + '<sub>A</sub>)' + i('P') + '°<sub>B</sub> &nbsp; ; &nbsp; ' + i('X') + '′<sub>A</sub> = ' + fr(i('X') + '<sub>A</sub>' + i('P') + '°<sub>A</sub>', i('P')),
  cond: 'Soluzione ideale: interazioni A–B simili ad A–A e B–B. P° = tensione di vapore del liquido puro alla stessa T. X′ = composizione del vapore (Dalton): il vapore è più ricco del componente più volatile.',
- nota: 'Deviazione positiva (A–B più deboli): P più alta; negativa (A–B più forti, es. acetone–acqua): P più bassa.', fonte: 'p. 178–179 (slide 7–12, 16–17)',
+ nota: 'Deviazione positiva (A–B più deboli): P più alta; negativa (A–B più forti, es. acetone–cloroformio): P più bassa.', fonte: 'p. 178–179 (slide 7–12, 16–17)',
  v: [['P', 'P', 'tensione di vapore della soluzione', 'P', 'torr'], ['X', 'X<sub>A</sub>', 'frazione molare di A nel liquido', 'x', ''], ['PA', 'P°<sub>A</sub>', 'tensione di vapore di A puro', 'P', 'torr'], ['PB', 'P°<sub>B</sub>', 'tensione di vapore di B puro', 'P', 'torr']],
  eq: { P: function (v) { return v.X * v.PA + (1 - v.X) * v.PB; }, X: function (v) { return (v.P - v.PB) / (v.PA - v.PB); }, PA: function (v) { return (v.P - (1 - v.X) * v.PB) / v.X; }, PB: function (v) { return (v.P - v.X * v.PA) / (1 - v.X); } },
  extra: function (v) { var P = v.X * v.PA + (1 - v.X) * v.PB; return [o('X′<sub>A</sub>', 'frazione molare di A nel vapore', v.X * v.PA / P, 'x', '')]; },
@@ -752,7 +752,7 @@ f({ id: 'k-da-e', b: 6, u: 'd20-4', t: 'Costante di equilibrio dalla f.e.m. stan
  voci: ['b6-RA15', 'b6-D6.5', 'b6-P6.31a', 'ex-T-secondoappello-3'] });
 f({ id: 'faraday', b: 6, u: 'd20-5', t: 'Carica, elettroni e massa depositata (Faraday)', f: i('q') + ' = ' + i('I') + '·' + i('t') + ' &nbsp; ; &nbsp; ' + i('n') + '<sub>e⁻</sub> = ' + fr(i('q'), i('F')) + ' &nbsp; ; &nbsp; ' + i('m') + ' = ' + fr(i('M') + '·' + i('I') + '·' + i('t'), i('z') + '·' + i('F')),
  cond: 'Corrente costante. z = elettroni per ione che si deposita o si scioglie (Ag⁺ 1, Cu²⁺ 2). La durata di una pila si ricava dalle moli di elettroni fino all\'esaurimento della prima specie (o fino a E = 0).',
- nota: 'Non è nelle slide lette, ma serve nei compiti (appunti p. 255).', fonte: 'appunti p. 255 (integrazione)', int: true,
+ nota: 'Non è nelle slide lette, ma serve in tre problemi d\'appello del 2024 (P6.24, P6.26, P6.28).', fonte: 'appunti p. 255 (integrazione)', int: true,
  v: [['m', 'm', 'massa depositata o sciolta', 'm', 'g'], ['M', 'M', 'massa molare', 'M', 'g/mol'], ['I', 'I', 'corrente', 'I', 'A'], ['t', 't', 'tempo', 't', 's'], ['z', 'z', 'elettroni per ione', '', '']],
  eq: { m: function (v) { return v.M * v.I * v.t / (v.z * K.F); }, I: function (v) { return v.m * v.z * K.F / (v.M * v.t); }, t: function (v) { return v.m * v.z * K.F / (v.M * v.I); }, M: function (v) { return v.m * v.z * K.F / (v.I * v.t); } },
  extra: function (v) { var q = v.I * v.t; return [o('q', 'carica', q, 'q', 'C'), o('n<sub>e⁻</sub>', 'moli di elettroni', q / K.F, 'n', 'mol')]; },

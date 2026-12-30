@@ -1,7 +1,7 @@
 # Sito di studio · Ingegneria Meccanica (Pisa)
 
 Sito personale per studiare: materiale organizzato per materia e blocco, quiz con correzione verificata, ripasso a intervalli, strumenti interattivi.
-Contiene Chimica, Algebra lineare, Fisica generale I, Analisi 1 e Disegno tecnico. Blocchi e materie si aggiungono come file di contenuto, senza toccare il motore.
+Contiene Chimica, Algebra lineare (1° e 2° semestre), Fisica generale I, Analisi 1 e Disegno tecnico. Blocchi e materie si aggiungono come file di contenuto, senza toccare il motore.
 
 ## Come si usa
 Apri `index.html` nel browser (doppio clic: funziona anche offline, senza server).
@@ -64,6 +64,7 @@ La correttezza viene prima di tutto: ogni risposta è calcolata dal codice o ver
 - Pagina Oggi: prima il programma del calendario (se oggi c'è qualcosa), poi i ripassi del giorno divisi per materia, poi le materie in breve; "Mostra i piani completi" (o il pannello Aa) rimette i piani blocco per blocco sempre aperti. Con più di 12 ripassi si apre solo la prima materia, con le 8 voci più vecchie, e "Mostra le altre" fa vedere il resto; "Una alla volta" le passa tutte in Ripasso rapido.
 - Elenchi di domande: sotto il nome c'è una riga che dice di che cosa parla la domanda (`DOMANDE.riga`); aperta, un problema ha un punto per riga e in risalto quello della voce. In Oggi e in Punti deboli una domanda resta al suo posto dopo la risposta, con esito e spiegazione; sparisce solo riaprendo la pagina.
 - Dopo una domanda, "Prossima" (tasto `N`) chiude quella e apre la successiva dell'elenco. In un blocco, "Da fare" e "Da rivedere" tengono solo quelle voci.
+- Ripasso generale (pagina di ogni materia): 20, 40 o tutte le domande della materia, quiz e aperte, una per blocco a turno. Il titolo si cambia con `ripasso` in `materia.js` (Algebra: 1° e 2° semestre).
 - Errori: dopo una risposta sbagliata "Che errore era?" segna il tipo con un tocco (segni, unità, calcoli, concetto...), con una nota se serve; se quella domanda era già stata sbagliata, lo dice dopo la risposta. La pagina Errori conta i tipi più frequenti, fa rifare in Ripasso rapido le domande di un tipo e riporta a ogni domanda (test `tests/errori_test.js`).
 - Formule: la ricerca trova anche senza accenti, con il nome delle lettere greche (`omega`, `delta`) e con le formule scritte di seguito (`mv2`); se non trova niente dice in quale altra materia c'è.
 - Dopo la risposta, una domanda che un laboratorio sa aprire con i suoi numeri ha il pulsante "Aprilo nel laboratorio con questi numeri" (prima no: il laboratorio mostra il risultato).

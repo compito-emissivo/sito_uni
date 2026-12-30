@@ -54,6 +54,7 @@ uguale('fisica: prodotto scalare', M.voce('<i>F</i>·<i>v</i>', 'fisica'), 'F sc
 uguale('fisica: tra numeri è una moltiplicazione', M.voce('2·3', 'fisica'), '2 per 3');
 uguale('algebra: due vettori', M.voce('⟨v, w⟩', 'algebra'), 'prodotto scalare di v e w');
 uguale('algebra: un insieme', M.voce('⟨X⟩', 'algebra'), 'spazio generato da X');
+uguale('algebra 2 si legge come algebra', M.voce('⟨v, w⟩ e ~v → ~w', 'algebra2'), M.voce('⟨v, w⟩ e ~v → ~w', 'algebra'));
 uguale('testo normale: niente doppioni', M.parlata('n = 3'), 'n = 3');
 t('formula: le parole a chi ascolta, il disegno a chi guarda', /^<span class="si-voce">x al quadrato<\/span><span aria-hidden="true">x<sup>2<\/sup><\/span>$/.test(M.parlata('x<sup>2</sup>')), M.parlata('x<sup>2</sup>'));
 
