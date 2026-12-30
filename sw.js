@@ -4,9 +4,9 @@
  * giusto, non si installa: restano tutti quelli di prima. Vecchi e nuovi non si mescolano mai. */
 'use strict';
 var FILE = {
- "index.html": "a805024e8f00564c",
+ "index.html": "f00ae456df58866c",
  "app.webmanifest": "4d517d8174f19826",
- "css/app.css": "7e749e483db48a51",
+ "css/app.css": "a92ce8f2a20fffe9",
  "js/core/aspetto.js": "c75f4704cccfd54e",
  "js/core/registro.js": "2e93a5a19dda5816",
  "js/core/testo.js": "2079f8d746ac1167",
@@ -20,6 +20,7 @@ var FILE = {
  "js/core/domande.js": "b5a3acd3fa694b67",
  "js/core/errori.js": "72ea2b773c55bed1",
  "js/core/prove.js": "5bef51baca537d76",
+ "js/core/copertine.js": "92a50a1a25ccb148",
  "js/core/accesso.js": "9e68dd03d91aec46",
  "js/core/disegni.js": "cf3ccf92b9e49ea7",
  "js/lab/lab.js": "f9f51d4c41cb2155",
@@ -486,7 +487,7 @@ var FILE = {
  "js/testata.js": "b9ba2e07c670b955",
  "js/tastiera.js": "de80c7912c38e950",
  "js/installa.js": "284c3ea0425450d2",
- "js/app.js": "a9e2d78f056d6f25",
+ "js/app.js": "bca365e2ceee5a66",
  "icone/icona-192.png": "e7304e7e2282a986",
  "icone/icona-48.png": "f1bea61415921e20",
  "icone/icona-512.png": "2f3b2a8fbb45f81b",

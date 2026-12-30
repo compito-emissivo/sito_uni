@@ -356,7 +356,7 @@ function vTutte() {
  return '<div class="card"><div class="si-tit"><h2>Le tue materie</h2>' + cambia + '</div>' + vicine().map(function (m) {
   var s = R.riepilogo(S, keysMateria(m)), P = m.esame ? piano(m) : null;
   var sotto = s.ok + ' di ' + s.n + ' sicure' + (s.rv ? ' · <span class="si-rv">' + s.rv + ' da rivedere</span>' : '') + (P && P.fase === 'studio' && P.mancano ? ' · circa ' + quanti(P.alGiorno, 'voce', 'voci') + ' al giorno' : '');
-  return '<div class="si-mat"><div class="si-mat-n"><a href="#m/' + m.id + '">' + ico(icona(m)) + esc(breve(m)) + '</a><span class="pg">' + quando(m) + '</span></div>' +
+  return '<div class="si-mat si-tinta"' + COPERTINE.stile(m.id) + '><div class="si-mat-n"><a href="#m/' + m.id + '">' + ico(icona(m)) + esc(breve(m)) + '</a><span class="pg">' + quando(m) + '</span></div>' +
    '<div class="si-mat-p">' + barra(s) + '<span class="pg">' + sotto + '</span></div>' + linkContinua(m) +
    (P ? '<details class="si-piano" data-k="piano-' + m.id + '"><summary class="si-ap">' + FR + 'Piano blocco per blocco<span class="si-voce"> di ' + esc(breve(m)) + '</span></summary>' + corpoPiano(m, P) + '</details>' : '') + '</div>';
  }).join('') + '</div>';
@@ -403,7 +403,7 @@ function vHero(nDue) {
  } else az.push('<a class="az pri" href="#punti"><span class="t">' + ico('▶') + 'Punti deboli</span><span class="s">gli argomenti dove sbagli di più</span></a>');
  az.push(nDue ? '<button class="az" onclick="App.vaiA(\'rivedere\')"><span class="t">' + ico('↻') + 'Da rivedere oggi: ' + nDue + '</span><span class="s">ripassi in scadenza, qui sotto</span></button>' : '<div class="az spento"><span class="t">' + ico('✓') + 'Nessun ripasso in scadenza</span><span class="s">i "da rivedere" tornano qui quando scadono</span></div>');
  az.push('<a class="az" href="#rapido"><span class="t">' + ico('⚡') + 'Ripasso rapido</span><span class="s">domande una alla volta, corrette dal sito</span></a>');
- return '<div class="card hero2"><h1>' + titolo + '</h1>' + (sotto.length ? '<div class="sotto">' + sotto.join('<br>') + '</div>' : '') + '<div class="azioni">' + az.join('') + '</div></div>';
+ return '<div class="card hero2 si-tinta"' + COPERTINE.stile(m && m.id) + '>' + COPERTINE.di(m && m.id) + '<h1>' + titolo + '</h1>' + (sotto.length ? '<div class="sotto">' + sotto.join('<br>') + '</div>' : '') + '<div class="azioni">' + az.join('') + '</div></div>';
 }
 /* ---------- conto alla rovescia, piano e punti deboli (js/core/punti.js) ---------- */
 var giornoIt = function (s) { return new Date(s + 'T12:00:00Z').toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' }); };
@@ -468,11 +468,11 @@ function azioni(m) {
 }
 function vMaterie() {
  return testa('Materie') + '<div class="si-materie">' + vicine().map(function (m) {
-  return '<div class="card"><h2><a href="#m/' + m.id + '">' + ico(icona(m)) + esc(m.nome) + '</a></h2><div class="mu">' + quando(m) + '</div>' + sumHTML(keysMateria(m)) + azioni(m) + '</div>';
+  return '<div class="card si-tinta"' + COPERTINE.stile(m.id) + '>' + COPERTINE.di(m.id) + '<h2><a href="#m/' + m.id + '">' + ico(icona(m)) + esc(m.nome) + '</a></h2><div class="mu">' + quando(m) + '</div>' + sumHTML(keysMateria(m)) + azioni(m) + '</div>';
  }).join('') + '</div>';
 }
 function vMateria(m) {
- var h = crumb([['Materie', 'materie'], [m.nome]]) + testa(esc(m.nome), esc(cdText(m)) + (m.fonte ? '<div class="pg">' + esc(m.fonte) + '</div>' : '') + sumHTML(keysMateria(m))) + azioni(m) + '<div class="card"><h2>Blocchi</h2><div class="piano">';
+ var h = crumb([['Materie', 'materie'], [m.nome]]) + '<div class="si-apre si-tinta"' + COPERTINE.stile(m.id) + '>' + COPERTINE.di(m.id) + '<div>' + testa(esc(m.nome), esc(cdText(m)) + (m.fonte ? '<div class="pg">' + esc(m.fonte) + '</div>' : '') + sumHTML(keysMateria(m))) + azioni(m) + '</div></div>' + '<div class="card"><h2>Blocchi</h2><div class="piano">';
  // blocchi previsti dal piano (anche in preparazione) più quelli già caricati che il piano non nomina (simulatori, ...)
  var piano = (m.piano || []).slice();
  m.blocchi.forEach(function (b) { if (!piano.some(function (p) { return p[0] === b.n; })) piano.push([b.n, b.titolo.replace(/^Blocco \d+\s*[–·-]\s*/, '')]); });
@@ -971,7 +971,7 @@ function cornice() {
  GIORNO = R.today();
  scrivi('nav', nav()); scrivi('bnav', bnav());
  // sul telefono il menu delle materie non c'è: un conto alla rovescia per ogni prova, dalla più vicina
- scrivi('cd', vicine().filter(cdBreve).map(function (m) { return '<a href="#m/' + m.id + '">' + esc(breve(m)) + ' <b>' + cdBreve(m) + '</b></a>'; }).join(''));
+ scrivi('cd', vicine().filter(cdBreve).map(function (m) { return '<a href="#m/' + m.id + '"' + COPERTINE.stile(m.id) + '>' + esc(breve(m)) + ' <b>' + cdBreve(m) + '</b></a>'; }).join(''));
  TESTATA.adatta();
 }
 /* file da far arrivare per la pagina aperta: quelli che aspetta, il suo blocco (intanto che si legge), le risposte delle domande aperte */

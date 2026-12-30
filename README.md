@@ -25,6 +25,7 @@ js/core/teoria.js           TEORIA: i pezzi delle pagine di teoria (testo, formu
 js/core/mate.js             MATE: una formula scritta in una riga (da copiare) o a parole (da ascoltare); la copia dalla pagina
 js/core/aspetto.js          ASPETTO: le scelte del pannello Aa
 js/core/accesso.js          ACCESSO: nomi per i lettori di schermo, esiti letti ad alta voce, selezione che resta al suo posto
+js/core/copertine.js        COPERTINE: il disegno di ogni materia per Home e pagine di materia
 js/core/disegni.js          DISEGNI: usare i disegni dei laboratori senza mouse
 js/app.js                   le pagine del sito
 js/testata.js, tastiera.js  testata, suggerimenti e pannello Aa; tasti rapidi
@@ -35,6 +36,7 @@ materie/<materia>/b<N>/dati.js      contenuti di un blocco
 materie/<materia>/b<N>/teoria*.js   teoria spiegata del blocco (facoltativa, dopo dati.js); un file per dispensa: teoria_d<NN>.js (Fisica: per capitolo, teoria_c<N>.js)
 materie/<materia>/b<N>/atlante.js   strumenti interattivi del blocco (facoltativo)
 tests/                      test Node: `node tests/run.js`
+avvio/                      anteprima del link e schermate di avvio per iPhone, generate da strumenti/immagini.js
 strumenti/                  calendario automatico e prove nel browser (interfaccia.js, accessibilita.js)
 ```
 
