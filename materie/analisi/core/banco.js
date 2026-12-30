@@ -3,7 +3,7 @@
  *  { id, title, desc, units, dati: titolo del riquadro dei valori,
  *    par: [{ id, nome, opz: [[valore, testo]], val }                          → menu
  *          { id, nome, min, max, passo, val, cifre, se(p) }]                  → cursore (min, max, val anche funzioni di p; se(p) falso = nascosto)
- *    figure: [{ titolo, vista(p), disegna(G, p, cop) }]                       → grafici AnGraf; cop = domanda aperta
+ *    figure: [{ titolo, vista(p), disegna(G, p, cop), segue: 1 se la vista dipende dai cursori }]                  → grafici AnGraf; cop = domanda aperta
  *    fisse: ['id', ...]  parametri che cambiano la vista (di norma tutti i menu)
  *    valori(p) → [[nome, valore]], tabella(p) → html, nota(p) → testo, legenda: testo sotto la figura
  *    scorri: 'id' (▶ fa andare quel cursore da un estremo all'altro),
@@ -66,6 +66,12 @@ function cauchy(q) { return function (testo) {
  if (!vicini(y, D[0][1], 1e-6)) return (ris ? 'Risolve l\'equazione, ma' : 'Primo controllo:') + ' in t = ' + n4(t0) + ' vale ' + n4(y) + ' invece di ' + n4(D[0][1]) + '.';
  if (D.length > 1 && !vicini(d(t0), D[1][1], 1e-6)) return (ris ? 'Risolve l\'equazione e parte dal punto giusto, ma' : 'Primo controllo:') + ' in t = ' + n4(t0) + ' la derivata vale ' + n4(d(t0)) + ' invece di ' + n4(D[1][1]) + '.';
  var t = P[5]; return 'I dati iniziali tornano, ma l\'equazione no: in t = ' + n4(t) + ' la derivata ' + (D.length > 1 ? 'seconda ' : '') + 'della tua funzione vale ' + n4(D.length > 1 ? d2(t) : d(t)) + ', mentre l\'equazione chiede ' + n4(q.eq(t, F.f(t), d(t))) + '.'; }; }
+/* ragnatela di x_{n+1} = f(x_n): scalette e spirali; da è l'altezza di partenza del primo segmento */
+function ragnatela(G, f, x0, n) { var P = [[x0, 0]], x = x0, i; for (i = 0; i < n; i++) { var y = f(x); if (!isFinite(y) || Math.abs(y) > 1e9) break; P.push([x, y], [y, y]); x = y; } spezzata(G, P, { col: R.COL.x0, larg: 1.8 }); G.punto(x0, 0, { col: R.COL.ok, et: 'x₀' }); return P; }
+/* punti (n, x_n) uniti da un filo */
+function punti2(G, X, n0, col, et) { spezzata(G, X.map(function (y, i) { return [n0 + i, y]; }), { col: col, larg: 1, tratt: true }); X.forEach(function (y, i) { if (isFinite(y)) G.punto(n0 + i, y, { col: col, r: 4, et: et && i === X.length - 1 ? et : undefined }); }); }
+/* dove va x_{n+1} = f(x_n, n): 'più', 'meno', 'due' (salta fra due valori), 'altro' oppure il numero L fra i candidati */
+function destino(f, x0, L, n0) { var x = x0, a = NaN, b = NaN, i, N = 6000; for (i = 0; i < N; i++) { a = b; b = x; x = f(x, (n0 || 0) + i); if (!(Math.abs(x) < 1e7)) return x > 0 ? 'più' : x < 0 ? 'meno' : 'altro'; } for (i = 0; i < L.length; i++) if (Math.abs(x - L[i]) < 2e-3 && Math.abs(b - L[i]) < 2e-3) return L[i]; return Math.abs(x - a) < 1e-6 && Math.abs(x - b) > 1e-3 ? 'due' : 'altro'; }
 /* spezzata per punti e campo di pendenze */
 function spezzata(G, P, q) { q = q || {}; var ctx = G.ctx, su = false; ctx.save(); ctx.beginPath(); ctx.rect(6, 6, G.W - 12, G.H - 12); ctx.clip(); ctx.strokeStyle = q.col || '#fff'; ctx.lineWidth = q.larg || 2; ctx.lineJoin = 'round'; ctx.setLineDash(q.tratt ? [6, 5] : []); ctx.beginPath(); P.forEach(function (p) { if (!isFinite(p[0]) || !isFinite(p[1])) { su = false; return; } var X = Math.max(-3000, Math.min(6000, G.px(p[0]))), Y = Math.max(-3000, Math.min(6000, G.py(p[1]))); if (su) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); su = true; }); ctx.stroke(); ctx.restore(); }
 function campo(G, m) { var ctx = G.ctx, i, j, nx = Math.max(12, Math.round(G.W / 32)), ny = Math.max(8, Math.round(G.H / 32)); ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1.2; for (i = 0; i < nx; i++) for (j = 0; j < ny; j++) { var X = 6 + (i + 0.5) * (G.W - 12) / nx, Y = 6 + (j + 0.5) * (G.H - 12) / ny, k = m(G.ix(X), G.iy(Y)); if (k !== k) continue; var dx = 1 / (G.V[1] - G.V[0]) * (G.W - 12), dy = -Math.max(-1e6, Math.min(1e6, k)) / (G.V[3] - G.V[2]) * (G.H - 12), l = Math.hypot(dx, dy) / 9; ctx.beginPath(); ctx.moveTo(X - dx / l, Y - dy / l); ctx.lineTo(X + dx / l, Y + dy / l); ctx.stroke(); } ctx.restore(); }
@@ -98,7 +104,7 @@ function laboratorio(el, opts, blocco, c) {
  var pezzi = [com]; grafici.forEach(function (G) { if (c.figure.length > 1) pezzi.push(h('div', { class: 'nt', style: 'color:var(--tx)', text: G.c.titolo })); pezzi.push(G.nodo); }); if (c.legenda) pezzi.push(h('div', { class: 'nt', text: c.legenda }));
  var UI = U.struttura(el, c.title, [deCaso].concat(pezzi), c.domande.map(function (d) { return [d[0], d[1]]; }), nuova, c.dati || 'Valori'); UI.extra.appendChild(tab); UI.extra.appendChild(nota);
  var esito = U.esitoFn('b' + blocco, st, opts);
- function disegna() { var k = cop(); grafici.forEach(function (G) { G.aggiorna(); }); UI.dati.classList.toggle('veil', k); UI.dati.setAttribute('aria-hidden', k ? 'true' : 'false'); if (k) { UI.kv.innerHTML = '<b>Valori</b><span>coperti</span>'; tab.innerHTML = ''; nota.textContent = 'Coperto finché non rispondi.'; } else { UI.kv.innerHTML = U.kvHtml(c.valori(p)); tab.innerHTML = c.tabella ? c.tabella(p) : ''; nota.textContent = c.nota ? c.nota(p) || '' : ''; } com.style.display = k ? 'none' : ''; }
+ function disegna() { var k = cop(); grafici.forEach(function (G) { if (G.c.segue) G.setBase(G.c.vista(p)); G.aggiorna(); }); UI.dati.classList.toggle('veil', k); UI.dati.setAttribute('aria-hidden', k ? 'true' : 'false'); if (k) { UI.kv.innerHTML = '<b>Valori</b><span>coperti</span>'; tab.innerHTML = ''; nota.textContent = 'Coperto finché non rispondi.'; } else { UI.kv.innerHTML = U.kvHtml(c.valori(p)); tab.innerHTML = c.tabella ? c.tabella(p) : ''; nota.textContent = c.nota ? c.nota(p) || '' : ''; } com.style.display = k ? 'none' : ''; }
  function upd() { disegna(); U.pannelloDomanda(UI.qbox, st, st.ex, esito, upd); U.piedeDomanda(UI.qbox, st, nuova, function () { st.ex = null; upd(); }); }
  function nuova(tipo) { ferma(); esci(); var e = domanda(c, tipo); if (e.p) p = partenza(c, e.p); st.ex = e; st.esito = null; st.scelta = undefined; st.ultimaRisposta = ''; comandi(); viste(); upd(); }
  if (st.caso) deCaso.appendChild(h('div', { class: 'nt', style: 'color:var(--tx);margin:0 0 6px', text: 'Impostato con i numeri dell\'esercizio ' + st.caso.replace(/^b\d+-/, '') + '. Cambia pure tutto.' }));
@@ -142,8 +148,8 @@ function numero(testo, atteso, sol, p, tol, vedi) { return { testo: testo, forma
 function apice(n) { return n === 1 ? '' : '^{' + String(n).replace('-', '−') + '}'; }
 function testoPoli(c, v) { v = v || 'x'; var o = '', n = c.length - 1; c.forEach(function (k, i) { if (!k) return; var g = n - i, m = Math.abs(k); o += (o ? k < 0 ? ' − ' : ' + ' : k < 0 ? '−' : '') + (m === 1 && g ? '' : N.fmt(m, 6)) + (g ? v + apice(g) : ''); }); return o || '0'; }
 function coef(k, s) { return k === 1 ? s : k === -1 ? '−' + s : String(k).replace('-', '−') + s; }      // 3, 'x' → 3x; −1, 'x' → −x
-function piuMeno(k, s) { return (k < 0 ? ' − ' : ' + ') + (Math.abs(k) === 1 && s ? s : Math.abs(k) + (s || '')); }
-var AnBanco = { cauchy: cauchy, spezzata: spezzata, campo: campo, pulisci: pulisci, area: area, rett: rett, testoPoli: testoPoli, coef: coef, piuMeno: piuMeno, atlante: atlante, partenza: partenza, domanda: domanda, integra: integra, deriva: deriva, zero: zero, rk: rk, perPunti: perPunti, leggi: leggi, primitiva: primitiva, uguale: uguale, scelta: scelta, numero: numero, vicini: vicini };
+function piuMeno(k, s) { return (k < 0 ? ' − ' : ' + ') + (Math.abs(k) === 1 && s ? s : String(Math.abs(k)).replace('.', ',') + (s || '')); }
+var AnBanco = { ragnatela: ragnatela, serie: punti2, destino: destino, cauchy: cauchy, spezzata: spezzata, campo: campo, pulisci: pulisci, area: area, rett: rett, testoPoli: testoPoli, coef: coef, piuMeno: piuMeno, atlante: atlante, partenza: partenza, domanda: domanda, integra: integra, deriva: deriva, zero: zero, rk: rk, perPunti: perPunti, leggi: leggi, primitiva: primitiva, uguale: uguale, scelta: scelta, numero: numero, vicini: vicini };
 g.AnBanco = AnBanco;
 if (typeof module !== 'undefined') module.exports = AnBanco;
 })(typeof window !== 'undefined' ? window : globalThis);
