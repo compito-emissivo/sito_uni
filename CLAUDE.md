@@ -12,6 +12,14 @@
 - Prima di ogni commit: `node tests/run.js` deve dare tutti OK. Gli strumenti del Blocco 1 hanno 279 test: non cambiare i test per farli passare.
 - Correzioni del Blocco 1 da non perdere (vedi HANDOFF_chimica.md nel progetto): etichette ASCII nei pedici, valenza dei metalli 3d "solo 4s / con i 3d", messaggio di Hund sugli stati eccitati, anioni fino al gas nobile successivo, nota sui cationi.
 
+## Due agenti insieme (dic 2026)
+- Al massimo due, ognuno su una copia propria del repo, su un ramo proprio e in una zona sola. Prima di iniziare: `gh pr list` e `git fetch`, per vedere che cosa sta facendo l'altro.
+- Zona ESTETICA: `css/`, `js/` (tranne `js/core/prove.js`, `js/indice.js`, `js/parole.js`), `avvio/`, icone, `strumenti/` e i loro test. Non tocca `materie/`.
+- Zona MATERIE: `materie/`, i loro test, `js/core/prove.js`. Non tocca `css/` né il resto di `js/`: se serve un cambiamento al motore lo scrive nella PR.
+- File di tutti e due (`index.html`, `CLAUDE.md`, `README.md`): solo le righe che servono, senza riordinare né riformattare.
+- `sw.js`, `js/indice.js`, `js/parole.js` sono generati: un conflitto non si risolve a mano. Si porta dentro main, si tiene una versione qualsiasi, poi `node strumenti/indice.js` e per ultimo `node strumenti/app.js`.
+- Si unisce una PR alla volta. Chi arriva secondo: `git fetch`, `git merge origin/main`, rigenera, `node tests/run.js`, e solo dopo unisce. Mai push diretto su main, mai push forzato.
+
 ## Lavoro in parallelo sui blocchi (più sessioni sullo stesso repo)
 - Ogni sessione lavora SOLO in `materie/chimica/b<N>/` e nei propri test `tests/*_b<N>_test.js` (run.js li trova da solo: non modificarlo).
 - In `index.html` ogni blocco sostituisce soltanto la propria riga segnaposto `<!-- b<N> -->` con i suoi `<script>` (prima `dati.js`, poi gli strumenti). Non toccare le altre righe.
@@ -101,10 +109,11 @@
 - Blocchi 12–19 sulle lezioni 67–120 del 2025/26: materia separata, così il piano del compitino di `analisi` non cambia. Senza `esame` in `materia.js` non ci sono conto alla rovescia né piano: aggiungerlo quando la data è nota.
 - Id senza numero di lezione: unità `l<N><lettera>-<k>`, voci `b<N>-RA|Q|P|D<k>`. Per riallineare i blocchi con il corso in arrivo si cambiano solo `rif`, nomi e note, mai gli id.
 - Laboratori `b<N>/atlante.js` (`AtlasAnB<N>`) fatti con `AnBanco` di `analisi/core/banco.js`; formule `b<N>/formule.js` con `FORMULARI.analisi2.blocco(N, titolo, function (f, A) {...})`, dove `A` ha `txt, num, fun, area` per le calcolatrici. Test: `atlante_analisi2_b<N>_test.js` (attrezzi in `conti_analisi2.js`: ogni tipo di domanda ha un controllo che rilegge il testo; un tipo nuovo senza controllo fa fallire il test), `formulario_analisi2_test.js`, `dati_analisi2_b<N>_test.js` (aiuto `dati_comune_analisi2.js`) e `teoria_analisi2_b<N>_test.js`.
+- Simulatore in `b20` (`prove.js`, An2Prove): struttura IPOTETICA (3 ore, 4 problemi), tipi presi dagli scritti di Meccanica 2025–26 in AM1 Esercizi, pp. 208–214; se esce il testo di un compitino si cambia `SCRITTO`. I problemi si ricostruiscono dal seme, come in `analisi/b11`. `tests/simulatore_analisi2_b20_test.js` ricalcola con quadrature, Runge-Kutta e iterazioni.
 - Limsup e liminf (lezioni 115–117 del 2025/26) stanno in `analisi/b10`.
 
 ## Algebra, 2° semestre (`materie/algebra2/`)
-- Blocchi 9–14 sulle note di D'Adderio 2025/26; senza `esame` in `materia.js`, come `analisi2`. Non c'è un simulatore finché non si sa com'è fatta la prova.
+- Blocchi 9–14 sulle note di D'Adderio 2025/26; senza `esame` in `materia.js`, come `analisi2`. Simulatore in `b15` (`prove.js`, Alg2Prove): costruito sul solo compitino disponibile (26/05/2026) e allargato al programma; `VERE` = quella prova. `tests/simulatore_algebra2_b15_test.js` rilegge i testi e rifà i conti: una famiglia nuova vuole il suo controllo.
 - Laboratori `b<N>/atlante.js` (`AtlasAlgB<N>`): ogni laboratorio è un oggetto di `AnBanco` (`analisi/core/banco.js`), con gli attrezzi di `core/lab.js` (AlgLab2: matrici, vettori, scritture). Una figura con `iso: 1` ha la stessa scala sui due assi, con `gira: [giro, altezza]` è nello spazio. In `index.html` i loro template stanno dopo `analisi/core`: prima, non si caricano.
 - Formule `b<N>/formule.js` con `FORMULARI.algebra2.blocco(N, titolo, ...)`. Test: `atlante_algebra2_b<N>_test.js` (conti rifatti in `conti_algebra2.js`), `formulario_algebra2_test.js`.
 

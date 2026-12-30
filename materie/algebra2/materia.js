@@ -33,6 +33,7 @@ SITO.materia({
   [11, 'Prodotti scalari e proiezioni (settimane 14–15)'],
   [12, 'Isometrie (settimana 16)'],
   [13, 'Matrici simmetriche e forme quadratiche (settimane 17–18)'],
-  [14, 'Coniche e quadriche (settimane 19–20)']
+  [14, 'Coniche e quadriche (settimane 19–20)'],
+  [15, 'Simulatore del secondo compitino']
  ]
 });

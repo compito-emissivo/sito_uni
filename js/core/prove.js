@@ -11,7 +11,10 @@ P.ELENCO = [
  { k: 'sito_uni_fis_b9_sim', m: 'fisica', h: 'm/fisica/b9/vis/sim', nome: 'simulazione del compitino', fasi: { prova: { parte: '', fine: campo('fine') } } },
  { k: 'sito_uni_dis_b12_sim', m: 'disegno', h: 'm/disegno/b12/vis/sim', nome: 'simulazione del parziale', fasi: { testo: { parte: '', fine: dopo(240) }, controlli: { parte: 'controlli da segnare', dal: campo('fine') } } },
  { k: 'sito_uni_an_b11_sim', m: 'analisi', h: 'm/analisi/b11/vis/scritto', nome: 'compitino di 3 ore', fasi: { testo: { parte: '', fine: dopo(180) }, risposte: { parte: 'risultati da segnare', dal: campo('fine') } } },
- { k: 'sito_uni_an_b11_test', m: 'analisi', h: 'm/analisi/b11/vis/test', nome: 'test di 16 domande', fasi: { prova: { parte: '', fine: dopo(30) } } }
+ { k: 'sito_uni_an_b11_test', m: 'analisi', h: 'm/analisi/b11/vis/test', nome: 'test di 16 domande', fasi: { prova: { parte: '', fine: dopo(30) } } },
+ { k: 'sito_uni_alg2_b15_sim', m: 'algebra2', h: 'm/algebra2/b15/vis/scritto', nome: 'secondo compitino', fasi: { testo: { parte: '', fine: dopo(120) }, risposte: { parte: 'risultati da segnare', dal: campo('fine') } } },
+ { k: 'sito_uni_an2_b20_sim', m: 'analisi2', h: 'm/analisi2/b20/vis/scritto', nome: 'secondo compitino di 3 ore', fasi: { testo: { parte: '', fine: dopo(180) }, risposte: { parte: 'risultati da segnare', dal: campo('fine') } } },
+ { k: 'sito_uni_an2_b20_test', m: 'analisi2', h: 'm/analisi2/b20/vis/test', nome: 'test di 16 domande', fasi: { prova: { parte: '', fine: dopo(30) } } }
 ];
 /* una prova lasciata a metà da più di due giorni non si ricorda più; una scaduta da più di dieci minuti si ricorda solo in Oggi */
 P.VECCHIA = 48 * 60 * MIN; P.TARDI = 10 * MIN;
