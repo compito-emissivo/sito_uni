@@ -13,6 +13,8 @@ I progressi restano nel browser di quel computer. Il sito ne tiene da solo una c
 index.html                  elenco degli script: motore, contenuti, interfaccia
 css/app.css                 stile (tema scuro, variabili --bg --card --tx --mu --ac --ok --rv --bd; testi in rem)
 js/core/registro.js         SITO: registro di materie e blocchi + controlli di coerenza dei dati
+js/core/poi.js              POI: carica teoria, laboratori e risposte di un blocco quando servono (vedi "Che cosa si carica e quando")
+js/indice.js, js/parole.js  generati da strumenti/indice.js: che cosa c'è nei file che si caricano dopo, parole della teoria per la ricerca
 js/core/ripasso.js          RIPASSO: logica del ripasso a intervalli (funzioni pure, testate)
 js/core/copie.js            COPIE: copie automatiche dei progressi (funzioni pure, testate)
 js/core/cerca.js            CERCA: ricerca in tutto il sito (funzioni pure, testate)
@@ -34,6 +36,12 @@ materie/<materia>/b<N>/atlante.js   strumenti interattivi del blocco (facoltativ
 tests/                      test Node: `node tests/run.js`
 strumenti/                  calendario automatico e prove nel browser (interfaccia.js, accessibilita.js)
 ```
+
+## Che cosa si carica e quando
+All'apertura partono solo il motore, le domande (`dati.js`), i registri delle lezioni e le formule: circa un quarto dei file. Teoria, laboratori e risposte svolte di un blocco arrivano quando si apre il blocco.
+- In `index.html` ci sono sempre tutti i file, in ordine. Quelli dentro `<template data-gruppo="materia/blocco" data-serve="altri gruppi">` il browser non li scarica: li chiede `js/core/poi.js`, prima i gruppi di `data-serve`, poi i file del gruppo, uno dopo l'altro. Funziona anche da `file://`.
+- Finché un blocco non è arrivato, elenchi e menu usano `js/indice.js`; la pagina di teoria o il laboratorio aperto dice "Sto aprendo", e se la rete cade compare "Riprova" sul posto.
+- Dopo aver cambiato teoria, risposte o l'elenco degli strumenti: `node strumenti/indice.js` (se ci si dimentica, `tests/indice_test.js` lo dice).
 
 ## Formato di un blocco (`SITO.blocco({...})`)
 - `materia`, `id` (es. `b1`), `n` (numero), `titolo`, `nota`, `atlante` (nome della variabile globale degli strumenti, es. `AtlasB1`).

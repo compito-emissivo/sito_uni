@@ -4,7 +4,7 @@
  * CERCA.trova(indice, domanda, max) -> [{key, voce, blocco, punti}] dal più pertinente.
  *
  * Ricerca in tutto il sito (argomenti, laboratori, formule, blocchi, pagine, domande), testata in tests/cerca_tutto_test.js:
- * CERCA.tutto(SITO, {formule, moduli, pagine}) -> { righe: [{tipo, h, titolo, sotto, mat, n, key}], parole }
+ * CERCA.tutto(SITO, {formule, moduli, pagine, teoria}) -> { righe: [{tipo, h, titolo, sotto, mat, n, key}], parole }
  * CERCA.cerca(tutto, domanda, {tipo, mat, max}) -> { righe, n, perTipo, perMat, corretta }
  * CERCA.suggerisci(tutto, domanda, max) -> come cerca, con i tipi mescolati (al più 3 per tipo)
  * Singolare e plurale si equivalgono (vettore/vettori); una parola che non c'è da nessuna parte viene sostituita con la più
@@ -99,7 +99,7 @@ C.tutto = function (SITO, opz) {
     else metti('dom', v.u ? base + '/' + v.id : 'm/' + m.id + '/' + b.id + '/tipo', v.label, dove, m.id, b.n, [v.label, v.pg, q ? q.t + ' ' + q.o.join(' ') : '', tx ? tx.t : '', disp[v.u]], { key: key });
    });
    // pagine di teoria, solo se chi chiama dà la funzione che ne ricava le parole
-   if (opz.teoria) Object.keys(b.teoria || {}).forEach(function (u) { if (nome[u]) metti('teo', 'm/' + m.id + '/' + b.id + '/teoria/' + u, nome[u], dove, m.id, b.n, [nome[u], b.teoria[u].domanda, opz.teoria(b.teoria[u].pezzi)]); });
+   if (opz.teoria) Object.keys(b.teoria || {}).forEach(function (u) { if (nome[u]) metti('teo', 'm/' + m.id + '/' + b.id + '/teoria/' + u, nome[u], dove, m.id, b.n, [nome[u], b.teoria[u].domanda, opz.teoria(b.teoria[u].pezzi, b, u)]); });
    (opz.moduli ? opz.moduli(b) : []).forEach(function (A) { A.tools.forEach(function (t) {
     if (!t.nascosto) metti('lab', 'm/' + m.id + '/' + b.id + '/vis/' + t.id, t.title, dove, m.id, b.n, [t.title, t.desc].concat((t.units || []).map(function (u) { return nome[u]; })), { desc: t.desc });
    }); });
@@ -186,6 +186,7 @@ C.suggerisci = function (T, domanda, max) {
  return { righe: L, n: x.n, corretta: x.corretta };
 };
 
+C.parole = parole;
 g.CERCA = C;
 if (typeof module !== 'undefined') module.exports = C;
 })(typeof window !== 'undefined' ? window : globalThis);

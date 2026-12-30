@@ -410,6 +410,7 @@ if (typeof document !== 'undefined') {
 
 g.Formulario = {
  html: html, dopo: dopo, stampa: stampa,
+ materiaDi: function (route) { leggiRotta(route); return matCorrente(); },
  cerca: function (q) { ST.q = q; ridisegnaLista(); },
  blocco: function (b) { ST.b = b; ridisegnaLista(); },
  materia: function (m, tieni) { scegliMat(m); if (!tieni) ST.q = ''; ST.b = 0; if (typeof location !== 'undefined' && location.hash !== '#formule/' + m) location.hash = '#formule/' + m; },

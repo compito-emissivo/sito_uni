@@ -119,6 +119,8 @@ const esamina = async tel => {
  if (D.querySelectorAll('h1').length !== 1) dire('titolo principale', D.querySelectorAll('h1').length + ' h1');
  return guai;
 };
+/* teoria, laboratori e risposte arrivano dopo (js/core/poi.js): si guarda la pagina quando c'è tutto */
+const arrivata = p => p.waitForFunction(() => !document.querySelector('#si-aspetta') && ![...document.querySelectorAll('.si-attesa')].some(e => e.checkVisibility()));
 (async () => {
  const apri = async () => { const b = await chromium.launch(), c = await b.newContext(tel ? { viewport: { width: largo, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: largo, height: 768 } }); if (testo !== 100) await c.addInitScript(x => localStorage.setItem('sito_uni_aspetto', JSON.stringify({ testo: x })), testo);
   await c.addInitScript(() => { const f = EventTarget.prototype.addEventListener; EventTarget.prototype.addEventListener = function (t) { if (this instanceof Element) (this.siAscolta = this.siAscolta || {})[t] = 1; return f.apply(this, arguments); }; });
@@ -129,8 +131,8 @@ const esamina = async tel => {
   let x; while ((x = coda.shift())) {
    p.guai.length = 0; let g;
    try {
-    await p.evaluate(h => { siScritte.length = 0; location.hash = h; }, x[0]); await p.waitForTimeout(/\/vis\//.test(x[0]) ? 260 : 60);
-    if (x[1]) { await p.evaluate(() => document.querySelectorAll('main details').forEach((d, i) => { if (i < 14) d.open = true; })); await p.waitForTimeout(60); }
+    await p.evaluate(h => { siScritte.length = 0; location.hash = h; }, x[0]); await p.waitForTimeout(20); await arrivata(p); await p.waitForTimeout(/\/vis\//.test(x[0]) ? 260 : 60);
+    if (x[1]) { await p.evaluate(() => document.querySelectorAll('main details').forEach((d, i) => { if (i < 14) d.open = true; })); await p.waitForTimeout(20); await arrivata(p); await p.waitForTimeout(60); }
     if (x[2]) { await p.reload(); if (AXE) await p.addScriptTag({ content: AXE }); await x[2][2](p); await p.waitForTimeout(150); }
     if (arg('usa') && /\/vis\//.test(x[0])) await p.evaluate(usa);
     let L = null; if (/\/vis\//.test(x[0])) {

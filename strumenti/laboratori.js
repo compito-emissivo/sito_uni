@@ -31,7 +31,7 @@ function verdetto() { var f = [].slice.call(document.querySelectorAll('.lb-q .fb
  async function uno(l, w) {
   var p = await b.newPage({ viewport: { width: w, height: w < 600 ? 844 : 800 }, hasTouch: w < 600 }), E = {}, nota = ''; function reg(k) { E[k] = (E[k] || 0) + 1; }
   p.on('pageerror', function (e) { reg('ERRORE ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' | ').slice(0, 200)); }); p.on('dialog', function (d) { d.dismiss(); });
-  await p.goto(PAG); async function apri() { await p.evaluate(function (l) { App.openAtlas(l[0], l[1], l[2]); }, l); await p.waitForTimeout(150); }
+  await p.goto(PAG); async function apri() { await p.evaluate(function (l) { App.openAtlas(l[0], l[1], l[2]); }, l); await p.waitForFunction(function () { return !document.querySelector('#si-aspetta'); }); await p.waitForTimeout(150); }
   await apri();
   if (SOLO !== 'caso' && await p.evaluate(modo, 'Sfida')) {
    var n = await p.evaluate(function () { return document.querySelectorAll('.lb-sf button').length; }), i, v;
