@@ -11,6 +11,7 @@
  * API: window.AtlasB2 = {version, tools, mount(el, opts), _core}; opts.onResult("atlas-b2-vsepr-<n>", ok). */
 (function (g) {
 'use strict';
+function scritte(cv) { var x = cv.getContext('2d'); return g.DISEGNI && DISEGNI.scritte ? DISEGNI.scritte(cv, x) : x; }
 var S3 = Math.sqrt(3), TET = Math.acos(-1 / 3);
 function nrm(v) { var l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
 function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
@@ -251,7 +252,7 @@ function toolVsepr(el, opts) {
   st.dom.forEach(function (d) { if (!d.target) return; var k = 0.12; d.p = nrm([d.p[0] + (d.target[0] - d.p[0]) * k, d.p[1] + (d.target[1] - d.p[1]) * k, d.p[2] + (d.target[2] - d.p[2]) * k]); });
  }
  function draw() {
-  var g2 = cv.getContext('2d'), W = 620, H = 520, cx = W / 2, cy = H / 2 - 10, R = 150; g2.clearRect(0, 0, W, H);
+  var g2 = scritte(cv), W = 620, H = 520, cx = W / 2, cy = H / 2 - 10, R = 150; g2.clearRect(0, 0, W, H);
   if (ang.auto) ang.ry += 0.006;
   var cyy = Math.cos(ang.ry), syy = Math.sin(ang.ry), cxx = Math.cos(ang.rx), sxx = Math.sin(ang.rx);
   function pr(v, s) { s = s || 1; var x = v[0] * s, y = v[1] * s, z = v[2] * s, X = x * cyy + z * syy, Z = -x * syy + z * cyy, Y = y * cxx - Z * sxx; Z = y * sxx + Z * cxx; var f = 1 / (1 - Z * 0.18); return [cx + X * R * f, cy - Y * R * f, Z, f]; }
@@ -268,12 +269,12 @@ function toolVsepr(el, opts) {
   if (st.dip && st.mol && !st.mol[2] && st.dom.length) { // freccia del dipolo risultante (verso il polo negativo)
    var s = [0, 0, 0]; st.dom.forEach(function (d) { if (d.t !== 'b') return; var dd = EL[d.el][1] - EL[st.centro][1]; s[0] += dd * d.p[0]; s[1] += dd * d.p[1]; s[2] += dd * d.p[2]; });
    var mag = Math.hypot(s[0], s[1], s[2]);
-   if (st.mol[6] !== undefined) { g2.fillStyle = '#9fb4ff'; g2.font = '13px sans-serif'; g2.fillText('caso speciale: vedi la nota (polarità non dovuta alla ΔEN)', 12, H - 12); }
-   else if (mag > 1e-3) { var a = pr([0, 0, 0]), b = pr(nrm(s), 1.45); arrow(a, b, '#ffd24a'); g2.fillStyle = '#ffd24a'; g2.font = '13px sans-serif'; g2.fillText('dipolo', b[0] + 6, b[1]); }
-   else { g2.fillStyle = '#9fb4ff'; g2.font = '13px sans-serif'; g2.fillText('dipoli di legame che si annullano: molecola apolare', 12, H - 12); }
+   if (st.mol[6] !== undefined) { g2.fillStyle = '#9fb4ff'; g2.font = '16px sans-serif'; g2.fillText('caso speciale: vedi la nota (polarità non dovuta alla ΔEN)', 12, H - 12); }
+   else if (mag > 1e-3) { var a = pr([0, 0, 0]), b = pr(nrm(s), 1.45); arrow(a, b, '#ffd24a'); g2.fillStyle = '#ffd24a'; g2.font = '16px sans-serif'; g2.fillText('dipolo', b[0] + 6, b[1]); }
+   else { g2.fillStyle = '#9fb4ff'; g2.font = '16px sans-serif'; g2.fillText('dipoli di legame che si annullano: molecola apolare', 12, H - 12); }
   }
   function shade(c) { var n = parseInt(c.slice(1), 16), r = (n >> 16) * 0.35, gg = (n >> 8 & 255) * 0.35, b = (n & 255) * 0.35; return 'rgb(' + (r | 0) + ',' + (gg | 0) + ',' + (b | 0) + ')'; }
-  function label(p, t) { g2.fillStyle = t === 'H' || t === 'S' || t === 'F' || t === 'Cl' || t === 'Be' ? '#111' : '#fff'; g2.font = 'bold 13px sans-serif'; g2.textAlign = 'center'; g2.fillText(t, p[0], p[1] + 4); g2.textAlign = 'left'; }
+  function label(p, t) { g2.fillStyle = t === 'H' || t === 'S' || t === 'F' || t === 'Cl' || t === 'Be' || t === 'O' ? '#111' : '#fff'; g2.font = 'bold 16px sans-serif'; g2.textAlign = 'center'; g2.fillText(t, p[0], p[1] + 5); g2.textAlign = 'left'; }
   function bond(a, b, o) {
    var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, k, off;
    g2.strokeStyle = '#c9d1ea'; g2.lineWidth = o > 1 ? 4 : 7; g2.lineCap = 'round';
@@ -286,7 +287,7 @@ function toolVsepr(el, opts) {
    g2.fillStyle = gr; g2.strokeStyle = 'rgba(216,180,254,0.9)'; g2.lineWidth = 1.5; g2.beginPath(); g2.ellipse(0, 0, Math.max(len * 0.55, 18), wid, 0, 0, 7); g2.fill(); g2.stroke();
    g2.fillStyle = '#fff'; g2.beginPath(); g2.arc(len * 0.12, -6, 3.2, 0, 7); g2.arc(len * 0.12, 6, 3.2, 0, 7); g2.fill();
    g2.restore();
-   g2.fillStyle = '#e9d5ff'; g2.font = 'bold 12px sans-serif'; g2.fillText('LP', tip[0] + 6, tip[1] - 6);
+   g2.fillStyle = '#e9d5ff'; g2.font = 'bold 16px sans-serif'; var lx0 = tip[0] + 14, ly0 = tip[1] - 14; g2.fillStyle = '#0b1020'; g2.fillRect(lx0 - 3, ly0 - 15, 28, 20); g2.fillStyle = '#e9d5ff'; g2.fillText('LP', lx0, ly0);
   }
   function arrow(a, b, col) { g2.strokeStyle = col; g2.fillStyle = col; g2.lineWidth = 3; g2.beginPath(); g2.moveTo(a[0], a[1]); g2.lineTo(b[0], b[1]); g2.stroke(); var t = Math.atan2(b[1] - a[1], b[0] - a[0]); g2.beginPath(); g2.moveTo(b[0], b[1]); g2.lineTo(b[0] - 14 * Math.cos(t - 0.4), b[1] - 14 * Math.sin(t - 0.4)); g2.lineTo(b[0] - 14 * Math.cos(t + 0.4), b[1] - 14 * Math.sin(t + 0.4)); g2.fill(); }
  }
@@ -295,6 +296,7 @@ function toolVsepr(el, opts) {
  cv.onpointermove = function (e) { if (!drag) return; ang.ry += (e.clientX - lx) * 0.01; ang.rx += (e.clientY - ly) * 0.01; lx = e.clientX; ly = e.clientY; };
  cv.onpointerup = cv.onpointercancel = function () { drag = false; };
  cv.ondblclick = function () { ang.auto = !ang.auto; };
+ if (g.DISEGNI && DISEGNI.tasti) DISEGNI.tasti(cv, { nome: 'Molecola in 3D', tasti: 'frecce: gira · spazio: ferma o fa ripartire · 0: vista iniziale', frecce: function (dx, dy, gr) { var q = gr ? 0.5 : 0.15; ang.auto = false; ang.ry += dx * q; ang.rx -= dy * q; }, iniziale: function () { ang.auto = false; ang.ry = 0.5; ang.rx = 0.25; }, altri: { ' ': function () { ang.auto = !ang.auto; } }, dillo: function () { return ang.auto ? 'gira da sola' : 'ferma'; } });
  (function loop() { if (!document.body.contains(root)) return; step(); draw(); requestAnimationFrame(loop); })();
  carica(molByName('H₂O'));
 }

@@ -812,9 +812,10 @@ function toolInsiemi(el, opts) {
   ctx.putImageData(img, 0, 0);
   ctx.strokeStyle = 'rgba(220,228,255,0.5)'; ctx.lineWidth = dpr; ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
   ctx.setLineDash([5 * dpr, 4 * dpr]); ctx.beginPath(); ctx.arc(W / 2, H / 2, sc, 0, 2 * PI); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = '#dfe6ff'; ctx.font = (12 * dpr) + 'px system-ui,sans-serif';
-  var tick = L > 6 ? 2 : 1; for (var k = -Math.floor(L); k <= Math.floor(L); k += tick) if (k) { ctx.fillText(String(k).replace('-', '−'), W / 2 + k * sc - 4 * dpr, H / 2 + 14 * dpr); ctx.fillText((Math.abs(k) === 1 ? (k < 0 ? '−' : '') : String(k).replace('-', '−')) + 'i', W / 2 + 4 * dpr, H / 2 - k * sc + 4 * dpr); }
-  ctx.fillText('Re', W - 20 * dpr, H / 2 - 6 * dpr); ctx.fillText('Im', W / 2 + 6 * dpr, 14 * dpr);
+  function scrivi(t, x, y) { ctx.fillStyle = 'rgba(11,16,32,0.8)'; ctx.fillRect(x - 2 * dpr, y - 11 * dpr, ctx.measureText(t).width + 4 * dpr, 14 * dpr); ctx.fillStyle = '#dfe6ff'; ctx.fillText(t, x, y); }
+  ctx.fillStyle = '#dfe6ff'; ctx.font = (13 * dpr) + 'px system-ui,sans-serif';
+  var tick = L > 6 ? 2 : 1; for (var k = -Math.floor(L); k <= Math.floor(L); k += tick) if (k) { scrivi(String(k).replace('-', '−'), W / 2 + k * sc - 4 * dpr, H / 2 + 14 * dpr); scrivi((Math.abs(k) === 1 ? (k < 0 ? '−' : '') : String(k).replace('-', '−')) + 'i', W / 2 + 4 * dpr, H / 2 - k * sc + 4 * dpr); }
+  scrivi('Re', W - 20 * dpr, H / 2 - 6 * dpr); scrivi('Im', W / 2 + 6 * dpr, 14 * dpr);
  }
  function upd() {
   for (var k in sel) { sel[k].value = (st.ex ? st.ex.B : st.B)[k]; sel[k].disabled = aperta(); } selM.value = corr().mappa; selM.disabled = selP.disabled = aperta();

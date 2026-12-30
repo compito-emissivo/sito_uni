@@ -28,7 +28,7 @@ js/core/accesso.js          ACCESSO: nomi per i lettori di schermo, esiti letti 
 js/core/disegni.js          DISEGNI: usare i disegni dei laboratori senza mouse
 js/app.js                   le pagine del sito
 js/testata.js, tastiera.js  testata, suggerimenti e pannello Aa; tasti rapidi
-js/formulario.js            pagina Formule
+js/formulario.js            pagina Formule; una scheda per formula: materie/<materia>/formulario.js, più b<N>/formule.js dove i blocchi sono divisi
 js/installa.js, sw.js       INSTALLA: il sito come app del telefono, senza rete (pagina App; vedi "App da telefono")
 materie/<materia>/materia.js        dati della materia (nome, data d'esame, tipi di voce, piano dei blocchi)
 materie/<materia>/b<N>/dati.js      contenuti di un blocco

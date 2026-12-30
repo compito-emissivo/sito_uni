@@ -6,6 +6,7 @@
  *  - DISEGNI.mira(contenitore, {...}): una mira che si sposta con le frecce sopra un disegno SVG dove si clicca o si trascina in un punto
  *    qualsiasi. Il contenitore deve restare lo stesso, il disegno dentro può essere riscritto;
  *  - DISEGNI.tasti(elemento, {...}): frecce, zoom e altri tasti per un canvas che si disegna da solo.
+ *  - DISEGNI.scritte(canvas, ctx): in un canvas di misure fisse le scritte restano leggibili anche sul telefono.
  * data-altrove="i cursori accanto" su una figura che si trascina ma ha già comandi equivalenti: lo dice ai lettori di schermo.
  * Parte pura (direzione, sposta, vicino, assi) in tests/disegni_test.js; nel browser: strumenti/accessibilita.js e strumenti/interfaccia.js. */
 (function (g) {
@@ -72,6 +73,16 @@ X.tasti = function (el, o) {
   if (!f || f(e) === false) return;
   e.preventDefault(); e.stopPropagation(); elenco(el, o.tasti); if (o.dillo) X.leggi(o.dillo);
  });
+};
+
+/* canvas con misure fisse che il telefono rimpicciolisce: le scritte (ctx.font) crescono quanto serve per restare di almeno 12,5 px a schermo */
+X.scritte = function (cv, ctx) {
+ var P = g.CanvasRenderingContext2D && Object.getOwnPropertyDescriptor(g.CanvasRenderingContext2D.prototype, 'font'); if (!P || !P.set) return ctx;
+ Object.defineProperty(ctx, 'font', { configurable: true, get: function () { return P.get.call(ctx); }, set: function (f) {
+  var w = cv.clientWidth || Math.min(cv.width, g.innerWidth - 60), k = w / cv.width;
+  P.set.call(ctx, String(f).replace(/([\d.]+)px/, function (t, n) { return (Math.max(+n, 12.5 / k)).toFixed(1) + 'px'; }));
+ } });
+ return ctx;
 };
 
 /* ---------- mira su un disegno SVG ---------- */

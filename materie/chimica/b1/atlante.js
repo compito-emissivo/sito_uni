@@ -12,6 +12,7 @@
  * contratte/espanse e le energie dipendono anche da l. Il segno (+/-) e quello della funzione d'onda reale psi. */
 (function (g) {
 'use strict';
+function scritte(cv) { var x = cv.getContext('2d'); return g.DISEGNI && DISEGNI.scritte ? DISEGNI.scritte(cv, x) : x; }
 var PI = Math.PI, S = Math.sqrt, E = Math.exp;
 var RAD = {
  '1,0': function (r) { return 2 * E(-r); },
@@ -293,7 +294,7 @@ function fmt(x) { return x.toFixed(2).replace('.', ','); }
 
 function tool3d(el, opts) {
  var cur = orb('2pz'), N = 8000, yaw = 0.6, pitch = 0.4, pts, view, cv = h('canvas'), info = h('div', { style: 'color:var(--mu,#666);font-size:.9em;margin:4px 0' });
- css(cv, 520, 420); var ctx = cv.getContext('2d'), bar = h('div'), nsl = h('input', { type: 'range', min: 2000, max: 20000, step: 1000, value: N });
+ css(cv, 520, 420); var ctx = scritte(cv), bar = h('div'), nsl = h('input', { type: 'range', min: 2000, max: 20000, step: 1000, value: N });
  function gen() { pts = sample(cur, N); view = 1.08 * radius(cur.n, cur.l, 0.995); upd(); draw(); }
  function upd() {
   var nr = cur.n - cur.l - 1;
@@ -322,6 +323,7 @@ function tool3d(el, opts) {
  cv.addEventListener('pointerdown', function (e) { drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
  cv.addEventListener('pointermove', function (e) { if (!drag) return; yaw += (e.clientX - drag[0]) * 0.01; pitch = Math.max(-1.5, Math.min(1.5, pitch + (e.clientY - drag[1]) * 0.01)); drag = [e.clientX, e.clientY]; draw(); });
  cv.addEventListener('pointerup', function () { drag = null; });
+ if (g.DISEGNI && DISEGNI.tasti) DISEGNI.tasti(cv, { nome: 'Orbitale in 3D', tasti: 'frecce: gira · 0: vista iniziale', frecce: function (dx, dy, gr) { var q = gr ? 0.5 : 0.15; yaw += dx * q; pitch = Math.max(-1.5, Math.min(1.5, pitch - dy * q)); draw(); }, iniziale: function () { yaw = 0.6; pitch = 0.4; draw(); }, dillo: function () { return 'girato di ' + Math.round(yaw * 57.3) + ' gradi, visto da ' + Math.round(pitch * 57.3) + ' gradi di altezza'; } });
  function buttons() {
   bar.innerHTML = '';
   ORB.forEach(function (o) { bar.appendChild(btn(o.lab, function () { cur = o; buttons(); gen(); }, o === cur)); });
@@ -336,7 +338,7 @@ function tool3d(el, opts) {
 
 function toolRad(el, opts) {
  var sel = { '2,0': 1, '2,1': 1 }, Z = 1, cv = h('canvas'), leg = h('div', { style: 'font-size:.9em;margin:4px 0' }), bar = h('div'), q = h('div', { style: 'margin-top:10px;padding:10px;border:1px solid var(--bd,#888);border-radius:10px;background:var(--card,#fff)' });
- css(cv, 560, 340); var ctx = cv.getContext('2d'), qn = 0, qa = null;
+ css(cv, 560, 340); var ctx = scritte(cv), qn = 0, qa = null;
  var ALL = [[1, 0], [2, 0], [2, 1], [3, 0], [3, 1], [3, 2]];
  function key(a) { return a[0] + ',' + a[1]; }
  function draw() {

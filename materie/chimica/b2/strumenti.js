@@ -6,6 +6,7 @@
  * Contratto: window.AtlasB2x = {version, tools, mount(el, opts), _core}; esiti "atlas-b2-<tool>-<n>". */
 (function (g) {
 'use strict';
+function scritte(cv) { var x = cv.getContext('2d'); return g.DISEGNI && DISEGNI.scritte ? DISEGNI.scritte(cv, x) : x; }
 var A = g.AtlasB2;
 if (!A && typeof require !== 'undefined') { require('./atlante.js'); A = g.AtlasB2; }
 var C = A._core, EL = C.EL;
@@ -182,7 +183,7 @@ function toolLewis(el, opts) {
  }
  function fmtFc(x) { return x === 0 ? '0' : (x > 0 ? '+' : '−') + Math.abs(x); }
  function draw(m, L) {
-  var g2 = cv.getContext('2d'), W = 600, H = 440, cx = W / 2, cy = H / 2, R = 125, T = m[3], n = T.length, D = n + L.lp, slots = [], i, used = {};
+  var g2 = scritte(cv), W = 600, H = 440, cx = W / 2, cy = H / 2, R = 125, T = m[3], n = T.length, D = n + L.lp, slots = [], i, used = {};
   g2.clearRect(0, 0, W, H);
   for (i = 0; i < n; i++) { var s = Math.round(i * D / n); while (used[s % D]) s++; used[s % D] = 1; slots.push(s % D); }
   var lpSlots = []; for (i = 0; i < D; i++) if (!used[i]) lpSlots.push(i);
@@ -231,7 +232,7 @@ function toolIbridi(el, opts) {
   draw(M); drawBox(M);
  }
  function draw(M) {
-  var g2 = cv.getContext('2d'), W = 600, H = 420, s = 105, cx = W / 2, cy = H / 2; g2.clearRect(0, 0, W, H);
+  var g2 = scritte(cv), W = 600, H = 420, s = 105, cx = W / 2, cy = H / 2; g2.clearRect(0, 0, W, H);
   var P = M.a.map(function (a) { return [cx + a[1] * s, cy + a[2] * s]; });
   M.b.forEach(function (b) {
    var p = P[b[0]], q = P[b[1]], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy), nx = -dy / l, ny = dx / l, k;
@@ -248,18 +249,18 @@ function toolIbridi(el, opts) {
  }
  /* diagramma a caselle: C fondamentale → promosso → ibridato (tipo del primo C della molecola) */
  function drawBox(M) {
-  var g2 = box.getContext('2d'); g2.clearRect(0, 0, 600, 230);
+  var g2 = scritte(box); g2.clearRect(0, 0, 600, 230);
   var iC = M.a.map(function (a) { return a[0]; }).indexOf('C'), x = iC >= 0 ? ibrido(M, iC) : 'sp³';
   var col = [['2s² 2p² (fondamentale)', [[2], [1, 1, 0]], ['2s', '2p', '2p', '2p']], ['2s¹ 2p³ (promosso)', [[1], [1, 1, 1]], ['2s', '2p', '2p', '2p']]];
   var nh = { 'sp': 2, 'sp²': 3, 'sp³': 4 }[x], lab = [], i; for (i = 0; i < 4; i++) lab.push(i < nh ? x : '2p');
   col.push([x + (nh < 4 ? ' + ' + (4 - nh) + ' p puri' : ''), [[1], [1, 1, 1]], lab]);
   col.forEach(function (c, k) {
-   var y = 30 + k * 66; g2.fillStyle = '#aab4d8'; g2.font = '13px sans-serif'; g2.fillText(c[0], 10, y + 22);
+   var y = 30 + k * 66; g2.fillStyle = '#aab4d8'; g2.font = '15px sans-serif'; g2.fillText(c[0], 10, y + 22);
    var occ = c[1][0].concat(c[1][1]);
    for (i = 0; i < 4; i++) {
     var bx = 250 + i * 76; g2.strokeStyle = c[2][i] === '2p' && k === 2 ? '#ff9a3c' : COLH[c[2][i]] || '#7f8ab5'; g2.lineWidth = 2; g2.strokeRect(bx, y, 60, 32);
     g2.fillStyle = '#e8ecf8'; g2.font = '16px sans-serif'; g2.fillText(occ[i] === 2 ? '↑↓' : occ[i] === 1 ? '↑' : '', bx + 18, y + 22);
-    g2.fillStyle = '#889'; g2.font = '11px sans-serif'; g2.fillText(c[2][i], bx + 2, y + 46);
+    g2.fillStyle = '#889'; g2.font = '15px sans-serif'; g2.fillText(c[2][i], bx + 2, y + 48);
    }
   });
  }
@@ -281,11 +282,11 @@ function toolInterazioni(el, opts) {
  el.appendChild(root);
  tab.innerHTML = GRUPPI.map(function (G) { return '<b>' + G.map(function (k) { return k; }).join(' · ') + '</b><span>' + G.map(function (k) { return gradi(k) + ' °C (' + { L: 'L', D: 'D', H: 'H' }[SOST[k][1]] + ')'; }).join(' · ') + '</span>'; }).join('') + '<b>Legenda</b><span>L = solo London · D = dipolo–dipolo · H = legame a idrogeno</span>';
  function upd() {
-  var t = tipoLegame(s1.value, s2.value), g2 = cv.getContext('2d'); g2.clearRect(0, 0, 600, 120);
+  var t = tipoLegame(s1.value, s2.value), g2 = scritte(cv); g2.clearRect(0, 0, 600, 120);
   out.innerHTML = s1.value + ' (' + en(s1.value).toFixed(2) + ') – ' + s2.value + ' (' + en(s2.value).toFixed(2) + '): ΔEN = <b>' + t.d.toFixed(2) + '</b> → <b>' + t.tipo + '</b>';
   var X = function (d) { return 20 + d / 3.3 * 560; };
-  [[0, 0.4, '#4ad2ff', 'puro'], [0.4, 1.7, '#3ccf8e', 'polare'], [1.7, 1.9, '#666', '?'], [1.9, 3.3, '#ff9a3c', 'ionico']].forEach(function (z) { g2.fillStyle = z[2]; g2.fillRect(X(z[0]), 40, X(z[1]) - X(z[0]), 26); g2.fillStyle = '#111'; g2.font = '12px sans-serif'; g2.fillText(z[3], X(z[0]) + 4, 58); });
-  g2.fillStyle = '#e8ecf8'; g2.font = '11px sans-serif'; [0, 0.4, 1.7, 1.9, 3.3].forEach(function (v) { g2.fillText(String(v).replace('.', ','), X(v) - 6, 84); });
+  [[0, 0.4, '#4ad2ff', 'puro'], [0.4, 1.7, '#3ccf8e', 'polare'], [1.7, 1.9, '#666', '?'], [1.9, 3.3, '#ff9a3c', 'ionico']].forEach(function (z) { g2.fillStyle = z[2]; g2.fillRect(X(z[0]), 40, X(z[1]) - X(z[0]), 26); g2.fillStyle = '#111'; g2.font = '15px sans-serif'; g2.fillText(z[3], X(z[0]) + 4, 58); });
+  g2.fillStyle = '#e8ecf8'; g2.font = '15px sans-serif'; [0, 0.4, 1.7, 1.9, 3.3].forEach(function (v) { g2.fillText(String(v).replace('.', ','), X(v) - 6, 86); });
   var x = X(Math.min(t.d, 3.3)); g2.fillStyle = '#fff'; g2.beginPath(); g2.moveTo(x, 36); g2.lineTo(x - 8, 20); g2.lineTo(x + 8, 20); g2.fill();
  }
  esercizi(ex, 'interazioni', [['legame', 'Tipo di legame'], ['eb', 'Chi bolle prima?'], ['int', 'Interazione']], opts, function (e) {}, function (v) { dati.classList.toggle('veil', v); });
