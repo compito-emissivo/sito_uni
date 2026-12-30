@@ -153,6 +153,7 @@ function pulito(s) {
 }
 /* materia: in chimica [A] è una concentrazione e la freccia una reazione, in analisi la freccia è un limite */
 M.voce = function (html, materia) {
+ if (materia === 'analisi2') materia = 'analisi';   // secondo semestre: si legge allo stesso modo
  var t = String(html || '').replace(/[⁰¹²³⁴-⁹⁺⁻ⁿ]+|[₀-₉]+/g, function (s) { return s.split('').map(function (c) { return SUGIU[c]; }).join('').replace(/<\/sup><sup>|<\/sub><sub>/g, ''); });   // x² e H₂ già scritti così
  PRODOTTO = materia === 'fisica' ? 'scalare' : 'per'; CROCE = materia === 'fisica' ? 'vettoriale' : 'per';
  var s = pulito(voce(M.albero(t))).replace(/ freccia /g, { chimica: ' dà ', analisi: ' tende a ' }[materia] || ' freccia ');
