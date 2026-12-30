@@ -4,6 +4,7 @@
  *    par: [{ id, nome, opz: [[valore, testo]], val }                          → menu
  *          { id, nome, min, max, passo, val, cifre, se(p) }]                  → cursore (min, max, val anche funzioni di p; se(p) falso = nascosto)
  *    figure: [{ titolo, vista(p), disegna(G, p, cop), segue: 1 se la vista dipende dai cursori }]                  → grafici AnGraf; cop = domanda aperta
+ *              iso: 1 = stessa scala sui due assi; gira: [giro, altezza] = figura nello spazio che si gira (disegnata con AlgLab2)
  *    fisse: ['id', ...]  parametri che cambiano la vista (di norma tutti i menu)
  *    valori(p) → [[nome, valore]], tabella(p) → html, nota(p) → testo, legenda: testo sotto la figura
  *    scorri: 'id' (▶ fa andare quel cursore da un estremo all'altro),
@@ -100,7 +101,7 @@ function laboratorio(el, opts, blocco, c) {
  function ferma() { if (raf) g.cancelAnimationFrame(raf); raf = null; if (ba) ba.textContent = '▶ ' + (c.scorriTesto || 'Fallo muovere'); }
  function parti() { var q = c.par.filter(function (z) { return z.id === c.scorri; })[0], a = val(q.min, p), b = val(q.max, p), t0 = null, da = p[q.id] >= b - 1e-9 ? a : p[q.id]; ba.textContent = '⏸ Ferma'; raf = g.requestAnimationFrame(function passo(ms) { if (!raf || !el.isConnected) { raf = null; return; } if (t0 === null) t0 = ms; var v = da + (b - a) * (ms - t0) / 1000 / (c.scorriSec || 8); if (q.passo) v = a + Math.round((v - a) / q.passo) * q.passo; if (v >= b) { p[q.id] = b; ferma(); } else { p[q.id] = v; raf = g.requestAnimationFrame(passo); } righe[q.id].set(p[q.id]); disegna(); }); }
  function viste() { grafici.forEach(function (G) { G.setBase(G.c.vista(p)); }); }
- (c.figure || []).forEach(function (f, i) { var G = R.crea({ vista: f.vista(p), titolo: f.titolo, classe: f.classe || (c.figure.length > 1 ? 'basso' : 'medio'), disegna: function (G) { if (cop() && !st.ex.vedi) { G.ctx.fillStyle = 'rgba(255,255,255,0.75)'; G.ctx.font = '14px system-ui,sans-serif'; if (!i) G.ctx.fillText('La figura compare dopo la risposta', 16, 26); return; } f.disegna(G, p, cop()); } }); G.c = f; grafici.push(G); });
+ (c.figure || []).forEach(function (f, i) { var G = R.crea({ vista: f.vista(p), titolo: f.titolo, iso: f.iso, gira: f.gira, classe: f.classe || (c.figure.length > 1 ? 'basso' : 'medio'), disegna: function (G) { if (cop() && !st.ex.vedi) { G.ctx.fillStyle = 'rgba(255,255,255,0.75)'; G.ctx.font = '14px system-ui,sans-serif'; if (!i) G.ctx.fillText('La figura compare dopo la risposta', 16, 26); return; } f.disegna(G, p, cop()); } }); G.c = f; grafici.push(G); });
  var pezzi = [com]; grafici.forEach(function (G) { if (c.figure.length > 1) pezzi.push(h('div', { class: 'nt', style: 'color:var(--tx)', text: G.c.titolo })); pezzi.push(G.nodo); }); if (c.legenda) pezzi.push(h('div', { class: 'nt', text: c.legenda }));
  var UI = U.struttura(el, c.title, [deCaso].concat(pezzi), c.domande.map(function (d) { return [d[0], d[1]]; }), nuova, c.dati || 'Valori'); UI.extra.appendChild(tab); UI.extra.appendChild(nota);
  var esito = U.esitoFn('b' + blocco, st, opts);
@@ -134,12 +135,12 @@ function palestra(el, opts, blocco, c) {
 }
 
 /* ================= atlante di un blocco ================= */
-function atlante(n, L, altro) {
+function atlante(n, L, altro, nome) {      // nome: solo se il blocco è di un'altra materia (AtlasAlgB9…)
  var T = L.map(function (c) { var t = { id: c.id, title: c.title, desc: c.desc, units: c.units }; if (c.casi) t.compiti = Object.keys(c.casi); return t; });
  L.forEach(function (c) { (c.domande || c.tipi || []).forEach(function (d) { T.push({ id: d[0], title: d[1], units: [d[2]], nascosto: true }); }); });
  function uno(el, opts, c) { if (c.monta) c.monta(el, opts, n); else if (c.tipi) palestra(el, opts, n, c); else laboratorio(el, opts, n, c); }
  var A = { version: '1.0', tools: T, mount: function (el, opts) { opts = opts || {}; el.innerHTML = ''; var S = L.filter(function (c) { return c.id === opts.tool; }); (S.length ? S : L).forEach(function (c) { var d = h('div', {}); el.appendChild(d); uno(d, opts, c); }); }, _core: { LAB: L } }, k;
- for (k in altro || {}) A._core[k] = altro[k]; g['AtlasAnB' + n] = A; return A;
+ for (k in altro || {}) A._core[k] = altro[k]; g[nome || 'AtlasAnB' + n] = A; return A;
 }
 /* opzioni che sono testi: la giusta e le sbagliate diverse */
 function scelta(testo, giusta, sbagliate, sol, p, vedi) { var o = U.opzioni(giusta, U.mescola(sbagliate)); return { testo: testo, opz: o.opz, ok: o.ok, sol: sol, p: p, vedi: vedi }; }

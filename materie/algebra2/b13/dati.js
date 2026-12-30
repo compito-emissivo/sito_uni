@@ -7,7 +7,7 @@ SITO.blocco({
  id: 'b13',
  n: 13,
  titolo: 'Blocco 13 – Matrici simmetriche e forme quadratiche',
- atlante: [],
+ atlante: ['AtlasAlgB13'],
  nota: 'Pagine = note di D\'Adderio 2025/26 (p. 108–118). Le schede 17 e 18 non hanno soluzioni: le risposte sono calcolate per questo sito e ricontrollate dai test, non sono del prof. Il compitino del 26/05/2026 ha la soluzione del prof. La segnatura è scritta come nelle note: (n₀, n₊, n₋), cioè quanti autovalori nulli, positivi, negativi. Matrici per righe.',
  dispense: [
   { id: 'd17', nome: 'Settimana 17 – Teorema spettrale e forme quadratiche', nota: 'D\'Adderio p. 108–112', unita: [

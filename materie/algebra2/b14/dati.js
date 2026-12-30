@@ -7,7 +7,7 @@ SITO.blocco({
  id: 'b14',
  n: 14,
  titolo: 'Blocco 14 – Coniche e quadriche',
- atlante: [],
+ atlante: ['AtlasAlgB14'],
  nota: 'Pagine = note di D\'Adderio 2025/26 (p. 119–126); per costruzioni geometriche, fasci e tangenti le note rimandano al Martelli, sezioni 9.2.8 e 13.2. Le schede 19 e 20 non hanno soluzioni: le risposte sono calcolate per questo sito e ricontrollate dai test, non sono del prof. Il compitino del 26/05 e il compito del 01/07/2026 hanno la soluzione del prof. X, Y, Z sono le coordinate nel riferimento nuovo.',
  dispense: [
   { id: 'd19', nome: 'Settimana 19 – Coniche', nota: 'D\'Adderio p. 119–122', unita: [

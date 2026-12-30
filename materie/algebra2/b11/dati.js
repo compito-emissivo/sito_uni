@@ -7,7 +7,7 @@ SITO.blocco({
  id: 'b11',
  n: 11,
  titolo: 'Blocco 11 – Prodotti scalari e proiezioni',
- atlante: [],
+ atlante: ['AtlasAlgB11'],
  nota: 'Pagine = note di D\'Adderio 2025/26 (p. 90–100). La scheda 15 non ha soluzioni: le risposte sono calcolate per questo sito e ricontrollate dai test, non sono del prof. Il compito del 10/06/2026 ha la soluzione del prof. Se non è scritto altro, il prodotto scalare è quello standard. ⟨v⟩ è il sottospazio generato da v, W⊥ il sottospazio ortogonale a W, ‖x‖ la norma.',
  dispense: [
   { id: 'd14b', nome: 'Settimana 14, seconda parte – Misurare con un prodotto scalare', nota: 'D\'Adderio p. 90–93', unita: [

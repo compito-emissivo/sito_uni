@@ -7,7 +7,7 @@ SITO.blocco({
  id: 'b10',
  n: 10,
  titolo: 'Blocco 10 – Autovalori e diagonalizzazione',
- atlante: [],
+ atlante: ['AtlasAlgB10'],
  nota: 'Pagine = note di D\'Adderio 2025/26 (p. 80–90). Le schede 13 e 14 non hanno soluzioni: le risposte sono calcolate per questo sito e ricontrollate dai test, non sono del prof. Le prove vere sono del 2026 e hanno la soluzione del prof. ⟨v⟩ è il sottospazio generato da v; matrici per righe: [[1, 2], [3, 4]] ha prima riga 1, 2.',
  dispense: [
   { id: 'd13', nome: 'Settimana 13 – Autovalori e autospazi', nota: 'D\'Adderio p. 80–87', unita: [

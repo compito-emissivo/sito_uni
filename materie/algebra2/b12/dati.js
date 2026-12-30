@@ -7,7 +7,7 @@ SITO.blocco({
  id: 'b12',
  n: 12,
  titolo: 'Blocco 12 – Isometrie',
- atlante: [],
+ atlante: ['AtlasAlgB12'],
  nota: 'Pagine = note di D\'Adderio 2025/26 (p. 101–107). La scheda 16 non ha soluzioni: le risposte sono calcolate per questo sito e ricontrollate dai test, non sono del prof. I compiti sono del 2026 e hanno la soluzione del prof. aᵀ è la trasposta di a; matrici per righe: [[1, 2], [3, 4]] ha prima riga 1, 2.',
  dispense: [
   { id: 'd16', nome: 'Settimana 16 – Isometrie lineari e affini', nota: 'D\'Adderio p. 101–107', unita: [

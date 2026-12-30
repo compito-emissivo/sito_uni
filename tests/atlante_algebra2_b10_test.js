@@ -1,0 +1,21 @@
+/* Test dei laboratori del Blocco 10 (autovalori): ogni autovalore si controlla sul polinomio, ogni diagonalizzazione con ab = bd. */
+var K = require('./conti_algebra2.js'), m = K.m, n = K.num, D = K.det, MA = 'λ';
+function pol(M, l) { return D(K.piu(M, K.id(M.length), -l)); }
+function radici(M) { var t = M[0][0] + M[1][1], d = D(M), q = t * t - 4 * d; return q < -1e-12 ? [] : [(t - Math.sqrt(Math.max(q, 0))) / 2, (t + Math.sqrt(Math.max(q, 0))) / 2]; }
+function esp(s) { return s === undefined || s === '' ? 1 : s.length === 1 && '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(s) >= 0 ? '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(s) : +s.replace(/[^\d]/g, ''); }
+K.corri(10, {
+ autovaldato: function (e) { var v = K.vett(e.testo)[0], w = K.mv(K.matr(e.testo)[0], v), k = K.dot(w, v) / K.dot(v, v); if (!K.ug(w, v.map(function (x) { return k * x; }))) throw new Error('non è un autovettore'); return k; },
+ operatore: function (e) { var r = m(e, /autovalore (\S+)\. .* l'operatore (.*)\?/), c = K.coef(r[2].replace('·Id', 'I').replace('Id', 'I'), ['A³', 'A²', 'A', 'I']), l = n(r[1]); return c[0] * l * l * l + c[1] * l * l + c[2] * l + c[3]; },
+ vero13: function (e) { var r, s = e.testo; if (/^A ha autovalore 0/.test(s)) return 'A non è invertibile'; if ((r = s.match(/autovalori (\S+) e (\S+)\. Allora v \+ w/))) return 'non è un autovettore'; if ((r = s.match(/stesso autovalore ([−\d]+)/))) return 'è un autovettore con autovalore ' + r[1]; r = m(e, /A è invertibile e ha autovalore ([−\d]+)/); return function (o) { return K.vic(n(o), 1 / n(r[1])); }; },
+ manca: function (e) { var q = e.testo.match(/2 × 2 ha traccia (\S+) e un autovalore uguale a ([−\d]+)/); if (q) return n(q[2]) * (n(q[1]) - n(q[2])); var r = m(e, /autovalori (\S+), (\S+) e λ\. La traccia è (\S+)\. /).slice(1).map(n); return r[0] * r[1] * (r[2] - r[0] - r[1]); },
+ maxauto: function (e) { return radici(K.matr(e.testo)[0])[1]; },
+ polgiusto: function (e) { var M = K.matr(e.testo)[0]; return function (o) { var c = K.coef(o.replace(/\^\{2\}/g, '²'), ['λ²', 'λ', '']); return [0, 1, 2.5].every(function (l) { return K.vic(c[0] * l * l + c[1] * l + c[2], pol(M, l)); }); }; },
+ geom: function (e) { var M = K.matr(e.testo)[0], l = n(m(e, /autovalore (\S+) per/)[1]); return M.length - K.rango(K.piu(M, K.id(M.length), -l)); },
+ combina: function (e) { var v = K.vett(e.testo.replace(/A[²³⁴⁵]?\(/g, ' (')), r = m(e, /(prima|seconda) coordinata di A(.)/), b = K.tr([v[0], v[2]]), c = K.tr([v[1], v[3]]), bi = [0, 1].map(function (j) { return K.risolvi(b, K.id(2)[j]); }), M = K.mul(c, K.tr(bi)), x = v[4]; for (var i = 0; i < esp(r[2]); i++) x = K.mv(M, x); return x[r[1] === 'prima' ? 0 : 1]; },
+ ordine: function (e) { var a = K.matr(e.testo)[0]; return function (o) { var z = K.matr(o); return Math.abs(D(z[0])) > 1e-9 && K.ug(K.mul(a, z[0]), K.mul(z[0], z[1])); }; },
+ somma: function (e) { var r = m(e, /R(?:\^\{?(\d)\}?|([⁰¹²³⁴⁵⁶⁷⁸⁹])) .*dimensione (\d) e (\d)/), N = r[1] ? +r[1] : esp(r[2]), s = +r[3] + +r[4]; return s > N ? 'i dati si contraddicono' : s === N ? 'A è diagonalizzabile' : 'A non è diagonalizzabile'; },
+ ostacolo: function (e) { var M = K.matr(e.testo)[0], q = Math.pow(M[0][0] - M[1][1], 2) + 4 * M[0][1] * M[1][0]; return q < 0 ? 'no: non ha autovalori reali' : q > 0 ? 'sì: due autovalori reali distinti' : M[0][1] || M[1][0] ? 'no: un solo autovalore, con autospazio di dimensione 1' : 'sì: è un multiplo dell\'identità'; },
+ kvalori: function (e) { var b = null; for (var i = -400; i <= 400; i++) { var k = i / 4, M = K.matr(e.testo.replace(/k(?=[,\]])/g, String(k).replace('-', '−').replace('.', ',')).replace(/(\d),(\d)/g, '$1.$2'))[0], q = Math.pow(M[0][0] - M[1][1], 2) + 4 * M[0][1] * M[1][0]; if (q < -1e-12 || (Math.abs(q) < 1e-12 && (M[0][1] || M[1][0]))) b = b === null ? k : /grande/.test(e.testo) ? Math.max(b, k) : /piccolo/.test(e.testo) ? Math.min(b, k) : NaN; } return b; },
+ conta: function (e) { var r = m(e, /segno, (.*)\. Gli .*dimensione (\d), (\d), (\d)\./), q = []; r[1].replace(/\([^)]*\)(\^\{\d\}|[²³⁴])?/g, function (_, x) { q.push(esp(x)); return ''; }); return q.every(function (x, i) { return +r[i + 2] === x; }) ? 'sì: ogni autospazio ha la dimensione massima' : 'no: qualche autospazio è troppo piccolo'; }
+});
+K.fine();
