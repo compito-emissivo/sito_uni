@@ -464,7 +464,7 @@ function nFormule(m, b) { var F = (window.FORMULARI || {})[m.id]; return F && wi
 function nLab(m) { return m.blocchi.reduce(function (n, b) { return n + strumentiDi(b).length; }, 0); }
 function azioni(m) {
  var nl = nLab(m), nf = nFormule(m);
- return '<div class="si-az">' + linkContinua(m) + (nl ? '<a class="b" href="#laboratori/' + m.id + '">' + ico('🔬') + 'Laboratori <span class="pg">(' + nl + ')</span></a>' : '') + (nf ? '<a class="b" href="#formule/' + m.id + '">' + ico('📐') + 'Formule <span class="pg">(' + nf + ')</span></a>' : '') + '</div>';
+ return '<div class="si-az si-az-m">' + linkContinua(m) + (nl ? '<a class="b" href="#laboratori/' + m.id + '">' + ico('🔬') + 'Laboratori <span class="pg">(' + nl + ')</span></a>' : '') + (nf ? '<a class="b" href="#formule/' + m.id + '">' + ico('📐') + 'Formule <span class="pg">(' + nf + ')</span></a>' : '') + '</div>';
 }
 function vMaterie() {
  return testa('Materie') + '<div class="si-materie">' + vicine().map(function (m) {
@@ -613,11 +613,11 @@ function vErr() {
  h += '<div class="card"><h2>I più frequenti</h2>' + (C.length ? C.map(function (x, i) {
   var n = carteDi(x.voci).length;
   return '<div class="row si-reg' + (i ? '' : ' first') + '"><div class="lab"><b>' + esc(x.tag) + '</b> ' + quanti(x.n, 'volta', 'volte') + ' <span class="pg">' + Object.keys(x.materie).filter(function (m) { return SITO.byMateria[m]; }).map(function (m) { return esc(breve(SITO.byMateria[m])) + ' ' + x.materie[m]; }).join(' · ') + '</span>' + quotaBar(x.n / C[0].n) + '</div>' + (n ? '<button class="b" onclick="App.rapErrori(' + i + ')">Rifai <span class="si-lungo">' + (n === 1 ? 'la domanda' : 'le ' + n + ' domande') + '</span></button>' : '') + '</div>';
- }).join('') : '<div class="mu">Ancora nulla.</div>') + '</div>';
+ }).join('') : '<div class="mu">Ancora nessun errore: qui vedrai i tipi che si ripetono, con le domande da rifare.</div>') + '</div>';
  h += '<div class="card"><h2>Registro' + (S.errors.length ? ' (' + S.errors.length + ')' : '') + '</h2>' + (S.errors.length ? '<div data-k="rivedere-errori">' + S.errors.map(function (e, i) { return { e: e, i: i }; }).reverse().slice(0, quante).map(function (x, j) {
   var e = x.e, v = voceErr(e), m = SITO.byMateria[e.materia];
   return '<div class="row si-reg' + (j ? '' : ' first') + '"><div class="lab"><b>' + (v ? '<a href="#' + dovE(v) + '">' + esc(v.label) + '</a>' : esc(e.ref || '–')) + '</b> <span class="tag">' + esc(e.tag) + '</span> <span class="pg">' + [m ? esc(breve(m)) + (v ? ' blocco ' + bloccoDi(v).n : '') : '', fmt(e.d)].filter(Boolean).join(' · ') + '</span>' + (v && DOMANDE.riga(v, bloccoDi(v)) ? '<span class="si-ant">' + SITO.testo(DOMANDE.riga(v, bloccoDi(v))) + '</span>' : '') + (e.note ? '<div>«' + esc(e.note) + '»</div>' : '') + '</div><button class="b" aria-label="Togli l\'errore ' + esc(e.ref || e.tag) + '" onclick="App.delErr(' + x.i + ')">✕</button></div>';
- }).join('') + '</div>' + (quante < S.errors.length ? '<button class="b si-altri" onclick="App.tutti(\'errori\',' + quante + ')">Mostra gli altri ' + (S.errors.length - quante) + '</button>' : '') : '<div class="mu">Vuoto.</div>') + '</div>';
+ }).join('') + '</div>' + (quante < S.errors.length ? '<button class="b si-altri" onclick="App.tutti(\'errori\',' + quante + ')">Mostra gli altri ' + (S.errors.length - quante) + '</button>' : '') : '<div class="mu">Ancora nessun errore segnato. <a href="#rapido">Fai un ripasso rapido</a></div>') + '</div>';
  return h + '<div class="card"><details data-k="err-mano"><summary class="si-ap"><h2>' + FR + 'Scrivi un errore a mano</h2></summary><div class="mu">Per quelli fatti su carta, a lezione o in un compito.</div><form class="si-modulo" onsubmit="App.addErr();return false">' + (SITO.materie.length > 1 ? '<label>Materia <select id="emat">' + opzM + '</select></label>' : '') + '<label>Dove <input id="eref" placeholder="es. P1.2 c" size="14"></label><label>Tipo <select id="etag">' + ERRORI.TIPI.map(function (t) { return '<option>' + t + '</option>'; }).join('') + '</select></label>' +
   '<label class="si-cresce">Nota (facoltativa) <input id="enote"></label><button class="b">Aggiungi</button></form></details></div>';
 }
