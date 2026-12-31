@@ -43,7 +43,7 @@ g.SITO.materie.forEach(function (mat) { mat.blocchi.forEach(function (b) { b.voc
  if ((r.match(/\{/g) || []).length !== (r.match(/\}/g) || []).length && (x.t.match(/\{/g) || []).length === (x.t.match(/\}/g) || []).length) rotte.push(k + ': ' + r);
  if (/^Problema \d/.test(r)) senzaPrefisso.push(k);
 }); }); });
-t('ci sono le domande di tutte e otto le materie', tot > 3700 && g.SITO.materie.length === 8, tot);
+t('ci sono le domande di tutte e nove le materie', tot > 3700 && g.SITO.materie.length === 9, tot);
 t('nessun pezzo di testo si perde', !perse.length, perse.length + ': ' + perse.slice(0, 5));
 t('ogni voce "P5.11 a)" trova il suo punto (tranne P3.4 di chimica, che non ha lettere)', senzaPunto.sort().join() === 'chimica/b3-P3.4a,chimica/b3-P3.4b', senzaPunto.join());
 t('ogni domanda ha la sua riga', !vuote.length, vuote.slice(0, 5).join());
