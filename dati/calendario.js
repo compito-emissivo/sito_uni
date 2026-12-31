@@ -1,80 +1,9 @@
 /* Generato da strumenti/calendario.js: impegni di studio dal calendario (solo argomenti). Non modificare a mano. */
 window.CALENDARIO = {
- "aggiornato": "2026-12-30T13:03:18.298Z",
- "da": "2026-12-30",
- "a": "2027-01-05",
+ "aggiornato": "2026-12-31T13:23:09.954Z",
+ "da": "2026-12-31",
+ "a": "2027-01-06",
  "eventi": [
-  {
-   "d": "2026-12-30",
-   "fascia": "mattina",
-   "tipo": "Recupero attivo",
-   "materia": "chimica",
-   "titolo": "Soluzioni e primo principio",
-   "testo": "A libro chiuso: segni di q e w, differenza tra U e H, perche le colligative dipendono dal numero di particelle.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2026-12-30",
-   "fascia": "mattina",
-   "tipo": "Teoria",
-   "materia": "chimica",
-   "titolo": "Dispense 15b + 16 (entalpia, Hess, entropia, Gibbs)",
-   "testo": "Dispensa 15 seconda parte (entalpia, stato standard, Hess) e dispensa 16 (entropia, secondo principio, G = H - TS, spontaneita).",
-   "voci": [],
-   "dispense": [
-    "d15",
-    "d16"
-   ],
-   "blocchi": [
-    "b5"
-   ]
-  },
-  {
-   "d": "2026-12-30",
-   "fascia": "pomeriggio",
-   "tipo": "Ripasso",
-   "materia": "chimica",
-   "titolo": "Segni di q, w, H, G",
-   "testo": "A libro chiuso: convenzione dei segni di q e w, quando H coincide con il calore scambiato, i quattro casi di segno di H e S.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2026-12-30",
-   "fascia": "pomeriggio",
-   "tipo": "Algebra lineare",
-   "materia": "algebra",
-   "titolo": "Recupero Grassmann, rango, cambio di base",
-   "testo": "Cap. 10-11 a libro chiuso (Grassmann, rango, matrice di una trasformazione, cambio di base), poi la derivazione di a_F = b^-1 a_E b a memoria.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2026-12-30",
-   "fascia": "sera",
-   "tipo": "Revisione",
-   "materia": "chimica",
-   "titolo": "Da rivedere (slot serale)",
-   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
-   "voci": [
-    "b4-Q4.10",
-    "b4-Q4.9",
-    "b4-RA8",
-    "b4-RA13"
-   ],
-   "dispense": [
-    "d12",
-    "d5"
-   ],
-   "blocchi": [
-    "b4",
-    "b2"
-   ]
-  },
   {
    "d": "2026-12-31",
    "fascia": "mattina",
@@ -408,6 +337,75 @@ window.CALENDARIO = {
   },
   {
    "d": "2027-01-05",
+   "fascia": "sera",
+   "tipo": "Revisione",
+   "materia": "chimica",
+   "titolo": "Da rivedere (slot serale)",
+   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-06",
+   "fascia": "mattina",
+   "tipo": "Recupero attivo",
+   "materia": "chimica",
+   "titolo": "Richiamo blocchi 1-6",
+   "testo": "A libro chiuso: una cosa che ricordi per ogni blocco e una che non ricordi. Nessun materiale aperto.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": [
+    "b1",
+    "b2",
+    "b3",
+    "b4",
+    "b5",
+    "b6"
+   ]
+  },
+  {
+   "d": "2027-01-06",
+   "fascia": "mattina",
+   "tipo": "Simulazione",
+   "materia": "chimica",
+   "titolo": "Pretest (10 quesiti in 20 minuti)",
+   "testo": "10 quesiti a risposta multipla misti sui blocchi 1-6, in 20 minuti, senza appunti. Si corregge solo dopo aver consegnato anche il compito.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": [
+    "b1",
+    "b2",
+    "b3",
+    "b4",
+    "b5",
+    "b6"
+   ]
+  },
+  {
+   "d": "2027-01-06",
+   "fascia": "mattina",
+   "tipo": "Simulazione",
+   "materia": "chimica",
+   "titolo": "Compito (4 problemi)",
+   "testo": "4 problemi articolati misti. La durata e una scelta tua, non e un tempo ufficiale. Correggi solo dopo aver consegnato tutto.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-06",
+   "fascia": "pomeriggio",
+   "tipo": "Correzione",
+   "materia": "chimica",
+   "titolo": "Simulazione completa",
+   "testo": "Correggi pretest e compito: per ogni errore segna se e concettuale, di lettura o di calcolo, e individua il primo passaggio sbagliato.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-06",
    "fascia": "sera",
    "tipo": "Revisione",
    "materia": "chimica",
