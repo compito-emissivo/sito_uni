@@ -1,0 +1,38 @@
+/* Teoria di Analisi II, blocco 7: ogni esempio e ogni «prova subito» ricalcolati con derivate e integrali numerici, i teoremi dai due lati. */
+'use strict';
+var K = require('./conti_analisi_ii.js'), P = K.teoria(7), t = P.t, M = Math, S = M.sin, C = M.cos, PI = M.PI, R = M.sqrt, G = 2 * PI;
+function c(a, b, e) { return M.abs(a - b) < (e || 1e-6); }
+function cr(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+function N(Q, a, b) { return cr(K.vel(function (s) { return Q(s, b); }, a), K.vel(function (s) { return Q(a, s); }, b)); }
+function sup(f, Q, a, b, g, h, n) { return K.quad2(function (p, q) { return f.apply(null, Q(p, q)) * K.nor(N(Q, p, q)); }, a, b, g, h, n || 16); }
+function flu(F, Q, a, b, g, h, n) { return K.quad2(function (p, q) { return K.dot(F.apply(null, Q(p, q)), N(Q, p, q)); }, a, b, g, h, n || 16); }
+function rot(F) { return function (x, y, z) { var p = [x, y, z]; function d(i, j) { return K.der(function () { return F.apply(null, arguments)[i]; }, j, p); } return [d(2, 1) - d(1, 2), d(0, 2) - d(2, 0), d(1, 0) - d(0, 1)]; }; }
+function div(F, p) { return p.reduce(function (s, _, i) { return s + K.der(function () { return F.apply(null, arguments)[i]; }, i, p); }, 0); }
+function L(Q, F, a, b) { return K.lav(Q, F, a, b, 200); }
+function uno() { return 1; } function id(x, y, z) { return [x, y, z]; }
+function sf(r, k) { k = k || [0, 0, 0]; return function (a, b) { return [k[0] + r * S(a) * C(b), k[1] + r * S(a) * S(b), k[2] + r * C(a)]; }; }
+function po(g) { return function (r, a) { var x = r * C(a), y = r * S(a); return [x, y, g(x, y)]; }; }
+function ci(r) { return function (u, z) { return [r * C(u), r * S(u), z]; }; }
+function gf(g) { return function (x, y) { return [x, y, g(x, y)]; }; }
+function v(a, b) { return a.every(function (z, i) { return c(z, b[i]); }); }
+function gir(r, z) { return function (a) { return [r * C(a), r * S(a), z || 0]; }; }
+function sg(A, B) { return function (u) { return A.map(function (a, i) { return a + (B[i] - a) * u; }); }; }
+t('v7a-1: parametrizzazioni', (function () { var o = function (u, w) { return [w * C(u), w * S(u), w]; }(1.1, 0.8), a = [1 - 0.3 - 0.2, 0.3, 0.2]; return c(M.hypot(o[0], o[1]), o[2]) && c(a[0] + a[1] + a[2], 1) && c(K.nor(sf(1.5)(0.7, 2)), 1.5); })());
+t('v7a-2: normali', v(N(sf(2), PI / 2, 0), [4, 0, 0]) && v(N(function (a, u) { return [u * C(a), u * S(a), a]; }, 0, 1), [0, 1, -1]) && v(N(gf(function (x, y) { return x * x - y; }), 1, 0), [-2, 1, 1]) && v(N(ci(1), 0.6, 1), [C(0.6), S(0.6), 0]) && 1 + 4 + 4 === 9);
+t('v7a-3: aree', c(K.quad2(function (x) { return R(1 + 4 * x * x); }, 0, 1, 0, function (x) { return x; }), (5 * R(5) - 1) / 12) && c((5 * R(5) - 1) / 12, 0.848, 5e-4) && c(sup(uno, sf(2), 0, PI, 0, G), 16 * PI) && c(K.nor(N(sf(2), 0.7, 1)), 4 * S(0.7)) && c(sup(uno, function (x, a) { return [x, 0.75 * x * C(a), 0.75 * x * S(a)]; }, 0, 4, 0, G), 15 * PI) && c(sup(uno, gf(function (x) { return 3 * x; }), 0, 2, 0, 2), 4 * R(10)) && c(K.nor(N(ci(3), 0.5, 1)), 3) && c(sup(uno, sf(3), 0, PI / 2, 0, G), 18 * PI));
+var co = function (r, a) { return [r * C(a), r * S(a), r]; }, z3 = function (x, y, z) { return z; };
+t('v7a-4: integrali', c(sup(z3, sf(0.5), 0, PI / 2, 0, G), PI / 8) && c(6 * PI / 8, 2.36, 5e-3) && c(sup(uno, sf(0.5), 0, PI / 2, 0, G), 1.57, 2e-3) && c(3 * PI / 2, 4.71, 3e-3) && c(sup(z3, co, 0, 3, 0, G) / sup(uno, co, 0, 3, 0, G), 2) && c(sup(z3, co, 0, 3, 0, G), 18 * R(2) * PI) && c(sup(z3, ci(1), 0, G, 0, 2), 4 * PI) && c(sup(function (x, y) { return x * x + y * y; }, sf(1), 0, PI, 0, G), 8 * PI / 3) && c(sup(function (x) { return x; }, sf(1), 0, PI, 0, G), 0));
+var pa = po(function (x, y) { return 4 - x * x - y * y; });
+t('v7b-1: flussi', v(cr([0, 2, 0], [-1, 0, 1]), [2, 0, 2]) && K.dot([2, 0, 1], [2, 0, 2]) === 6 && c(flu(id, pa, 0, 2, 0, G), 24 * PI) && c(flu(function (x, y) { return [x, y, 0]; }, ci(3), 0, G, 0, 2), 36 * PI) && c(flu(function (x, y) { return [-y, x, 0]; }, ci(3), 0, G, 0, 2), 0) && N(sf(2), PI / 2, 0)[0] > 0);
+t('v7b-2: divergenza', c(3 * K.quad(function (r) { return G * (4 - r * r) * r; }, 0, 2), 24 * PI) && c(flu(function (x, y, z) { return [x * z, y * z, 1]; }, sf(2), 0, PI / 2, 0, G), 12 * PI) && c(flu(function (x, y, z) { return [y, z, x]; }, sf(1.3, [1, 2, 0]), 0, PI, 0, G), 0) && c(K.quad(function (a) { return 2 * C(a) * 3 * C(a); }, 0, G), 6 * PI));
+t('v7b-2: slide, massa che si accumula', (function () { var a = 0.7; /* ρ = e^{−3t}, v = (x, y, z): si conserva, ma div(ρv) non è zero */ return c(K.der(function (s) { return M.exp(-3 * s); }, 0, [a]) + 3 * M.exp(-3 * a), 0); })());
+function sor(k) { return function (x, y, z) { var r = K.nor([x, y, z]); return [x, y, z].map(function (s) { return k * s / r / r / r; }); }; }
+t('v7b-3: dentro e fuori', c(div(sor(3), [0.4, -0.7, 0.9]), 0) && c(flu(sor(3), sf(2, [0, 0, 1]), 0, PI, 0, G, 24), 12 * PI) && c(flu(sor(3), sf(2, [0, 0, 3]), 0, PI, 0, G, 24), 0, 1e-5) && c(flu(sor(1), function (a, b) { return [2 * S(a) * C(b), S(a) * S(b), 1.5 * C(a)]; }, 0, PI, 0, G, 24), 4 * PI));
+t('v7b-3: Terra', c(6.67e-11 * 5.97e24 / 6.37e6 / 6.37e6, 9.81, 0.01) && c((1 / 8) / (1 / 4), 0.5) && c(div(function (x, y, z) { return [x, y, z].map(function (s) { return -4 * PI / 3 * s; }); }, [1, 2, 3]), -4 * PI));
+t('v7c-1: semisfera', (function () { var F = function (x, y, z) { return [y, 2 * x, z * z]; }; return c(L(gir(3), F, 0, G), 9 * PI) && c(flu(rot(F), sf(3), 0, PI / 2, 0, G), 9 * PI, 1e-5); })());
+t('v7c-1: cilindro con due bordi', (function () { var F = function (x, y, z) { return [-y * z, x * z, 0]; }; return c(flu(rot(F), ci(1), 0, G, 0, 2), -4 * PI, 1e-5) && c(-L(gir(1, 2), F, 0, G), -4 * PI) && c(L(gir(1, 0), F, 0, G), 0) && v(cr([1, 0, 0], [0, 1, 0]), [0, 0, 1]) && v(cr([0, 0, 1], [0, -1, 0]), [1, 0, 0]); })());
+t('v7c-1: slide, rotore del campo piano', (function () { var f = function (x, y, z) { return [x * z + y, y * z * z - x * z, 0]; }, r = rot(f)(0.4, 0.7, 1.2), p = [0.4, 0.7, 1.2]; return c(r[0], -K.der(function (x, y, z) { return f(x, y, z)[1]; }, 2, p)) && c(r[1], K.der(function (x, y, z) { return f(x, y, z)[0]; }, 2, p)); })() && [[function (x, y) { return [-y, 0, 0]; }, 1], [function (x) { return [0, x, 0]; }, 1], [function (x, y) { return [y, 0, 0]; }, -1], [function (x) { return [0, -x, 0]; }, -1]].every(function (q) { return c(rot(q[0])(0.3, 0.8, 0)[2], q[1]); }));
+t('v7c-1: prove', c(-L(gir(1), function (x) { return [0, x, 0]; }, 0, G), -PI) && c([[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]].reduce(function (s, p, i, A) { return s + L(sg(p, A[(i + 1) % 4]), function (x, y, z) { return [z, 0, 0]; }, 0, 1); }, 0), -1) && v(rot(function (x, y, z) { return [z, 0, 0]; })(1, 2, 3), [0, 1, 0]) && v(cr([1, 0, 0], [0, 0, 1]), [0, -1, 0]));
+t('v7c-2: cubo senza fondo', (function () { var F = function (x, y, z) { return [-y * y * y, x * x * x, z * M.exp(x)]; }, r = rot(F), q = function (h) { return K.quad2(h, 0, 1, 0, 1, 4); }, s = q(function (a, b) { return r(1, a, b)[0] - r(0, a, b)[0] + r(a, 1, b)[1] - r(a, 0, b)[1] + r(a, b, 1)[2]; }); return c(s, 2, 1e-5) && c(q(function (a, b) { return r(a, b, 0)[2]; }), 2, 1e-5); })());
+t('v7c-2: cono e prove', c(flu(id, co, 0, 1, 0, G), 0) && c(3 * PI / 3 - PI, 0) && c(flu(rot(function (x) { return [0, x, 0]; }), po(function (x, y) { return (1 - x * x - y * y) * (2 + x); }), 0, 1, 0, G), PI, 1e-5) && c(flu(rot(function (x, y, z) { return [y * z, x * x, z * y]; }), sf(1), PI / 2, PI, 0, G), K.quad2(function (r, a) { return rot(function (x, y, z) { return [y * z, x * x, z * y]; })(r * C(a), r * S(a), 0)[2] * r; }, 0, 1, 0, G), 1e-5));
+P.fine();
