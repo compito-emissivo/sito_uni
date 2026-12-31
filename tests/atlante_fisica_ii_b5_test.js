@@ -1,0 +1,36 @@
+/* Laboratori del blocco 5 di Fisica II: ogni domanda si rilegge dal testo e si ricalcola qui; i circuiti si risolvono per tentativi, le scariche passo per passo, i materiali strato per strato. */
+'use strict';
+var K = require('./conti_fisica_ii.js'), m = K.m, M = Math, c = K.cost, k = c.k, e0 = c.e0, PI = M.PI;
+function n(s) { return parseFloat(s.replace('−', '-').replace(',', '.')); }
+/* potenziale del nodo a cui le correnti che entrano si annullano; rami = [[fem, R]] */
+function nodo(rami) { var a = -200, b = 200, i, h; function s(V) { return rami.reduce(function (t, r) { return t + (r[0] - V) / r[1]; }, 0); } for (i = 0; i < 90; i++) { h = (a + b) / 2; if (s(h) > 0) a = h; else b = h; } return a; }
+/* y' = f(y) con Runge–Kutta */
+function evolvi(f, y, T, N) { var h = T / N, i, a, b, d, e; for (i = 0; i < N; i++) { a = f(y); b = f(y + h * a / 2); d = f(y + h * b / 2); e = f(y + h * d); y += h * (a + 2 * b + 2 * d + e) / 6; } return y; }
+var U = K.corri(5, {
+ deriva: function (e) { var r = m(e, /sezione (\S+) mm² passano (\d+) A/), s = n(r[1]); return /deriva/.test(e.testo) ? r[2] / (8.5e28 * 1.602e-19 * s * 1e-6) * 1e3 : r[2] / s; },
+ filo: function (e) { var r = m(e, /ρ = (\S+?)·10⁻⁸ Ω·m\) è lungo (\d+) m e ha sezione (\S+) mm²/), J = 1 / (n(r[3]) * 1e-6), E = n(r[1]) * 1e-8 * J, V = E * r[2], i = e.testo.match(/passano (\d+) A/); return i ? V * i[1] : V; },
+ gusci: function (e) { var r = m(e, /raggi (\d+) cm e (\d+) cm.*ρ = (\d+)·/), h = e.testo.match(/alti (\d+) m/); return r[3] * K.quad(function (x) { return 1 / (h ? 2 * PI * x * h[1] : 4 * PI * x * x); }, r[1] / 100, r[2] / 100, 4000); },
+ regime: function (e) { var r = m(e, /a (\d+) V .*spesso (\d+) mm con ρ₁ = (\d+)·.*spesso (\d+) mm con ρ₂ = (\d+)·.*nel (primo|secondo)/), V = nodo([[+r[1], r[2] * r[3]], [0, r[4] * r[5]]]); return r[6] === 'primo' ? (r[1] - V) / r[2] : V / r[4]; },
+ confine: function (e) { var r = m(e, /corrente di (\d+) nA.*ρ₁ = (\d+)·.*ρ₂ = (\d+)·/), R = 0.3, J = r[1] / (4 * PI * R * R), q = e0 * 4 * PI * R * R * (r[3] * J - r[2] * J); return q * 1e12; },
+ pila: function (e) { var r = m(e, /fem (\d+) V e resistenza interna (\S+) Ω alimenta una resistenza da (\d+) Ω/), V = nodo([[+r[1], n(r[2])], [0, +r[3]]]); return /potenza/.test(e.testo) ? V * V / r[3] : V; },
+ rete: function (e) { var r = m(e, /da (\d+) Ω è in serie a due resistenze in parallelo, da (\d+) Ω e (\d+) Ω/), u = e.testo.match(/collegato a (\d+) V/), E = u ? +u[1] : 1, V = nodo([[E, +r[1]], [0, +r[2]], [0, +r[3]]]); return u ? V / r[2] : r[1] / (1 - V); },
+ kirchhoff: function (e) { var r = m(e, /Ramo 1: fem (\d+) V e (\d+) Ω\. Ramo 2: fem (\d+) V e (\d+) Ω\. Ramo 3: solo (\d+) Ω.*nel ramo (\d)/), V = nodo([[+r[1], +r[2]], [+r[3], +r[4]], [0, +r[5]]]); return [0, (r[1] - V) / r[2], (r[3] - V) / r[4], V / r[5]][r[6]]; },
+ tau: function (e) { /* pendenza iniziale: la tensione punta al valore finale in un tempo τ */ var p = /In parallelo/.test(e.testo), r = p ? m(e, /da (\d+) kΩ e a un condensatore da (\d+) μF.*da (\d+) kΩ/) : null, q = p ? null : m(e, /da (\d+) μF .*da (\d+) kΩ/); if (!p) return 1 / (1 / q[2] / q[1]); var fin = nodo([[1, +r[1]], [0, +r[3]]]); return fin / (1 / r[1] / r[2]); },
+ istante: function (e) { var s = /si scarica/.test(e.testo), V = +m(e, /a (\d+) V/)[1], T = +m(e, /di tempo è (\d+) ms/)[1], t = +m(e, /dopo (\d+) ms/)[1]; return evolvi(function (y) { return ((s ? 0 : V) - y) / T; }, s ? V : 0, t, 4000); },
+ tempo: function (e) { var r = m(e, /ρ = (\d+)·10¹⁰ Ω·m e ε_r = (\d+)/), f = /metà/.test(e.testo) ? 0.5 : /quarto/.test(e.testo) ? 0.25 : 1, E = 1, Q = e0 * E * (1 - f) + e0 * r[2] * E * f, I = E / (r[1] * 1e10) * f; return Q / I; },
+ fuga: function (e) { var r = m(e, /raggio (\d+) cm con carica (\d+) nC .*ρ = (\d+)·10¹⁰/), Q = r[2] * 1e-9, a = r[1] / 100; if (/energia/.test(e.testo)) return K.quad(function (s) { return k * Q * Q / 2; }, 0, 1 / a, 10) * 1e6; return k * Q / a / a / (r[3] * 1e10) * 4 * PI * a * a * 1e9; }
+}), A = U._core;
+function v(a, b, t) { return M.abs(a - b) <= (t || 1e-5) * M.max(M.abs(a), M.abs(b), 1e-12); }
+/* due materiali: tensione = area sotto E, cariche dal salto del campo, corrente uguale ovunque */
+[['pi', 60, 1, 3, 5], ['ci', 80, 6, 2, 4], ['sf', 30, 2, 7, 3.5], ['sf', 100, 9, 1, 6.5], ['ci', 10, 4, 4, 5]].forEach(function (z) {
+ var p = { c: z[0], V: z[1], e: z[2], f: z[3], m: z[4] }, q = A.regime(p), nome = z.join(), F = function (r) { return A.campo(p, r); }, a = 1e-7, s = K.quad(F, 2 + a, p.m - a, 2000) * 10, t = K.quad(F, p.m + a, 8 - a, 2000) * 10, S = function (r) { return p.c === 'pi' ? 0.01 : p.c === 'ci' ? 2 * PI * r / 100 : 4 * PI * r * r / 1e4; };
+ K.t(nome + ': tensione', v(s, q.V1, 1e-3) && v(t, q.V2, 1e-3) && v(s + t, p.V, 1e-3)); K.t(nome + ': cariche', v(q.a, e0 * F(2 + a) * 1e12 * S(2), 1e-4) && v(q.b, -e0 * F(8 - a) * 1e12 * S(8), 1e-4) && M.abs(q.m - e0 * (F(p.m + a) - F(p.m - a)) * 1e12 * S(p.m)) < 1e-4 * q.a); K.t(nome + ': somma zero', M.abs(q.a + q.m + q.b) < 1e-9 * M.abs(q.a) + 1e-15);
+ [2.3, 4.4, 7.7].forEach(function (r) { K.t(nome + ': corrente a ' + r, v(F(r) * 1000 / (r < p.m ? p.e : p.f) * S(r), q.I)); K.t(nome + ': V(' + r + ')', v(A.pot(p, r), p.V - (r < p.m ? K.quad(F, 2 + a, r, 2000) : K.quad(F, 2 + a, p.m - a, 2000) + K.quad(F, p.m + a, r, 2000)) * 10, 2e-3)); });
+ K.t(nome + ': fuori', F(1) === 0 && F(9) === 0); });
+/* maglie: nodo, maglie e potenze */
+[[12, 6, 2, 3, 6], [12, 0, 4, 3, 6], [5, 24, 1, 12, 7], [0, 0, 1, 1, 1]].forEach(function (z) { var p = { a: z[0], b: z[1], x: z[2], y: z[3], z: z[4] }, q = A.maglie(p); K.t('maglie ' + z.join(), M.abs(q.I1 + q.I2 - q.I3) < 1e-9 && M.abs(p.a - p.x * q.I1 - p.z * q.I3) < 1e-9 && M.abs(p.b - p.y * q.I2 - p.z * q.I3) < 1e-9 && M.abs(q.P1 + q.P2 - q.C) < 1e-9 && M.abs(nodo([[p.a, p.x], [p.b, p.y], [0, p.z]]) - q.V) < 1e-9); });
+/* RC: integrazione passo per passo e bilancio dell'energia */
+[['ca', 10, 5, 80, 0.4], ['sc', 6, 2, 100, 0.35], ['ca', 20, 10, 100, 2]].forEach(function (z) { var p = { m: z[0], E: z[1], R: z[2], C: z[3] }, t = z[4], q = A.rc(p, t), E = p.m === 'ca' ? p.E : 0, Q = evolvi(function (y) { return (E - y / p.C) / p.R * 1000; }, p.m === 'ca' ? 0 : p.C * p.E, t, 4000), H = K.quad(function (s) { var i = A.rc(p, s).I; return p.R * i * i * 1000; }, 0, t, 2000); K.t('rc ' + z.join(), v(Q, q.Q) && v(H, q.H, 1e-4) && v(q.I, M.abs(E - Q / p.C) / p.R)); K.t('rc ' + z.join() + ': energia', v(q.L + (p.m === 'sc' ? p.C * p.E * p.E / 2 : 0), q.U + q.H)); });
+/* perdita: campo uniforme in altezza, corrente solo nel liquido */
+[[5, 1, 50, 6, 0.9], [3, 4, 20, 3, 2], [8, 2.5, 100, 9, 1]].forEach(function (z) { var p = { q: z[0], e: z[1], h: z[2], b: z[3] }, q = A.perde(p, 0), t = z[4], w = A.perde(p, t), f = p.h / 100, J = K.quad(function (r) { return 1 / r; }, 2, p.b, 4000), E1 = 100 / J, Q = 2 * PI * e0 * E1 * (1 - f + f * p.e), I = 2 * PI * f * E1 / (p.q * 1e10); K.t('perdita ' + z.join(), v(Q * 1e9, q.Q, 1e-4) && v(I * 1e9, q.I, 1e-4) && v(evolvi(function (y) { return -y * I / Q; }, Q, t, 4000) * 1e9, w.Q, 1e-4)); K.t('perdita ' + z.join() + ': calore', v(K.quad(function (s) { var a = A.perde(p, s); return a.I * a.V / 1000; }, 0, t, 2000), w.H, 1e-4) && v(w.H + w.U, q.U)); });
+K.fine();
