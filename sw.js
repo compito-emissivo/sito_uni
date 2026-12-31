@@ -508,7 +508,7 @@ var FILE = {
  "materie/analisi_ii/b6/atlante.js": "4ff171cb953b45a9",
  "materie/analisi_ii/b7/teoria.js": "cc54556a9d07c352",
  "materie/analisi_ii/b7/risposte.js": "6271a7d8d93be712",
- "materie/analisi_ii/b7/atlante.js": "4f3611f84a2a7995",
+ "materie/analisi_ii/b7/atlante.js": "a9aab4ada5d80197",
  "materie/analisi_ii/b8/prove.js": "f4ed826b06df7117",
  "materie/analisi_ii/b8/simulatore.js": "3176d80ea3e53463",
  "materie/fisica_ii/materia.js": "9d5482221bbbb2be",
