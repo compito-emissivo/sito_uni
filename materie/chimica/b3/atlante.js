@@ -284,6 +284,17 @@ function mount(el, opts) {
    st.x.p.forEach(function (f, i) { if (i) eq.appendChild(document.createTextNode(' + ')); eq.appendChild(pezzo(f, st.cp, i)); });
    area.appendChild(eq); aggiorna();
   }
+  /* figura larga quanto lo spazio che ha: sotto 640 px si stringe la bilancia, non le scritte */
+  function figura(c, sb, ang, ms, md) {
+   var largo = cv.clientWidth || 640, W = Math.min(640, largo), stretta = W < 560, H = stretta ? Math.round(W / 4 + 140) : 220, k = largo / W * Math.min(3, g.devicePixelRatio || 1);
+   var py = stretta ? Math.round(W / 8 + 60) : 122, asta = stretta ? W / 2 - 10 : 250, mezzo = stretta ? 52 : 75, posto = stretta ? W / 2 - 68 : 210, x = cv.getContext('2d');
+   cv.width = Math.round(W * k); cv.height = Math.round(H * k); x.setTransform(k, 0, 0, k, 0, 0); st.largo = largo;
+   x.fillStyle = '#2a3358'; x.beginPath(); x.moveTo(W / 2 - 26, H - 32); x.lineTo(W / 2 + 26, H - 32); x.lineTo(W / 2, py); x.closePath(); x.fill();
+   x.save(); x.translate(W / 2, py); x.rotate(ang); x.strokeStyle = c.ok ? '#3ccf8e' : '#ff9a3c'; x.lineWidth = 6; x.beginPath(); x.moveTo(-asta, 0); x.lineTo(asta, 0); x.stroke();
+   [[-posto, 'reagenti', ms], [posto, 'prodotti', md]].forEach(function (p) { x.fillStyle = '#182039'; x.fillRect(p[0] - mezzo, -52, 2 * mezzo, 46); x.strokeStyle = '#9fb4ff'; x.lineWidth = 1.5; x.strokeRect(p[0] - mezzo, -52, 2 * mezzo, 46); x.fillStyle = '#e8ecf8'; x.font = '15px system-ui'; x.textAlign = 'center'; x.fillText(p[1], p[0], -32); x.fillStyle = '#c3cbe8'; x.fillText(n3(p[2], 4) + ' g', p[0], -13); });
+   x.restore(); x.fillStyle = c.ok ? '#3ccf8e' : '#ff9a3c'; x.font = 'bold 15px system-ui'; x.textAlign = 'center';
+   x.fillText(c.ok ? 'Atomi e carica conservati' : (sb + (sb === 1 ? ' riga non pareggiata' : ' righe non pareggiate')), W / 2, H - 11);
+  }
   function aggiorna() {
    var c = C.conteggio(st.x.r, st.x.p, st.cr, st.cp), t = h('table');
    t.appendChild(h('tr', {}, ['', 'sinistra', 'destra', ''].map(function (x) { return h('th', { text: x }); })));
@@ -296,12 +307,7 @@ function mount(el, opts) {
    // bilancia: inclinazione proporzionale agli elementi non pareggiati (segno = lato più "pesante" in massa)
    var ms = 0, md = 0; st.x.r.forEach(function (f, i) { ms += st.cr[i] * C.massaMolare(f); }); st.x.p.forEach(function (f, i) { md += st.cp[i] * C.massaMolare(f); });
    var sb = c.righe.filter(function (x) { return x.sx !== x.dx; }).length, ang = c.ok ? 0 : Math.max(-0.25, Math.min(0.25, (md - ms) / Math.max(ms, md) * 0.5 || (sb ? 0.12 : 0)));
-   var x = cv.getContext('2d'), W = cv.width, H = cv.height; x.clearRect(0, 0, W, H);
-   x.fillStyle = '#2a3358'; x.beginPath(); x.moveTo(W / 2 - 26, H - 12); x.lineTo(W / 2 + 26, H - 12); x.lineTo(W / 2, 122); x.closePath(); x.fill();
-   x.save(); x.translate(W / 2, 122); x.rotate(ang); x.strokeStyle = c.ok ? '#3ccf8e' : '#ff9a3c'; x.lineWidth = 6; x.beginPath(); x.moveTo(-250, 0); x.lineTo(250, 0); x.stroke();
-   [[-210, 'reagenti', ms], [210, 'prodotti', md]].forEach(function (p) { x.fillStyle = '#182039'; x.fillRect(p[0] - 75, -52, 150, 46); x.strokeStyle = '#9fb4ff'; x.lineWidth = 1.5; x.strokeRect(p[0] - 75, -52, 150, 46); x.fillStyle = '#e8ecf8'; x.font = '15px system-ui'; x.textAlign = 'center'; x.fillText(p[1], p[0], -32); x.fillStyle = '#aab4d8'; x.fillText(n3(p[2], 4) + ' g', p[0], -13); });
-   x.restore(); x.fillStyle = c.ok ? '#3ccf8e' : '#ff9a3c'; x.font = 'bold 15px system-ui'; x.textAlign = 'center';
-   x.fillText(c.ok ? 'Atomi e carica conservati' : (sb + (sb === 1 ? ' riga non pareggiata' : ' righe non pareggiate')), W / 2, H - 22);
+   st.figura = function () { figura(c, sb, ang, ms, md); }; st.figura();
   }
   function verifica() {
    var v = verificaCoef(st.x.r, st.x.p, st.cr, st.cp); fb.className = 'fbk ' + (v.ok ? 'si' : 'no'); fb.textContent = (v.ok ? '✓ ' : '✗ ') + v.msg;
@@ -313,6 +319,7 @@ function mount(el, opts) {
    st.cr = b.c.slice(0, st.x.r.length); st.cp = b.c.slice(st.x.r.length); disegna(); fb.className = 'fbk si'; fb.textContent = 'Soluzione: ' + C.bellaEq(b);
   }
   carica(BIL[0]);
+  if (g.ResizeObserver) new g.ResizeObserver(function () { if (cv.clientWidth && cv.clientWidth !== st.largo) st.figura(); }).observe(cv);
  }
 
  /* ---- 4 · reagente limitante ---- */

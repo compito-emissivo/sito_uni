@@ -71,16 +71,16 @@ function spezzata(p, col, w, chiusa, fill, d) { return '<path d="M' + p.map(func
 function punto(p, col, r) { return '<circle cx="' + n2(p[0]) + '" cy="' + n2(-p[1]) + '" r="' + (r || 0.9) + '" fill="' + (col || F.INCH) + '"/>'; }
 /* scritta con pedici: "A_1", "t_2" */
 function scritta(p, t, col, dim, anc) { var k = dim || 4; return '<text x="' + n2(p[0]) + '" y="' + n2(-p[1]) + '" font-size="' + k + '" font-family="system-ui,sans-serif" fill="' + (col || F.INCH) + '"' + (anc ? ' text-anchor="' + anc + '"' : '') + ' paint-order="stroke" stroke="#f6f4ec" stroke-width="0.7">' + U.esc(t).replace(/_(\w)/g, '<tspan font-size="' + n2(k * 0.7) + '" dy="' + n2(k * 0.25) + '">$1</tspan><tspan dy="' + n2(-k * 0.25) + '">​</tspan>') + '</text>'; }
-/* foglio vuoto: quadretti da 5 mm, linea di terra, assi ribaltati, nomi dei piani */
+/* foglio vuoto: quadretti da 5 mm, linea di terra, assi ribaltati, nomi dei piani (opz.nomi = il loro colore, opz.ltDestra = LT all'altro capo) */
 function sfondo(b, opz) {
- opz = opz || {}; var s = opz.nudo ? '' : '<rect x="' + (b[0] - 60) + '" y="' + (-b[3] - 60) + '" width="' + (b[2] - b[0] + 120) + '" height="' + (b[3] - b[1] + 120) + '" fill="#f6f4ec"/>', x, y;
+ opz = opz || {}; var col = opz.nomi || '#5a6480', s = opz.nudo ? '' : '<rect x="' + (b[0] - 60) + '" y="' + (-b[3] - 60) + '" width="' + (b[2] - b[0] + 120) + '" height="' + (b[3] - b[1] + 120) + '" fill="#f6f4ec"/>', x, y;
  if (!opz.nudo) { // quadretti anche oltre il riquadro: la finestra è spesso più larga del disegno
   for (x = Math.ceil(b[0] / 5) * 5 - 60; x <= b[2] + 60; x += 5) s += '<line x1="' + x + '" x2="' + x + '" y1="' + (-b[3] - 60) + '" y2="' + (60 - b[1]) + '" stroke="#9db4c8" stroke-opacity="' + (x % 10 ? 0.22 : 0.42) + '" stroke-width="0.15"/>';
   for (y = Math.ceil(b[1] / 5) * 5 - 60; y <= b[3] + 60; y += 5) s += '<line y1="' + (-y) + '" y2="' + (-y) + '" x1="' + (b[0] - 60) + '" x2="' + (b[2] + 60) + '" stroke="#9db4c8" stroke-opacity="' + (y % 10 ? 0.22 : 0.42) + '" stroke-width="0.15"/>';
  }
  if (opz.libero) return s; s += seg([b[0], 0], [b[2], 0], F.INCH, 0.5) + seg([0, b[1]], [0, b[3]], F.INCH, 0.5);
- s += scritta([b[0] + 1, b[3] - 5], 'π_2', '#5a6480', 5) + scritta([b[0] + 1, b[1] + 2.5], 'π_1', '#5a6480', 5) + scritta([b[2] - 1, b[3] - 5], 'π_3', '#5a6480', 5, 'end') + scritta([b[0] + 1, 1.3], 'LT', '#5a6480', 3.4);
- if (opz.assi !== false) s += scritta([b[0] + 1, -4.3], 'x', '#5a6480', 3.6) + scritta([b[2] - 1, -4.3], 'y', '#5a6480', 3.6, 'end') + scritta([1.2, b[3] - 4], 'z', '#5a6480', 3.6) + scritta([-1.2, b[1] + 1.5], 'y', '#5a6480', 3.6, 'end'); return s;
+ s += scritta([b[0] + 1, b[3] - 5], 'π_2', col, 5) + scritta([b[0] + 1, b[1] + 2.5], 'π_1', col, 5) + scritta([b[2] - 1, b[3] - 5], 'π_3', col, 5, 'end') + (opz.ltDestra ? scritta([b[2] - 1, 1.3], 'LT', col, 3.4, 'end') : scritta([b[0] + 1, 1.3], 'LT', col, 3.4));
+ if (opz.assi !== false) s += scritta([b[0] + 1, -4.3], 'x', col, 3.6) + scritta([b[2] - 1, -4.3], 'y', col, 3.6, 'end') + scritta([1.2, b[3] - 4], 'z', col, 3.6) + scritta([-1.2, b[1] + 1.5], 'y', col, 3.6, 'end'); return s;
 }
 /* linee di richiamo di un punto fra le tre proiezioni (arco con centro O fra π1 e π3) */
 function richiami(P, col, w) {
