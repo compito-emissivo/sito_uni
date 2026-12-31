@@ -3,7 +3,7 @@
  * var G = AnGraf.crea({ vista: [xmin, xmax, ymin, ymax], classe: 'medio', disegna: function (G) { ... } });  G.nodo → da inserire; G.aggiorna().
  * Dentro disegna: G.funzione(f, {col, larg, tratt, da, a, et: nome della curva}), G.punto(x, y, {col, et, vuoto, r}), G.vert(x, {col, et, tratt}), G.oriz(y, ...),
  *  G.fasciaX(a, b, col), G.fasciaY(a, b, col), G.segmento(x1, y1, x2, y2, {...}), G.testo(s, x, y, col), G.px, G.py.
- * iso: 1 → stessa scala sui due assi (cerchi rotondi, angoli retti veri); gira: [giro, altezza] in gradi → figura nello spazio senza griglia: trascinando o con le frecce cambiano G.az e G.el.
+ * iso: 1 → stessa scala sui due assi (cerchi rotondi, angoli retti veri); iso: 2 → lo stesso, ma senza griglia né numeri, per i disegni che non si misurano; gira: [giro, altezza] in gradi → figura nello spazio senza griglia: trascinando o con le frecce cambiano G.az e G.el.
  * tratti(f, a, b, larghezza, ymin, ymax) (pura, provata nei test) campiona f in tante colonne: ogni colonna dà minimo e massimo. */
 (function (g) {
 'use strict';
@@ -92,7 +92,7 @@ function crea(o) {
  }
  G.aggiorna = function () {
   dpr = g.devicePixelRatio || 1; W = cv.clientWidth || 600; H = cv.clientHeight || 400; cv.width = W * dpr; cv.height = H * dpr; ctx = G.ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); G.W = W; G.H = H; ctx.clearRect(0, 0, W, H);
-  curve = []; if (o.iso || o.gira) scala(); if (o.sfondo) o.sfondo(G); if (!o.gira) griglia(); o.disegna(G); nomi();
+  curve = []; if (o.iso || o.gira) scala(); if (o.sfondo) o.sfondo(G); if (!o.gira && o.iso !== 2) griglia(); o.disegna(G); nomi();
  };
  /* trascinamento con mouse o un dito, due dita per lo zoom */
  var dita = {}, ult = null;
