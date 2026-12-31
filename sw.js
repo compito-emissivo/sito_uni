@@ -20,7 +20,7 @@ var FILE = {
  "js/core/domande.js": "b5a3acd3fa694b67",
  "js/core/errori.js": "72ea2b773c55bed1",
  "js/core/prove.js": "02dd0348310c1d53",
- "js/core/copertine.js": "048b3a7d60cd5172",
+ "js/core/copertine.js": "024a8123f0a98edb",
  "js/core/accesso.js": "9e68dd03d91aec46",
  "js/core/disegni.js": "cf3ccf92b9e49ea7",
  "js/lab/lab.js": "f9f51d4c41cb2155",
