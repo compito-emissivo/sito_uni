@@ -6,6 +6,7 @@
  * foglio.js (disegno SVG, viste sul foglio, pezzo da girare), tavolo.js (Tavolo da disegno). Interfaccia: materie/fisica/core/ui.js. */
 SITO.materia({
  id: 'disegno',
+ anno: 1,
  nome: 'Disegno tecnico',
  breve: 'Disegno',
  icona: '📏',

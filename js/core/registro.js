@@ -156,3 +156,38 @@ SITO.controlla = function () {
  return err;
 };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+/* Anni di corso: ogni materia dice il suo (campo `anno` in materia.js) e il sito mostra quelle dell'anno scelto.
+ * La scelta sta in localStorage ('sito_uni_anno'), separata dai progressi: cambiarla non tocca nessuna voce salvata e non cambia gli indirizzi
+ * (una pagina di un altro anno si apre sempre dal suo collegamento, dalla ricerca e dagli errori). Si parte dal primo anno.
+ * Un anno senza materie non compare: con un anno solo non compare nemmeno la scelta. Funzioni pure in testa, testate in tests/anni_test.js. */
+(function (g) {
+'use strict';
+var A = {}, KEY = 'sito_uni_anno', S = null;
+A.NOMI = { 1: '1° anno', 2: '2° anno', 3: '3° anno' };
+A.di = function (m) { return m.anno || 1; };
+/* scelta letta da fuori: 1, 2, 3 oppure 'tutte'; tutto il resto è il primo anno */
+A.pulisci = function (x) { return x === 'tutte' ? x : A.NOMI[+x] ? +x : 1; };
+/* anni che hanno almeno una materia con dei blocchi */
+A.presenti = function (M) { return [1, 2, 3].filter(function (a) { return M.some(function (m) { return A.di(m) === a && m.blocchi.length; }); }); };
+/* scelta valida per queste materie: se quell'anno non ha ancora niente, il primo che ce l'ha */
+A.valida = function (M, x) { var P = A.presenti(M); x = A.pulisci(x); return x === 'tutte' ? x : P.indexOf(x) >= 0 ? x : P[0] || 1; };
+A.filtra = function (M, x) { x = A.valida(M, x); return x === 'tutte' ? M.slice() : M.filter(function (m) { return A.di(m) === x; }); };
+/* pagina Oggi, piani e conto alla rovescia: l'anno scelto più le materie con una prova ancora da fare, qualunque sia il loro anno.
+ * Così chi guarda il secondo anno mentre prepara gli esami del primo non li perde di vista. */
+A.attive = function (M, x, oggi) { var V = A.filtra(M, x); return M.filter(function (m) { return V.indexOf(m) >= 0 || (m.esame && m.esame >= oggi); }); };
+
+function leggi() { try { return A.pulisci(g.localStorage.getItem(KEY)); } catch (e) { return 1; } }
+A.scelta = function () { if (S === null) S = leggi(); return A.valida(g.SITO.materie, S); };
+A.scegli = function (x) { S = A.pulisci(x); try { g.localStorage.setItem(KEY, S); } catch (e) {} };
+A.materie = function () { return A.filtra(g.SITO.materie, A.scelta()); };
+/* pulsanti per scegliere ('' se c'è un anno solo) */
+A.pulsanti = function () {
+ var P = A.presenti(g.SITO.materie), x = A.scelta(); if (P.length < 2) return '';
+ return '<div class="si-filtri si-anni" role="group" aria-label="Anno di corso">' + P.concat(['tutte']).map(function (a) { return '<button type="button" class="pill' + (a === x ? ' on' : '') + '" aria-pressed="' + (a === x) + '" onclick="App.anno(\'' + a + '\')">' + (A.NOMI[a] || 'Tutte') + '</button>'; }).join('') + '</div>';
+};
+/* nome corto della scelta, per la testata ('' se c'è un anno solo) */
+A.nome = function () { return A.presenti(g.SITO.materie).length < 2 ? '' : A.NOMI[A.scelta()] || 'Tutti gli anni'; };
+if (g.addEventListener) g.addEventListener('storage', function (e) { if (e.key === KEY) S = null; });
+g.ANNI = A;
+})(typeof window !== 'undefined' ? window : globalThis);

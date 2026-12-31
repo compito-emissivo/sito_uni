@@ -6,6 +6,7 @@
  * Le pagine di teoria usano gli attrezzi di materie/algebra/core/pagine.js. */
 SITO.materia({
  id: 'algebra2',
+ anno: 1,
  nome: 'Algebra lineare, 2° semestre',
  breve: 'Algebra 2',
  icona: '🔷',

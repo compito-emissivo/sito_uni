@@ -6,6 +6,7 @@
  * I disegni delle pagine di teoria usano materie/analisi/core/disegni.js. */
 SITO.materia({
  id: 'analisi2',
+ anno: 1,
  nome: 'Analisi 1, 2° semestre',
  breve: 'Analisi 2° sem.',
  icona: '∫',

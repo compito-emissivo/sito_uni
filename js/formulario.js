@@ -155,6 +155,9 @@ function matCorrente() {
  if (!ST.mat || L.indexOf(ST.mat) < 0) { var s = memo(CHIAVE_MAT); ST.mat = s && L.indexOf(s) >= 0 ? s : L[0] || null; }
  return ST.mat;
 }
+/* pagina Formule aperta senza dire la materia: se quella ricordata non è dell'anno scelto si prende la prima che lo è */
+function dellAnno() { return g.ANNI ? g.ANNI.materie().map(function (m) { return m.id; }) : materie(); }
+function anno(route) { var V = dellAnno(), L = materie().filter(function (m) { return V.indexOf(m) >= 0; }); if (!(route && route[1]) && L.length && L.indexOf(matCorrente()) < 0) scegliMat(L[0]); }
 function FD() { var m = matCorrente(); return m ? g.FORMULARI[m] : null; }
 function ckey(F) { return ST.mat + '/' + F.id; }
 function byId(id) { var D = FD(); return D ? D.formule.filter(function (x) { return x.id === id; })[0] : null; }
@@ -371,8 +374,8 @@ function html(route, ctx) {
  var cart = /^b(\d+)$/.exec(apri || '');
  if (cart && D.blocchi[cart[1]]) { ST.b = 0; ST.q = ''; ST.cart = {}; ST.cart[ST.mat + '/' + cart[1]] = true; Object.keys(ST.open).forEach(function (k) { delete ST.open[k]; }); }
  else if (apri) { var F = byId(apri); if (F) { ST.open[ckey(F)] = true; ST.b = 0; ST.q = ''; ST.cart[ST.mat + '/' + F.b] = true; } }
- var L = materie();
- var h = '<style>' + CSS + '</style><div class="testa"><h1 class="tit">Formule</h1></div>' +
+ var V = dellAnno(), L = materie().filter(function (m) { return m === ST.mat || V.indexOf(m) >= 0; });
+ var h = '<style>' + CSS + '</style><div class="testa"><h1 class="tit">Formule</h1></div>' + (g.ANNI ? g.ANNI.pulsanti() : '') +
   (L.length > 1 ? '<div class="si-filtri" role="group" aria-label="Materia">' + L.map(function (m) { var on = m === ST.mat; return '<button type="button" class="pill' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="Formulario.materia(\'' + m + '\')">' + (ctx.nome ? ctx.nome(m) : esc(nomeMat(m))) + ' (' + g.FORMULARI[m].formule.length + ')</button>'; }).join('') + '</div>' : '') +
   '<div class="card"><h2>' + esc(D.titolo) + '</h2>' + introHTML(D) +
   '<div class="row first" style="margin-top:8px"><input class="fx-cerca" type="search" aria-label="Cerca tra le formule" placeholder="' + esc(D.cerca || 'Cerca (es. Nernst, pH, ΔG, molalità)') + '" value="' + esc(ST.q) + '" oninput="Formulario.cerca(this.value)">' +
@@ -413,6 +416,7 @@ g.Formulario = {
  materiaDi: function (route) { leggiRotta(route); return matCorrente(); },
  cerca: function (q) { ST.q = q; ridisegnaLista(); },
  blocco: function (b) { ST.b = b; ridisegnaLista(); },
+ anno: anno,
  materia: function (m, tieni) { scegliMat(m); if (!tieni) ST.q = ''; ST.b = 0; if (typeof location !== 'undefined' && location.hash !== '#formule/' + m) location.hash = '#formule/' + m; },
  nascondi: function (on) { ST.nascondi = on; ridisegnaLista(); },
  inp: function (id, k, v) { var F = byId(id); if (!F) return; statoCalc(F).val[k] = v; aggiorna(id); },

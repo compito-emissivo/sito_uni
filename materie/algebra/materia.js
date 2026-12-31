@@ -4,6 +4,7 @@
  * Calcoli: nucleo esatto in materie/algebra/core/esatto.js (frazioni con BigInt); disegni: core/vista3d.js. */
 SITO.materia({
  id: 'algebra',
+ anno: 1,
  nome: 'Algebra lineare',
  breve: 'Algebra', // barra in basso sul telefono
  icona: '🧮',

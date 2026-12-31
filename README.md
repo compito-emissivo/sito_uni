@@ -12,7 +12,7 @@ I progressi restano nel browser di quel computer. Il sito ne tiene da solo una c
 ```
 index.html                  elenco degli script: motore, contenuti, interfaccia
 css/app.css                 stile (tema scuro, variabili --bg --card --tx --mu --ac --ok --rv --bd; testi in rem)
-js/core/registro.js         SITO: registro di materie e blocchi + controlli di coerenza dei dati
+js/core/registro.js         SITO: registro di materie e blocchi + controlli di coerenza dei dati; ANNI: anno di corso scelto (chiave `sito_uni_anno`)
 js/core/poi.js              POI: carica teoria, laboratori e risposte di un blocco quando servono (vedi "Che cosa si carica e quando")
 js/indice.js, js/parole.js  generati da strumenti/indice.js: che cosa c'è nei file che si caricano dopo, parole della teoria per la ricerca
 js/core/ripasso.js          RIPASSO: logica del ripasso a intervalli (funzioni pure, testate)
@@ -28,9 +28,10 @@ js/core/accesso.js          ACCESSO: nomi per i lettori di schermo, esiti letti 
 js/core/copertine.js        COPERTINE: il disegno di ogni materia per Home e pagine di materia
 js/core/disegni.js          DISEGNI: usare i disegni dei laboratori senza mouse
 js/app.js                   le pagine del sito
-js/testata.js, tastiera.js  testata, suggerimenti e pannello Aa; tasti rapidi
+js/tastiera.js              TESTATA (testata, suggerimenti, pannello Aa), TASTIERA (tasti rapidi), INSTALLA (il sito come app del telefono, senza rete:
+                           pagina App; vedi "App da telefono"): insieme per caricare meno file all'apertura
 js/formulario.js            pagina Formule; una scheda per formula: materie/<materia>/formulario.js, più b<N>/formule.js dove i blocchi sono divisi
-js/installa.js, sw.js       INSTALLA: il sito come app del telefono, senza rete (pagina App; vedi "App da telefono")
+sw.js                      lavoro in secondo piano dell'app del telefono (generato)
 materie/<materia>/materia.js        dati della materia (nome, data d'esame, tipi di voce, piano dei blocchi)
 materie/<materia>/b<N>/dati.js      contenuti di un blocco
 materie/<materia>/b<N>/teoria*.js   teoria spiegata del blocco (facoltativa, dopo dati.js); un file per dispensa: teoria_d<NN>.js (Fisica: per capitolo, teoria_c<N>.js)
@@ -72,7 +73,7 @@ Disegni (`TEORIA`, stesso file): `svg(w ≤ 340, h, descrizione, dentro)`, `scri
 La correttezza viene prima di tutto: ogni risposta è calcolata dal codice o verificata, e coperta da un test. Nel dubbio, correzione disattivata con l'avviso, mai una risposta inventata.
 
 ## Interfaccia (js/app.js, css/app.css)
-- Testata su una riga: Oggi, le materie con i giorni che mancano, Ripasso, Laboratori, Formule, Altro (Punti deboli, Errori, Timer, Dati, App), Cerca, Aa. Se non ci sta, `js/testata.js` toglie un pezzo alla volta. Sul telefono: barra in basso con cinque voci (Oggi, Materie, Ripasso, Formule, Altro) e conto alla rovescia sotto la ricerca.
+- Testata su una riga: Oggi, le materie con i giorni che mancano, Ripasso, Laboratori, Formule, Altro (Punti deboli, Errori, Timer, Dati, App), Cerca, Aa. Se non ci sta, `js/tastiera.js` toglie un pezzo alla volta. Sul telefono: barra in basso con cinque voci (Oggi, Materie, Ripasso, Formule, Altro) e conto alla rovescia sotto la ricerca.
 - Indirizzi: `#oggi`, `#materie`, `#laboratori[/<materia>]`, `#m/<materia>`, `#m/<materia>/<blocco>/disp[/<unità>[/<voce>]]` (Argomenti, con la voce già aperta), `/teoria[/<unità>]` (Teoria, solo nei blocchi che ce l'hanno), `/tipo` (Esercizi), `/vis` (Laboratori del blocco), `/vis/<strumento>[/<dati>]` (un laboratorio), `#formule/<materia>[/<id formula> | /b<N>]`, `#cerca/<testo>`, `#rapido`, `#punti`, `#errori`, `#timer`, `#dati`, `#app`, `#altro`. Gli indirizzi non si cambiano: sono nei segnalibri e nei testi dei blocchi.
 - "Indietro" ritrova la pagina com'era: punto dello scorrimento e riquadri aperti.
 - Ricerca: `js/core/cerca.js` (test `tests/cerca_test.js` e `tests/cerca_tutto_test.js`): codici (Q2.15, P1.1 c, D2.3) o parole, singolare e plurale insieme, correzione degli errori di battitura.

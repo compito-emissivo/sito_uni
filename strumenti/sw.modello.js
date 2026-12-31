@@ -1,4 +1,4 @@
-/* Lavora in secondo piano nell'app installata (js/installa.js): tiene sul dispositivo tutti i file del sito, così si apre anche senza rete.
+/* Lavora in secondo piano nell'app installata (INSTALLA, js/tastiera.js): tiene sul dispositivo tutti i file del sito, così si apre anche senza rete.
  * sw.js è generato da strumenti/app.js a partire da strumenti/sw.modello.js: non modificare sw.js a mano.
  * FILE = ogni file del sito con la sua impronta (SHA-256). Una versione nuova scarica solo i file cambiati e, se uno non arriva o non è quello
  * giusto, non si installa: restano tutti quelli di prima. Vecchi e nuovi non si mescolano mai. */

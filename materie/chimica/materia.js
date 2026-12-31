@@ -2,6 +2,7 @@
  * I blocchi si aggiungono con un file dati.js per blocco (vedi materie/chimica/b1/dati.js). */
 SITO.materia({
  id: 'chimica',
+ anno: 1,
  nome: 'Chimica',
  esame: '2027-01-13',
  fonte: 'Appunti LaTeX (00.APPUNTI_chimica_LATEX.pdf): i numeri di pagina si riferiscono a questo file.',
