@@ -137,7 +137,7 @@
 - Formato dell'esame 2025/26: 8 quesiti in 1 ora (almeno 5 giusti), poi 4 esercizi in 2 ore (almeno 2 completi). Le prove costruite da noi si dichiarano come tali.
 
 ## Fisica II (`materie/fisica_ii/`, 2° anno; id `fisica_ii`; non è il 2° semestre di Fisica generale I)
-- **Stato (31/12/2026)**: scritto il blocco 1 di 10. Prossimi: blocchi 2–9 secondo `piano` in `materia.js`, poi b10 = simulatore.
+- **Stato (31/12/2026)**: scritti i blocchi 1 e 2 di 10. Prossimi: blocchi 3–9 secondo `piano` in `materia.js`, poi b10 = simulatore.
 - Programma: Rizzo 2018/19 (https://esami.unipi.it/esami2/programma.php?c=37729), vecchio: è la traccia, da riallineare quando esce quello nuovo. Fonti: Tipler–Mosca dal cap. 21 ("T 21-3" = paragrafo) e i tre volumi di prove 2012–2023 su Drive (Fisica_2), prima quelle di Meccanica dal 2016. Il testo estratto dai PDF delle prove sbaglia simboli e figure: **guardare sempre la pagina come immagine**. La pagina 46 del vol. 2 è di Udine, non di Pisa. I cinque formulari degli studenti servono solo per confronto.
 - Il Tipler non definisce D, H e le condizioni al contorno, e si ferma alla forma integrale: per quelle parti si citano Feynman vol. II (cap. 4 e 10) e Zahn par. 5.6.
 - Prove vere: testo riscritto, risultato ricavato da noi e dichiarato tale. Scritto di 3 ore con tre esercizi (di solito), ricavato dalle prove fino al 2023: non chiamarlo formato attuale confermato.
