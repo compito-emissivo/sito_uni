@@ -30,7 +30,7 @@ var CODA = [];                                              // gruppi chiesti: l
 function avanti() {
  if (CORRE) return;
  while (CODA.length && P.pronto(CODA[0])) finito(CODA.shift(), true);
- if (!CODA.length) return;
+ if (CORRE || !CODA.length) return;                        // CORRE: chi aspettava ha chiesto altro, e quel file è già partito
  var chi = catena(CODA[0]).filter(function (x) { return G[x].i < G[x].file.length; })[0], x = G[chi], f = x.file[x.i];
  CORRE = f; carica(f, 0, function (ok) {
   CORRE = null;

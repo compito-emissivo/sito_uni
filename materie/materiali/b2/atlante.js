@@ -33,7 +33,7 @@ var GUS = {
  id: 'gusci', title: 'Riempi i gusci', units: ['m3-2', 'm3-4'], dati: 'L’atomo',
  desc: 'Aggiungi un protone e un elettrone alla volta, dall’idrogeno all’argon. Guarda quando il guscio esterno arriva a 8.',
  par: [{ id: 'Z', nome: 'numero atomico Z', min: 1, max: 18, passo: 1, val: 11 }], scorri: 'Z', scorriTesto: 'Riempi',
- figure: [{ titolo: 'gusci occupati', iso: 1, vista: function () { return [-4, 4, -3.8, 3.8]; }, disegna: function (G, p, cop) { if (cop) return; var q = gusci(p.Z); L.cerchio(G, 0, 0, 0.55, { fill: K.g }); q.forEach(function (n, k) { var r = 1.3 + k * 1.05, i, a, u = k === q.length - 1; L.cerchio(G, 0, 0, r, { col: '#8a95b5' }); for (i = 0; i < n; i++) { a = Math.PI / 2 + 2 * Math.PI * i / n; L.cerchio(G, r * Math.cos(a), r * Math.sin(a), 0.17, { fill: u ? K.x0 : K.f }); } }); } }],
+ figure: [{ titolo: 'gusci occupati', iso: 2, vista: function () { return [-4, 4, -3.8, 3.8]; }, disegna: function (G, p, cop) { if (cop) return; var q = gusci(p.Z); L.cerchio(G, 0, 0, 0.55, { fill: K.g }); q.forEach(function (n, k) { var r = 1.3 + k * 1.05, i, a, u = k === q.length - 1; L.cerchio(G, 0, 0, r, { col: '#8a95b5' }); for (i = 0; i < n; i++) { a = Math.PI / 2 + 2 * Math.PI * i / n; L.cerchio(G, r * Math.cos(a), r * Math.sin(a), 0.17, { fill: u ? K.x0 : K.f }); } }); } }],
  legenda: 'In viola gli elettroni di valenza. Modello semplificato: funziona bene fino all’argon.',
  valori: function (p) { return [['elemento', SIM[p.Z - 1]], ['gusci', gusci(p.Z).join(' + ')], ['elettroni di valenza', String(valenza(p.Z))], ['che cosa fa', tende(p.Z)]]; },
  casi: { 'b2-Q4': { Z: 17 }, 'b2-Q9': { Z: 7 } },

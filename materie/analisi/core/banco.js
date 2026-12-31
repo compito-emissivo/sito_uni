@@ -4,7 +4,7 @@
  *    par: [{ id, nome, opz: [[valore, testo]], val }                          → menu
  *          { id, nome, min, max, passo, val, cifre, se(p) }]                  → cursore (min, max, val anche funzioni di p; se(p) falso = nascosto)
  *    figure: [{ titolo, vista(p), disegna(G, p, cop), segue: 1 se la vista dipende dai cursori }]                  → grafici AnGraf; cop = domanda aperta
- *              iso: 1 = stessa scala sui due assi; gira: [giro, altezza] = figura nello spazio che si gira (disegnata con AlgLab2)
+ *              iso: 1 = stessa scala sui due assi, 2 = anche senza griglia; gira: [giro, altezza] = figura nello spazio che si gira (disegnata con AlgLab2)
  *    fisse: ['id', ...]  parametri che cambiano la vista (di norma tutti i menu)
  *    valori(p) → [[nome, valore]], tabella(p) → html, nota(p) → testo, legenda: testo sotto la figura
  *    scorri: 'id' (▶ fa andare quel cursore da un estremo all'altro),
