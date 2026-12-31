@@ -210,3 +210,22 @@ MATERIALI.blocco({
   ['ex-21cov-p', 'm14-3', 'Prova a parametri del 2021 – pila di concentrazione', 'prova del 2021, con Z = 5', 'Due elettrodi di ferro in soluzioni di Fe²⁺ a 0,0025 e 0,030 mol/L, 25 °C. Quanto vale la fem e quale elettrodo si scioglie?', ['0,032 V, quello a 0,0025', '0,032 V, quello a 0,030', '0,064 V, quello a 0,0025', '0,440 V, quello a 0,030'], '0,0295 · log(12) = 0,0295 · 1,079 = 0,0318 V. Si scioglie il ferro dove ci sono meno ioni.']
  ]
 });
+
+/* ---------- Blocco 14: simulatore (b14/prove.js, b14/simulatore.js). Nessuna voce propria: gli esiti vanno alle unità qui sotto. ---------- */
+MATERIALI.blocco({
+ n: 14, titolo: 'Simulatore dello scritto',
+ nota: 'Tre esercizi in 90 minuti, come nelle prove vere dal 2022 al 2026. Durata dal catalogo del corso, che prevede anche un possibile pre-test e un orale facoltativo: le regole del tuo anno vanno chieste al prof. I punti di ogni domanda sono una stima nostra.',
+ dispense: [
+  { id: 'sim', nome: 'I tipi di esercizio', nota: 'Si aggiornano da soli dopo ogni prova o allenamento.', unita: [
+   { id: 'sim-1', nome: '1 · Prove meccaniche' },
+   { id: 'sim-2', nome: '2 · Legami, cristalli e scorrimento' },
+   { id: 'sim-3', nome: '3 · Diffusione e ricottura' },
+   { id: 'sim-4', nome: '4 · Diagrammi di stato e solidificazione' },
+   { id: 'sim-5', nome: '5 · Acciai e leghe leggere' },
+   { id: 'sim-6', nome: '6 · Fatica e creep' },
+   { id: 'sim-7', nome: '7 · Polimeri e compositi' },
+   { id: 'sim-8', nome: '8 · Corrosione' }
+  ] }
+ ],
+ voci: []
+});
