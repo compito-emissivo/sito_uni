@@ -813,3 +813,18 @@ FIS_II.formule(9, 'Equazioni di Maxwell', function (f, A) {
  f('mx-onda', 'e9b-3', 'Velocità della luce', 'c = §f{1}{√(ε_0μ_0)} ,   E = cB', { cond: 'La seconda è per un’onda piana nel vuoto. $E$, $B$ e direzione di propagazione sono perpendicolari fra loro.', nota: 'Le densità di energia sono uguali: $ε_0E^2/2 = B^2/(2μ_0)$. La direzione è quella di $E × B$.', der: 'Faraday su un rettangolo: $E = vB$. Ampère–Maxwell: $B = μ_0ε_0vE$.', fonte: 'T 30-1, 30-3', voci: 'RA6 Q9 P7 D4', v: [V('E', 'E', 'campo elettrico', 'V/m', '300')], fn: function (d) { var e = P(d, 'E')[0]; return [A.r('B', 'campo magnetico', e / C0 * 1e6, 'μT'), A.r('c', 'velocità nel vuoto', C0, 'm/s'), A.r('u', 'densità di energia totale', A.E0 * e * e * 1e6, 'μJ/m³')]; }, es: { d: { E: '300' }, r: '1.00068' } });
  f('mx-lento', 'e9b-4', 'Quando il termine nuovo non conta', '§f{I_s}{I} = ωε_0ρ ,   dimensioni ≪ §f{c}{f}', { cond: 'La prima è il rapporto fra i valori massimi dentro un conduttore di resistività $ρ$, con corrente alternata. La seconda dice quando un circuito si può trattare come lento.', nota: 'Fra le armature di un condensatore invece $I_s$ è tutto quello che c’è: lì non si trascura mai.', der: '$E = ρJ$, quindi $J_s = ε_0 dE/dt$ ha massimo $ωε_0ρJ$.', fonte: 'T 30-1; ricavata da noi', voci: 'RA7 Q10 Q11 P8', v: [V('r', 'ρ', 'resistività', 'Ω·m', '1,7·10^-8'), V('f', 'f', 'frequenza', 'Hz', '50')], fn: function (d) { var v = P(d, 'r f'); return [A.r('I_s/I', 'rapporto dei massimi', 2 * PI * v[1] * A.E0 * v[0], ''), A.r('c/f', 'lunghezza da confrontare', C0 / v[1] / 1000, 'km')]; }, es: { d: { r: '1,7·10^-8', f: '50' }, r: '4.72' } });
 });
+
+/* ==================== Blocco 10 · Simulatore dello scritto ====================
+ * Tre esercizi in 3 ore, come nella maggior parte delle prove di Meccanica 2016–2023. Nessuna voce propria: gli esiti vanno alle unità qui sotto. Problemi in b10/prove.js, prove in b10/simulatore.js. */
+SITO.blocco({
+ materia: 'fisica_ii', id: 'b10', n: 10, titolo: 'Blocco 10 – Simulatore dello scritto', atlante: ['AtlasFisII10'],
+ nota: 'Durata e numero di esercizi vengono dalle prove di Meccanica dal 2016 al 2023: non è un formato attuale confermato. I testi sono costruiti per il sito, con risposte numeriche che si possono controllare. Le prove vere chiedono formule con le lettere: ne trovi quattro intere, divise fra i blocchi, nella pagina dello scritto.',
+ dispense: [
+  { id: 'sim', nome: 'Le parti dello scritto', nota: 'Si aggiornano da soli dopo ogni prova o allenamento.', unita: [
+   { id: 'sim-1', nome: '1 · Esercizi di elettrostatica', rif: 'blocchi 1–4' },
+   { id: 'sim-2', nome: '2 · Esercizi su correnti e campo magnetico', rif: 'blocchi 5–7' },
+   { id: 'sim-3', nome: '3 · Esercizi su induzione ed equazioni di Maxwell', rif: 'blocchi 8–9' }
+  ] }
+ ],
+ voci: [], quesiti: {}, testi: {}
+});
