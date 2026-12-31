@@ -63,7 +63,7 @@ SITO.teoria('analisi_ii', 'b2', {
  ['p', 'Tieni ferma l’altra. È quello che fai in laboratorio: vuoi sapere come la pressione dipende dalla temperatura, quindi blocchi il volume. La derivata parziale è una derivata normale, fatta mentre le altre variabili stanno ferme.'],
  ['p', 'Sul grafico vuol dire tagliare la superficie con un piano verticale. Sul taglio resta una curva di una sola variabile, e di quella sai già calcolare la pendenza.'],
  ['fig', figFette(), 'Due tagli per lo stesso punto. Le loro pendenze sono le due derivate parziali.'],
- ['f', '∂f/∂x (x_{0}, y_{0}) = lim_{h→0} (f(x_{0} + h, y_{0}) − f(x_{0}, y_{0}))/h', [['∂f/∂x', 'derivata parziale rispetto a x; si scrive anche f_{x} oppure D_{x} f'], ['h', 'spostamento lungo x soltanto: y resta y_{0}'], ['∂', 'una d arrotondata, per ricordarti che ci sono altre variabili ferme']]],
+ ['f', '∂f/∂x (x_{0}, y_{0}) = lim (h → 0) di (f(x_{0} + h, y_{0}) − f(x_{0}, y_{0}))/h', [['∂f/∂x', 'derivata parziale rispetto a x; si scrive anche f_{x} oppure D_{x} f'], ['h', 'spostamento lungo x soltanto: y resta y_{0}'], ['∂', 'una d arrotondata, per ricordarti che ci sono altre variabili ferme']]],
  ['p', 'Nella pratica il limite non si calcola quasi mai. <b>Tratti y come un numero</b> e usi le regole che conosci. Il limite serve nei punti in cui la formula non vale, per esempio dove f è definita a parte.'],
  ['f', '∇f = (∂f/∂x, ∂f/∂y)', [['∇f', 'gradiente: un vettore, uno per ogni punto'], ['∂f/∂x, ∂f/∂y', 'le due derivate parziali nello stesso punto']]],
  ['p', 'Con tre variabili le componenti sono tre. Per ora il gradiente è solo un modo ordinato di raccogliere le derivate. Fra due unità vedrai che la freccia ha un significato molto preciso.'],
@@ -99,7 +99,7 @@ SITO.teoria('analisi_ii', 'b2', {
 'v2b-3': { domanda: 'Sei su un pendio nella nebbia. Da che parte si sale più in fretta?', pezzi: [
  ['p', 'Sai due cose: quanto sale andando verso est e quanto sale andando verso nord. Bastano per conoscere la pendenza in <b>tutte</b> le direzioni, e la freccia che ha quelle due componenti, il gradiente, indica proprio la salita più ripida.'],
  ['p', 'La derivata direzionale misura quanto cambia f se parti dal punto e ti muovi con velocità v.'],
- ['f', 'D_{v} f = lim_{t→0} (f(P + tv) − f(P))/t = ∇f(P)·v', [['P', 'il punto da cui parti'], ['v', 'la direzione, come vettore; se vuoi una pendenza deve avere modulo 1'], ['t', 'quanto ti sposti lungo v'], ['∇f(P)·v', 'prodotto scalare: vale se f è differenziabile in P']]],
+ ['f', 'D_{v} f = lim (t → 0) di (f(P + tv) − f(P))/t = ∇f(P)·v', [['P', 'il punto da cui parti'], ['v', 'la direzione, come vettore; se vuoi una pendenza deve avere modulo 1'], ['t', 'quanto ti sposti lungo v'], ['∇f(P)·v', 'prodotto scalare: vale se f è differenziabile in P']]],
  ['p', 'L’uguaglianza viene dallo sviluppo di ordine 1: f(P + tv) − f(P) = t ∇f·v + o(t). Dividi per t e l’errore sparisce. Con v = (1, 0) ritrovi ∂f/∂x.'],
  ['h', 'Che cosa dice la freccia'],
  ['p', 'Se |v| = 1 il prodotto scalare è |∇f| cos θ, dove θ è l’angolo fra v e il gradiente. Tutto si legge da quel coseno:'],
