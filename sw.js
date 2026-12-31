@@ -518,7 +518,7 @@ var FILE = {
  "materie/fisica_ii/b2/teoria.js": "eb38e39273e53915",
  "materie/fisica_ii/b2/risposte.js": "666a458b2d91e530",
  "materie/fisica_ii/b2/atlante.js": "b11b62c1c9b8d996",
- "materie/fisica_ii/b3/teoria.js": "e4ef28568a3682a8",
+ "materie/fisica_ii/b3/teoria.js": "7a6e3da8683ea818",
  "materie/fisica_ii/b3/risposte.js": "d6c71064971c5ccf",
  "materie/fisica_ii/b3/atlante.js": "a986cd4db13824c4",
  "js/formulario.js": "54a1eabb04dcc9be",
