@@ -79,7 +79,7 @@ var F = {
  /* linee di forza di due cariche opposte, calcolate passo per passo, e un solenoide attraversato dal campo */
  fisica_ii: function () {
   var s = '', i, j, a = [112, 80], b = [232, 80];
-  for (i = 0; i < 14; i++) { var t = 2 * Math.PI * (i + 0.5) / 14, p = [a[0] + 13 * Math.cos(t), a[1] + 13 * Math.sin(t)], P = [p]; for (j = 0; j < 260; j++) { var u = [p[0] - a[0], p[1] - a[1]], v = [p[0] - b[0], p[1] - b[1]], m = Math.pow(Math.hypot(u[0], u[1]), 3), n = Math.pow(Math.hypot(v[0], v[1]), 3), x = u[0] / m - v[0] / n, y = u[1] / m - v[1] / n, l = Math.hypot(x, y); if (Math.hypot(v[0], v[1]) < 13) break; p = [p[0] + 3 * x / l, p[1] + 3 * y / l]; P.push(p); } s += lin(P, i % 3 === 1 ? LE : FO); }
+  for (i = 0; i < 14; i++) { var t = 2 * Math.PI * (i + 0.5) / 14, p = [a[0] + 13 * Math.cos(t), a[1] + 13 * Math.sin(t)], P = [p]; for (j = 0; j < 260; j++) { var u = [p[0] - a[0], p[1] - a[1]], v = [p[0] - b[0], p[1] - b[1]], m = Math.pow(Math.hypot(u[0], u[1]), 3), n = Math.pow(Math.hypot(v[0], v[1]), 3), x = u[0] / m - v[0] / n, y = u[1] / m - v[1] / n, l = Math.hypot(x, y); if (Math.hypot(v[0], v[1]) < 13) break; p = [p[0] + 3 * x / l, p[1] + 3 * y / l]; if (j % 3 === 2) P.push(p); } P.push(p); s += lin(P, i % 3 === 1 ? LE : FO); }
   s += cer(a[0], a[1], 12, 'class="pi"') + cer(b[0], b[1], 12, CH) + lin([[106, 80], [118, 80]], LE) + lin([[112, 74], [112, 86]], LE) + lin([[226, 80], [238, 80]], LE);
   for (i = -1; i < 2; i++) s += fr([345, 80 + 18 * i], [575, 80 + 18 * i], FO);
   return s + curva(function (t) { return [385 + 15 * t / Math.PI + 13 * Math.sin(t), 80 - 44 * Math.cos(t)]; }, 0, 14 * Math.PI - 5 * Math.PI, 260, LE);
