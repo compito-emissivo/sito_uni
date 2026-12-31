@@ -532,7 +532,7 @@ var FILE = {
  "materie/fisica_ii/b6/atlante.js": "b7f4eff12d2990d2",
  "materie/fisica_ii/b7/teoria.js": "465869b85962e6ed",
  "materie/fisica_ii/b7/risposte.js": "b154a2bd7a446c7a",
- "materie/fisica_ii/b7/atlante.js": "55f9eb5749742f01",
+ "materie/fisica_ii/b7/atlante.js": "4c3688a51a9a876e",
  "js/formulario.js": "54a1eabb04dcc9be",
  "materie/materiali/core/lab.js": "474432bc42126c86",
  "materie/materiali/core/pagine.js": "97ba486b13b610d0",
