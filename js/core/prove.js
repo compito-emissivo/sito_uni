@@ -15,6 +15,7 @@ P.ELENCO = [
  { k: 'sito_uni_alg2_b15_sim', m: 'algebra2', h: 'm/algebra2/b15/vis/scritto', nome: 'secondo compitino', fasi: { testo: { parte: '', fine: dopo(120) }, risposte: { parte: 'risultati da segnare', dal: campo('fine') } } },
  { k: 'sito_uni_an2_b20_sim', m: 'analisi2', h: 'm/analisi2/b20/vis/scritto', nome: 'secondo compitino di 3 ore', fasi: { testo: { parte: '', fine: dopo(180) }, risposte: { parte: 'risultati da segnare', dal: campo('fine') } } },
  { k: 'sito_uni_an2_b20_test', m: 'analisi2', h: 'm/analisi2/b20/vis/test', nome: 'test di 16 domande', fasi: { prova: { parte: '', fine: dopo(30) } } },
+ { k: 'sito_uni_anii_b8_sim', m: 'analisi_ii', h: 'm/analisi_ii/b8/vis/scritto', nome: 'scritto in due parti', fasi: { p1: { parte: 'prima parte', fine: campo('fine1') }, esito1: { parte: 'seconda parte da cominciare', dal: campo('fine1') }, p2: { parte: 'seconda parte', fine: campo('fine2') }, risposte: { parte: 'risultati da scrivere', dal: campo('cons') } } },
  { k: 'sito_uni_mat_b14_sim', m: 'materiali', h: 'm/materiali/b14/vis/scritto', nome: 'scritto di 90 minuti', fasi: { testo: { parte: '', fine: dopo(90) }, risposte: { parte: 'risultati da segnare', dal: campo('fine') } } }
 ];
 /* una prova lasciata a metà da più di due giorni non si ricorda più; una scaduta da più di dieci minuti si ricorda solo in Oggi */

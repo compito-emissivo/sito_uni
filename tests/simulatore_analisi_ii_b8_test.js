@@ -1,0 +1,109 @@
+/* Simulatore dello scritto di Analisi II (materie/analisi_ii/b8): ogni testo si rilegge e la risposta si ricalcola per via numerica
+ * (quadrature, derivate numeriche, ricerca su griglia), senza usare i conti del generatore. Una famiglia senza controllo fa fallire il test. */
+'use strict';
+var K = require('./conti_analisi_ii.js'), P = require('../materie/analisi_ii/b8/prove.js'), S = require('../materie/analisi_ii/b8/simulatore.js'), M = Math, PI = M.PI, t = K.t, fz = K.fz, num = K.num, m = K.m;
+var N = K.quad, V3 = '\\(([^()]*(?:\\([^()]*\\)[^()]*)*)\\)', XY = ['x', 'y'], XYZ = ['x', 'y', 'z'];
+function vett(s, v) { return s.split(', ').map(function (z) { return fz(z, v); }); }
+function camp(L) { return function () { var a = arguments; return L.map(function (f) { return f.apply(null, a); }); }; }
+function pun(s) { return s.replace(/^\(|\)$/g, '').split(', ').map(num); }
+function grad(f, p) { return p.map(function (_, i) { return K.der(f, i, p); }); }
+function polo(f, R0, R1, a, b, n) { return N(function (r) { return r * N(function (q) { return f(r * M.cos(q), r * M.sin(q)); }, a, b, n || 40); }, R0, R1, 20); }
+function giro(cx, cy, R) { return function (u) { return [cx + R * M.cos(u), cy + R * M.sin(u)]; }; }
+function sfera(F, c, R, fin) { return N(function (f) { return M.sin(f) * R * R * N(function (q) { var n = [M.sin(f) * M.cos(q), M.sin(f) * M.sin(q), M.cos(f)]; return K.dot(F.apply(null, n.map(function (x, i) { return c[i] + R * x; })), n); }, 0, 2 * PI, 30); }, 0, fin || PI, 30); }
+function div(F, p) { return p.reduce(function (s, _, i) { return s + K.der(function () { return F.apply(null, arguments)[i]; }, i, p); }, 0); }
+function rot(F, p) { function d(i, j) { return K.der(function () { return F.apply(null, arguments)[i]; }, j, p); } return [d(2, 1) - d(1, 2), d(0, 2) - d(2, 0), d(1, 0) - d(0, 1)]; }
+/* flusso attraverso il grafico z = g(x, y) sul disco di raggio R, normale verso l'alto */
+function grafico(F, g, R) { return polo(function (x, y) { var p = grad(g, [x, y]), f = F(x, y, g(x, y)); return -f[0] * p[0] - f[1] * p[1] + f[2]; }, 0, R, 0, 2 * PI, 60); }
+function sommo(f, R, bordo) { var b = -Infinity, i, j, q; for (i = bordo ? 60 : 0; i <= 60; i++) for (j = 0; j < 1440; j++) { q = f(R * i / 60 * M.cos(j * PI / 720), R * i / 60 * M.sin(j * PI / 720)); if (q > b) b = q; } return b; }
+function meno(f) { return function (x, y) { return -f(x, y); }; }
+/* campo nel piano scritto k(−y, x)/(x² + y²) */
+function vort(k) { var c = k === '' ? 1 : k === '−' ? -1 : num(k); return function (x, y) { var r = x * x + y * y; return [-c * y / r, c * x / r]; }; }
+
+/* ogni funzione restituisce il valore atteso (numero, elenco), una stringa (voce giusta), oppure { f: funzione }; { v, e } se serve più tolleranza */
+var A = {
+ 'curve/elica': function (s) { var x = m(s, RegExp('P\\(t\\) = ' + V3 + ', 0 ≤ t ≤ (.+)\\?')); return K.lung ? K.lung(camp(vett(x[1], ['t'])), 0, num(x[2])) : N(function (u) { return K.nor(K.vel(camp(vett(x[1], ['t'])), u)); }, 0, num(x[2]), 60); },
+ 'curve/curvatura': function (s) { var f = fz(m(s, /y = (.+) nel suo/)[1], ['x']), h = 1e-3, x = 0, k; for (k = 0; k < 40; k++) x -= (f(x + h) - f(x - h)) / 2 / h / ((f(x + h) + f(x - h) - 2 * f(x)) / h / h); return { v: M.abs(f(x + h) + f(x - h) - 2 * f(x)) / h / h, e: 1e-5 }; },
+ 'curve/velocita': function (s) { var x = m(s, RegExp('P\\(t\\) = ' + V3 + '\\. .*t = (\\d+)\\.')); return K.vel(camp(vett(x[1], ['t'])), +x[2]); },
+ 'curve/segmento': function (s) { var x = m(s, /∫_\{C\} \((.+)\) dλ.*a \((\d+), (\d+)\)/), a = +x[2], b = +x[3]; return K.lin(function (u) { return [a * u, b * u]; }, fz(x[1], XY), 0, 1, 20); },
+ 'derivate/gradiente': function (s) { var x = m(s, /f\(x, y\) = (.+)\. Scrivi ∇f nel punto (\(.+\))\./); return grad(fz(x[1], XY), pun(x[2])); },
+ 'derivate/direzionale': function (s) { var x = m(s, /f\(x, y\) = (.+)\. Quanto.*nel punto (\(.+?\)) lungo il versore (\(.+?\))\?/), f = fz(x[1], XY), p = pun(x[2]), v = pun(x[3]); t('.versore', K.vic(K.nor(v), 1)); return K.vel(function (u) { return [f(p[0] + u * v[0], p[1] + u * v[1])]; }, 0)[0]; },
+ 'derivate/tangente': function (s) { var x = m(s, /f\(x, y\) = (.+) nel punto con \(x, y\) = (\(.+\))\./), f = fz(x[1], XY), p = pun(x[2]), g = grad(f, p); return { f: function (a, b) { return f(p[0], p[1]) + g[0] * (a - p[0]) + g[1] * (b - p[1]); } }; },
+ 'derivate/taylor': function (s) { var g = fz(m(s, /f\(x, y\) = (.+)\.$/)[1], ['x', 'y', 'e']), f = function (x, y) { return g(x, y, M.E); }, h = 1e-3, o = f(0, 0), a = (f(h, 0) - f(-h, 0)) / 2 / h, b = (f(0, h) - f(0, -h)) / 2 / h, c = (f(h, 0) + f(-h, 0) - 2 * o) / h / h, d = (f(0, h) + f(0, -h) - 2 * o) / h / h, e = (f(h, h) - f(h, -h) - f(-h, h) + f(-h, -h)) / 4 / h / h; return { f: function (x, y) { return o + a * x + b * y + c * x * x / 2 + d * y * y / 2 + e * x * y; }, e: 1e-3 }; },
+ 'estremi/critico': function (s, r) { var f = fz(m(s, /f\(x, y\) = (.+)\.$/)[1], XY), g = grad(f, r), h = 0.5, D = (f(h, 0) + f(-h, 0) - 2 * f(0, 0)) * (f(0, h) + f(0, -h) - 2 * f(0, 0)) - M.pow((f(h, h) - f(h, -h) - f(-h, h) + f(-h, -h)) / 4, 2); t('.critico unico', M.abs(D) > 1e-6 && K.nor(g) < 1e-6, s); return r; },
+ 'estremi/natura': function (s) { var f = fz(m(s, /f\(x, y\) = (.+) l'origine/)[1], XY), a = 0, b = 0, i, v; for (i = 0; i < 3600; i++) { v = f(M.cos(i * PI / 1800), M.sin(i * PI / 1800)); if (v > 1e-9) a = 1; if (v < -1e-9) b = 1; } return a && b ? 'sella' : a ? 'punto di minimo' : 'punto di massimo'; },
+ 'estremi/vincolo': function (s) { var x = m(s, /il (massimo|minimo) di f\(x, y\) = (.+) sulla circonferenza x² \+ y² = (\d+)/), f = fz(x[2], XY), a = x[1] === 'massimo'; return { v: (a ? 1 : -1) * sommo(a ? f : meno(f), M.sqrt(+x[3]), true), e: 1e-4 }; },
+ 'estremi/disco': function (s) { var x = m(s, /il (massimo|minimo) di f\(x, y\) = (.+) sul disco x² \+ y² ≤ (\d+)/), f = fz(x[2], XY), a = x[1] === 'massimo'; return { v: (a ? 1 : -1) * sommo(a ? f : meno(f), M.sqrt(+x[3])), e: 1e-2 }; },
+ 'campi/divergenza': function (s) { var x = m(s, RegExp('F\\(x, y, z\\) = ' + V3 + '\\. .*nel punto (\\(.+\\))\\?')); return div(camp(vett(x[1], XYZ)), pun(x[2])); },
+ 'campi/rotore': function (s) { var x = m(s, RegExp('F\\(x, y, z\\) = ' + V3 + '\\. .*nel punto (\\(.+\\))\\.')); return rot(camp(vett(x[1], XYZ)), pun(x[2])); },
+ 'campi/jacobiano': function (s) { var x = m(s, /x = (.+), y = (.+), quanto.*= (\(.+\))\?/), a = grad(fz(x[1], ['u', 'v']), pun(x[3])), b = grad(fz(x[2], ['u', 'v']), pun(x[3])); return M.abs(a[0] * b[1] - a[1] * b[0]); },
+ 'campi/sferiche': function (s) { var x = m(s, /ρ = (.+), φ = (.+), θ = (.+?)\. Scrivi/), r = num(x[1]), f = num(x[2]), q = num(x[3]); return [r * M.sin(f) * M.cos(q), r * M.sin(f) * M.sin(q), r * M.cos(f)]; },
+ 'doppi/disco': function (s) { var x = m(s, /∫_\{D\} (.+) dxdy.*≤ (\d+)\}/); return polo(fz(x[1], XY), 0, M.sqrt(+x[2]), 0, 2 * PI); },
+ 'doppi/rettangolo': function (s) { var x = m(s, /∫_\{D\} (.+) dxdy.*x ≤ (\d+), 0 ≤ y ≤ (\d+)\}/); return K.quad2(fz(x[1], XY), 0, +x[2], 0, +x[3], 10); },
+ 'doppi/triangolo': function (s) { var x = m(s, /∫_\{D\} (.+) dxdy.*0 ≤ y ≤ x ≤ (\d+)\}/); return K.quad2(fz(x[1], XY), 0, +x[2], 0, function (a) { return a; }, 10); },
+ 'doppi/quarto': function (s) { var x = m(s, /∫_\{D\} (.+) dxdy.*≤ (\d+), x ≥ 0, y ≥ 0\}/); return polo(fz(x[1], XY), 0, M.sqrt(+x[2]), 0, PI / 2); },
+ 'tripli/scodella': function (s) { var h = +m(s, /x² \+ y² ≤ z ≤ (\d+)\?/)[1]; return polo(function (x, y) { return h - x * x - y * y; }, 0, M.sqrt(h), 0, 2 * PI); },
+ 'tripli/palla': function (s) { var x = m(s, /∫_\{B\} (.+) dxdydz.*≤ (\d+)\}/), f = fz(x[1], XYZ), R = M.sqrt(+x[2]); return N(function (r) { return sfera(function (a, b, c) { var v = f(a, b, c); return [v * a / r, v * b / r, v * c / r]; }, [0, 0, 0], r); }, 0, R, 6); },
+ 'tripli/cono': function (s) { var h = +m(s, /E = \{√\(x² \+ y²\) ≤ z ≤ (\d+)\}/)[1]; return polo(function (x, y) { return (h * h - x * x - y * y) / 2; }, 0, h, 0, 2 * PI); },
+ 'tripli/tetraedro': function (s) { var x = m(s, /x\/(\d+) \+ y\/(\d+) \+ z\/(\d+) ≤ 1/).slice(1).map(Number); return K.quad2(function (a, b) { return x[2] * (1 - a / x[0] - b / x[1]); }, 0, x[0], 0, function (a) { return x[1] * (1 - a / x[0]); }, 10); },
+ 'conservativi/parametro': function (s, r) { var x = m(s, RegExp('campo F = ' + V3 + ' è')), F = camp(vett(x[1].replace(/k/, '(' + r + ')').replace('-', '−'), XYZ)); [[1, 2, 0], [-2, 0.5, 0]].forEach(function (p) { t('.k annulla il rotore', M.abs(rot(function (a, b) { return F(a, b, 0).concat(0); }, p)[2]) < 1e-6, s); }); return r; },
+ 'conservativi/lavoro': function (s) { var x = m(s, RegExp('F = ' + V3 + ' lungo.* a (\\(.+\\))\\?')), F = camp(vett(x[1], XY)), p = pun(x[2]), a = K.lav(function (u) { return [p[0] * u, p[1] * u]; }, F, 0, 1, 20), b = K.lav(function (u) { return [p[0] * u * u, p[1] * M.sin(PI * u / 2)]; }, F, 0, 1, 40); t('.due strade, stesso lavoro', K.vic(a, b), s); return a; },
+ 'conservativi/giro': function (s) { var x = m(s, RegExp('F = ' + V3 + ' lungo.*= (\\d+) percorsa una volta in senso (\\S+)\\?')); return (x[3] === 'orario' ? -1 : 1) * K.lav(giro(0, 0, M.sqrt(+x[2])), camp(vett(x[1], XY)), 0, 2 * PI, 60); },
+ 'conservativi/vortice': function (s) { var x = m(s, /F\(x, y\) = (.*)\(−y, x\)\/\(x² \+ y²\)\..*= (\d+) percorsa (una|\d)/); return K.lav(giro(0, 0, M.sqrt(+x[2])), vort(x[1]), 0, 2 * PI * (x[3] === 'una' ? 1 : +x[3]), 60); },
+ 'superfici/tetto': function (s) { var x = m(s, /z = (.+) sopra.*x ≤ (\d+), 0 ≤ y ≤ (\d+)\?/), g = fz(x[1], XY); return K.quad2(function (a, b) { return M.sqrt(1 + M.pow(K.nor(grad(g, [a, b])), 2)); }, 0, +x[2], 0, +x[3], 4); },
+ 'superfici/palla': function (s) { var x = m(s, RegExp('F = ' + V3 + ' uscente.*= (\\d+)\\?')); return sfera(camp(vett(x[1], XYZ)), [0, 0, 0], M.sqrt(+x[2])); },
+ 'superfici/cupola': function (s) { var x = m(s, RegExp('z² = (\\d+), .*F = ' + V3 + '\\?')), F = camp(vett(x[2], XYZ)); return sfera(function (a, b, c) { return rot(F, [a, b, c]); }, [0, 0, 0], M.sqrt(+x[1]), PI / 2); },
+ 'superfici/normale': function (s) { var x = m(s, /z = (.+) nel punto con \(x, y\) = (\(.+?\)), scelto/), p = grad(fz(x[1], XY), pun(x[2])); return [-p[0], -p[1], 1]; }
+};
+/* esercizi: dal testo escono i valori attesi di tutte le domande, in ordine. r = risposte del generatore, da usare solo per sostituirle e verificare */
+var B = {
+ 'massimi/disco': function (s, r) { var x = m(s, /f\(x, y\) = (.+) sul disco.*≤ (\d+)\}/), f = fz(x[1], XY), R = M.sqrt(+x[2]); t('.critico interno', K.nor(grad(f, r[0])) < 1e-6 && K.nor(r[0]) < R, s); t('.massimo sul bordo', K.vic(K.nor(r[2]), R) && K.vic(f(r[2][0], r[2][1]), r[3]), s); return [r[0], { v: -sommo(meno(f), R), e: 0.05 }, r[2], { v: sommo(f, R), e: 1e-3 }]; },
+ 'massimi/cubica': function (s, r) { var f = fz(m(s, /f\(x, y\) = (.+) su tutto/)[1], XY), d = 0.01, g = function (p) { var a = f(p[0] + d, p[1]) - f(p[0], p[1]), b = f(p[0], p[1] + d) - f(p[0], p[1]); return [a, b]; }; t('.critici', K.nor(grad(f, r[0])) + K.nor(grad(f, r[1])) < 1e-5, s); t('.minimo e sella', g(r[0])[0] > 0 && g(r[0])[1] > 0 && g(r[1])[0] < 0 && g(r[1])[1] > 0, s); return [r[0], r[1], f(r[0][0], r[0][1]), f(-1e3, 0) < -1e8 && f(1e3, 0) > 1e8 ? 'Nessuno dei due' : '?']; },
+ 'massimi/ellisse': function (s, r) { var x = m(s, /f\(x, y\) = (.+) sull'ellisse E = \{x²\/(\d+) \+ y²\/(\d+) = 1\}/), f = fz(x[1], XY), a = M.sqrt(+x[2]), b = M.sqrt(+x[3]), g = function (u, v) { return f(a * u, b * v); }; t('.punto sull\'ellisse', K.vic(M.pow(r[1][0] / a, 2) + M.pow(r[1][1] / b, 2), 1) && r[1][0] > 0 && K.vic(f(r[1][0], r[1][1]), r[0]), s); return [{ v: sommo(g, 1, true), e: 1e-4 }, r[1], { v: -sommo(meno(g), 1, true), e: 1e-4 }, K.vic(sommo(g, 1), sommo(g, 1, true)) ? 'è lo stesso' : 'è più grande']; },
+ 'integrali/lente': function (s) { var A2 = +m(s, /z = (\d+) − x² − y²/)[1], R = M.sqrt(A2 / 2), v = polo(function (x, y) { return A2 - 2 * (x * x + y * y); }, 0, R, 0, 2 * PI), z = polo(function (x, y) { var q = x * x + y * y; return ((A2 - q) * (A2 - q) - q * q) / 2; }, 0, R, 0, 2 * PI); return [R, v, [0, 0, z / v]]; },
+ 'integrali/lamina': function (s) { var x = m(s, /\(0, 0\), \((\d+), 0\), \(\d+, (\d+)\).*= (.+), in kg/), a = +x[1], b = +x[2], u = fz(x[3], XY), I = function (f) { return K.quad2(function (p, q) { return f(p, q) * u(p, q); }, 0, a, 0, function (p) { return b * p / a; }, 10); }, k = I(function () { return 1; }); return [k, I(function (p) { return p; }) / k, I(function (p, q) { return q; }) / k]; },
+ 'integrali/corona': function (s) { var x = m(s, /\{(\d+) ≤ x² \+ y² ≤ (\d+), y ≥ \|x\|\}/), I = function (f) { return polo(f, M.sqrt(+x[1]), M.sqrt(+x[2]), PI / 4, 3 * PI / 4); }, a = I(function () { return 1; }), b = I(function (p, q) { return q; }); return [a, b, [I(function (p) { return p; }) / a, b / a]]; },
+ 'integrali/gelato': function (s) { var R = M.sqrt(+m(s, /z² ≤ (\d+), z ≥ √/)[1]), q = R / M.SQRT2, V = N(function (z) { return PI * z * z; }, 0, q, 20) + N(function (z) { return PI * (R * R - z * z); }, q, R, 20), Z = N(function (z) { return PI * z * z * z; }, 0, q, 20) + N(function (z) { return PI * z * (R * R - z * z); }, q, R, 20); return [M.acos(M.SQRT1_2), V, Z]; },
+ 'lavoro/potenziale': function (s, r, e) { var x = m(s, RegExp('F\\(x, y\\) = ' + V3 + '\\.')), F = camp(vett(x[1].replace('k', '(' + num(P_(r[0])) + ')').replace('-', '−'), XY)), p = m(e.domande[2].d, /P\(t\) = \((.+)\), 0 ≤ t ≤ 1/)[1].split(', '), Q = function (u) { return [fz(p[0], ['t'])(u), num(p[1].split('sen')[0] === '−' ? '−1' : p[1].split('sen')[0] || '1') * M.sin(PI * u / 2)]; };
+  t('.rotore zero', M.abs(rot(function (a, b) { return F(a, b).concat(0); }, [1.3, 0.4, 0])[2]) < 1e-6, s); return [r[0], { f: function (a, b) { return K.lav(function (u) { return [a * u, b * u]; }, F, 0, 1, 20); } }, K.lav(Q, F, 0, 1, 40)]; },
+ 'lavoro/vortice': function (s, r, e) { var F = vort(m(s, /F\(x, y\) = (.*)\(−y, x\)/)[1]), R = M.sqrt(+m(e.domande[1].d, /= (\d+), in senso/)[1]), c = m(e.domande[2].d, /centro \((\d+), 0\) e raggio (\d+)/), g = K.lav(giro(0, 0, R), F, 0, 2 * PI, 60); return [rot(function (a, b) { return F(a, b).concat(0); }, [1.2, -0.7, 0])[2], g, { v: K.lav(giro(+c[1], 0, +c[2]), F, 0, 2 * PI, 200), e: 1e-5 }, M.abs(g) > 1e-3 ? 'No' : 'Sì']; },
+ 'lavoro/arco': function (s) { var x = m(s, RegExp('F\\(x, y\\) = ' + V3 + '\\. Sia D il mezzo disco x² \\+ y² ≤ (\\d+), y ≥ 0')), F = camp(vett(x[1], XY)), R = M.sqrt(+x[2]), a = K.lav(function (u) { return [u, 0]; }, F, -R, R, 20), b = K.lav(giro(0, 0, R), F, 0, PI, 60); return [a + b, a, b]; },
+ 'flussi/tappo': function (s) { var x = m(s, RegExp('z = (\\d+) − x² − y², .*F\\(x, y, z\\) = ' + V3 + '\\.')), H = +x[1], F = camp(vett(x[2], XYZ)), R = M.sqrt(H), a = grafico(F, function (p, q) { return H - p * p - q * q; }, R), b = -polo(function (p, q) { return F(p, q, 0)[2]; }, 0, R, 0, 2 * PI); return [div(F, [0.4, 0.3, 0.2]), a + b, a]; },
+ 'flussi/stokes': function (s) { var x = m(s, RegExp('z = \\((\\d+) − x² − y²\\)·e\\^\\{xy\\}.*F\\(x, y, z\\) = ' + V3 + '\\.')), F = camp(vett(x[2], XYZ)), R2 = +x[1], g = function (p, q) { return (R2 - p * p - q * q) * M.exp(p * q); }, w = K.lav(function (u) { return giro(0, 0, M.sqrt(R2))(u).concat(0); }, F, 0, 2 * PI, 60), f = grafico(function (a, b, c) { return rot(F, [a, b, c]); }, g, M.sqrt(R2)); return [rot(F, [0, 0, 0]), w, { v: f, e: 1e-4 }, { v: -f, e: 1e-4 }]; },
+ 'flussi/cono': function (s) { var x = m(s, /z = \((.+)\)·√\(x² \+ y²\), con x² \+ y² ≤ (\d+)/), k = num(x[1]), R = M.sqrt(+x[2]), L = k * R, d = M.hypot(R, L), a = N(function (u) { return 2 * PI * R * u * d; }, 0, 1, 10), z = N(function (u) { return L * u * 2 * PI * R * u * d; }, 0, 1, 10); return [d / R, a, z, [0, 0, z / a]]; },
+ 'flussi/sorgente': function (s, r, e) { var k = m(s, /F = (.*)P\/\|P\|³/)[1], c = k === '' ? 1 : k === '−' ? -1 : num(k), F = function (x, y, z) { var q = M.pow(x * x + y * y + z * z, 1.5); return [c * x / q, c * y / q, c * z / q]; }, R = +m(e.domande[1].d, /raggio (\d+)/)[1], C = m(e.domande[2].d, /\(0, 0, (\d+)\) e raggio (\d+)/); return [div(F, [1.1, -0.7, 0.9]), sfera(F, [0, 0, 0], R), { v: sfera(F, [0, 0, +C[1]], +C[2]), e: 1e-4 }, sfera(F, [0, 0, 0], +m(e.domande[3].d, /\|P\| = (\d+)/)[1], PI / 2)]; }
+};
+function P_(x) { return String(x).replace('-', '−'); }
+var PUNTI = [[0.4, 0.9], [-1.2, 0.5], [1.7, -0.8]];
+/* la risposta del generatore coincide con quella ricalcolata, e scritta come la mostra il sito viene riconosciuta */
+function giusta(n, q, a) {
+ var e = 1e-6; if (a && a.v !== undefined) { e = a.e; a = a.v; } else if (a && a.e) e = a.e;
+ var ok = q.k === 's' ? q.o[q.a] === a && new Set(q.o).size === q.o.length && q.o.length > 2 - (q.o.indexOf('Sì') >= 0) : q.k === 'n' ? K.vic(a, q.a, e) : q.k === 'v' ? a.length === q.a.length && a.every(function (x, i) { return K.vic(x, q.a[i], e); }) : PUNTI.every(function (p) { return K.vic(fz(q.a, XY)(p[0], p[1]), a.f(p[0], p[1]), a.e || 1e-6); });
+ if (!ok) return 'ricalcolato ' + JSON.stringify(a);
+ var r = P.leggi(q, q.k === 's' ? q.a : q.m), z = q.k === 's' ? { ok: false } : P.leggi(q, q.k === 'v' ? '(' + q.a.map(function () { return '123457'; }).join(', ') + ')' : '123457'); if (!r || !r.ok) return 'non riconosce ' + q.m; if (z.ok) return 'accetta un numero a caso';
+ if (/undefined|NaN|\[object|− −|\+ −|\*\*|\d-\d| - /.test(q.d + '|' + q.m + '|' + q.s)) return 'scritta rotta: ' + q.s;
+ return '';
+}
+var VOLTE = 40;
+P.TEMI.forEach(function (T) { Object.keys(P.PRIMA[T]).forEach(function (f) { var n = T + '/' + f, male = '', div = {}, i, q; if (!A[n]) return t(n + ': manca il controllo', false); for (i = 1; i <= VOLTE && !male; i++) try { q = P.domanda(T, i * 7919, f); div[q.d] = 1; male = giusta(n, q, A[n](q.d, q.a)); } catch (x) { male = x.message; } t(n, !male, male ? q.d + ' — ' + q.m + ' — ' + male : Object.keys(div).length + ' testi'); }); });
+P.TIPI.forEach(function (T) { Object.keys(P.SECONDA[T]).forEach(function (f) { var n = T + '/' + f, male = '', div = {}, i, e; if (!B[n]) return t(n + ': manca il controllo', false); for (i = 1; i <= 15 && !male; i++) try { e = P.esercizio(T, i * 7919, f); div[e.testo] = 1; var R = B[n](e.testo, e.domande.map(function (q) { return q.a; }), e); if (R.length !== e.domande.length) male = 'domande senza controllo'; e.domande.forEach(function (q, k) { male = male || giusta(n, q, R[k]) && q.d + ' — ' + q.m + ' — ' + giusta(n, q, R[k]); }); } catch (x) { male = x.message; } t(n, !male, male ? e.testo + ' — ' + male : Object.keys(div).length + ' testi'); }); });
+
+/* ---------- formato e regole ---------- */
+var s8 = [1, 2, 3, 4, 5, 6, 7, 8], Q = P.prima(s8), L = P.seconda([1, 2, 3, 4]), mie = Q.map(function (q) { return q.k === 's' ? q.a : q.m; });
+t('8 domande di temi diversi, 4 esercizi di tipi diversi', Q.length === 8 && new Set(Q.map(function (q) { return q.tema; })).size === 8 && L.length === 4 && new Set(L.map(function (e) { return e.tipo; })).size === 4);
+t('1 ora e 2 ore, soglie 5 e 2', S._core.DUR1 === 60 && S._core.DUR2 === 120 && P.SOGLIA1 === 5 && P.SOGLIA2 === 2);
+t('stesso seme, stessa prova', JSON.stringify(P.prima(s8)) === JSON.stringify(Q) && JSON.stringify(P.seconda([1, 2, 3, 4])) === JSON.stringify(L));
+t('5 giuste bastano, 4 no, vuote e illeggibili non contano', P.esitoPrima(Q, mie).giuste === 8 && P.esitoPrima(Q, mie.slice(0, 5)).passa && !P.esitoPrima(Q, mie.slice(0, 4)).passa && P.esitoPrima(Q, ['boh', '', ' ']).giuste === 0);
+var e0 = L[0], r0 = e0.domande.map(function (q) { return q.k === 's' ? q.a : q.m; }), si = e0.domande.map(function () { return true; });
+t('esercizio completo solo se tutto giusto e motivato', P.completo(e0, r0, si) && !P.completo(e0, r0, si.slice(1)) && !P.completo(e0, r0.slice(1), si) && !P.completo(e0, {}, si));
+/* ---------- lettura delle risposte ---------- */
+function n(a, s) { var x = P.leggi({ k: 'n', a: a }, s); return !!(x && x.ok); }
+t('modi di scrivere un numero', n(2 * M.sqrt(5) * PI, '2√5π') && n(PI / 2, 'pi/2') && n(PI / 2, 'π/2') && n(-0.75, '-3/4') && n(-0.75, '−0,75') && n(3 * M.SQRT2 / 2, '3√2/2') && n(5, 'k = 5') && n(M.SQRT2, 'radq(2)') && !n(PI, '3,14'));
+t('vettori con virgola o punto e virgola', P.leggi({ k: 'v', a: [1, -2, 0.75] }, '(1, −2, 3/4)').ok && P.leggi({ k: 'v', a: [1, -2, 0.75] }, '1; -2; 0,75').ok && P.leggi({ k: 'v', a: [1, 2] }, '(1, 2, 3)').errore && P.leggi({ k: 'v', a: [1, 2] }, '(2, 1)').ok === false);
+t('formule scritte in ordine diverso', ['3x²y − 2x + 1', '1 - 2x + 3x^2·y', '1 + x(3xy − 2)', 'z = 3*x^2*y - 2*x + 1'].every(function (s) { return P.leggi({ k: 'f', a: '3x²y − 2x + 1' }, s).ok; }) && !P.leggi({ k: 'f', a: '3x²y − 2x + 1' }, '3xy − 2x + 1').ok && P.leggi({ k: 'f', a: 'x' }, 'ciao').errore);
+t('casella vuota', P.leggi({ k: 'n', a: 0 }, '') === null && P.leggi({ k: 's', a: 0, o: ['a'] }, undefined) === null);
+/* ---------- accordo con il blocco ---------- */
+require('./teoria_comune.js').carica(); var M2 = globalThis.SITO.byMateria.analisi_ii, b8 = M2.blocchi.filter(function (b) { return b.id === 'b8'; })[0], U = b8.dispense[0].unita.map(function (u) { return u.id; });
+t('ogni unità ha il suo allenamento e viceversa', U.every(function (u) { return S.tools.filter(function (z) { return z.units.indexOf(u) >= 0; }).length === 1; }) && S.tools.every(function (z) { return z.units.every(function (u) { return U.indexOf(u) >= 0; }); }), U);
+t('le prove vere e i ripassi citati esistono', S._core.VERE.every(function (v) { return M2.blocchi.some(function (b) { return b.id === v[0] && b.voci.some(function (x) { return x.id === v[1]; }); }); }) && P.TEMI.concat(P.TIPI).every(function (k) { return S._core.RIP[k].every(function (b) { return M2.blocchi.some(function (x) { return x.id === b; }); }); }));
+t('il blocco dice che i testi sono inventati', /inventati per il sito/.test(b8.nota) && /2025\/26/.test(b8.nota));
+K.fine();
