@@ -143,7 +143,7 @@ induzione: {
    N('Quanto vale il coefficiente di mutua induzione, in nH?', Mm * 1e9, 'nH', 'Φ = ∫ μ₀I/(2πr) · a dr da d a d + a, e M = Φ/I = μ₀a/(2π) · ln((d + a)/d)'),
    N('Quanto vale la fem indotta dal filo, in modulo, in μV?', e * 1e6, 'μV', '|ε| = M dI/dt = Mβ'),
    O(r, 'Sul lato più vicino al filo la corrente indotta va', 'in verso opposto a quella del filo', ['nello stesso verso di quella del filo', 'prima in un verso e poi nell\'altro', 'in nessun verso: è zero'], 'Il flusso del filo cresce e la spira si oppone. Il suo campo interno deve essere contrario a quello del filo: sul lato vicino la corrente è opposta, e la spira è respinta.'),
-   N('A che valore tende la corrente nella spira, in mA?', e / (R * 1e-3) * 1e3, 'mA', 'A regime l\'induttanza non conta più: I_∞ = Mβ/R'),
+   N('A che valore tende la corrente nella spira, in mA?', e / (R * 1e-3) * 1e3, 'mA', 'A regime l\'induttanza non conta più: I_f = Mβ/R'),
    N('Quanto vale la corrente nella spira per t = ' + dc(tm) + ' ms, in mA?', e / (R * 1e-3) * (1 - M.exp(-tm * 1e-3 / T)) * 1e3, 'mA', 'Mβ = Ri + L di/dt, quindi i = (Mβ/R)(1 − e^{−t/τ}) con τ = L/R = ' + f3(T * 1e3) + ' ms. i')
   ] };
  },
