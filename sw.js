@@ -6,7 +6,7 @@
 var FILE = {
  "index.html": "ef146e0d4695ffaa",
  "app.webmanifest": "4d517d8174f19826",
- "css/app.css": "096c3ea847700150",
+ "css/app.css": "d22e510685a598b1",
  "js/core/aspetto.js": "c75f4704cccfd54e",
  "js/core/registro.js": "2e93a5a19dda5816",
  "js/core/testo.js": "2079f8d746ac1167",
@@ -536,7 +536,7 @@ var FILE = {
  "js/testata.js": "b9ba2e07c670b955",
  "js/tastiera.js": "de80c7912c38e950",
  "js/installa.js": "284c3ea0425450d2",
- "js/app.js": "1675ac9c112dcc0f",
+ "js/app.js": "d2af046836bdc319",
  "icone/icona-192.png": "e7304e7e2282a986",
  "icone/icona-48.png": "f1bea61415921e20",
  "icone/icona-512.png": "2f3b2a8fbb45f81b",
