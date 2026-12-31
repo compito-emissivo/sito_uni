@@ -4,7 +4,7 @@
  * giusto, non si installa: restano tutti quelli di prima. Vecchi e nuovi non si mescolano mai. */
 'use strict';
 var FILE = {
- "index.html": "599c74b95fa01f8e",
+ "index.html": "6a76ff177f2ff364",
  "app.webmanifest": "4d517d8174f19826",
  "css/app.css": "cc3d52c25f098384",
  "js/core/aspetto.js": "c75f4704cccfd54e",
@@ -511,7 +511,7 @@ var FILE = {
  "materie/analisi_ii/b7/atlante.js": "a9aab4ada5d80197",
  "materie/analisi_ii/b8/prove.js": "f4ed826b06df7117",
  "materie/analisi_ii/b8/simulatore.js": "3176d80ea3e53463",
- "materie/fisica_ii/materia.js": "0d4797c6a3670894",
+ "materie/fisica_ii/materia.js": "65c0fd4615c86b2c",
  "materie/fisica_ii/b1/teoria.js": "2fb6ded6d5ad4e69",
  "materie/fisica_ii/b1/risposte.js": "125ec5e11b56fb24",
  "materie/fisica_ii/b1/atlante.js": "bcf37d8ecf3b9bf6",
@@ -524,6 +524,9 @@ var FILE = {
  "materie/fisica_ii/b4/teoria.js": "a39b912d27efeedf",
  "materie/fisica_ii/b4/risposte.js": "9d1aaea645b99902",
  "materie/fisica_ii/b4/atlante.js": "ad64bf9dd3591d2e",
+ "materie/fisica_ii/b5/teoria.js": "fe55786e0dce5afc",
+ "materie/fisica_ii/b5/risposte.js": "5e990ff888d1ddf0",
+ "materie/fisica_ii/b5/atlante.js": "a0eb68b861241914",
  "js/formulario.js": "54a1eabb04dcc9be",
  "materie/materiali/core/lab.js": "474432bc42126c86",
  "materie/materiali/core/pagine.js": "97ba486b13b610d0",
@@ -568,8 +571,8 @@ var FILE = {
  "materie/materiali/b13/atlante.js": "e647eb430d34e052",
  "materie/materiali/b14/prove.js": "e7052e31cf41bde1",
  "materie/materiali/b14/simulatore.js": "e4e4ba18560c4d52",
- "js/parole.js": "ae0557744f2f0863",
- "js/indice.js": "9c1ab590c8cfd3eb",
+ "js/parole.js": "70bdd395baa5667b",
+ "js/indice.js": "f100181eb0bd4c22",
  "js/core/poi.js": "e3598cdb9f887244",
  "js/tastiera.js": "f1aab2a80ea0020b",
  "js/app.js": "118be9cc92de2ae9",
