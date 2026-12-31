@@ -266,6 +266,14 @@ main#main .clock{box-shadow:0 -6px 0 var(--bg),0 6px 14px rgba(0,0,0,.4);positio
 main button,main select,main .b,main .pill,main input:not([type=checkbox]):not([type=radio]):not([type=range]){min-height:32px}
 main input[type=checkbox],main input[type=radio]{width:18px;height:18px;vertical-align:-3px}
 main summary{min-height:24px}.crumb a,.crumb span{display:inline-block;padding:3px 0}
+/* schede di un blocco: su computer stanno tutte nella pagina, larghe uguali; la descrizione va a capo, e sotto i 1000 px lascia il posto al nome */
+@media (min-width:701px){.tabs a{flex:1 1 0;min-width:0;padding:10px 14px 8px}.tabs a small{white-space:normal;line-height:1.35;margin-top:2px}}
+@media (min-width:701px) and (max-width:1000px){.tabs a{text-align:center}.tabs a small{display:none}}
+/* respiro: righe divise da una linea, riquadri che si aprono */
+.card>.pg+.row,.card>.mu+details.arg{margin-top:10px}.si-imp{padding:10px 0;align-items:flex-start}.si-imp-l{margin:0 0 12px}
+.card>details:only-child{padding:0}.card>details:only-child>summary.si-ap{padding:4px 0}
+/* la pagina di riferimento non si spezza fra "p." e il numero */
+summary .lab>.pg{display:inline-block}
 /* finestra con i tasti rapidi */
 dialog{max-width:640px;width:92vw;max-height:88vh;overflow:auto;background:var(--card);color:var(--tx);border:1px solid var(--bd2);border-radius:14px;padding:18px}dialog::backdrop{background:rgba(5,8,18,.7)}
 dialog h3{margin:14px 0 4px;color:var(--hd)}dialog dl{margin:0}dialog dl>div{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:5px 0;border-top:1px solid var(--bd)}dialog dd{margin:0}

@@ -286,11 +286,11 @@ function linkBlocchi(e) {
   if (T) L.push('<a class="pill" href="' + q + '/teoria/' + d.id + '">' + ico('💡') + n + ' · teoria</a>');
   L.push('<a class="pill" href="' + q + '/disp">' + n + (T ? ' · argomenti' : '') + '</a>'); }); }); });
  (e.blocchi || []).forEach(function (bid) { m.blocchi.forEach(function (b) { if (b.id === bid) L.push('<a class="pill" href="#m/' + m.id + '/' + b.id + '/tipo">Blocco ' + b.n + ' · esercizi</a>'); }); });
- return L.length ? '<div class="sub" style="margin:6px 0 2px">' + L.join('') + '</div>' : '';
+ return L.length ? '<div class="sub si-imp-l">' + L.join('') + '</div>' : '';
 }
 function impegno(e, conVoci) {
  var noto = SITO.byMateria[e.materia], voci = (e.voci || []).map(function (id) { return BYKEY[SITO.key(e.materia, id)]; }).filter(Boolean);
- var h = '<div class="row first" style="border-top:1px solid var(--bd)"><div class="lab"><span class="tag">' + esc(e.fascia) + '</span> <b>' + esc(e.tipo) + '</b>' + (e.titolo ? ' · ' + esc(e.titolo) : '') +
+ var h = '<div class="row si-imp"><div class="lab"><span class="tag">' + esc(e.fascia) + '</span> <b>' + esc(e.tipo) + '</b>' + (e.titolo ? ' · ' + esc(e.titolo) : '') +
   (noto ? '' : ' <span class="pg">(materia non ancora nel sito)</span>') + (e.testo ? '<div class="pg" style="margin-top:4px">' + esc(e.testo) + '</div>' : '') + '</div></div>';
  if (!conVoci) return h;
  h += linkBlocchi(e);
