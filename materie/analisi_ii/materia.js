@@ -641,3 +641,20 @@ AN_II.formule(7, 'Superfici, flussi, divergenza e Stokes', function (f, A) {
  f('st-stokes', 'v7c-1', 'Teorema di Stokes', '∫_{∂S} F·τ dλ = ∫_{S} rot F·n dσ', { cond: '$F$ di classe C¹ su $S$. $τ$ e $n$ legati da $ν × τ = n$, con $ν$ tangente a $S$, perpendicolare al bordo e rivolto all’esterno.', nota: 'Con la testa verso $n$, percorri il bordo tenendo $S$ a sinistra. Nel piano diventa Gauss-Green.', fonte: 'p. 44', voci: 'RA8 Q9 P20 P21 D3' });
  f('st-superficie', 'v7c-2', 'Cambiare superficie', '∂S_1 = ∂S_2   ⇒   ∫_{S_1} rot F·n dσ = ∫_{S_2} rot F·n dσ', { cond: '$F$ di classe C¹ su tutte e due le superfici, bordo con lo stesso verso.', nota: 'Se $S$ è chiusa il flusso di $rot F$ è zero. Vale per i rotori: per un campo qualsiasi il flusso dipende dalla superficie.', fonte: 'p. 44', voci: 'RA9 Q10 Q11 P22 P23 ex-17c3-2 ex-23-4' });
 });
+
+/* ==================== Blocco 8 · Simulatore dello scritto ====================
+ * Formato dal programma 2025/26. Nessuna voce propria: gli esiti vanno alle unità qui sotto. Problemi in b8/prove.js, prove in b8/simulatore.js. */
+SITO.blocco({
+ materia: 'analisi_ii', id: 'b8', n: 8, titolo: 'Blocco 8 – Simulatore dello scritto', atlante: ['AtlasAnII8'],
+ nota: 'Durata, numero di domande e soglie sono quelle del programma 2025/26. I testi invece sono inventati per il sito: non abbiamo prove di quell\'anno, quindi difficoltà e argomenti di ogni domanda sono una nostra stima. Le regole del tuo anno vanno controllate sul programma nuovo.',
+ dispense: [
+  { id: 'sim', nome: 'Le parti dello scritto', nota: 'Si aggiornano da soli dopo ogni prova o allenamento.', unita: [
+   { id: 'sim-1', nome: '1 · Prima parte: domande brevi', rif: '8 domande in 1 ora, blocchi 1–7' },
+   { id: 'sim-2', nome: '2 · Esercizi su massimi e minimi', rif: 'seconda parte, blocchi 2–3' },
+   { id: 'sim-3', nome: '3 · Esercizi su integrali, volumi, baricentri', rif: 'seconda parte, blocco 5' },
+   { id: 'sim-4', nome: '4 · Esercizi su campi e lavoro', rif: 'seconda parte, blocchi 1 e 6' },
+   { id: 'sim-5', nome: '5 · Esercizi su superfici, divergenza, Stokes', rif: 'seconda parte, blocchi 4 e 7' }
+  ] }
+ ],
+ voci: [], quesiti: {}, testi: {}
+});
