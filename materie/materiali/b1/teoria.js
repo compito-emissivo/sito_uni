@@ -11,7 +11,7 @@ function figProvino() {
  return T.svg(334, 150, 'Provino con le teste larghe e il tratto utile fra due tacche, tirato da due forze.', h + F(18, y, 2, y, C.d) + F(314, y, 331, y, C.d) + L(104, y - 14, 104, y + 14, C.ok, 0, 3) + L(228, y - 14, 228, y + 14, C.ok, 0, 3) + F(166, 98, 106, 98, C.ok) + F(166, 98, 226, 98, C.ok) + s(166, 118, 'l_0, tratto utile', { a: 'middle', c: C.ok, b: 1 }) + s(166, 66, 'A_0', { a: 'middle', b: 1 }) + s(166, 142, 'la testa larga serve solo a stringere', { a: 'middle', g: 13 }));
 }
 function figDue() {
- return [T.grafico({ w: 190, h: 170, sx: 24, alt: 'Curve forza allungamento di due provini di diametro diverso: sono diverse.', titolo: 'forza', x: [0, 26, 'Δl'], y: [0, 500, 'F'], curve: [{ f: ACC, c: C.p, a: 24 }, { f: function (x) { return ACC(x * 2) / 4; }, c: C.s, a: 12 }], testi: [[13, 380, 'grosso', { c: C.p }], [13, 90, 'sottile', { c: C.s }]] }),
+ return [T.grafico({ w: 190, h: 170, sx: 24, alt: 'Curve forza allungamento di due provini di diametro diverso: sono diverse.', titolo: 'forza', x: [0, 26, 'Δl'], y: [0, 500, 'F'], curve: [{ f: ACC, c: C.p, a: 24 }, { f: function (x) { return ACC(x * 2) / 4; }, c: C.s, a: 12 }], testi: [[8, 315, 'grosso', { c: C.p }], [13, 90, 'sottile', { c: C.s }]] }),
   T.grafico({ w: 190, h: 170, sx: 24, alt: 'Le stesse prove in sforzo e deformazione: una curva sola.', titolo: 'sforzo', x: [0, 26, 'ε'], y: [0, 500, 'σ'], curve: [{ f: ACC, c: C.ok, a: 24 }], testi: [[6, 300, 'una curva sola', { c: C.ok }]] })];
 }
 function figCurva() {
@@ -22,7 +22,7 @@ function figRp() {
  return T.grafico({ w: 334, h: 214, sx: 44, alt: 'Ingrandimento dell’inizio della curva con la parallela che parte da 0,2 per cento.', x: [0, 1, 'ε (%)'], y: [0, 430, 'σ'], tx: [[0.2, '0,2'], [0.6, '0,6']], ty: [[340, 'R_{p0,2}']], curve: [{ f: c, c: C.p }, { f: function (x) { return 2000 * (x - 0.2); }, c: C.s, da: 0.2, a: 0.4, tr: 1 }], seg: [[0, 340, 0.37, 340, C.mu, 1]], punti: [[0.371, 342, C.s]], testi: [[0.36, 170, 'parallela al tratto dritto', { c: C.s }]] });
 }
 function figVera() {
- return T.grafico({ w: 334, h: 236, sx: 40, alt: 'Curva reale sempre crescente sopra quella ingegneristica, che ha un massimo.', x: [0, 27, 'ε (%)'], y: [0, 640, 'σ (MPa)'], curve: [{ f: ACC, c: C.p, a: 24 }, { f: function (x) { return ACC(x) * (1 + x / 100); }, c: C.d, a: 10 }, { f: P.tr([[10, 495], [16, 545], [24, 600]]), c: C.d, da: 10, a: 24, tr: 1 }], punti: [[10, 450, C.p], [10, 495, C.d]], seg: [[10, 0, 10, 495, C.mu, 1]], testi: [[17, 375, 'ingegneristica', { c: C.p }], [12.5, 580, 'reale', { c: C.d, b: 1, a: 'end' }], [10.6, 60, 'strizione', {}]] });
+ return T.grafico({ w: 334, h: 236, sx: 40, alt: 'Curva reale sempre crescente sopra quella ingegneristica, che ha un massimo.', x: [0, 27, 'ε (%)'], y: [0, 640, 'σ (MPa)'], curve: [{ f: ACC, c: C.p, a: 24 }, { f: function (x) { return ACC(x) * (1 + x / 100); }, c: C.d, a: 10 }, { f: P.tr([[10, 495], [16, 545], [24, 600]]), c: C.d, da: 10, a: 24, tr: 1 }], punti: [[10, 450, C.p], [10, 495, C.d]], seg: [[10, 0, 10, 495, C.mu, 1]], testi: [[11.5, 340, 'ingegneristica', { c: C.p }], [12.5, 580, 'reale', { c: C.d, b: 1, a: 'end' }], [10.6, 60, 'strizione', {}]] });
 }
 function figLog() {
  var a = function (e) { return 755.6 * Math.pow(e, 0.2573); };
@@ -51,7 +51,7 @@ function figTrans() {
 }
 function figPoisson() {
  return [T.svg(168, 170, 'Un blocco tirato in verticale si allunga e si stringe di lato.', T.riq(46, 46, 76, 76, { c: C.mu }) + T.riq(54, 32, 60, 104, { c: C.p, f: C.p, op: 0.18 }) + F(84, 30, 84, 8, C.d) + F(84, 138, 84, 160, C.d) + F(30, 84, 52, 84, C.s) + F(138, 84, 116, 84, C.s) + s(84, 88, 'trazione', { a: 'middle' })),
-  T.svg(168, 170, 'Un blocco sottoposto a taglio si inclina di un angolo gamma.', '<polygon points="34,130 114,130 142,46 62,46" fill="' + C.p + '" fill-opacity=".18" stroke="' + C.p + '" stroke-width="2"/>' + L(34, 130, 34, 46, C.mu, 1) + F(66, 36, 138, 36, C.d) + F(110, 142, 38, 142, C.d) + T.arco(34, 130, 34, 72, 90, C.s) + s(42, 88, 'γ', { c: C.s, b: 1 }) + s(94, 92, 'taglio', { a: 'middle' }) + s(120, 28, 'τ', { c: C.d, b: 1 }))];
+  T.svg(168, 170, 'Un blocco sottoposto a taglio si inclina di un angolo gamma.', '<polygon points="34,130 114,130 142,46 62,46" fill="' + C.p + '" fill-opacity=".18" stroke="' + C.p + '" stroke-width="2"/>' + L(34, 130, 34, 46, C.mu, 1) + F(66, 36, 138, 36, C.d) + F(110, 142, 38, 142, C.d) + T.arco(34, 130, 34, 72, 90, C.s) + s(20, 90, 'γ', { c: C.s, b: 1 }) + s(94, 92, 'taglio', { a: 'middle' }) + s(120, 28, 'τ', { c: C.d, b: 1 }))];
 }
 
 SITO.teoria('materiali', 'b1', {
