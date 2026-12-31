@@ -1,0 +1,63 @@
+/* Blocco 13 di Materiali strutturali. Punto di corrosione cercato per bisezione sulle due correnti, spessori contando gli atomi che se ne vanno, corrente limite dal flusso di diffusione, crescita parabolica integrata a passi, volumi degli ossidi atomo per atomo: nessuna funzione del sito. */
+var M = require('./materiali_comune.js')(13, { unita: 11 }), v = M.voce;
+var NA = 6.022e23, qe = 96500 / NA, R = 8.314, T = 298, ANNO = 3.156e7;
+function vic(a, b, t) { return Math.abs(a - b) <= t * Math.abs(b); }
+function cerca(fn, a, b) { var s = fn(a) > 0, i, c; for (i = 0; i < 200; i++) { c = (a + b) / 2; if ((fn(c) > 0) === s) a = c; else b = c; } return (a + b) / 2; }
+/* elettrodo: potenziale al quale il lavoro elettrico pareggia quello osmotico */
+function nernst(E0, z, c) { return cerca(function (E) { return z * 96500 * (E - E0) - R * T * Math.log(c); }, E0 - 3, E0 + 3); }
+/* misto: alzo il potenziale finché la corrente anodica uguaglia la catodica */
+function misto(Vm, im, bm, Vh, ih, bh) { var V = cerca(function (x) { return im * Math.exp((x - Vm) / bm * Math.LN10) - ih * Math.exp((x - Vh) / bh * Math.LN10); }, Vm, Vh); return { V: V, i: im * Math.exp((V - Vm) / bm * Math.LN10) }; }
+/* atomi persi al secondo su 1 cm² → spessore in mm in un anno */
+function mm(Mm, z, ro, i) { return i / (z * qe) * ANNO * Mm / NA / ro * 10; }
+/* flusso di diffusione J = D·Δc/δ, quattro elettroni per molecola */
+function limite(z, D, c, d) { return z * qe * (D * c * NA / d); }
+function pb(Mo, ro, n, Mm, rm) { return (Mo / NA / ro) / (n * Mm / NA / rm); }
+/* dx/dt = k/x integrato a passi, tarato sul primo punto */
+function cresce(x1, t1, t2) { var k = cerca(function (q) { return passi(q, t1) - x1; }, 1e-6, 1e6); return passi(k, t2); }
+function passi(k, t) { var n = 4000, s = 0, i, a = 0; for (i = 1; i <= n; i++) { var b = t * i * i / n / n; s = (s + Math.sqrt(s * s + 4 * k * (b - a))) / 2; a = b; } return s; }
+
+v('P1', 0.34 + 0.44); v('P2', -2 * qe * NA * 0.78 / 1000, 0.004); v('P3', nernst(-0.44, 2, 1e-4), 0.003); v('P4', nernst(-0.44, 2, 0.4) - nernst(-0.403, 2, 0.002), 0.02); M.t('cadmio e ferro: si ossida il cadmio', /cadmio/.test(M.giusta('b13-P4')) && nernst(-0.403, 2, 0.002) < nernst(-0.44, 2, 0.4));
+v('P5', nernst(-0.763, 2, 0.5) - nernst(-0.763, 2, 0.005), 0.01); v('P6', nernst(0, 1, 1e-7), 0.004); v('P7', nernst(-0.763, 2, 1e-6), 0.003); v('P8', cerca(function (h) { return 1e-8 * Math.pow(10, -h / 0.1) - 1e-5; }, -1, 0)); v('P9', 1e6 * limite(4, 2e-5, 2.5e-7, 0.05), 0.015);
+var PB = misto(-0.126, 2e-9, 0.12, 0, 1e-8, -0.1), NI = misto(-0.25, 5e-9, 0.11, 0, 1e-8, -0.1); v('P10', PB.V, 0.01); v('P11', PB.i / (2 * qe) / NA, 0.01); v('ex-25est-3a', NI.V, 0.005); v('ex-25est-3b', NI.i / (2 * qe) / NA, 0.005);
+M.t('piombo e nichel: la corrente scritta', vic(PB.i, 1.55e-8, 0.005) && vic(NI.i, 1.08e-7, 0.005), PB.i + ' ' + NI.i); M.t('piombo: il −0,19 del libro è fuori dai due equilibri', PB.V > -0.126 && PB.V < 0 && -0.19 < -0.126);
+v('P12', mm(55.85, 2, 7.87, 2e-5), 0.012); v('P13', 0.6 + nernst(0, 1, 1e-5), 0.005); v('P14', 5 * 800 / 4); v('P15', 0.08 * (23 * 52) / (6 * 12), 0.03); v('P16', 0.01 * ANNO / (2 * qe) / NA * 24.3, 0.01); v('P17', cresce(6, 4, 36), 0.003); v('P18', pb(40.3, 3.58, 1, 24.3, 1.74));
+M.t('luglio 2022: 0,323 V e si ossida lo zinco', vic(M.numeri(M.giusta('ex-22lug-3a'))[0], 0.763 - 0.44, 1e-6) && /zinco/.test(M.giusta('ex-22lug-3a'))); v('ex-22lug-3b', -2 * qe * NA * 0.323 / 1000); v('ex-21cov-p', nernst(-0.44, 2, 0.03) - nernst(-0.44, 2, 0.0025), 0.01); M.t('2021: si scioglie nella soluzione diluita', /0,0025/.test(M.giusta('ex-21cov-p')));
+/* reazioni della corrosione: atomi e cariche */
+function somma(A) { var o = { Fe: 0, H: 0, O: 0, q: 0 }; A.forEach(function (x) { for (var k in x[1]) o[k] += x[0] * x[1][k]; }); return JSON.stringify(o); }
+M.t('semireazioni bilanciate', somma([[0.5, { O: 2 }], [1, { H: 2, O: 1 }], [2, { q: -1 }]]) === somma([[2, { O: 1, H: 1, q: -1 }]]) && somma([[2, { H: 1, q: 1 }], [2, { q: -1 }]]) === somma([[1, { H: 2 }]]) && somma([[1, { Fe: 1 }]]) === somma([[1, { Fe: 1, q: 2 }], [2, { q: -1 }]]));
+
+function F(id, d, k) { return M.numeri(M.formula(id, d).split(' ; ')[k || 0])[0]; }
+M.t('formula Nernst', vic(F('co-nernst', { c: 1e-4 }), nernst(-0.44, 2, 1e-4), 0.001)); M.t('formula Pourbaix', vic(F('co-pourbaix', {}, 2), nernst(-0.44, 2, 1e-6), 0.002) && vic(F('co-pourbaix', {}, 1), 0.817, 0.001));
+M.t('formula punto di corrosione', vic(F('co-punto', {}), NI.V, 0.004) && vic(F('co-punto', {}, 1), NI.i * 1e9, 0.005) && vic(F('co-punto', { v: -0.126, i: 2, b: 0.12 }), PB.V, 0.005) && vic(F('co-punto', { v: -0.126, i: 2, b: 0.12 }, 1), PB.i * 1e9, 0.005), M.formula('co-punto'));
+M.t('formula spessore', vic(F('co-cpr', { m: 58.69, i: 35, r: 8.9 }), mm(58.69, 2, 8.9, 35e-6), 0.004)); M.t('formula corrente limite', vic(F('co-limite', { s: 120 }), 1e6 * limite(4, 2e-5, 2.5e-7, 0.012), 0.004)); M.t('formula crescita', vic(F('co-crescita', { b: 10 }), cresce(6, 4, 10), 0.004)); M.t('formula anodo', vic(F('co-anodo', { i: 0.01, m: 24.3 }), 0.0397, 0.004), M.formula('co-anodo', { i: 0.01, m: 24.3 }));
+
+/* laboratori */
+var A = globalThis.AtlasMatB13._core.LAB, P0 = globalThis.AnBanco; function val(id, p, k) { var l = A.filter(function (x) { return x.id === id; })[0]; return l.valori(P0.partenza(l, p)).filter(function (r) { return r[0] === k; })[0][1]; }
+function N(s) { return M.numeri(s)[0]; }
+M.t('pila: ferro e rame', N(val('pila', {}, 'fem')) === 0.78 && val('pila', {}, 'si scioglie') === 'ferro'); M.t('pila: cadmio e ferro si ribaltano', val('pila', { a: 'cd', x: 0, b: 'fe', y: 0 }, 'si scioglie') === 'ferro' && val('pila', { a: 'cd', x: -2.7, b: 'fe', y: -0.4 }, 'si scioglie') === 'cadmio');
+M.t('mappa: immunità, ioni, ossido', val('mappa', { h: 7, E: -0.63 }, 'zona') === 'immunità' && val('mappa', { h: 7, E: -0.6 }, 'zona') === 'corrosione' && val('mappa', { h: 12.5, E: -0.3 }, 'zona') === 'passività possibile' && val('mappa', { h: 1, E: 1 }, 'zona') === 'corrosione');
+M.t('mappa: nel punto triplo le tre linee si incontrano', Math.abs(1.511 - 0.236 * 9.02 + 0.617) < 0.003 && Math.abs(-0.085 - 0.059 * 9.02 + 0.617) < 0.003 && Math.abs(1.082 - 0.177 * 7.29 - 1.511 + 0.236 * 7.29) < 0.003);
+M.t('incrocio: nichel e piombo', vic(N(val('incrocio', {}, 'potenziale di corrosione')), NI.V, 0.004) && vic(N(val('incrocio', { m: 'pb' }, 'potenziale di corrosione')), PB.V, 0.005), val('incrocio', {}, 'potenziale di corrosione'));
+[[0, -8], [2, -8], [1, -9]].forEach(function (q) { var x = misto(-0.25, 5e-9, 0.11, -0.059 * q[0], Math.pow(10, q[1]), -0.1); M.t('incrocio: pH ' + q[0], vic(N(val('incrocio', { h: q[0], j: q[1] }, 'potenziale di corrosione')), x.V, 0.004)); });
+M.t('ossigeno: 39 µA/cm² e raddoppio', vic(N(val('ossigeno', {}, 'corrente limite')), 38.6, 0.003) && vic(N(val('ossigeno', { d: 250 }, 'corrente limite')), 77.2, 0.003)); M.t('ossigeno: spessore all’anno', vic(N(val('ossigeno', {}, 'ferro perso all’anno')), mm(55.85, 2, 7.87, 38.6e-6), 0.005), val('ossigeno', {}, 'ferro perso all’anno'));
+var ES = {}; [[0, -9], [4, -9], [12, -9], [12, -7.6], [18, -8]].forEach(function (q) { ES[q] = val('passivo', { c: q[0], o: q[1] }, 'esito'); }); M.t('passivo: povero di cromo si corrode, ricco e ossidante si protegge', ES['0,-9'] === 'si corrode' && ES['4,-9'] === 'si corrode' && ES['12,-7.6'] === 'protetto' && ES['18,-8'] === 'protetto' && ES['12,-9'] === 'instabile', JSON.stringify(ES));
+M.t('aree: cento volte', N(val('aree', { a: 5, k: 500, i: 10 }, 'densità sull’acciaio')) === 1000 || /1.?000/.test(val('aree', { a: 5, k: 500, i: 10 }, 'densità sull’acciaio'))); M.t('aree: durata per spessore = 2 mm', vic(N(val('aree', {}, '2 mm durano')) * N(val('aree', {}, 'acciaio perso all’anno')), 2, 0.01));
+M.t('graffio: lo zinco protegge finché c’è', N(val('graffio', { t: 26 }, 'acciaio perso')) === 0 && N(val('graffio', { t: 28 }, 'acciaio perso')) > 0 && N(val('graffio', { r: 'cr', t: 10 }, 'acciaio perso')) === 3.5); M.t('ossido: 6 µm a 1 ora, 18 a 9', N(val('ossido', { t: 9 }, 'spessore')) === 18 && N(val('ossido', { t: 1 }, 'spessore')) === 6);
+[['k', 94.2, 2.35, 2, 39.1, 0.862], ['mg', 40.3, 3.58, 1, 24.3, 1.74], ['al', 102, 3.95, 2, 27, 2.7], ['cr', 152, 5.22, 2, 52, 7.19], ['fe', 159.7, 5.24, 2, 55.85, 7.87], ['ta', 441.9, 8.2, 2, 180.9, 16.6]].forEach(function (q) { M.t('rapporto PB: ' + q[0], vic(N(val('ossido', { m: q[0] }, 'rapporto PB')), pb(q[1], q[2], q[3], q[4], q[5]), 0.05), pb(q[1], q[2], q[3], q[4], q[5])); });
+
+function qn(t, r) { return parseFloat(r.exec(t)[1].replace(/−/g, '-').replace(',', '.')); }
+function mi(t) { return misto(qn(t, /V = (−[\d,]*\d)/), qn(t, /i₀ = (\d+)/) * 1e-9, qn(t, /β = ([\d,]*\d)/), 0, 1e-8, -0.1); }
+function due(t) { var q = /(\S+) \((−?[\d,]*\d) V\) e (\S+) \((−?[\d,]*\d) V\)/.exec(t), a = parseFloat(q[2].replace('−', '-').replace(',', '.')), b = parseFloat(q[4].replace('−', '-').replace(',', '.')); return a < b ? q[1] : q[3]; }
+M.lab({
+ pilf: function (t) { var r = /E° = (−?[\d,]*\d) V/g, a = r.exec(t)[1], b = r.exec(t)[1]; return Math.abs(parseFloat(a.replace('−', '-').replace(',', '.')) - parseFloat(b.replace('−', '-').replace(',', '.'))); }, piln: function (t) { return nernst(qn(t, /E° = (−?[\d,]*\d)/), 2, Math.pow(10, -qn(t, /10\^\(−(\d+)\)/))); },
+ pilc: function (t) { return 1000 * (nernst(0, 2, qn(t, / e ([\d,]*\d) mol/)) - nernst(0, 2, qn(t, /a ([\d,]*\d) e/))); }, pils: function (t) { var m = due(t); return function (z) { return z.indexOf(m) >= 0; }; },
+ mapz: function (t) { var h = qn(t, /pH ([\d,]*\d)/), E = qn(t, /potenziale (−?[\d,]*\d)/); /* confronto le energie libere (kJ/mol di Fe, prima approssimazione) di Fe, Fe²⁺, Fe³⁺, Fe₃O₄ e Fe₂O₃ */ var f = 96.5, d = 0.059 * f, G = { immunità: 0, ione: -78.9 - 6 * d - 2 * f * E, ione3: -4.7 - 6 * d - 3 * f * E, mag: (-1015.4 + 4 * 237.1 - 8 * d * h - 8 * f * E) / 3, ema: (-742.2 + 3 * 237.1 - 6 * d * h - 6 * f * E) / 2 }, k = Object.keys(G).sort(function (a, b) { return G[a] - G[b]; })[0]; return /ione/.test(k) ? 'corrosione' : k === 'immunità' ? k : 'passività possibile'; },
+ maph: function (t) { return (/ossigeno/.test(t) ? 1.23 : 0) + nernst(0, 1, Math.pow(10, -qn(t, /pH ([\d,]*\d)/))); }, mapp: function (t) { return /zinco/.test(t) ? 'scende verso l’immunità' : /basico/.test(t) ? 'va a destra, verso l’ossido' : 'sale verso la passività'; },
+ evav: function (t) { return mi(t).V; }, evai: function (t) { return mi(t).i * 1e9; }, evas: function (t) { return mm(qn(t, /\(([\d,]*\d) g\/mol/), 2, qn(t, /([\d,]*\d) g\/cm³/), qn(t, /con (\d+) µA/) * 1e-6); }, evat: function (t) { var b = qn(t, /β = ([\d,]*\d)/), n = qn(t, /10\^(\d+)/); return cerca(function (h) { return Math.exp(h / b * Math.LN10) - Math.exp(n * Math.LN10); }, 0, 3); },
+ ossl: function (t) { return 1e6 * limite(4, 2e-5, qn(t, /concentrazione ([\d,]*\d)/) * 1e-6, qn(t, /fermo (\d+)/) * 1e-4); }, ossq: function (t) { return /strato/.test(t) ? 'raddoppia' : /Dimezzi l’oss/.test(t) ? 'si dimezza' : 'non cambia'; },
+ pasf: function (t) { return qn(t, /Flade ([\d,]*\d)/) + qn(t, /a pH (\d+), in/) * +nernst(0, 1, 0.1).toFixed(3); }, pasz: function (t) { return /dieci/.test(t) ? 'attivo' : /uguale/.test(t) ? 'passivo' : 'transpassivo'; }, pase: function (t) { return /sia/.test(t) ? 'è in uno stato instabile' : /ramo attivo/.test(t) ? 'si corrode' : 'è protetto'; },
+ ared: function (t) { return qn(t, /lavora a (\d+)/) * qn(t, /ha (\d+) cm² e/) / qn(t, /anodo ha (\d+)/); }, areq: function (t, n, e) { return function (z) { return /rame su lastra d’acciaio|acciaio su lamiera di zinco|inox su struttura d’alluminio/.test(z); }; }, arep: function (t) { return /Forell/.test(t) ? 'vaiolatura' : /guarn/.test(t) ? 'interstiziale' : /rame/.test(t) ? 'galvanica' : 'uniforme'; },
+ grad: function (t) { return qn(t, /ha (\d+) µm/) / qn(t, /di ([\d,]*\d) µm all/); }, graa: function (t) { return qn(t, /di ([\d,]*\d) A/) * qn(t, /per (\d+) ann/) * ANNO / (qn(t, /z = (\d)/) * qe) / NA * qn(t, /\(([\d,]*\d) g\/mol/) / 1000; }, graq: function (t) { return /zinc|cadmio/.test(t) ? 'si consuma il rivestimento' : 'si buca l’acciaio'; },
+ oxip: function (t) { return cresce(qn(t, /a (\d+) µm/), qn(t, /in (\d+) or/), qn(t, /dopo (\d+)/)); }, oxib: function (t) { var q = /^(\S+): ([\d,]+) g\/mol, ([\d,]+) g\/cm³\. (\S+): ([\d,]+) g\/mol, ([\d,]+) g/.exec(t).map(function (x) { return x.replace(',', '.'); }), n = new RegExp(q[4] + '₂').test(q[1]) ? 2 : 1; return pb(+q[2], +q[3], n, +q[5], +q[6]); }, oxiq: function (t) { return /poroso|triplo/.test(t) ? 'lineare' : /sottil/.test(t) ? 'logaritmica' : 'parabolica'; }
+});
+M.fine();
