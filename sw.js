@@ -4,7 +4,7 @@
  * giusto, non si installa: restano tutti quelli di prima. Vecchi e nuovi non si mescolano mai. */
 'use strict';
 var FILE = {
- "index.html": "297c728151c1a3ee",
+ "index.html": "0997ef30bb923e7b",
  "app.webmanifest": "4d517d8174f19826",
  "css/app.css": "cc3d52c25f098384",
  "js/core/aspetto.js": "c75f4704cccfd54e",
@@ -486,7 +486,7 @@ var FILE = {
  "materie/materiali/formulario.js": "4e28bea4f7338d5e",
  "materie/materiali/formule/f1.js": "58ff48c0de6ba77b",
  "materie/materiali/formule/f2.js": "8ed8ac459c81c9dc",
- "materie/analisi_ii/materia.js": "718a7261ae97a724",
+ "materie/analisi_ii/materia.js": "b3f841eaf7c28f67",
  "materie/analisi_ii/core/disegni.js": "292f7aa20d94f3b5",
  "materie/analisi_ii/b1/teoria.js": "8be4779dcd4c2805",
  "materie/analisi_ii/b1/risposte.js": "94b343b54e7fb9f3",
@@ -494,6 +494,9 @@ var FILE = {
  "materie/analisi_ii/b2/teoria.js": "c58083d126048d96",
  "materie/analisi_ii/b2/risposte.js": "5483d89d84013763",
  "materie/analisi_ii/b2/atlante.js": "d769afdc8323db61",
+ "materie/analisi_ii/b3/teoria.js": "3e225bf06d8bb2d4",
+ "materie/analisi_ii/b3/risposte.js": "df671207c39a6660",
+ "materie/analisi_ii/b3/atlante.js": "db24a5234999a21c",
  "js/formulario.js": "54a1eabb04dcc9be",
  "materie/materiali/core/lab.js": "474432bc42126c86",
  "materie/materiali/core/pagine.js": "97ba486b13b610d0",
@@ -538,8 +541,8 @@ var FILE = {
  "materie/materiali/b13/atlante.js": "e647eb430d34e052",
  "materie/materiali/b14/prove.js": "e7052e31cf41bde1",
  "materie/materiali/b14/simulatore.js": "e4e4ba18560c4d52",
- "js/parole.js": "01a1d3c5a270775b",
- "js/indice.js": "cd569620e4e2447f",
+ "js/parole.js": "2a2851f7c7c5cce8",
+ "js/indice.js": "bf574e6eaa8d00fb",
  "js/core/poi.js": "e3598cdb9f887244",
  "js/tastiera.js": "f1aab2a80ea0020b",
  "js/app.js": "118be9cc92de2ae9",
