@@ -16,7 +16,7 @@ module.exports = function (n, o) {
  t('unità attese', U.length === o.unita, U.length);
  t('registro coerente', !S.controlla().length, S.controlla().join(' | '));
  U.forEach(function (u) { var v = b.voci.filter(function (x) { return x.u === u; }); t(u + ': recupero attivo e almeno due altre voci', v.some(function (x) { return x.typ === 'ra'; }) && v.length > 2, v.length); });
- b.voci.forEach(function (v) { var ap = v.typ === 'ra' || v.typ === 'd'; t(v.id + ': testo, spiegazione o risposta', ap ? b.testi[v.id] && b.risposte[v.id] && b.risposte[v.id].length > 60 : Q[v.id] && Q[v.id].f && Q[v.id].f.length > 20); });
+ b.voci.forEach(function (v) { var ap = v.typ === 'ra' || v.typ === 'd' || (v.typ === 'ex' && !Q[v.id]); t(v.id + ': testo, spiegazione o risposta', ap ? b.testi[v.id] && b.risposte[v.id] && b.risposte[v.id].length > 60 : Q[v.id] && Q[v.id].f && Q[v.id].f.length > 20); });
  var K = Object.keys(Q), lunga = 0, L = [0, 0, 0, 0]; K.forEach(function (i) { var O = Q[i].o.map(function (x) { return x.slice(3); }), l = O.map(function (x) { return x.length; }), a = Q[i].a; L[a]++; t(i + ': quattro opzioni diverse', O.length === 4 && new Set(O).size === 4, O.join(' | ')); if (l.every(function (x, k) { return k === a || x < l[a] - 6; })) lunga++; });
  t('risposte su tutte le lettere', L.every(function (x) { return x >= K.length * 0.12; }), L.join()); t('la giusta non si riconosce dalla lunghezza', lunga <= K.length * 0.3, lunga + ' su ' + K.length);
  t('testi puliti', !/undefined|NaN|\d-\d|\*\*| - |\bnull\b/.test(JSON.stringify([Q, b.testi, b.risposte].map(Object.values))));
