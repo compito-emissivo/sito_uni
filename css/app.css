@@ -15,7 +15,7 @@ h2{font-size:1.0625rem;margin:0 0 6px}h3{font-size:.9375rem;margin:0}
 .tag{font-size:.8125rem;padding:2px 8px;border-radius:999px;border:1px solid var(--bd);color:var(--mu)}
 .tag.rv{color:var(--rv);border-color:var(--rv)}.tag.ok{color:var(--ok);border-color:var(--ok)}
 .big{font-size:3.375rem;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0}
-.mu{color:var(--mu);font-size:.875rem}.alert{background:var(--rv);color:#fff;padding:8px 12px;border-radius:8px;margin:8px 0;display:none}
+.mu{color:var(--mu);font-size:.875rem}.alert{background:var(--rv);color:#2b1400;padding:8px 12px;border-radius:8px;margin:8px 0;display:none}
 input,select,textarea{font:inherit;padding:7px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
 .bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;background:var(--ok)}
 details{border-top:1px solid var(--bd);padding:8px 0}details:first-of-type{border-top:0}
@@ -54,7 +54,7 @@ canvas{border-radius:10px}
 .rap .due{display:flex;gap:10px}.rap .due .go{flex:1}
 .rap .raptop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .rap .rq{font-size:1.125rem;line-height:1.45;margin:12px 0 4px;white-space:pre-line}
-.rap .opts{gap:10px}.rap .opt{min-height:52px;font-size:1.0625rem;padding:12px 14px;border-radius:12px}
+.rap .opts{gap:10px}.rap .spiega{font-size:1rem}.rap .opt{min-height:52px;font-size:1.0625rem;padding:12px 14px;border-radius:12px}
 .rap .sub{margin:4px 0 8px}.rap .sub .pill{cursor:pointer;font:inherit;font-size:.9375rem}
 /* ---- telefono: il sito resta pensato per il PC, qui si adatta lo spazio e si ingrandiscono i tocchi ---- */
 button,a,input,select,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -164,7 +164,7 @@ details[open]>summary .apri i{transform:rotate(90deg)}
  .si-tit+.mu{margin-top:8px}
 }
 /* spiegazione dopo un quiz e risposta svolta delle domande aperte */
-.spiega{border-left:3px solid var(--ac);background:var(--card);border-radius:0 8px 8px 0;padding:9px 12px;margin-top:8px;font-size:.875rem;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+.spiega{border-left:3px solid var(--ac);background:var(--card);border-radius:0 8px 8px 0;padding:9px 12px;margin-top:8px;font-size:.9375rem;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
 .spiega b:first-child{display:block;color:var(--hd);font-size:.8125rem;letter-spacing:.03em;margin-bottom:2px}
 .sol{margin-top:10px}
 .sol>summary{display:inline-block;cursor:pointer;color:var(--hd);border:1px solid var(--bd);border-radius:8px;padding:6px 12px;font-size:.875rem;list-style:none}
@@ -236,6 +236,8 @@ a.b{display:inline-flex;align-items:center;gap:4px;text-decoration:none}
 .si-mat-n a{font-size:1.125rem;font-weight:600;color:var(--tx);text-decoration:none}.si-mat-n a:hover{color:var(--hd);text-decoration:underline}.si-mat-n .pg{display:block}.si-mat-n b{color:var(--s);white-space:nowrap}
 .si-mat .bar{margin:0 0 4px}.si-piano{grid-column:1/-1;border:0;padding:0}.si-piano>summary{color:var(--hd);font-size:.9375rem;display:inline-block}
 .si-materie{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:14px}.si-materie .card{margin:0}.si-materie h2{font-size:1.25rem}.si-materie h2 a{color:#fff;text-decoration:none}.si-materie h2 a:hover{text-decoration:underline}.si-materie .si-az{margin-bottom:0}
+/* pulsanti di una materia: "Continua" su tutta la riga, sotto gli altri larghi uguali */
+.si-az-m{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.si-az-m .si-cont{grid-column:1/-1}.si-az-m .b:not(.si-cont){justify-content:center}.si-apre .si-az-m{max-width:30rem}.si-materie .card{display:flex;flex-direction:column}.si-materie .si-az-m{margin-top:auto;padding-top:12px}
 .si-coll{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0}
 .si-succ{margin-top:12px}
 .si-pp.si-nomi{flex-wrap:nowrap;align-items:stretch}.si-pp.si-nomi .b{flex:1 1 0;min-width:0;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;padding:8px 12px;font-size:1rem;line-height:1.35;overflow-wrap:break-word}.si-pp.si-nomi .b[rel=next]{align-items:flex-end;text-align:right}.si-nomi small{font-size:.875rem;color:var(--mu)}
