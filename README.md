@@ -1,7 +1,7 @@
 # Sito di studio · Ingegneria Meccanica (Pisa)
 
 Sito personale per studiare: materiale organizzato per materia e blocco, quiz con correzione verificata, ripasso a intervalli, strumenti interattivi.
-Contiene Chimica, Algebra lineare (1° e 2° semestre), Fisica generale I, Analisi 1 e Disegno tecnico; per il 2° anno è iniziata Analisi II (blocchi 1–5 di 8). Blocchi e materie si aggiungono come file di contenuto, senza toccare il motore.
+Contiene Chimica, Algebra lineare (1° e 2° semestre), Fisica generale I, Analisi 1 e Disegno tecnico; per il 2° anno è iniziata Analisi II (blocchi 1–6 di 8). Blocchi e materie si aggiungono come file di contenuto, senza toccare il motore.
 
 ## Come si usa
 Apri `index.html` nel browser (doppio clic: funziona anche offline, senza server).
