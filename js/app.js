@@ -1,7 +1,7 @@
 /* Interfaccia del sito: pagine, menu e navigazione. Legge i contenuti da SITO (registro.js) e usa RIPASSO (ripasso.js) per lo stato.
  * Ogni pagina ha un indirizzo: #oggi, #materie, #m/<materia>, #m/<materia>/<blocco>/<disp|tipo>[/<argomento>[/<voce>]],
  * #m/<materia>/<blocco>/vis/<laboratorio>[/<dati>], #laboratori[/<materia>], #formule..., #cerca/<parole>, #rapido, #punti,
- * #errori, #timer, #dati, #altro. Testata, suggerimenti e pannello Aa: testata.js; tasti rapidi: tastiera.js. */
+ * #errori, #timer, #dati, #altro. Testata, suggerimenti, pannello Aa e tasti rapidi: tastiera.js. */
 (function () {
 'use strict';
 var R = RIPASSO, KEY = 'sito_uni_v1', OLDKEY = 'chimica_studio_v1';
@@ -271,11 +271,13 @@ function cdText(m) {
 
 /* conto alla rovescia corto per la testata: "20 giorni", "domani", "oggi" ('' senza data o a prova passata) */
 function cdBreve(m) { var d = giorni(m); return d === null || d < 0 ? '' : d === 0 ? 'oggi' : d === 1 ? 'domani' : d + ' giorni'; }
-/* materie dalla prova più vicina; quelle senza data o già passate in fondo */
-function vicine() {
+/* materie dalla prova più vicina; quelle senza data o già passate in fondo (L: quali; se manca, quelle dell'anno scelto, ANNI, js/core/registro.js) */
+function vicine(L) {
  var g = function (m) { var d = giorni(m); return d === null || d < 0 ? 1e6 : d; };
- return SITO.materie.map(function (m, i) { return [g(m), i, m]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
+ return (L || ANNI.materie()).map(function (m, i) { return [g(m), i, m]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
 }
+/* materie di Oggi, dei piani e dei conti alla rovescia: l'anno scelto più quelle con una prova davanti */
+function attive() { return ANNI.attive(SITO.materie, ANNI.scelta(), R.today()); }
 /* ---------- impegni dal calendario (dati/calendario.js) ---------- */
 /* la dispensa ha almeno una pagina di teoria? */
 function haTeoria(b, d) { return !!b.teoria && d.unita.some(function (u) { return b.teoria[u.id]; }); }
@@ -352,8 +354,8 @@ function vOggi() {
  * La scelta "piani completi" (ASPETTO.piani, pulsante in alto o pannello Aa) mostra invece i piani per intero, uno dopo l'altro. */
 function vTutte() {
  var tutti = ASPETTO.get('piani'), cambia = '<button class="b" onclick="App.piani(' + !tutti + ')">' + (tutti ? 'Mostra le materie in breve' : 'Mostra i piani completi') + '</button>';
- if (tutti) return '<div class="si-tit si-destra">' + cambia + '</div>' + SITO.materie.map(vPiano).join('');
- return '<div class="card"><div class="si-tit"><h2>Le tue materie</h2>' + cambia + '</div>' + vicine().map(function (m) {
+ if (tutti) return '<div class="si-tit si-destra">' + cambia + '</div>' + attive().map(vPiano).join('');
+ return '<div class="card"><div class="si-tit"><h2>Le tue materie</h2>' + cambia + '</div>' + vicine(attive()).map(function (m) {
   var s = R.riepilogo(S, keysMateria(m)), P = m.esame ? piano(m) : null;
   var sotto = s.ok + ' di ' + s.n + ' sicure' + (s.rv ? ' · <span class="si-rv">' + s.rv + ' da rivedere</span>' : '') + (P && P.fase === 'studio' && P.mancano ? ' · circa ' + quanti(P.alGiorno, 'voce', 'voci') + ' al giorno' : '');
   return '<div class="si-mat si-tinta"' + COPERTINE.stile(m.id) + '><div class="si-mat-n"><a href="#m/' + m.id + '">' + ico(icona(m)) + esc(breve(m)) + '</a><span class="pg">' + quando(m) + '</span></div>' +
@@ -386,7 +388,7 @@ function prossimaUnita(m, b) {
 /* riquadro in cima a Oggi: cosa fare adesso, in tre pulsanti */
 function vHero(nDue) {
  var t = R.today(), C = window.CALENDARIO;
- var m = SITO.materie.filter(function (x) { var d = giorni(x); return d !== null && d >= 0; }).sort(function (a, b) { return giorni(a) - giorni(b); })[0] || SITO.materie[0];
+ var m = SITO.materie.filter(function (x) { var d = giorni(x); return d !== null && d >= 0; }).sort(function (a, b) { return giorni(a) - giorni(b); })[0] || ANNI.materie()[0] || SITO.materie[0];
  var P = m && m.esame ? piano(m) : null;
  var b = P && P.oggi ? m.blocchi.filter(function (x) { return x.id === P.oggi; })[0] : null;
  var x = b ? P.blocchi.filter(function (y) { return y.id === b.id; })[0] : null;
@@ -439,7 +441,7 @@ function vPunti() {
  var t = R.today(), S0 = fermo(), h = testa('Punti deboli', 'In cima gli argomenti dove hai più voci da rivedere e sbagli di più. Sotto ognuno, gli esercizi da fare adesso.',
   ['Come si calcola', 'Contano i quiz sbagliati, le voci segnate "da rivedere" e gli errori nei laboratori, contro le risposte giuste e le voci segnate "sicura". Tra gli esercizi proposti, prima i ripassi scaduti, poi quelli mai provati.']);
  var senza = [], prima = true;
- vicine().forEach(function (m) {
+ vicine(SITO.materie.filter(function (m) { return ANNI.materie().indexOf(m) >= 0 || keysMateria(m).some(function (k) { return S0.items[k]; }); })).forEach(function (m) {
   var A = PUNTI.argomenti(SITO, S0, m.id), ora = {}, prov = A.filter(function (a) { return a.stat.tentativi; }), mai = A.filter(function (a) { return !a.stat.tentativi; });
   PUNTI.argomenti(SITO, S, m.id).forEach(function (a) { ora['d ' + a.blocco + ' ' + a.dispensa] = a.stat; a.unita.forEach(function (u) { ora['u ' + a.blocco + ' ' + u.id] = u.stat; }); });      // l'ordine è fermo, i numeri no
   if (!prov.length) { senza.push(m); return; }
@@ -467,7 +469,7 @@ function azioni(m) {
  return '<div class="si-az si-az-m">' + linkContinua(m) + (nl ? '<a class="b" href="#laboratori/' + m.id + '">' + ico('🔬') + 'Laboratori <span class="pg">(' + nl + ')</span></a>' : '') + (nf ? '<a class="b" href="#formule/' + m.id + '">' + ico('📐') + 'Formule <span class="pg">(' + nf + ')</span></a>' : '') + '</div>';
 }
 function vMaterie() {
- return testa('Materie') + '<div class="si-materie">' + vicine().map(function (m) {
+ return testa('Materie') + ANNI.pulsanti() + '<div class="si-materie">' + vicine().map(function (m) {
   return '<div class="card si-tinta"' + COPERTINE.stile(m.id) + '>' + COPERTINE.di(m.id) + '<h2><a href="#m/' + m.id + '">' + ico(icona(m)) + esc(m.nome) + '</a></h2><div class="mu">' + quando(m) + '</div>' + sumHTML(keysMateria(m)) + azioni(m) + '</div>';
  }).join('') + '</div>';
 }
@@ -516,12 +518,14 @@ function vLab(m, b, t) {
   '<div class="mu">' + (PROVE.diProve(m.id, b.id) ? '' : 'Le domande "prevedi e verifica" tengono coperti i dati finché non rispondi. ') + 'Se sbagli, l\'argomento torna "da rivedere".</div></div>');
 }
 /* pagina con tutti i laboratori: per materia, o cercando una parola */
+/* materie dell'anno scelto, più quella aperta se è di un altro anno (si arriva da un collegamento) */
+function conLei(m) { return SITO.materie.filter(function (x) { return x === m || ANNI.materie().indexOf(x) >= 0; }); }
 var LQ = '';
 function vLaboratori(mid) {
- var scelta = SITO.byMateria[mid], tot = SITO.materie.reduce(function (n, m) { return n + nLab(m); }, 0), rec = (ultimi().lab || []).map(labDa).filter(function (x) { return x && (!scelta || x.m === scelta); });
+ var scelta = SITO.byMateria[mid], M = conLei(scelta), tot = M.reduce(function (n, m) { return n + nLab(m); }, 0), rec = (ultimi().lab || []).map(labDa).filter(function (x) { return x && (!scelta || x.m === scelta); });
  var pill = function (on, h, txt) { return '<a class="pill' + (on ? ' on' : '') + '"' + (on ? ' aria-current="true"' : '') + ' href="#' + h + '">' + txt + '</a>'; };
- return testa('Laboratori', 'Modelli da muovere, esercizi con dati sempre nuovi e simulazioni delle prove.') +
-  '<div class="si-filtri" role="group" aria-label="Materia">' + pill(!scelta, 'laboratori', 'Tutte (' + tot + ')') + SITO.materie.map(function (m) { return pill(m === scelta, 'laboratori/' + m.id, ico(icona(m)) + esc(breve(m)) + ' (' + nLab(m) + ')'); }).join('') + '</div>' +
+ return testa('Laboratori', 'Modelli da muovere, esercizi con dati sempre nuovi e simulazioni delle prove.') + ANNI.pulsanti() +
+  '<div class="si-filtri" role="group" aria-label="Materia">' + pill(!scelta, 'laboratori', 'Tutte (' + tot + ')') + M.map(function (m) { return pill(m === scelta, 'laboratori/' + m.id, ico(icona(m)) + esc(breve(m)) + ' (' + nLab(m) + ')'); }).join('') + '</div>' +
   '<label class="si-campo">Trova un laboratorio <input type="search" id="si-labq" value="' + esc(LQ) + '" placeholder="es. pila, molla, gauss" oninput="App.labFiltro(this.value)"></label>' +
   (rec.length && !LQ && !scelta ? '<div class="card" id="si-recenti"><h2>Aperti di recente</h2><div class="labs">' + rec.map(function (x) { return tessera(x.b, x.t, nomiUnita(x.b)); }).join('') + '</div></div>' : '') +
   (!scelta && !LQ ? labStudio() : '') +
@@ -537,7 +541,7 @@ function labDa(h) { var x = String(h).split('/'), m = SITO.byMateria[x[1]], b = 
 function listaLab(scelta) {
  var ok = null, n = 0;
  if (LQ.trim().length > 1) { ok = {}; CERCA.cerca(indice(), LQ, { tipo: 'lab' }).righe.forEach(function (r) { ok[r.h] = 1; }); }
- var h = SITO.materie.filter(function (m) { return !scelta || m === scelta; }).map(function (m) {
+ var h = (scelta ? [scelta] : ANNI.materie()).map(function (m) {
   var nm = 0, salti = [], dentro = m.blocchi.map(function (b) {
    var L = strumentiDi(b).filter(function (t) { return !ok || ok[linkLab(b, t)]; }), nomi = nomiUnita(b); nm += L.length;
    if (L.length) salti.push('<button class="pill" onclick="App.vaiA(\'labs-' + b.id + '\')" aria-label="Vai al blocco ' + b.n + ', ' + esc(titoloBlocco(b)) + '">' + b.n + '</button>');
@@ -608,7 +612,7 @@ function vBlocco(m, b, sub, id) {
 /* la voce di una riga del registro; quelle scritte a mano si riconoscono dal codice ("P1.2 c") */
 function voceErr(e) { var nudo = function (s) { return String(s || '').replace(/[()\s]/g, '').toLowerCase(); }, r = nudo(e.ref); return BYKEY[e.k] || (r && VOCI.filter(function (v) { return v.materia === e.materia && nudo(v.label) === r; })[0]) || null; }
 function vErr() {
- var C = ERRORI.conta(S), quante = TUTTI.errori ? S.errors.length : 15, opzM = SITO.materie.map(function (m) { return '<option value="' + m.id + '">' + esc(m.nome) + '</option>'; }).join('');
+ var C = ERRORI.conta(S), quante = TUTTI.errori ? S.errors.length : 15, opzM = ANNI.materie().map(function (m) { return '<option value="' + m.id + '">' + esc(m.nome) + '</option>'; }).join('');
  var h = testa('Errori', 'Che cosa sbagli più spesso. Dopo una risposta sbagliata tocca il tipo di errore, sotto la spiegazione: finisce qui.');
  h += '<div class="card"><h2>I più frequenti</h2>' + (C.length ? C.map(function (x, i) {
   var n = carteDi(x.voci).length;
@@ -729,7 +733,7 @@ function vTimer() {
   '<div class="row"><div class="lab">Blurting a libro chiuso</div>' + avvia("App.startT(5,'Blurting')", '5 min', 'Blurting') + avvia("App.startT(10,'Blurting')", '10 min', 'Blurting') + '</div>' +
   '<div class="row"><div class="lab">Pretest · ~2 min a quesito</div><label class="si-campo">Quesiti <input id="pn" type="number" value="10" min="1" style="width:5em"></label>' + avvia('App.startPre()', 'Avvia', 'Pretest') + '</div>' +
   // prove a tempo proprie di una materia (materia.js, campo timer: [[nome, minuti], ...])
-  SITO.materie.map(function (m) { return (m.timer || []).map(function (x) { return '<div class="row"><div class="lab">' + esc(x[0]) + (SITO.materie.length > 1 ? ' <span class="pg">' + esc(m.nome) + '</span>' : '') + '</div>' + avvia('App.startT(' + (+x[1]) + ',\'' + esc(x[0]).replace(/'/g, "\\'") + '\')', (+x[1]) + ' min', esc(x[0])) + '</div>'; }).join(''); }).join('') +
+  attive().map(function (m) { return (m.timer || []).map(function (x) { return '<div class="row"><div class="lab">' + esc(x[0]) + (SITO.materie.length > 1 ? ' <span class="pg">' + esc(m.nome) + '</span>' : '') + '</div>' + avvia('App.startT(' + (+x[1]) + ',\'' + esc(x[0]).replace(/'/g, "\\'") + '\')', (+x[1]) + ' min', esc(x[0])) + '</div>'; }).join(''); }).join('') +
   '<div class="row"><div class="lab">Sessione lunga (avviso di pausa a metà)</div><label class="si-campo">Minuti <input id="sl" type="number" value="90" min="10" style="width:5em"></label>' + avvia("App.startT(+document.getElementById('sl').value,'Sessione',true)", 'Avvia', 'Sessione lunga') + '</div></div>' +
   '<div class="mu">Tieni aperta questa scheda. Se passi a un\'altra il tempo resta giusto e lo leggi nel titolo della scheda, ma l\'avviso può arrivare con un po\' di ritardo. Se ricarichi la pagina il timer non si perde.</div>';
 }
@@ -754,10 +758,10 @@ function vDati() {
 var RAP = { materia: null, blocchi: {}, n: 10, aperte: false, mazzo: null, i: 0, sel: null, esiti: [], da: '' };
 function rapMaterie() {
  if (RAP.materia === null) {
-  var vicine = SITO.materie.filter(function (m) { var d = giorni(m); return d !== null && d >= 0 && m.blocchi.length; }).sort(function (a, b) { return giorni(a) - giorni(b); });
-  RAP.materia = (vicine[0] || SITO.materie[0]).id;
+  var vicine = ANNI.materie().filter(function (m) { var d = giorni(m); return d !== null && d >= 0 && m.blocchi.length; }).sort(function (a, b) { return giorni(a) - giorni(b); });
+  RAP.materia = (vicine[0] || ANNI.materie()[0] || SITO.materie[0]).id;
  }
- return SITO.materie.filter(function (m) { return RAP.materia === 'tutte' || m.id === RAP.materia; });
+ return RAP.materia === 'tutte' ? ANNI.materie() : [SITO.byMateria[RAP.materia]];
 }
 /* tutte le domande di ogni materia, anche quelle da valutare da soli (App.rapOggi e App.rapErrori ne prendono una parte) */
 function carteOggi() { var out = []; SITO.materie.forEach(function (m) { m.blocchi.forEach(function (b) { out = out.concat(RAPIDO.carte(b, function (id) { return SITO.key(m.id, id); }, true)); }); }); return out; }
@@ -787,8 +791,8 @@ function vRapido() {
  if (RAP.mazzo) return vRapidoCarta();
  var carte = carteRapido(), c = RAPIDO.conta(carte, S, R.today()), dr = c.scadute + c.future;
  var pill = function (on, js, txt) { return '<button class="pill ' + (on ? 'on' : '') + '" aria-pressed="' + !!on + '" onclick="' + js + '">' + txt + '</button>'; };
- var h = testa('Ripasso rapido') + '<div class="card rap"><div class="mu">Una domanda alla volta, con pulsanti grandi: comodo dal telefono. Prima escono le domande da rivedere scadute, poi quelle mai fatte. Gli esiti aggiornano il ripasso come nel resto del sito.</div>' +
-  (SITO.materie.length > 1 ? '<h2 class="si-h3">Materia</h2><div class="sub" role="group" aria-label="Materia">' + SITO.materie.map(function (m) { return pill(RAP.materia === m.id, "App.rapMat('" + m.id + "')", ico(icona(m)) + esc(breve(m))); }).join('') + pill(RAP.materia === 'tutte', "App.rapMat('tutte')", 'Tutte insieme') + '</div>' : '') +
+ var h = testa('Ripasso rapido') + ANNI.pulsanti() + '<div class="card rap"><div class="mu">Una domanda alla volta, con pulsanti grandi: comodo dal telefono. Prima escono le domande da rivedere scadute, poi quelle mai fatte. Gli esiti aggiornano il ripasso come nel resto del sito.</div>' +
+  (SITO.materie.length > 1 ? '<h2 class="si-h3">Materia</h2><div class="sub" role="group" aria-label="Materia">' + conLei(SITO.byMateria[RAP.materia]).map(function (m) { return pill(RAP.materia === m.id, "App.rapMat('" + m.id + "')", ico(icona(m)) + esc(breve(m))); }).join('') + pill(RAP.materia === 'tutte', "App.rapMat('tutte')", 'Tutte insieme') + '</div>' : '') +
   '<h2 class="si-h3">Blocchi <span class="pg">(uno o più)</span></h2><div class="sub" role="group" aria-label="Blocchi">' + pill(!Object.keys(RAP.blocchi).length, 'App.rapBlocco(null)', 'Tutti');
  var piu = RAP.materia === 'tutte' && SITO.materie.length > 1;
  rapMaterie().forEach(function (m) { m.blocchi.forEach(function (b) { var v = m.id + '/' + b.id; h += pill(RAP.blocchi[v], "App.rapBlocco('" + v + "')", (piu ? esc(breve(m)) + ' ' : '') + '<span aria-hidden="true">B</span><span class="si-voce">Blocco </span>' + b.n); }); });
@@ -833,7 +837,7 @@ function vRapidoFine() {
 }
 
 /* ---------- render ---------- */
-/* Menu. Sul PC una riga sola: le voci che non ci stanno passano in "Altro" (testata.js misura e sceglie). Sul telefono barra in basso con cinque voci. */
+/* Menu. Sul PC una riga sola: le voci che non ci stanno passano in "Altro" (tastiera.js misura e sceglie). Sul telefono barra in basso con cinque voci. */
 var ALTRO = [['punti', 'Punti deboli', 'Gli argomenti dove sbagli di più, con gli esercizi da rifare'], ['errori', 'Errori', 'Registro degli errori ricorrenti (segni, unità, formule...)'], ['timer', 'Timer', 'Recupero attivo, blurting, pretest a tempo, sessione lunga'], ['dati', 'Dati', 'Salvataggio, backup dei progressi e controllo dei contenuti'], ['app', 'App', 'Sul telefono come un\'app, anche senza rete']];
 var SCORTA = [['rapido', 'Ripasso rapido', 'Domande una alla volta, corrette dal sito'], ['laboratori', 'Laboratori', 'Tutti i laboratori, per materia o cercando una parola'], ['formule', 'Formule', 'Formule con calcolatrice ed esercizi collegati']];
 function corrente() { return route[0] === 'm' ? 'm/' + route[1] : route[0]; }
@@ -843,7 +847,8 @@ function nav() {
  var voce = function (h, cl, i, n, sotto) { return '<a' + cc(cur === h, cl) + ' href="#' + h + '"><span class="si-i" aria-hidden="true">' + i + '</span><span class="si-n">' + n + (sotto || '') + '</span></a>'; };
  var riga = function (cl) { return function (x) { return '<a' + cc(cur === x[0], cl) + ' href="#' + x[0] + '"><b>' + esc(x[1]) + '</b><span>' + esc(x[2]) + '</span></a>'; }; };
  return voce('oggi', '', '🏠', 'Oggi') + '<a' + cc(cur === 'materie' || route[0] === 'm', 'si-tutte') + ' href="#materie"><span class="si-n">Materie</span></a>' +
-  SITO.materie.map(function (m) { var c = cdBreve(m); return voce('m/' + m.id, 'si-m', icona(m), esc(breve(m)), c && '<small><span class="si-voce">, ' + esc(prova(m)) + ': </span>' + c + '</small>'); }).join('') +
+  (ANNI.nome() ? '<a' + cc(cur === 'materie', 'si-anno') + ' href="#materie" title="Cambia anno di corso"><span class="si-n">' + ANNI.nome() + ' <span aria-hidden="true">▾</span><span class="si-voce">, cambia anno</span></span></a>' : '') +
+  ANNI.materie().map(function (m) { var c = cdBreve(m); return voce('m/' + m.id, 'si-m', icona(m), esc(breve(m)), c && '<small><span class="si-voce">, ' + esc(prova(m)) + ': </span>' + c + '</small>'); }).join('') +
   voce('rapido', 'si-x', '⚡', 'Ripasso') + voce('laboratori', 'si-x', '🔬', 'Laboratori') + voce('formule', 'si-x', '📐', 'Formule') +
   '<details class="altro"><summary' + (alt || cur === 'altro' ? ' class="on"' : '') + '><span class="si-n">' + (alt ? esc(alt[1]) : 'Altro') + ' <span aria-hidden="true">▾</span></span></summary><div class="menu">' + SCORTA.map(riga('si-y')).join('') + ALTRO.map(riga('')).join('') +
   '<button type="button" onclick="App.aiuto()"><b>Tasti rapidi</b><span>Rispondere, cercare e muoversi senza mouse</span></button></div></details>';
@@ -855,7 +860,7 @@ function bnav() {
 function vAltro() {
  return testa('Altro') + '<div class="card">' + [SCORTA[1]].concat(ALTRO).map(function (x, i) { return '<a class="riga-link' + (i ? '' : ' first') + '" href="#' + x[0] + '"><b>' + esc(x[1]) + '</b><span class="pg">' + esc(x[2]) + '</span></a>'; }).join('') + '</div>';
 }
-/* ---------- ricerca in tutto il sito (js/core/cerca.js); i suggerimenti mentre si scrive sono in testata.js ---------- */
+/* ---------- ricerca in tutto il sito (js/core/cerca.js); i suggerimenti mentre si scrive sono in tastiera.js ---------- */
 var PAROLE = null, TUTTO = null, CF = { q: null, tipo: null, mat: null }, MAXR = 40;
 function indice() {
  var P = [['oggi', 'Oggi', 'Calendario, ripassi in scadenza, piano di ogni materia'], ['materie', 'Materie', 'Tutte le materie con i progressi']].concat(SCORTA, ALTRO);
@@ -922,7 +927,7 @@ function vista() {
  case 'altro': return { html: vAltro(), t: 'Altro' };
  case 'cerca': if (!PAROLE && !POI.caduto('ricerca')) return aspetta('ricerca', 'Cerca', function () { return PAROLE || POI.caduto('ricerca'); }); return { html: vCerca(dec(route.slice(1).join('/'))), t: 'Cerca: ' + dec(route.slice(1).join('/')) };
  case 'rapido': return { html: vRapido(), t: 'Ripasso rapido' };
- case 'formule': if (window.Formulario && !POI.pronto('formule/' + Formulario.materiaDi(route))) return aspetta('formule/' + Formulario.materiaDi(route), 'Formule'); if (window.Formulario) return { html: Formulario.html(route, { row: row, esc: esc, nome: function (mid) { var m = SITO.byMateria[mid]; return ico(icona(m)) + esc(breve(m)); }, voce: function (mid, id) { return BYKEY[SITO.key(mid, id)]; } }), t: 'Formule', dopo: function (main, V, torna) { return torna ? null : Formulario.dopo(main, route); } }; break;
+ case 'formule': if (window.Formulario && (Formulario.anno(route), !POI.pronto('formule/' + Formulario.materiaDi(route)))) return aspetta('formule/' + Formulario.materiaDi(route), 'Formule'); if (window.Formulario) return { html: Formulario.html(route, { row: row, esc: esc, nome: function (mid) { var m = SITO.byMateria[mid]; return ico(icona(m)) + esc(breve(m)); }, voce: function (mid, id) { return BYKEY[SITO.key(mid, id)]; } }), t: 'Formule', dopo: function (main, V, torna) { return torna ? null : Formulario.dopo(main, route); } }; break;
  case 'errori': return { html: vErr(), t: 'Errori' };
  case 'timer': return { html: vTimer(), t: 'Timer', dopo: tdraw };
  case 'dati': return { html: vDati(), t: 'Dati' };
@@ -971,7 +976,7 @@ function cornice() {
  GIORNO = R.today();
  scrivi('nav', nav()); scrivi('bnav', bnav());
  // sul telefono il menu delle materie non c'è: un conto alla rovescia per ogni prova, dalla più vicina
- scrivi('cd', vicine().filter(cdBreve).map(function (m) { return '<a href="#m/' + m.id + '"' + COPERTINE.stile(m.id) + '>' + esc(breve(m)) + ' <b>' + cdBreve(m) + '</b></a>'; }).join(''));
+ scrivi('cd', vicine(SITO.materie).filter(cdBreve).map(function (m) { return '<a href="#m/' + m.id + '"' + COPERTINE.stile(m.id) + '>' + esc(breve(m)) + ' <b>' + cdBreve(m) + '</b></a>'; }).join(''));
  TESTATA.adatta();
 }
 /* file da far arrivare per la pagina aperta: quelli che aspetta, il suo blocco (intanto che si legge), le risposte delle domande aperte */
@@ -1021,12 +1026,14 @@ function atlasResult(m, b, id, ok) {
 }
 
 window.App = {
- /* testata.js e tastiera.js */
+ /* tastiera.js */
  salta: function (ev) { ev.preventDefault(); var x = document.querySelector('#main h1') || document.getElementById('main'); x.tabIndex = -1; x.focus(); window.scrollTo(0, 0); },
  suggerimenti: function (q) { var x = CERCA.suggerisci(indice(), q, 7); return { n: x.n, corretta: x.corretta, righe: x.righe.map(function (r) { return { h: r.tipo === 'dom' ? dovE(BYKEY[r.key]) : r.h, ico: TIPO1[r.tipo][0], titolo: r.titolo, sotto: (r.tipo === 'dom' ? DOMANDE.riga(BYKEY[r.key], bloccoDi(BYKEY[r.key]), 80) + ' · ' : r.tipo === 'pag' ? '' : TIPO1[r.tipo][1] + ' · ') + r.sotto }; }) }; },
  aiuto: function () { TASTIERA.aiuto(); },
  ridisegna: function () { render(); },
  avviso: avviso,
+ /* anno di corso: cambia solo quali materie si vedono; la materia del ripasso torna quella di partenza, il laboratorio e la formula aperti restano */
+ anno: function (a) { ANNI.scegli(a); RAP.materia = null; RAP.blocchi = {}; if (route[0] === 'laboratori' && route[1]) return go('laboratori'); if (route[0] === 'formule' && route[1]) return go('formule'); render(); },
  piani: function (tutti) { ASPETTO.set('piani', tutti); render(); },
  lab: function (id) { go(linkLab(LAB.b, { id: id })); },
  riprova: function (g) { segnaposti(g).forEach(function (e) { e.textContent = ATT; }); chiama(g); },
@@ -1075,7 +1082,7 @@ window.App = {
  addErr: function () {
   var r = document.getElementById('eref').value.trim(), tg = document.getElementById('etag').value, n = document.getElementById('enote').value.trim(), em = document.getElementById('emat');
   if (!r && !n) return;
-  S.errors.push({ d: R.today(), ref: r, tag: tg, note: n, materia: em ? em.value : SITO.materie[0].id }); save(); render();
+  S.errors.push({ d: R.today(), ref: r, tag: tg, note: n, materia: em ? em.value : ANNI.materie()[0].id }); save(); render();
  },
  delErr: function (i) { var x = S.errors.splice(i, 1)[0]; save(); render(); avviso('Errore tolto dal registro.', { t: 'Annulla', f: function () { S.errors.splice(i, 0, x); save(); render(); } }); },
  rap: function (k, v) { RAP[k] = v; render(); },

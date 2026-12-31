@@ -185,7 +185,7 @@ main:focus,h1:focus,.fb:focus,.rq:focus,[id^=atlas]:focus{outline:none}
 .si-voce{user-select:none;position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .si-salta{position:fixed;left:12px;top:-60px;z-index:50;background:#fff;color:#0f1424;padding:10px 16px;border-radius:8px;font-weight:600}.si-salta:focus{top:10px}
 .si-rv{color:var(--rv)}
-/* testata: una riga; se non ci sta tutto testata.js aggiunge le classi si-1 ... si-4 */
+/* testata: una riga; se non ci sta tutto tastiera.js aggiunge le classi si-1 ... si-4 */
 #testata{position:sticky;top:0;z-index:20;background:rgba(15,20,36,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd)}
 .si-barra{position:relative;display:flex;align-items:center;gap:8px;padding:6px 16px;min-height:60px}
 .si-barra>*{flex:none}
@@ -203,7 +203,7 @@ main:focus,h1:focus,.fb:focus,.rq:focus,[id^=atlas]:focus{outline:none}
 #nav .menu a:hover,#nav .menu button:hover,#nav .menu a.on{background:#222b4d}
 .si-1 .si-logo,.si-1 a:not(.si-m) .si-i,.si-2 .si-i{display:none}
 .si-3 #nav .si-x{display:none}.si-3 #nav .si-y{display:block}
-.si-4 #nav .si-m{display:none}.si-4 #nav .si-tutte{display:flex}
+.si-4 #nav .si-m,.si-4 #nav .si-anno{display:none}.si-4 #nav .si-tutte{display:flex}
 #si-timer,#si-prova{display:flex;align-items:center;gap:4px;min-height:36px;padding:0 12px;border-radius:999px;background:#3a2a10;border:1px solid var(--rv);color:var(--s);font-weight:700;font-variant-numeric:tabular-nums;text-decoration:none;white-space:nowrap}#si-timer[hidden],#si-prova[hidden],.si-che{display:none}
 #cerca{position:relative;flex:0 1 230px;min-width:200px}.si-2 #cerca{min-width:120px;flex-basis:120px}
 #cerca input{width:100%;min-height:38px;border-radius:999px;padding:6px 14px;font-size:1rem}
@@ -249,6 +249,7 @@ input[type=file]{padding:6px 8px;font-size:.9375rem;color:var(--mu);max-width:10
 .si-nota{display:flex;gap:8px;align-items:center;flex:1 1 320px;font-size:.875rem;color:var(--mu)}.si-nota input{flex:1;min-width:0}.si-gia{margin-top:8px}
 .si-reg{flex-wrap:nowrap;align-items:flex-start}.si-reg .lab{min-width:0;flex:1}.si-reg .b{flex:none}
 .si-carica{padding:28px 0;color:var(--mu);visibility:hidden;animation:si-ecco .01s .4s forwards}.si-carica span{display:block;margin-top:8px;visibility:hidden;animation:si-ecco .01s 9s forwards}@keyframes si-ecco{to{visibility:visible}}html[data-fermo] .si-carica{visibility:visible}
+.si-anni .pill{font-weight:600}
 .si-campo{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--mu);font-size:.9375rem}.si-filtri+.si-campo{margin-bottom:12px}.si-campo input[type=search]{width:min(340px,86vw)}
 .si-h3{font-size:1rem;color:var(--hd);margin:14px 0 4px}.si-h3 a{color:inherit;text-decoration:none}.si-h3 a:hover{text-decoration:underline}
 .si-modulo{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}.si-modulo label{display:flex;flex-direction:column;gap:4px;font-size:.875rem;color:var(--mu)}main .si-modulo :is(input,select,.b){height:38px}.si-cresce{flex:1;min-width:200px}

@@ -6,6 +6,7 @@
  * pannelli delle domande: materie/fisica/core/ui.js (FisUI), caricato prima. */
 SITO.materia({
  id: 'analisi',
+ anno: 1,
  nome: 'Analisi 1',
  breve: 'Analisi',
  icona: '📈',

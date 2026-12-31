@@ -6,6 +6,7 @@
  * Calcoli: materie/fisica/core/num.js (FisNum: integrazione numerica, zeri, formattazione); laboratori: core/ui.js (FisUI). */
 SITO.materia({
  id: 'fisica',
+ anno: 1,
  nome: 'Fisica generale I',
  breve: 'Fisica',
  icona: '🍎',

@@ -5,6 +5,7 @@
  * Niente è copiato dal libro: qui ci sono spiegazioni riscritte con il rimando alla pagina. `esame` si aggiunge quando esce la data. */
 SITO.materia({
  id: 'materiali',
+ anno: 1,
  nome: 'Materiali strutturali',
  breve: 'Materiali',
  icona: '🔩',
