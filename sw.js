@@ -457,7 +457,7 @@ var FILE = {
  "materie/disegno/b12/simulatore.js": "3507606b0a614581",
  "materie/materiali/materia.js": "92ca3f7985cf0d92",
  "materie/materiali/dati_1.js": "92fceb5f2ffeddbc",
- "materie/materiali/dati_2.js": "67b9b01904a7b0dd",
+ "materie/materiali/dati_2.js": "87fee8d08703b9f4",
  "materie/chimica/formulario.js": "69cdde033d07484a",
  "materie/algebra/formulario.js": "aad84b2330e907a7",
  "materie/fisica/formulario.js": "69e9ad04e06c9981",
