@@ -3,7 +3,7 @@
 (function (g) {
 'use strict';
 var nodo = typeof require !== 'undefined' && typeof module !== 'undefined';
-var B = g.AnBanco || (nodo ? require('../../analisi/core/banco.js') : null), A = g.AlgLab2 || (nodo ? require('../../algebra2/core/lab.js') : null), N = g.FisNum || (nodo ? require('../../fisica/core/num.js') : null), R = g.AnGraf || (nodo ? require('../../analisi/core/grafico.js') : null), U = g.FisUI || (nodo ? require('../../fisica/core/ui.js') : null), COL = R.COL;
+var B = g.AnBanco || (nodo ? require('../../analisi/core/banco.js') : null), A = g.AlgLab2 || (nodo ? require('../../algebra2/core/lab.js') : null), N = g.FisNum || (nodo ? require('../../fisica/core/num.js') : null), R = g.AnGraf || (nodo ? require('../../analisi/core/grafico.js') : null), U = g.FisUI || (nodo ? require('../../fisica/core/ui.js') : null), COL = R ? R.COL : {};
 var M = Math, PI = M.PI, rnd = U.rnd, pick = U.pick, U0 = 4e-7 * PI, POS = '#ff7a6b', FILO = '#aab9cd', BLU = '#6ec3ff';
 function f3(x) { return N.fmt(M.abs(x) < 1e-9 ? 0 : x, 3); }
 function seq(f, a, b, n) { var P = [], i; for (i = 0; i <= n; i++) P.push(f(a + (b - a) * i / n)); return P; }
