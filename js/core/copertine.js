@@ -4,7 +4,7 @@
  * Una materia nuova: aggiungere il colore in C e il disegno in F (600 × 160, y verso il basso); senza, prende quelli neutri. */
 (function (g) {
 'use strict';
-var C = { chimica: '60,207,142', fisica: '255,122,107', analisi: '74,170,255', analisi2: '74,210,230', algebra: '255,178,70', algebra2: '176,140,255', disegno: '255,140,190', materiali: '190,220,90' }, NEUTRO = '120,140,255', FATTE = {};
+var C = { chimica: '60,207,142', fisica: '255,122,107', analisi: '74,170,255', analisi2: '74,210,230', algebra: '255,178,70', algebra2: '176,140,255', disegno: '255,140,190', materiali: '190,220,90', analisi_ii: '110,150,255' }, NEUTRO = '120,140,255', FATTE = {};
 function n(x) { return Math.round(x * 10) / 10; }
 function lin(P, a) { return '<path d="' + P.map(function (p, i) { return (i ? 'L' : 'M') + n(p[0]) + ' ' + n(p[1]); }).join('') + '" ' + (a || '') + '/>'; }
 function curva(f, a, b, k, st) { var P = []; for (var i = 0; i <= k; i++) P.push(f(a + (b - a) * i / k)); return lin(P, st); }
@@ -68,6 +68,13 @@ var F = {
   var f = function (x) { return x < 22 ? 138 - 3.2 * x : 67.6 - 40 * Math.sin(Math.min(1.9, (x - 22) / 110)) + (x > 160 ? (x - 160) * (x - 160) / 90 : 0); }, Q = function (x) { return [262 + x, f(x)]; }, A = [[262, 138]];
   for (i = 0; i <= 110; i += 5) A.push(Q(i)); A.push([372 - (138 - f(110)) / 3.2, 138]); s += lin(A.concat([A[0]]), 'class="ar" stroke="none"') + lin([[250, 138], [460, 138]], FO) + lin([[262, 150], [262, 12]], FO) + curva(Q, 0, 188, 94, LE) + lin([[372, f(110)], [372 - (138 - f(110)) / 3.2, 138]], TR) + cer(372, f(110), 6.5, 'class="pi"');
   return s + lin([[508, 34], [508, 48], [518, 58], [518, 102], [508, 112], [508, 126], [552, 126], [552, 112], [542, 102], [542, 58], [552, 48], [552, 34], [508, 34]], LE) + lin([[518, 66], [542, 66]], FO) + lin([[518, 94], [542, 94]], FO) + fr([530, 30], [530, 6], FO) + fr([530, 130], [530, 154], FO);
+ },
+ /* un paraboloide a rete, le sue curve di livello viste dall'alto e il gradiente che le taglia ad angolo retto */
+ analisi_ii: function () {
+  var s = '', i, r, P = function (r, t) { return [165 + 118 * r * Math.cos(t), 122 - 96 * r * r + 34 * r * Math.sin(t)]; }, X = 455, Y = 80, E = function (k, t) { return [X + 112 * k * Math.cos(t), Y + 66 * k * Math.sin(t)]; };
+  for (i = 0; i < 12; i++) s += curva(function (r) { return P(r, i * Math.PI / 6); }, 0, 1, 14, FO); for (r = 0.25; r < 0.9; r += 0.25) s += curva(function (t) { return P(r, t); }, 0, 2 * Math.PI, 40, FO); s += curva(function (t) { return P(1, t); }, 0, 2 * Math.PI, 60, LE);
+  s += curva(function (t) { return E(0.3, t); }, 0, 2 * Math.PI, 40, 'class="ar"'); [0.55, 0.8, 1.05].forEach(function (k) { s += curva(function (t) { return E(k, t); }, 0, 2 * Math.PI, 60, k === 0.8 ? LE : FO); });
+  [-0.6, 0.9, 2.3, 3.9].forEach(function (t) { var p = E(0.8, t), g = [(p[0] - X) / 12544, (p[1] - Y) / 4356], m = Math.hypot(g[0], g[1]); s += fr(p, [p[0] + 30 * g[0] / m, p[1] + 30 * g[1] / m], LE) + cer(p[0], p[1], 5, 'class="pi"'); }); return s;
  }
 };
 function neutro() { var s = ''; for (var i = 0; i < 7; i++) s += curva(function (x) { return [x, 80 + (14 + 7 * i) * Math.sin(x / 70 + i * 0.5)]; }, 0, 600, 80, i === 3 ? LE : FO); return s; }
