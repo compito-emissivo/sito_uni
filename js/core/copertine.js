@@ -4,7 +4,7 @@
  * Una materia nuova: aggiungere il colore in C e il disegno in F (600 × 160, y verso il basso); senza, prende quelli neutri. */
 (function (g) {
 'use strict';
-var C = { chimica: '60,207,142', fisica: '255,122,107', analisi: '74,170,255', analisi2: '74,210,230', algebra: '255,178,70', algebra2: '176,140,255', disegno: '255,140,190' }, NEUTRO = '120,140,255', FATTE = {};
+var C = { chimica: '60,207,142', fisica: '255,122,107', analisi: '74,170,255', analisi2: '74,210,230', algebra: '255,178,70', algebra2: '176,140,255', disegno: '255,140,190', materiali: '190,220,90' }, NEUTRO = '120,140,255', FATTE = {};
 function n(x) { return Math.round(x * 10) / 10; }
 function lin(P, a) { return '<path d="' + P.map(function (p, i) { return (i ? 'L' : 'M') + n(p[0]) + ' ' + n(p[1]); }).join('') + '" ' + (a || '') + '/>'; }
 function curva(f, a, b, k, st) { var P = []; for (var i = 0; i <= k; i++) P.push(f(a + (b - a) * i / k)); return lin(P, st); }
@@ -59,6 +59,15 @@ var F = {
   s += lin([[300, Y - R], [336, Y - R], [336, Y + R], [300, Y + R], [300, Y - R]], LE) + lin([[300, Y - R / 2], [336, Y - R / 2]], LE) + lin([[300, Y + R / 2], [336, Y + R / 2]], LE);
   s += lin([[300, Y - 24], [88, Y - 24], [80, Y - 16], [80, Y + 16], [88, Y + 24], [300, Y + 24]], 'class="ar"') + lin([[88, Y - 24], [88, Y + 24]], LE) + lin([[88, Y - 19], [215, Y - 19]], FO) + lin([[88, Y + 19], [215, Y + 19]], FO) + lin([[215, Y - 24], [215, Y + 24]], LE);
   return s + '<path class="as" d="M55 80H560M480 14V146"/>' + lin([[336, Y - R], [X, Y - R]], FO) + lin([[336, Y + R], [X, Y + R]], FO) + fr([190, 140], [80, 140], FO) + fr([190, 140], [300, 140], FO);
+ },
+ /* reticolo cristallino con una dislocazione a spigolo, curva di trazione con lo scarico, provino */
+ materiali: function () {
+  var s = '', i, j, P = function (i, j) { var x = 34 + 30 * i, y = 24 + 28 * j, d = x - 109, h = y - 80; return j < 2 ? [x, y] : [x + 15 * d / (Math.abs(d) + 26) * Math.exp(-Math.max(0, h) / 60) * -0.9, y]; };
+  for (j = 0; j < 5; j++) for (i = 0; i < 6; i++) { if (j > 1 && i === 5) continue; var p = P(i, j); if (j > 1) p[0] += 15; s += cer(p[0], p[1], 7.5, j < 2 && i === 3 ? 'class="pi"' : CH); }
+  s += lin([[96, 80], [152, 80]], LE) + lin([[124, 80], [124, 58]], LE);
+  var f = function (x) { return x < 22 ? 138 - 3.2 * x : 67.6 - 40 * Math.sin(Math.min(1.9, (x - 22) / 110)) + (x > 160 ? (x - 160) * (x - 160) / 90 : 0); }, Q = function (x) { return [262 + x, f(x)]; }, A = [[262, 138]];
+  for (i = 0; i <= 110; i += 5) A.push(Q(i)); A.push([372 - (138 - f(110)) / 3.2, 138]); s += lin(A.concat([A[0]]), 'class="ar" stroke="none"') + lin([[250, 138], [460, 138]], FO) + lin([[262, 150], [262, 12]], FO) + curva(Q, 0, 188, 94, LE) + lin([[372, f(110)], [372 - (138 - f(110)) / 3.2, 138]], TR) + cer(372, f(110), 6.5, 'class="pi"');
+  return s + lin([[508, 34], [508, 48], [518, 58], [518, 102], [508, 112], [508, 126], [552, 126], [552, 112], [542, 102], [542, 58], [552, 48], [552, 34], [508, 34]], LE) + lin([[518, 66], [542, 66]], FO) + lin([[518, 94], [542, 94]], FO) + fr([530, 30], [530, 6], FO) + fr([530, 130], [530, 154], FO);
  }
 };
 function neutro() { var s = ''; for (var i = 0; i < 7; i++) s += curva(function (x) { return [x, 80 + (14 + 7 * i) * Math.sin(x / 70 + i * 0.5)]; }, 0, 600, 80, i === 3 ? LE : FO); return s; }

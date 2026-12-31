@@ -1,4 +1,4 @@
-/* Formulario di Analisi 1, 2° semestre: base comune. Le formule di ogni blocco stanno in materie/analisi2/b<N>/formule.js, che chiama
+/* Formulario di Analisi 1, 2° semestre: base comune. Le formule di ogni blocco stanno in materie/analisi2/formule.js, che chiama
  *   FORMULARI.analisi2.blocco(12, 'Integrali', function (f, A) { f(id, unità, titolo, formula, {cond, nota, der, fonte, voci, v, fn, es}); });
  * A = attrezzi per le calcolatrici: txt, num, fun, area. Scrittura delle formule e campi: come in materie/analisi/formulario.js, di cui riusa _M.
  * Test: tests/formulario_analisi2_test.js. */

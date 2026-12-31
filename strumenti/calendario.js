@@ -186,7 +186,7 @@ if (typeof require !== 'undefined' && require.main === module) {
  g.window = g;
  require(path.join(root, 'js/core/registro.js'));
  // carica materie e blocchi nell'ordine di index.html (solo i dati.js e materia.js)
- var html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), rs = /src="(materie\/[^"]*(?:materia|dati)\.js)"/g, mm;
+ var html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), rs = /src="(materie\/[^"]*(?:materia|dati(?:_\d)?)\.js)"/g, mm;
  while ((mm = rs.exec(html))) require(path.join(root, mm[1]));
  var events = [];
  var ICS = require(path.join(__dirname, 'ics.js'));
