@@ -1,7 +1,7 @@
 /* Materiali strutturali · attrezzi dei laboratori (MatLab): costanti, erf, numeri scritti all'italiana, piccoli disegni sul piano di AnGraf.
  * L'impaginazione è quella di materie/analisi/core/banco.js (AnBanco).
  *  w(x, cifre) numero scritto; caso(a, b, passo) numero a caso su una griglia; num / sce = domanda numerica / a scelta
- *  curva(G, punti, q) spezzata; freccia(G, x1, y1, x2, y2, col); cerchio(G, x, y, r in unità del grafico, q); scatola(G, x1, y1, x2, y2, q); barra */
+ *  curva(G, punti, q) spezzata; freccia(G, x1, y1, x2, y2, colore o q); cerchio(G, x, y, r in unità del grafico, q); scatola(G, x1, y1, x2, y2, q); barra */
 (function (g) {
 'use strict';
 var nodo = typeof require !== 'undefined' && typeof module !== 'undefined';
@@ -14,7 +14,7 @@ L.num = B.numero; L.sce = B.scelta; L.zero = B.zero; L.integra = B.integra;
 L.erf = function (z) { var s = 0, t = z, n; if (z < 0) return -L.erf(-z); if (z > 5) return 1; for (n = 0; n < 200; n++) { s += t / (2 * n + 1); t *= -z * z / (n + 1); if (Math.abs(t) < 1e-17) break; } return 2 / Math.sqrt(Math.PI) * s; };
 L.erfinv = function (y) { return B.zero(function (z) { return L.erf(z) - y; }, -5, 5); };
 L.curva = function (G, P, q) { q = q || {}; B.spezzata(G, P, q); if (q.et && P.length) { var p = P[q.dove === undefined ? P.length - 1 : q.dove]; G.testo(q.et, p[0], p[1], q.col, q.dx, q.dy); } };
-L.freccia = function (G, x1, y1, x2, y2, q) { q = q || {}; var c = G.ctx, X = G.px(x2), Y = G.py(y2), a = Math.atan2(Y - G.py(y1), X - G.px(x1)); G.segmento(x1, y1, x2, y2, { col: q.col, larg: q.larg || 2, tratt: q.tratt }); c.fillStyle = q.col || '#fff'; c.beginPath(); c.moveTo(X, Y); c.lineTo(X - 11 * Math.cos(a - 0.4), Y - 11 * Math.sin(a - 0.4)); c.lineTo(X - 11 * Math.cos(a + 0.4), Y - 11 * Math.sin(a + 0.4)); c.closePath(); c.fill(); if (q.et) G.testo(q.et, x2, y2, q.col, q.dx, q.dy); };
+L.freccia = function (G, x1, y1, x2, y2, q) { q = typeof q === 'string' ? { col: q } : q || {}; var c = G.ctx, X = G.px(x2), Y = G.py(y2), a = Math.atan2(Y - G.py(y1), X - G.px(x1)); G.segmento(x1, y1, x2, y2, { col: q.col, larg: q.larg || 2, tratt: q.tratt }); c.fillStyle = q.col || '#fff'; c.beginPath(); c.moveTo(X, Y); c.lineTo(X - 11 * Math.cos(a - 0.4), Y - 11 * Math.sin(a - 0.4)); c.lineTo(X - 11 * Math.cos(a + 0.4), Y - 11 * Math.sin(a + 0.4)); c.closePath(); c.fill(); if (q.et) G.testo(q.et, x2, y2, q.col, q.dx, q.dy); };
 L.cerchio = function (G, x, y, r, q) { q = q || {}; var c = G.ctx; c.save(); c.beginPath(); c.arc(G.px(x), G.py(y), Math.max(0.5, Math.abs(G.px(x + r) - G.px(x))), 0, 2 * Math.PI); if (q.fill) { c.globalAlpha = q.alfa || 1; c.fillStyle = q.fill; c.fill(); c.globalAlpha = 1; } if (q.col) { c.strokeStyle = q.col; c.lineWidth = q.larg || 1.5; c.stroke(); } c.restore(); };
 L.scatola = function (G, x1, y1, x2, y2, q) { q = q || {}; L.poli(G, [[x1, y1], [x2, y1], [x2, y2], [x1, y2]], q); };
 L.poli = function (G, P, q) { var c = G.ctx; c.save(); c.beginPath(); P.forEach(function (p, i) { c[i ? 'lineTo' : 'moveTo'](G.px(p[0]), G.py(p[1])); }); c.closePath(); if (q.fill) { c.globalAlpha = q.alfa || 0.3; c.fillStyle = q.fill; c.fill(); c.globalAlpha = 1; } if (q.col) { c.strokeStyle = q.col; c.lineWidth = q.larg || 1.5; c.stroke(); } c.restore(); };
