@@ -488,7 +488,7 @@ var FILE = {
  "materie/materiali/formule/f2.js": "8ed8ac459c81c9dc",
  "materie/analisi_ii/materia.js": "05efde6b642fa200",
  "materie/analisi_ii/core/disegni.js": "292f7aa20d94f3b5",
- "materie/analisi_ii/b1/teoria.js": "441a3233f82ded9b",
+ "materie/analisi_ii/b1/teoria.js": "8be4779dcd4c2805",
  "materie/analisi_ii/b1/risposte.js": "94b343b54e7fb9f3",
  "materie/analisi_ii/b1/atlante.js": "cae4acd5d56dc5c4",
  "js/formulario.js": "54a1eabb04dcc9be",
