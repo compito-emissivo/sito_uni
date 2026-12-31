@@ -497,7 +497,7 @@ var FILE = {
  "materie/analisi_ii/b3/teoria.js": "3e225bf06d8bb2d4",
  "materie/analisi_ii/b3/risposte.js": "df671207c39a6660",
  "materie/analisi_ii/b3/atlante.js": "db24a5234999a21c",
- "materie/analisi_ii/b4/teoria.js": "d834adedad9e13c9",
+ "materie/analisi_ii/b4/teoria.js": "8028dae71186d167",
  "materie/analisi_ii/b4/risposte.js": "bd560eb1c8fb27f2",
  "materie/analisi_ii/b4/atlante.js": "ee9cc38c1f8e8c6b",
  "materie/analisi_ii/b5/teoria.js": "145d6b65408bc43d",
