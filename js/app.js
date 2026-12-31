@@ -559,7 +559,7 @@ function vTeoria(m, b, id) {
    : '<div class="card"><h2>' + esc(d.nome) + '</h2><div class="mu">Teoria ancora da scrivere.</div></div>';
  }).join('');
  var uk = SITO.key(m.id, SITO.unitId(b.id, u.id)), n = b.voci.filter(function (v) { return v.u === u.id; }).length, v = function (x) { return x ? [base + 'teoria/' + x.id, nomi[x.id]] : null; };
- return '<div class="card"><div class="si-tit si-riga1"><a href="#' + base + 'teoria">' + ico('‹') + 'Tutta la teoria del blocco</a><span class="pg">' + esc(u.rif || '') + '</span></div><h2 class="si-te-tit">' + esc(nomi[u.id]) + '</h2><p class="si-te-q">' + b.teoria[u.id].domanda + '</p>' +
+ return '<div class="card si-te-pag"><div class="si-tit si-riga1"><a href="#' + base + 'teoria">' + ico('‹') + 'Tutta la teoria del blocco</a><span class="pg">' + esc(u.rif || '') + '</span></div><h2 class="si-te-tit">' + esc(nomi[u.id]) + '</h2><p class="si-te-q">' + b.teoria[u.id].domanda + '</p>' +
   TEORIA.html(b.teoria[u.id].pezzi, 'te-' + u.id, et(m, 'riquadri')) +
   '<h3 class="si-te-h">E adesso</h3><div class="si-coll">' + (n ? '<a class="b" href="#' + base + 'disp/' + u.id + '">' + ico('✏️') + 'Fai gli esercizi di questo argomento (' + n + ')</a>' : '') + '</div>' + collegati(m, b, u.id) +
   '<div class="val" role="group" aria-label="' + esc(et(m, 'studiato')) + '"><span class="pg">' + esc(et(m, 'studiato')) + '</span> ' + btns(uk) + '</div><div class="si-pp si-succ si-nomi">' + vicini(v(U[k - 1]), v(U[k + 1])) + '</div></div>';
