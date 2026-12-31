@@ -4,7 +4,7 @@
  * Una materia nuova: aggiungere il colore in C e il disegno in F (600 × 160, y verso il basso); senza, prende quelli neutri. */
 (function (g) {
 'use strict';
-var C = { chimica: '60,207,142', fisica: '255,122,107', analisi: '74,170,255', analisi2: '74,210,230', algebra: '255,178,70', algebra2: '176,140,255', disegno: '255,140,190', materiali: '190,220,90', analisi_ii: '110,150,255' }, NEUTRO = '120,140,255', FATTE = {};
+var C = { chimica: '60,207,142', fisica: '255,122,107', analisi: '74,170,255', analisi2: '74,210,230', algebra: '255,178,70', algebra2: '176,140,255', disegno: '255,140,190', materiali: '190,220,90', analisi_ii: '110,150,255', fisica_ii: '255,196,60' }, NEUTRO = '120,140,255', FATTE = {};
 function n(x) { return Math.round(x * 10) / 10; }
 function lin(P, a) { return '<path d="' + P.map(function (p, i) { return (i ? 'L' : 'M') + n(p[0]) + ' ' + n(p[1]); }).join('') + '" ' + (a || '') + '/>'; }
 function curva(f, a, b, k, st) { var P = []; for (var i = 0; i <= k; i++) P.push(f(a + (b - a) * i / k)); return lin(P, st); }
@@ -75,6 +75,14 @@ var F = {
   for (i = 0; i < 12; i++) s += curva(function (r) { return P(r, i * Math.PI / 6); }, 0, 1, 14, FO); for (r = 0.25; r < 0.9; r += 0.25) s += curva(function (t) { return P(r, t); }, 0, 2 * Math.PI, 40, FO); s += curva(function (t) { return P(1, t); }, 0, 2 * Math.PI, 60, LE);
   s += curva(function (t) { return E(0.3, t); }, 0, 2 * Math.PI, 40, 'class="ar"'); [0.55, 0.8, 1.05].forEach(function (k) { s += curva(function (t) { return E(k, t); }, 0, 2 * Math.PI, 60, k === 0.8 ? LE : FO); });
   [-0.6, 0.9, 2.3, 3.9].forEach(function (t) { var p = E(0.8, t), g = [(p[0] - X) / 12544, (p[1] - Y) / 4356], m = Math.hypot(g[0], g[1]); s += fr(p, [p[0] + 30 * g[0] / m, p[1] + 30 * g[1] / m], LE) + cer(p[0], p[1], 5, 'class="pi"'); }); return s;
+ },
+ /* linee di forza di due cariche opposte, calcolate passo per passo, e un solenoide attraversato dal campo */
+ fisica_ii: function () {
+  var s = '', i, j, a = [112, 80], b = [232, 80];
+  for (i = 0; i < 14; i++) { var t = 2 * Math.PI * (i + 0.5) / 14, p = [a[0] + 13 * Math.cos(t), a[1] + 13 * Math.sin(t)], P = [p]; for (j = 0; j < 260; j++) { var u = [p[0] - a[0], p[1] - a[1]], v = [p[0] - b[0], p[1] - b[1]], m = Math.pow(Math.hypot(u[0], u[1]), 3), n = Math.pow(Math.hypot(v[0], v[1]), 3), x = u[0] / m - v[0] / n, y = u[1] / m - v[1] / n, l = Math.hypot(x, y); if (Math.hypot(v[0], v[1]) < 13) break; p = [p[0] + 3 * x / l, p[1] + 3 * y / l]; if (j % 3 === 2) P.push(p); } P.push(p); s += lin(P, i % 3 === 1 ? LE : FO); }
+  s += cer(a[0], a[1], 12, 'class="pi"') + cer(b[0], b[1], 12, CH) + lin([[106, 80], [118, 80]], LE) + lin([[112, 74], [112, 86]], LE) + lin([[226, 80], [238, 80]], LE);
+  for (i = -1; i < 2; i++) s += fr([345, 80 + 18 * i], [575, 80 + 18 * i], FO);
+  return s + curva(function (t) { return [385 + 15 * t / Math.PI + 13 * Math.sin(t), 80 - 44 * Math.cos(t)]; }, 0, 14 * Math.PI - 5 * Math.PI, 260, LE);
  }
 };
 function neutro() { var s = ''; for (var i = 0; i < 7; i++) s += curva(function (x) { return [x, 80 + (14 + 7 * i) * Math.sin(x / 70 + i * 0.5)]; }, 0, 600, 80, i === 3 ? LE : FO); return s; }
