@@ -160,6 +160,11 @@
 <script src="materie/disegno/b13/dati.js"></script><template data-gruppo="disegno/b13" data-serve="fisica/core disegno/core"><script src="materie/disegno/b13/iso.js"></script><script src="materie/disegno/b13/atlante.js"></script><script src="materie/disegno/b13/teoria.js"></script><script src="materie/disegno/b13/teoria_d10.js"></script><script src="materie/disegno/b13/teoria_e10.js"></script><script src="materie/disegno/b13/risposte.js"></script></template>
 <script src="materie/disegno/b14/dati.js"></script><template data-gruppo="disegno/b14" data-serve="fisica/core disegno/core disegno/b11"><script src="materie/disegno/b14/caletta.js"></script><script src="materie/disegno/b14/atlante.js"></script><script src="materie/disegno/b14/teoria.js"></script><script src="materie/disegno/b14/risposte.js"></script></template>
 <script src="materie/disegno/b12/dati.js"></script><template data-gruppo="disegno/b12" data-serve="fisica/core disegno/core disegno/b3 disegno/b4 disegno/b6 disegno/b11 disegno/b13"><script src="materie/disegno/b12/prove.js"></script><script src="materie/disegno/b12/simulatore.js"></script></template>
+<!-- materiali: dati -->
+<script src="materie/materiali/materia.js"></script>
+<script src="materie/materiali/dati_1.js"></script>
+<script src="materie/materiali/dati_2.js"></script>
+<!-- /materiali -->
 <!-- impegni di studio dal calendario (generato ogni mattina da strumenti/calendario.js) -->
 <script src="dati/calendario.js"></script>
 <!-- formulario interattivo (dati della materia, poi il motore) -->
@@ -177,14 +182,7 @@
 <script src="materie/analisi/b9/formule.js"></script>
 <script src="materie/analisi/b10/formule.js"></script>
 <script src="materie/analisi2/formulario.js"></script>
-<script src="materie/analisi2/b12/formule.js"></script>
-<script src="materie/analisi2/b13/formule.js"></script>
-<script src="materie/analisi2/b14/formule.js"></script>
-<script src="materie/analisi2/b15/formule.js"></script>
-<script src="materie/analisi2/b16/formule.js"></script>
-<script src="materie/analisi2/b17/formule.js"></script>
-<script src="materie/analisi2/b18/formule.js"></script>
-<script src="materie/analisi2/b19/formule.js"></script>
+<script src="materie/analisi2/formule.js"></script>
 <script src="materie/disegno/formulario.js"></script>
 <script src="materie/algebra2/formulario.js"></script>
 <script src="materie/algebra2/b9/formule.js"></script>
@@ -193,7 +191,19 @@
 <script src="materie/algebra2/b12/formule.js"></script>
 <script src="materie/algebra2/b13/formule.js"></script>
 <script src="materie/algebra2/b14/formule.js"></script>
+<script src="materie/materiali/formulario.js"></script>
+<script src="materie/materiali/formule/f1.js"></script>
 <script src="js/formulario.js"></script>
+<!-- materiali: teoria e laboratori -->
+<template data-gruppo="materiali/core" data-serve="fisica/core analisi/core"><script src="materie/materiali/core/lab.js"></script></template>
+<template data-gruppo="materiali/pagine"><script src="materie/materiali/core/pagine.js"></script></template>
+<template data-gruppo="materiali/b1" data-serve="materiali/pagine materiali/core"><script src="materie/materiali/b1/teoria.js"></script><script src="materie/materiali/b1/risposte.js"></script><script src="materie/materiali/b1/atlante.js"></script></template>
+<template data-gruppo="materiali/b2" data-serve="materiali/pagine materiali/core"><script src="materie/materiali/b2/teoria.js"></script><script src="materie/materiali/b2/risposte.js"></script><script src="materie/materiali/b2/atlante.js"></script></template>
+<template data-gruppo="materiali/b3" data-serve="materiali/pagine materiali/core"><script src="materie/materiali/b3/teoria.js"></script><script src="materie/materiali/b3/risposte.js"></script><script src="materie/materiali/b3/atlante.js"></script></template>
+<template data-gruppo="materiali/b4" data-serve="materiali/pagine materiali/core"><script src="materie/materiali/b4/teoria.js"></script><script src="materie/materiali/b4/risposte.js"></script><script src="materie/materiali/b4/atlante.js"></script></template>
+<template data-gruppo="materiali/b5" data-serve="materiali/pagine materiali/core"><script src="materie/materiali/b5/teoria.js"></script><script src="materie/materiali/b5/risposte.js"></script><script src="materie/materiali/b5/atlante.js"></script></template>
+<template data-gruppo="materiali/b6" data-serve="materiali/pagine materiali/core"><script src="materie/materiali/b6/teoria.js"></script><script src="materie/materiali/b6/risposte.js"></script><script src="materie/materiali/b6/atlante.js"></script></template>
+<!-- /materiali -->
 <!-- calcolatrici del formulario che usano i laboratori; parole della teoria per la ricerca -->
 <template data-gruppo="formule/algebra" data-serve="algebra/core algebra/b1 algebra/b2"></template><template data-gruppo="formule/analisi" data-serve="analisi/b3 analisi/b5"></template><template data-gruppo="formule/analisi2" data-serve="analisi/core"></template><template data-gruppo="formule/disegno" data-serve="disegno/b13"></template><template data-gruppo="formule/algebra2" data-serve="algebra2/core"></template>
 <template data-gruppo="ricerca"><script src="js/parole.js"></script></template>
