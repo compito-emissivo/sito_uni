@@ -93,7 +93,7 @@ function mount(el, opts) {
 
  /* ----- foglio ----- */
  function foglio() {
-  var d = e.d, b = st.box, tu = st.modo === TU, yc = d.c[1], s = D.sfondo(b) + T.tre(T.solido(d), { nascoste: false }) + T.tracce(e.pl, b), c = ora();
+  var d = e.d, b = st.box, tu = st.modo === TU, yc = d.c[1], s = D.sfondo(b, { nomi: '#2f3850', ltDestra: true }) + T.tre(T.solido(d), { nascoste: false }) + T.tracce(e.pl, b), c = ora();
   function coppia(q, i, r) { return [q.w, -q.w].map(function (w) { return D.punto(D.pr([q.x, yc + w, q.z], i), ROSSO, r || 1.1); }).join(''); }
   if (!tu || (!st.fine && st.aiuto)) { s += guida(d, c, st.met, b); if (!tu || st.i === 3) s += D.richiami(c.P, VERDE, 0.25) + D.richiami(c.Q, VERDE, 0.25); }
   if (tu) e.I.forEach(function (t) { var a = T.punto2(d, e.pl, t); [a.w, -a.w].forEach(function (w) { [1, 2, 3].forEach(function (i) { s += D.punto(D.pr([a.x, yc + w, a.z], i), '#1b2233', 0.9); }); }); });

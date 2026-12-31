@@ -435,16 +435,18 @@ function h(tag, attrs, kids) {
  return e;
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-function grafico(gr) {
- var W = 480, H = 220, N = 120, pts = [], ymax = 0, i, V, y;
+/* stretto = telefono: foglio più piccolo, così le scritte non si rimpiccioliscono */
+function grafico(gr, stretto) {
+ var W = stretto ? 300 : 480, H = 220, N = 120, pts = [], ymax = 0, i, V, y;
  for (i = 0; i <= N; i++) { V = gr.Vmin + (gr.Vmax - gr.Vmin) * i / N; y = gr.f(V); pts.push([V, y]); ymax = Math.max(ymax, y); }
  ymax = Math.min(ymax, gr.f(gr.Vs) * 4);
- var X = function (v) { return 50 + (v - gr.Vmin) / (gr.Vmax - gr.Vmin) * (W - 70); }, Y = function (p) { return H - 30 - Math.min(p, ymax) / ymax * (H - 50); };
+ var car = stretto ? ' style="font-size:13.5px"' : '';
+ var X = function (v) { return 50 + (v - gr.Vmin) / (gr.Vmax - gr.Vmin) * (W - 70); }, Y = function (p) { return H - 30 - Math.min(p, ymax) / ymax * (H - 62); };
  var d = pts.map(function (p, k) { return (k ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join(' ');
- return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="max-width:520px"><line x1="50" y1="' + (H - 30) + '" x2="' + (W - 15) + '" y2="' + (H - 30) + '" stroke="#aab4d8"/><line x1="50" y1="15" x2="50" y2="' + (H - 30) + '" stroke="#aab4d8"/>' +
-  '<path d="' + d + '" fill="none" stroke="#ffd24a" stroke-width="2.5"/><line x1="' + X(gr.Vs) + '" y1="15" x2="' + X(gr.Vs) + '" y2="' + (H - 30) + '" stroke="#ff9a3c" stroke-dasharray="4 3"/>' +
-  '<text x="' + (X(gr.Vs) + 4) + '" y="28">V* = ' + n(gr.Vs, 3) + ' L</text><text x="' + (W - 60) + '" y="' + (H - 10) + '">V (L)</text><text x="6" y="14">' + gr.ylab + '</text>' +
-  '<text x="44" y="' + (H - 26) + '" text-anchor="end">0</text><text x="44" y="' + (Y(ymax) + 4) + '" text-anchor="end">' + n(ymax, 2) + '</text></svg>';
+ return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="max-width:' + (stretto ? 400 : 520) + 'px"><line x1="50" y1="' + (H - 30) + '" x2="' + (W - 15) + '" y2="' + (H - 30) + '" stroke="#aab4d8"/><line x1="50" y1="24" x2="50" y2="' + (H - 30) + '" stroke="#aab4d8"/>' +
+  '<path d="' + d + '" fill="none" stroke="#ffd24a" stroke-width="2.5"/><line x1="' + X(gr.Vs) + '" y1="24" x2="' + X(gr.Vs) + '" y2="' + (H - 30) + '" stroke="#ff9a3c" stroke-dasharray="4 3"/>' +
+  '<text' + car + ' x="' + (X(gr.Vs) + 4) + '" y="19">V* = ' + n(gr.Vs, 3) + ' L</text><text' + car + ' x="' + (W - 60) + '" y="' + (H - 10) + '">V (L)</text><text' + car + ' x="6" y="14">' + gr.ylab + '</text>' +
+  '<text' + car + ' x="44" y="' + (H - 26) + '" text-anchor="end">0</text><text' + car + ' x="44" y="' + (Y(ymax) + 4) + '" text-anchor="end">' + n(ymax, 2) + '</text></svg>';
 }
 function mount(el, opts) {
  opts = opts || {};
@@ -472,7 +474,7 @@ function mount(el, opts) {
    });
    det.appendChild(prova);
    var sv = h('details', {}, [h('summary', { class: 'mu', text: 'Mostra lo svolgimento' }), h('ol', { class: 'pass', html: p.passi.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') })]);
-   if (p.grafico) sv.appendChild(h('div', { html: grafico(p.grafico) }));
+   if (p.grafico) { var gf = h('div'), traccia = function () { gf.innerHTML = grafico(p.grafico, g.innerWidth < 560); }; traccia(); sv.appendChild(gf); sv.addEventListener('toggle', function () { if (sv.open) traccia(); }); }
    det.appendChild(sv);
    body.appendChild(det);
   });

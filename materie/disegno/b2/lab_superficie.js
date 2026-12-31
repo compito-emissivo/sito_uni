@@ -156,7 +156,7 @@ function mount(el, opts) {
  /* ----- foglio ----- */
  function anello(i) { var q = D.pr(P, i); return '<circle cx="' + q[0] + '" cy="' + -q[1] + '" r="2.2" fill="#fff" stroke="' + ROSSO + '" stroke-width="0.7"/>' + D.scritta([q[0] + 2.8, q[1] + (i === 1 ? -4.5 : 2)], 'P_' + i, ROSSO); }
  function foglio() {
-  var b = T.BT, tu = st.modo === TU, e = st.e, s = D.sfondo(b) + T.tre(T.solido(d), {}), X = tu ? e.P : P; if (!tu) { fo.disegna(s + linee(costruzione(d, P, st.met), b) + D.richiami(P, VERDE, 0.25) + [1, 2, 3].map(anello).join(''), b); return; }
+  var b = T.BT, tu = st.modo === TU, e = st.e, s = D.sfondo(b, { nomi: '#2f3850' }) + T.tre(T.solido(d), {}), X = tu ? e.P : P; if (!tu) { fo.disegna(s + linee(costruzione(d, P, st.met), b) + D.richiami(P, VERDE, 0.25) + [1, 2, 3].map(anello).join(''), b); return; }
   if (st.esito || st.aiuto) s += linee(costruzione(d, X, metodi(d)[0]), b); if (st.esito) s += D.richiami(X, VERDE, 0.3); var a = D.pr(X, e.dato); s += D.punto(a, ROSSO, 1.3) + D.scritta([a[0] + 1.9, a[1] + 1.6], 'P_' + e.dato, ROSSO);
   chiede(e).forEach(function (i) { var m = st.m[i], c = st.esito ? (st.esito.v[i] ? VERDE : D.SBAGLIATO) : D.COL[i], v = D.pr(X, i); if (m) s += D.punto(m, c, 1.3) + D.scritta([m[0] + 1.9, m[1] + 1.6], 'P_' + i, c); if (st.esito && st.esito.v[i] === false) s += D.punto(v, VERDE, 1.3) + D.scritta([v[0] - 1.9, v[1] + 1.6], 'P_' + i, VERDE, 4, 'end'); });
   if (cur && !st.esito) s += D.seg([cur[0], b[1]], [cur[0], b[3]], D.COL[1], 0.15) + D.seg([b[0], cur[1]], [b[2], cur[1]], D.COL[1], 0.15) + T.cerchioSvg(cur, 1.5, D.COL[1], 0.4); fo.disegna(s, b);
