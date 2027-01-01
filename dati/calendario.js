@@ -1,11 +1,11 @@
 /* Generato da strumenti/calendario.js: impegni di studio dal calendario (solo argomenti). Non modificare a mano. */
 window.CALENDARIO = {
- "aggiornato": "2026-12-31T13:23:09.954Z",
- "da": "2026-12-31",
- "a": "2027-01-06",
+ "aggiornato": "2027-01-01T08:05:50.699Z",
+ "da": "2027-01-01",
+ "a": "2027-01-07",
  "eventi": [
   {
-   "d": "2026-12-31",
+   "d": "2027-01-01",
    "fascia": "mattina",
    "tipo": "Recupero attivo",
    "materia": "chimica",
@@ -16,7 +16,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2026-12-31",
+   "d": "2027-01-01",
    "fascia": "mattina",
    "tipo": "Esercizi",
    "materia": "chimica",
@@ -29,7 +29,7 @@ window.CALENDARIO = {
    ]
   },
   {
-   "d": "2026-12-31",
+   "d": "2027-01-01",
    "fascia": "pomeriggio",
    "tipo": "Ripasso",
    "materia": "chimica",
@@ -45,7 +45,7 @@ window.CALENDARIO = {
    ]
   },
   {
-   "d": "2026-12-31",
+   "d": "2027-01-01",
    "fascia": "pomeriggio",
    "tipo": "Fisica",
    "materia": "fisica",
@@ -56,7 +56,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2026-12-31",
+   "d": "2027-01-01",
    "fascia": "sera",
    "tipo": "Revisione",
    "materia": "chimica",
@@ -67,7 +67,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2027-01-01",
+   "d": "2027-01-02",
    "fascia": "mattina",
    "tipo": "Recupero attivo",
    "materia": "chimica",
@@ -80,7 +80,7 @@ window.CALENDARIO = {
    ]
   },
   {
-   "d": "2027-01-01",
+   "d": "2027-01-02",
    "fascia": "mattina",
    "tipo": "Teoria",
    "materia": "chimica",
@@ -95,7 +95,7 @@ window.CALENDARIO = {
    ]
   },
   {
-   "d": "2027-01-01",
+   "d": "2027-01-02",
    "fascia": "pomeriggio",
    "tipo": "Esercizi",
    "materia": "chimica",
@@ -106,7 +106,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2027-01-01",
+   "d": "2027-01-02",
    "fascia": "pomeriggio",
    "tipo": "Fisica",
    "materia": "fisica",
@@ -117,18 +117,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2027-01-01",
-   "fascia": "sera",
-   "tipo": "Revisione",
-   "materia": "chimica",
-   "titolo": "Da rivedere (slot serale)",
-   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2027-01-02",
+   "d": "2027-01-03",
    "fascia": "mattina",
    "tipo": "Recupero attivo",
    "materia": "chimica",
@@ -139,7 +128,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2027-01-02",
+   "d": "2027-01-03",
    "fascia": "mattina",
    "tipo": "Teoria",
    "materia": "chimica",
@@ -154,7 +143,7 @@ window.CALENDARIO = {
    ]
   },
   {
-   "d": "2027-01-02",
+   "d": "2027-01-03",
    "fascia": "pomeriggio",
    "tipo": "Esercizi",
    "materia": "chimica",
@@ -165,7 +154,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2027-01-02",
+   "d": "2027-01-03",
    "fascia": "sera",
    "tipo": "Revisione",
    "materia": "chimica",
@@ -176,7 +165,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2027-01-03",
+   "d": "2027-01-04",
    "fascia": "mattina",
    "tipo": "Recupero attivo",
    "materia": "chimica",
@@ -187,7 +176,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2027-01-03",
+   "d": "2027-01-04",
    "fascia": "mattina",
    "tipo": "Teoria",
    "materia": "chimica",
@@ -202,7 +191,7 @@ window.CALENDARIO = {
    ]
   },
   {
-   "d": "2027-01-03",
+   "d": "2027-01-04",
    "fascia": "pomeriggio",
    "tipo": "Esercizi",
    "materia": "chimica",
@@ -213,7 +202,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2027-01-03",
+   "d": "2027-01-04",
    "fascia": "sera",
    "tipo": "Revisione",
    "materia": "chimica",
@@ -224,7 +213,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2027-01-04",
+   "d": "2027-01-05",
    "fascia": "mattina",
    "tipo": "Recupero attivo",
    "materia": "chimica",
@@ -235,7 +224,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2027-01-04",
+   "d": "2027-01-05",
    "fascia": "mattina",
    "tipo": "Teoria",
    "materia": "chimica",
@@ -250,7 +239,7 @@ window.CALENDARIO = {
    ]
   },
   {
-   "d": "2027-01-04",
+   "d": "2027-01-05",
    "fascia": "pomeriggio",
    "tipo": "Esercizi",
    "materia": "chimica",
@@ -261,7 +250,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2027-01-04",
+   "d": "2027-01-05",
    "fascia": "pomeriggio",
    "tipo": "Algebra lineare",
    "materia": "algebra",
@@ -272,7 +261,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2027-01-04",
+   "d": "2027-01-05",
    "fascia": "pomeriggio",
    "tipo": "Revisione",
    "materia": "chimica",
@@ -283,7 +272,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2027-01-04",
+   "d": "2027-01-05",
    "fascia": "sera",
    "tipo": "Revisione",
    "materia": "chimica",
@@ -294,7 +283,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2027-01-05",
+   "d": "2027-01-06",
    "fascia": "mattina",
    "tipo": "Recupero attivo",
    "materia": "chimica",
@@ -305,7 +294,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2027-01-05",
+   "d": "2027-01-06",
    "fascia": "mattina",
    "tipo": "Esercizi",
    "materia": "chimica",
@@ -318,7 +307,7 @@ window.CALENDARIO = {
    ]
   },
   {
-   "d": "2027-01-05",
+   "d": "2027-01-06",
    "fascia": "pomeriggio",
    "tipo": "Ripasso",
    "materia": "chimica",
@@ -336,7 +325,7 @@ window.CALENDARIO = {
    ]
   },
   {
-   "d": "2027-01-05",
+   "d": "2027-01-06",
    "fascia": "sera",
    "tipo": "Revisione",
    "materia": "chimica",
@@ -347,7 +336,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2027-01-06",
+   "d": "2027-01-07",
    "fascia": "mattina",
    "tipo": "Recupero attivo",
    "materia": "chimica",
@@ -365,7 +354,7 @@ window.CALENDARIO = {
    ]
   },
   {
-   "d": "2027-01-06",
+   "d": "2027-01-07",
    "fascia": "mattina",
    "tipo": "Simulazione",
    "materia": "chimica",
@@ -383,7 +372,7 @@ window.CALENDARIO = {
    ]
   },
   {
-   "d": "2027-01-06",
+   "d": "2027-01-07",
    "fascia": "mattina",
    "tipo": "Simulazione",
    "materia": "chimica",
@@ -394,7 +383,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2027-01-06",
+   "d": "2027-01-07",
    "fascia": "pomeriggio",
    "tipo": "Correzione",
    "materia": "chimica",
@@ -405,7 +394,7 @@ window.CALENDARIO = {
    "blocchi": []
   },
   {
-   "d": "2027-01-06",
+   "d": "2027-01-07",
    "fascia": "sera",
    "tipo": "Revisione",
    "materia": "chimica",
