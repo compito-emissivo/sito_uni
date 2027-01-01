@@ -23,6 +23,7 @@ concurrency:
 jobs:
   aggiorna:
     runs-on: ubuntu-latest
+    timeout-minutes: 45   # di solito ne bastano 15: un test bloccato non deve fermare i giri dopo
     steps:
       - uses: actions/checkout@v4
 
@@ -64,7 +65,12 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add dati/calendario.js
             git commit -m "Calendario: aggiornamento del $(TZ=Europe/Rome date +%F)"
-            git push
+            # se durante i test main è andato avanti, riporta l'aggiornamento sopra e riprova (mai push forzato)
+            for giro in 1 2 3; do
+              git push && break
+              [ "$giro" = 3 ] && exit 1
+              git pull --rebase origin main
+            done
             # chiede a GitHub Pages di ripubblicare (se non lo fa già da solo)
             gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null || true
           else
