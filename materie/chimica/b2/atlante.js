@@ -270,11 +270,11 @@ function toolVsepr(el, opts) {
    var s = [0, 0, 0]; st.dom.forEach(function (d) { if (d.t !== 'b') return; var dd = EL[d.el][1] - EL[st.centro][1]; s[0] += dd * d.p[0]; s[1] += dd * d.p[1]; s[2] += dd * d.p[2]; });
    var mag = Math.hypot(s[0], s[1], s[2]);
    if (st.mol[6] !== undefined) { g2.fillStyle = '#9fb4ff'; g2.font = '16px sans-serif'; g2.fillText('caso speciale: vedi la nota (polarità non dovuta alla ΔEN)', 12, H - 12); }
-   else if (mag > 1e-3) { var a = pr([0, 0, 0]), b = pr(nrm(s), 1.45); arrow(a, b, '#ffd24a'); g2.fillStyle = '#ffd24a'; g2.font = '16px sans-serif'; g2.fillText('dipolo', b[0] + 6, b[1]); }
+   else if (mag > 1e-3) { var a = pr([0, 0, 0]), b = pr(nrm(s), 1.45); arrow(a, b, '#ffd24a'); g2.fillStyle = '#ffd24a'; g2.font = '16px sans-serif'; g2.lineWidth = 4; g2.lineJoin = 'round'; g2.strokeStyle = '#0b1020'; g2.strokeText('dipolo', b[0] + 10, b[1]); g2.fillText('dipolo', b[0] + 10, b[1]); }
    else { g2.fillStyle = '#9fb4ff'; g2.font = '16px sans-serif'; g2.fillText('dipoli di legame che si annullano: molecola apolare', 12, H - 12); }
   }
   function shade(c) { var n = parseInt(c.slice(1), 16), r = (n >> 16) * 0.35, gg = (n >> 8 & 255) * 0.35, b = (n & 255) * 0.35; return 'rgb(' + (r | 0) + ',' + (gg | 0) + ',' + (b | 0) + ')'; }
-  function label(p, t) { g2.fillStyle = t === 'H' || t === 'S' || t === 'F' || t === 'Cl' || t === 'Be' || t === 'O' ? '#111' : '#fff'; g2.font = 'bold 16px sans-serif'; g2.textAlign = 'center'; g2.fillText(t, p[0], p[1] + 5); g2.textAlign = 'left'; }
+  function label(p, t) { var scuro = t === 'H' || t === 'S' || t === 'F' || t === 'Cl' || t === 'Be' || t === 'O'; g2.font = 'bold 16px sans-serif'; g2.textAlign = 'center'; g2.lineWidth = 3; g2.lineJoin = 'round'; g2.strokeStyle = scuro ? 'rgba(255,255,255,.8)' : 'rgba(0,0,0,.7)'; g2.strokeText(t, p[0], p[1] + 5); g2.fillStyle = scuro ? '#111' : '#fff'; g2.fillText(t, p[0], p[1] + 5); g2.textAlign = 'left'; }
   function bond(a, b, o) {
    var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, k, off;
    g2.strokeStyle = '#c9d1ea'; g2.lineWidth = o > 1 ? 4 : 7; g2.lineCap = 'round';

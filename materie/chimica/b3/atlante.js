@@ -297,7 +297,7 @@ function mount(el, opts) {
   }
   function aggiorna() {
    var c = C.conteggio(st.x.r, st.x.p, st.cr, st.cp), t = h('table');
-   t.appendChild(h('tr', {}, ['', 'sinistra', 'destra', ''].map(function (x) { return h('th', { text: x }); })));
+   t.appendChild(h('tr', {}, ['Conteggio', 'sinistra', 'destra', 'Pari?'].map(function (x) { return h('th', { text: x }); })));
    var mx = Math.max.apply(null, c.righe.map(function (x) { return Math.max(Math.abs(x.sx), Math.abs(x.dx)); }).concat([1]));
    c.righe.forEach(function (x) {
     var ok = x.sx === x.dx, bar = function (v) { return h('div', { class: 'bar' }, [h('i', { style: 'width:' + (100 * Math.abs(v) / mx) + '%;background:' + (ok ? 'var(--ok)' : '#ff9a3c') })]); };
@@ -354,7 +354,7 @@ function mount(el, opts) {
   }
   function risultato(L, mol) {
    var d = h('div'), t = h('table'), sp = st.b.r.concat(st.b.p), mx = 0;
-   t.appendChild(h('tr', {}, ['Specie', 'Coeff.', 'Iniziale (mol)', 'Variazione', 'Finale (mol)', 'Finale (g)', ''].map(function (x) { return h('th', { text: x }); })));
+   t.appendChild(h('tr', {}, ['Specie', 'Coeff.', 'Iniziale (mol)', 'Variazione', 'Finale (mol)', 'Finale (g)', 'Inizio e fine'].map(function (x) { return h('th', { text: x }); })));
    sp.forEach(function (x, k) { var f = x[1], ini = k < st.b.r.length ? mol[f] : 0, fin = k < st.b.r.length ? L.resta[f] : L.prodotti[f]; mx = Math.max(mx, ini, fin); });
    sp.forEach(function (x, k) {
     var f = x[1], re = k < st.b.r.length, ini = re ? mol[f] : 0, fin = re ? L.resta[f] : L.prodotti[f], dv = (re ? -1 : 1) * x[0] * L.xi;

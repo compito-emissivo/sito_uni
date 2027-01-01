@@ -292,7 +292,7 @@ function mount(el, opts) {
    s.pts.forEach(function (p) { var r = rpx(p[0], rm); g2.fillRect(cx + r * Math.cos(p[1]), cy + r * Math.sin(p[1]), 2, 2); });
    g2.globalAlpha = 1; g2.fillStyle = on ? COL[s.l] : '#667'; g2.font = '14px sans-serif'; g2.fillText(s.k, cx + d * 0.71 + 4, cy - d * 0.71);
   });
-  g2.fillStyle = '#ff9a3c'; g2.beginPath(); g2.arc(cx, cy, 5, 0, 7); g2.fill(); g2.fillStyle = '#e8ecf8'; g2.font = '16px sans-serif'; g2.fillText('+' + st.Z, cx + 8, cy + 4);
+  g2.fillStyle = '#ff9a3c'; g2.beginPath(); g2.arc(cx, cy, 5, 0, 7); g2.fill(); g2.fillStyle = '#e8ecf8'; g2.font = '16px sans-serif'; g2.lineWidth = 4; g2.lineJoin = 'round'; g2.strokeStyle = '#0b1020'; g2.strokeText('+' + st.Z, cx + 8, cy + 4); g2.fillText('+' + st.Z, cx + 8, cy + 4);
   var s = S.filter(function (x) { return x.k === st.selSub; })[0];
   leg.innerHTML = s ? '<b>' + s.k + '</b>: ' + s.e + ' e⁻ · Z_eff (Slater) ≈ ' + s.ze.toFixed(2) + ' · ⟨r⟩ ≈ ' + s.mean.toFixed(2) + ' a₀'
    : S.map(function (x) { return '<span style="color:' + COL[x.l] + '">' + x.k + supS(x.e) + '</span>'; }).join(' · ');

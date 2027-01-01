@@ -71,7 +71,7 @@ function foglio(o) {
  var ult = null; function su(id) { if (id !== ult) { ult = id; if (o.sopra) o.sopra(id); } }
  el.addEventListener('pointermove', function (e) { if (e.pointerType !== 'touch') su(di(e)); }); el.addEventListener('pointerleave', function () { su(null); });
  el.addEventListener('focusin', function (e) { if (e.target !== el) su(di(e)); }); el.addEventListener('focusout', function () { su(null); });
- el.addEventListener('click', function (e) { if (o.clic && !e.target.closest('button')) o.clic(di(e)); });
+ if (o.clic) el.addEventListener('click', function (e) { if (!e.target.closest('button')) o.clic(di(e)); });
  /* punto del foglio (x, z) in mm sotto il puntatore */
  function punto(e) { var m = el.querySelector('svg').getScreenCTM().inverse(); return [m.a * e.clientX + m.c * e.clientY + m.e, -(m.b * e.clientX + m.d * e.clientY + m.f)]; }
  return { el: el, metti: metti, segna: segna, punto: punto, mappa: function () { return r.mappa; } };
