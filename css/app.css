@@ -239,6 +239,8 @@ a.b{display:inline-flex;align-items:center;gap:4px;text-decoration:none}
 /* pulsanti di una materia: "Continua" su tutta la riga, sotto gli altri larghi uguali */
 .si-az-m{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.si-az-m .si-cont{grid-column:1/-1}.si-az-m .b:not(.si-cont){justify-content:center}.si-apre .si-az-m{max-width:30rem}.si-materie .card{display:flex;flex-direction:column}.si-materie .si-az-m{margin-top:auto;padding-top:12px}
 .si-coll{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0}
+/* dalla domanda alla teoria: in evidenza quando la risposta non si sapeva */
+.si-vaiteo{max-width:100%;text-align:left;line-height:1.35;overflow-wrap:break-word}.si-vaiteo.forte{border-color:var(--ac);background:#26357a;font-weight:600}
 .si-succ{margin-top:12px}
 .si-pp.si-nomi{flex-wrap:nowrap;align-items:stretch}.si-pp.si-nomi .b{flex:1 1 0;min-width:0;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;padding:8px 12px;font-size:1rem;line-height:1.35;overflow-wrap:break-word}.si-pp.si-nomi .b[rel=next]{align-items:flex-end;text-align:right}.si-nomi small{font-size:.875rem;color:var(--mu)}
 .si-tcom{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.si-tcom[hidden]{visibility:hidden}.si-tcom .b{min-width:7em;min-height:44px}

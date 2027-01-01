@@ -244,6 +244,50 @@ const t = (n, c, x) => { c ? ok++ : ko++; if (!c) console.log('FAIL ' + n + (x !
  await p.goBack(); await attesa(p); t('... e "Indietro" riporta alla domanda', await hash(p) === '#m/fisica/b1/disp/c2-1/b1-Q11' && await p.isVisible(vLab), await hash(p));
  t('ogni collegamento porta a una voce e a un laboratorio che esistono', await p.evaluate(() => { let n = 0; for (const m of SITO.materie) for (const b of m.blocchi) for (const a of b.atlante || []) for (const x of (window[a] || {}).tools || []) for (const c of x.compiti || []) { n++; if (x.nascosto || !m.blocchi.some(y => y.voci.some(v => v.id === (c.id || c)))) return false; } return n >= 150; }));
 
+ /* dalla domanda alla teoria del suo argomento, e ritorno: solo dopo la risposta o la valutazione */
+ {
+  const s = await nuova('m/chimica/b1/disp'), T = 'a.si-vaiteo', Q = k => '.voce[data-k="' + k + '"] ';
+  t('ogni domanda ha la pagina di teoria del suo argomento', await s.evaluate(() => { let n = 0; for (const m of SITO.materie) for (const b of m.blocchi) for (const v of b.voci) { if (!b.teoria || !b.teoria[v.u]) return false; n++; } return n > 5000; }));
+  const D = await s.evaluate(() => { const b = SITO.byMateria.chimica.blocchi[0], a = b.voci.filter(v => b.testi[v.id]), q = b.voci.filter(v => b.quesiti[v.id] && b.quesiti[v.id].a !== null); return { a: a[3], q: q[2], ok: b.quesiti[q[2].id].a }; });
+  const a = 'chimica/' + D.a.id, q = 'chimica/' + D.q.id, apri = async (v, k) => { await vai(s, 'm/chimica/b1/disp/' + v.u + '/' + v.id); await s.evaluate(k => { const d = document.querySelector('.voce[data-k="' + k + '"]'); d.open = true; }, k); };
+  await apri(D.a, a); t('prima di rispondere niente collegamento alla teoria', await s.locator(T).count() === 0);
+  await s.click(Q(a) + '.b.ok'); await attesa(s); t('"Sicura": compare, senza evidenza', await s.locator(Q(a) + T).count() === 1 && await s.locator(Q(a) + T + '.forte').count() === 0);
+  await s.click(Q(a) + '.b.rv'); await attesa(s); t('"Da rivedere": in evidenza', await s.locator(Q(a) + T + '.forte').count() === 1 && await s.locator(T).count() === 1);
+  await s.click(Q(a) + '.b.ri'); await s.click(Q(a) + '.b.ri'); await attesa(s); t('valutazione annullata: sparisce', await s.locator(T).count() === 0);
+  await s.click(Q(a) + '.b.rv'); await attesa(s); await s.evaluate(x => document.querySelector(x).scrollIntoView({ block: 'center' }), Q(a) + T); const y = await s.evaluate(() => Math.round(scrollY));
+  await s.click(Q(a) + T); await attesa(s); t('porta alla teoria dell\'argomento', await hash(s) === '#m/chimica/b1/teoria/' + D.a.u && await s.isVisible('.si-te-pag') && await s.locator('button:has-text("Torna alla domanda")').count() === 2, await hash(s));
+  await s.click('.si-succ [rel=next]'); await attesa(s); t('... anche dalla pagina di teoria dopo si può tornare', await hash(s) !== '#m/chimica/b1/teoria/' + D.a.u && await s.locator('button:has-text("Torna alla domanda")').count() === 2, [await hash(s)]);
+  await s.click('button:has-text("Torna alla domanda") >> nth=0'); await attesa(s); t('"Torna alla domanda": stessa posizione, domanda aperta, fuoco sul collegamento', await hash(s) === '#m/chimica/b1/disp/' + D.a.u + '/' + D.a.id && await s.isVisible(Q(a) + T) && Math.abs(await s.evaluate(() => scrollY) - y) < 4 && /Vai alla teoria/.test(await fuoco(s)), [await hash(s), y, await s.evaluate(() => scrollY), await fuoco(s)]);
+  await vai(s, 'm/chimica/b1/teoria/' + D.a.u); t('aprendo la teoria dal menu non c\'è "Torna alla domanda"', await s.isVisible('.si-te-pag') && await s.locator('button:has-text("Torna alla domanda")').count() === 0);
+  await apri(D.q, q); await s.click(Q(q) + '.opt >> nth=' + (D.ok ? 0 : 1)); await attesa(s); t('quiz sbagliato: in evidenza', await s.locator(Q(q) + T + '.forte').count() === 1);
+  await s.click(Q(q) + 'button:has-text("Riprova")'); await attesa(s); t('"Riprova": sparisce finché non si risponde', await s.locator(Q(q) + T).count() === 0);
+  await s.click(Q(q) + '.opt >> nth=' + D.ok); await attesa(s); t('quiz giusto: senza evidenza', await s.locator(Q(q) + T).count() === 1 && await s.locator(Q(q) + T + '.forte').count() === 0);
+  await s.click(Q(q) + '.val .b.rv'); await attesa(s); t('quiz indovinato ma segnato "Da rivedere": in evidenza', await s.locator(Q(q) + T + '.forte').count() === 1);
+  /* con il filtro la domanda appena segnata resta nell'elenco anche al ritorno */
+  await vai(s, 'm/chimica/b1/disp'); await s.click('.filtro-lez .pill:has-text("Da fare")'); await attesa(s);
+  const f = await s.evaluate(() => { const d = document.querySelector('#main details.arg .voce'); d.closest('.arg').open = true; d.open = true; return d.dataset.k; }), lista = () => s.evaluate(() => [...document.querySelectorAll('#main .voce')].map(d => d.dataset.k).join()), l0 = await lista();
+  await s.click(Q(f) + '.b.ok'); await attesa(s); await s.click(Q(f) + T); await attesa(s); await s.click('button:has-text("Torna alla domanda") >> nth=1'); await attesa(s); t('filtro "Da fare": al ritorno l\'elenco è lo stesso', await lista() === l0 && await s.isVisible(Q(f) + T));
+  /* Oggi: la domanda ripassata resta al suo posto */
+  await s.evaluate(() => { const S = JSON.parse(localStorage.getItem('sito_uni_v1')); SITO.byMateria.chimica.blocchi[1].voci.slice(0, 4).forEach(v => RIPASSO.mark(S, 'chimica/' + v.id, 'rv', RIPASSO.addDays(RIPASSO.today(), -3))); localStorage.setItem('sito_uni_v1', JSON.stringify(S)); });
+  await s.reload(); await vai(s, 'oggi'); const o = await s.evaluate(() => { const d = document.querySelector('#rivedere .voce'); d.open = true; return d.dataset.k; }); await s.click('#rivedere ' + Q(o) + '.val .b.ok'); await attesa(s); const ri = () => s.evaluate(() => [...document.querySelectorAll('#rivedere .voce')].map(d => d.dataset.k).join()), r0 = await ri();
+  await s.click('#rivedere ' + Q(o) + T); await attesa(s); await s.goBack(); await attesa(s); t('Oggi: al ritorno (anche con "Indietro") la domanda è ancora lì', await ri() === r0 && await s.isVisible('#rivedere ' + Q(o) + T), [await ri(), r0]);
+  /* Ripasso rapido: uscire a leggere la teoria non fa perdere il punto */
+  await vai(s, 'rapido'); await s.click('.pill:has-text("+ domande aperte")'); await s.click('.pill:text-is("40")'); await s.click('.go >> nth=0'); await attesa(s); let visti = {}, doppi = 0;
+  for (let i = 0; i < 40 && !(visti.quiz && visti.aperta); i++) {
+   const tipo = await s.locator('.rap .opts button').count() ? 'quiz' : 'aperta', prima = await s.locator(T).count(), dove = await s.textContent('.raptop .pg'), txt = await s.textContent('.rq');
+   if (tipo === 'quiz') await s.click('.rap .opts button >> nth=0'); else await s.click('.rap .go.rv'); await attesa(s);
+   if (!visti[tipo]) {
+    const n = await s.evaluate(() => localStorage.getItem('sito_uni_v1')), c = await s.locator(T).count(); await s.click(T); await attesa(s); const te = await hash(s); await s.click('button:has-text("Torna alla domanda") >> nth=0'); await attesa(s);
+    t('ripasso, ' + tipo + ': alla teoria e ritorno sulla stessa domanda, con il suo esito', prima === 0 && c === 1 && /\/teoria\//.test(te) && await hash(s) === '#rapido' && await s.textContent('.raptop .pg') === dove && await s.textContent('.rq') === txt && await s.isVisible('.rap .fb') && await s.evaluate(() => localStorage.getItem('sito_uni_v1')) === n, [prima, c, te, dove]);
+    if (tipo === 'aperta') { await s.click('.si-errore .b'); await attesa(s); t('ripasso, aperta: "Da rivedere" si può annullare', await s.isVisible('.rap .go.rv') && await s.textContent('.raptop .pg') === dove); await s.keyboard.press('r'); await attesa(s); await s.keyboard.press('r'); await attesa(s); doppi = await s.textContent('.raptop .pg') === dove; await s.keyboard.press('n'); await attesa(s); t('ripasso, aperta: tasti R poi N, e si avanza di una', doppi && await s.textContent('.raptop .pg') !== dove); visti[tipo] = 1; continue; }
+    visti[tipo] = 1;
+   }
+   await s.click('.rap .go >> nth=0'); await attesa(s);
+  }
+  t('ripasso: provati un quiz e una domanda aperta', visti.quiz && visti.aperta);
+  t('dalla domanda alla teoria: nessun errore', s.errori.length === 0, s.errori); await s.close();
+ }
+
  /* pannello Aa */
  p = await nuova('m/chimica/b2'); const f0 = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.mu')).fontSize));
  await p.click('#si-aa'); await p.click('[data-v="1"]'); await p.click('[data-v="1"]'); const f1 = await p.evaluate(() => [parseFloat(getComputedStyle(document.querySelector('.mu')).fontSize), document.querySelector('#si-aspetto output').textContent]);

@@ -147,6 +147,19 @@ function nelLab(v) {
  var L = PRONTI[v.key] || [];
  return !L.length ? '' : '<div class="si-nellab">' + L.map(function (x) { return '<a class="b" href="#' + x.a + '">' + ico('🔬') + 'Aprilo nel laboratorio con questi numeri' + (L.length > 1 ? ': ' + esc(x.t) : '') + '</a>'; }).join('') + '</div>';
 }
+/* dalla domanda alla pagina di teoria del suo argomento, e ritorno. Il collegamento compare solo dopo la risposta o la valutazione: prima si prova a ricordare.
+ * RIT = la domanda da cui si è partiti: il suo passo nella cronologia, com'erano gli elenchi, e per ogni pagina di teoria aperta da lì quanti passi dista */
+var RIT = null;
+function risposta(v) {             // null = non ancora risposto adesso, 1 = la sapeva, 0 = no
+ var q = bloccoDi(v).quesiti[v.id], k = v.key, L = (S.items[k] || {}).log || [], f = FATTI.filter(function (x) { return x.k === k; }).pop();
+ if (q && q.a !== null && SEL[k] !== undefined) return SEL[k] === q.a && !(f && !f.sel && L.length && L[L.length - 1][1] === 'rv') ? 1 : 0;      // indovinata ma poi segnata a mano da rivedere: no
+ return f && !f.sel && L.length ? (L[L.length - 1][1] === 'rv' ? 0 : 1) : null;      // f.sel: risposta poi tolta con "Riprova"
+}
+function allaTeoria(v, sa) {
+ var b = bloccoDi(v); if (sa === null || !b.teoria || !b.teoria[v.u]) return '';
+ return '<div class="si-coll"><a class="b si-vaiteo' + (sa ? '' : ' forte') + '" data-v="' + v.key + '" href="#m/' + b.materia + '/' + b.id + '/teoria/' + v.u + '" onclick="App.allaTeoria(event,\'' + v.key + '\')">' + ico('💡') + 'Vai alla teoria: ' + esc(nomiUnita(b)[v.u]) + '</a></div>';
+}
+function tornaDomanda() { return RIT && RIT.passi[PASSO] ? '<button class="b" onclick="App.tornaDomanda()">' + ico('‹') + 'Torna alla domanda</button>' : ''; }
 /* Spiegazione di un quiz (dopo la risposta) e risposta svolta di una domanda aperta (coperta finché non la si apre) */
 /* Risposte svolte, teoria e laboratori di un blocco arrivano quando servono (js/core/poi.js). Finché non ci sono: un segnaposto, riempito sul posto da riempi() */
 function gr(b) { return b.materia + '/' + b.id; }
@@ -251,7 +264,7 @@ function row(v, first, showType, dove) {
  if (!has) return '<div class="row si-arg ' + (first ? 'first' : '') + '">' + lab + '<span class="si-val">' + btns(v.key) + '</span></div>';
  // la valutazione sta dentro: prima si legge e si risponde, poi si segna com'è andata
  return '<details class="voce' + (first ? ' first' : '') + '" data-k="' + v.key + '"><summary><div class="row first">' + lab + '<span class="apri"><span>' + (q ? 'Rispondi' : 'Apri') + ' </span><i aria-hidden="true">▸</i></span></div></summary>' +
-  '<div class="dentro">' + corpo(v) + '<div class="val" role="group" aria-label="Com\'è andata"><span class="pg si-come">Com\'è andata?</span> ' + btns(v.key) + '<button class="b si-pross" onclick="App.prossima(this)" title="Chiude questa e apre quella dopo (tasto N)">Prossima <span aria-hidden="true">›</span></button></div>' + erroreDi(v) + '</div></details>';
+  '<div class="dentro">' + corpo(v) + '<div class="val" role="group" aria-label="Com\'è andata"><span class="pg si-come">Com\'è andata?</span> ' + btns(v.key) + '<button class="b si-pross" onclick="App.prossima(this)" title="Chiude questa e apre quella dopo (tasto N)">Prossima <span aria-hidden="true">›</span></button></div>' + allaTeoria(v, risposta(v)) + erroreDi(v) + '</div></details>';
 }
 function stato(k) { var it = S.items[k]; return it && it.s === 'ok' ? 'sicura' : it && it.s === 'rv' ? 'da rivedere' : 'da fare'; }
 function tagStato(k) { return tag(k) || '<span class="tag si-nuova">da fare</span>'; }
@@ -563,9 +576,10 @@ function vTeoria(m, b, id) {
    : '<div class="card"><h2>' + esc(d.nome) + '</h2><div class="mu">Teoria ancora da scrivere.</div></div>';
  }).join('');
  var uk = SITO.key(m.id, SITO.unitId(b.id, u.id)), n = b.voci.filter(function (v) { return v.u === u.id; }).length, v = function (x) { return x ? [base + 'teoria/' + x.id, nomi[x.id]] : null; };
- return '<div class="card si-te-pag"><div class="si-tit si-riga1"><a href="#' + base + 'teoria">' + ico('‹') + 'Tutta la teoria del blocco</a><span class="pg">' + esc(u.rif || '') + '</span></div><h2 class="si-te-tit">' + esc(nomi[u.id]) + '</h2><p class="si-te-q">' + b.teoria[u.id].domanda + '</p>' +
+ var rit = tornaDomanda();
+ return (rit ? '<div class="si-coll">' + rit + '</div>' : '') + '<div class="card si-te-pag"><div class="si-tit si-riga1"><a href="#' + base + 'teoria">' + ico('‹') + 'Tutta la teoria del blocco</a><span class="pg">' + esc(u.rif || '') + '</span></div><h2 class="si-te-tit">' + esc(nomi[u.id]) + '</h2><p class="si-te-q">' + b.teoria[u.id].domanda + '</p>' +
   TEORIA.html(b.teoria[u.id].pezzi, 'te-' + u.id, et(m, 'riquadri')) +
-  '<h3 class="si-te-h">E adesso</h3><div class="si-coll">' + (n ? '<a class="b" href="#' + base + 'disp/' + u.id + '">' + ico('✏️') + 'Fai gli esercizi di questo argomento (' + n + ')</a>' : '') + '</div>' + collegati(m, b, u.id) +
+  '<h3 class="si-te-h">E adesso</h3><div class="si-coll">' + rit + (n ? '<a class="b" href="#' + base + 'disp/' + u.id + '">' + ico('✏️') + 'Fai gli esercizi di questo argomento (' + n + ')</a>' : '') + '</div>' + collegati(m, b, u.id) +
   '<div class="val" role="group" aria-label="' + esc(et(m, 'studiato')) + '"><span class="pg">' + esc(et(m, 'studiato')) + '</span> ' + btns(uk) + '</div><div class="si-pp si-succ si-nomi">' + vicini(v(U[k - 1]), v(U[k + 1])) + '</div></div>';
 }
 /* come avantiIndietro, ma con il nome dell'argomento sempre scritto, anche sul telefono */
@@ -816,14 +830,14 @@ function vRapidoCarta() {
   });
   h += '</div>';
   if (s !== null) {
-   h += '<div class="fb ' + (s === q.a ? 'okk' : 'no') + '">' + (s === q.a ? ico('✅') + 'Corretta' : ico('❌') + 'Sbagliata · giusta: ' + 'abcde'[q.a] + ')') + '</div>' + spiega(b, v.id) + nelLab(v) +
+   h += '<div class="fb ' + (s === q.a ? 'okk' : 'no') + '">' + (s === q.a ? ico('✅') + 'Corretta' : ico('❌') + 'Sbagliata · giusta: ' + 'abcde'[q.a] + ')') + '</div>' + spiega(b, v.id) + nelLab(v) + allaTeoria(v, s === q.a ? 1 : 0) +
     '<button class="go" onclick="App.rapAvanti()">' + (RAP.i + 1 < RAP.mazzo.length ? 'Avanti' : 'Fine') + '</button><div class="si-errore"><button class="b" onclick="App.annulla()">' + ico('↺') + 'Ho cliccato per sbaglio: annulla la risposta</button></div>' + tipoErrore(v, true, s !== q.a);
   }
  } else {
   h += '<div class="rq">' + SITO.testo(q ? q.t : tx.t) + '</div>';
   if (q) h += '<div class="opts">' + q.o.map(function (o, i) { return '<div class="opt" style="cursor:default">' + opzione(o, i) + '</div>'; }).join('') + '</div><div class="warn">Correzione non attivata: ' + SITO.testo(q.f || '') + '.</div>';
-  h += '<div class="mu" style="margin:8px 0">Rispondi a mente (o su un foglio), poi valuta tu.</div>' + svolta(b, v) + '<div class="due"><button class="go ok" onclick="App.rapAuto(\'ok\')">' + ico('✓') + 'Sicura</button><button class="go rv" onclick="App.rapAuto(\'rv\')">' + ico('?') + 'Da rivedere</button></div>' +
-   '<button class="go alt" onclick="App.rapAuto(null)">Salta</button>';
+  h += '<div class="mu" style="margin:8px 0">Rispondi a mente (o su un foglio), poi valuta tu.</div>' + svolta(b, v) + (s !== null ? '<div class="fb no">' + ico('?') + 'Segnata da rivedere</div>' + allaTeoria(v, 0) + '<button class="go" onclick="App.rapAvanti()">' + (RAP.i + 1 < RAP.mazzo.length ? 'Avanti' : 'Fine') + '</button><div class="si-errore"><button class="b" onclick="App.annulla()">' + ico('↺') + 'Ho cliccato per sbaglio: annulla</button></div>' : '<div class="due"><button class="go ok" onclick="App.rapAuto(\'ok\')">' + ico('✓') + 'Sicura</button><button class="go rv" onclick="App.rapAuto(\'rv\')">' + ico('?') + 'Da rivedere</button></div>' +
+   '<button class="go alt" onclick="App.rapAuto(null)">Salta</button>');
  }
  return h + '</div>';
 }
@@ -998,7 +1012,7 @@ SITO.paroleTeoria = function (pagine, righe) {
 document.getElementById('q').addEventListener('focus', function () { chiama('ricerca'); });
 /* Ridisegna la pagina. o.torna = com'era quando la si è lasciata (posizione e riquadri aperti); o.fuoco = che cosa selezionare. */
 function render(o) {
- o = o || {}; parse(); LAB = null; if (pagina() !== ULTIMA) { FERMO = null; TUTTI = {}; } if (route[0] !== 'm' || !route[2]) QUALI = ''; cornice();
+ o = o || {}; parse(); LAB = null; if (pagina() !== ULTIMA) { FERMO = o.fermo || null; TUTTI = o.tutti || {}; } if (route[0] !== 'm' || !route[2]) QUALI = ''; cornice();
  var qi = document.getElementById('q'); if (document.activeElement !== qi) qi.value = route[0] === 'cerca' ? dec(route.slice(1).join('/')) : '';
  var main = document.getElementById('main'), pag = pagina(), nuova = pag !== ULTIMA, primo = ULTIMA === null, fuoco = nuova ? null : ACCESSO.ricorda(), apri = nuova ? (o.torna ? o.torna.aperti : []) : aperti(), V;
  leggiProve(); V = vista(); ATTESA = V.attesa ? { gr: V.attesa.gr, pronta: V.attesa.pronta, da: nuova || !ATTESA ? ULTIMA : ATTESA.da, torna: nuova || !ATTESA ? o.torna : ATTESA.torna } : null;
@@ -1049,6 +1063,8 @@ window.App = {
   render(v === 'annulla' || v === 'reset' ? { fuoco: 'button[onclick="App.mark(\'' + k + '\',\'ok\')"]' } : null);
   if (v === 'annulla' || v === 'reset') ACCESSO.annuncia(v === 'reset' ? 'Valutazione azzerata.' : 'Annullato: ora è ' + stato(k) + '.');
  },
+ allaTeoria: function (ev, k) { if (!ev.ctrlKey && !ev.metaKey && !ev.shiftKey) RIT = { k: k, passo: PASSO, passi: {}, via: true, fermo: FERMO, tutti: TUTTI }; },
+ tornaDomanda: function () { history.go(-RIT.passi[PASSO]); },
  prossima: function (e) {
   var d = e.closest('details.voce'), n = d.nextElementSibling; while (n && !n.matches('details.voce')) n = n.nextElementSibling; if (!n) return;
   d.open = false; n.open = true; n.scrollIntoView({ block: 'start' }); n.querySelector('summary').focus({ preventScroll: true });
@@ -1103,9 +1119,12 @@ window.App = {
   ACCESSO.annuncia(document.querySelector('#main .fb').textContent);
  },
  rapAuto: function (val) {
+  if (RAP.sel !== null) return;
   var c = RAP.mazzo[RAP.i];
   if (val) cambia(c.key, function () { R.mark(S, c.key, val); }, { rap: RAP.mazzo, i: RAP.i });
-  RAP.esiti.push({ key: c.key, ok: null, auto: val }); App.rapAvanti();
+  RAP.esiti.push({ key: c.key, ok: null, auto: val });
+  if (val !== 'rv' || !allaTeoria(BYKEY[c.key], 0)) return App.rapAvanti();
+  RAP.sel = val; render({ fuoco: '.rap .go' }); ACCESSO.annuncia('Segnata da rivedere.');         // ci si ferma: da qui si può aprire la teoria
  },
  rapAvanti: function () { RAP.i++; RAP.sel = null; render({ fuoco: '.rq,h1.tit' }); window.scrollTo(0, 0); },
  rapEsci: function () { var da = RAP.da; RAP.mazzo = null; RAP.da = ''; if (da) go(da); else render(); },
@@ -1136,7 +1155,14 @@ if (ROTTO) avviso('I progressi salvati in questo browser erano illeggibili. Nell
 try { if (!/Firefox/.test(navigator.userAgent) && navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 var errori = SITO.controlla(); if (errori.length) console.warn('Problemi nei contenuti:', errori);
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-window.addEventListener('hashchange', function () { segnaPasso(); if (FAI) avviso(''); render({ torna: passo() }); });
+window.addEventListener('hashchange', function () {
+ segnaPasso(); if (FAI) avviso('');
+ var prima = PASSO, o = { torna: passo() };
+ if (RIT && PASSO === RIT.passo) { o.fermo = RIT.fermo; o.tutti = RIT.tutti; o.fuoco = '.si-vaiteo[data-v="' + RIT.k + '"]'; }                     // di nuovo alla domanda: stesso elenco di prima
+ else if (RIT && !o.torna && !RIT.passi[PASSO] && (RIT.via || RIT.passi[prima]) && /^#\/?m\/[^/]+\/[^/]+\/teoria/.test(location.hash)) RIT.passi[PASSO] = (RIT.passi[prima] || 0) + 1;
+ if (RIT) RIT.via = false;
+ render(o);
+});
 window.addEventListener('pagehide', segnaPasso);
 // argomento aperto = da qui si riprende la prossima volta
 document.getElementById('main').addEventListener('toggle', function (e) {
