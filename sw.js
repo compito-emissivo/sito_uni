@@ -146,7 +146,7 @@ var FILE = {
  "materie/algebra/b6/risposte.js": "6442df16966464a8",
  "materie/algebra/b7/dati.js": "30e418483f844ab7",
  "materie/algebra/b7/teoria.js": "fb697ddf2ead72e8",
- "materie/algebra/b7/atlante.js": "e070c319d1c98ebc",
+ "materie/algebra/b7/atlante.js": "3fd77f6e8d6ece04",
  "materie/algebra/b7/risposte.js": "9883fd57e7493175",
  "materie/algebra/b8/dati.js": "cf6e09e3607d5428",
  "materie/algebra/b8/simulatore.js": "b389e138636d3fe5",
