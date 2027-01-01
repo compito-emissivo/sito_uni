@@ -763,7 +763,7 @@ function toolTavola(el, opts) {
    for (Z = 1; Z <= 54; Z++) (function (Z) {
     var bg, fg = '#111', sub = '', t, b = blockOf(Z), c;
     if (prop === 'blocco') { bg = b === 's' ? '#e9a23b' : b === 'p' ? '#4cb08a' : '#7aa2e8'; }
-    else { v = propVal(prop, Z); if (v === null) { bg = 'var(--card,#eee)'; fg = 'var(--mu,#888)'; sub = 'n.d.'; } else { t = (v - mn) / (mx - mn); bg = 'hsl(215,70%,' + (94 - 56 * t).toFixed(0) + '%)'; fg = 94 - 56 * t < 53 ? '#fff' : '#000'; sub = prop === 'raggio' ? String(v) : prop === 'ie' ? v.toFixed(1) : prop === 'en' ? String(v) : v.toFixed(2); } }
+    else { v = propVal(prop, Z); if (v === null) { bg = 'var(--card,#eee)'; fg = 'var(--mu,#888)'; sub = 'n.d.'; } else { t = (v - mn) / (mx - mn); bg = 'hsl(215,70%,' + (94 - 56 * t).toFixed(0) + '%)'; fg = 94 - 56 * t < 51 ? '#fff' : '#000'; sub = prop === 'raggio' ? String(v) : prop === 'ie' ? v.toFixed(1) : prop === 'en' ? String(v) : v.toFixed(2); } }
     c = h('button', { type: 'button', style: 'grid-column:' + groupOf(Z) + ';grid-row:' + periodOf(Z) + ';padding:0;border-radius:5px;cursor:pointer;font:inherit;line-height:1.05;background:' + bg + ';color:' + fg + ';border:' + (selZ === Z ? '3px solid var(--ac,#2f6fed)' : '1px solid var(--bd,#888)') });
     c.appendChild(h('div', { text: SYM54[Z - 1], style: 'font-weight:700;font-size:.95em' })); c.appendChild(h('div', { text: sub, style: 'font-size:13px' }));
     c.onclick = function () { selZ = Z; draw(); showDet(); }; grid.appendChild(c);
