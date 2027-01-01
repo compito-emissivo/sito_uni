@@ -599,7 +599,7 @@ function toolEuclide(el, opts) {
 /* ---------- 3. radici e fattorizzazione ---------- */
 var PRESET_RAD = [ // [etichetta, radici, reale]
  ['x⁴ − 1 (esempio 2.10)', [1, -1, [0, 1]], true], ['x² + 1 (esempio 2.9)', [[0, 1]], true], ['x² − 4x + 13 (radici 2 ± 3i)', [[2, 3]], true],
- ['(x − 2)³(x + 1): molteplicità', [2, 2, 2, -1], true], ['grado 3 con una coppia', [1, [-1, 2]], true], ['x³ − 1', [1, [-0.5, 0]], true],
+ ['(x − 2)³(x + 1): molteplicità', [2, 2, 2, -1], true], ['grado 3 con una coppia', [1, [-1, 2]], true], ['quasi x³ − 1: radici 1 e −1/2 ± i', [1, ['-1/2', 1]], true],
  ['x − i (coefficienti non reali)', [[0, 1]], false], ['(x − i)(x − 2): non reale', [[0, 1], 2], false]
 ];
 function toolRadici(el, opts) {
@@ -610,7 +610,6 @@ function toolRadici(el, opts) {
  var cv = h('canvas', { class: 'quad' }), cg = h('canvas', { class: 'basso' }), notaG = h('p', { class: 'nt' });
  var sel = selettore([['', 'Esempi…']].concat(PRESET_RAD.map(function (p, i) { return [String(i), p[0]]; })), '', function (v) {
   if (v === '') return; var p = PRESET_RAD[+v]; st.reale = p[2]; st.lib = p[1].map(function (x) { return zc(x); }); sel.value = '';
-  if (+v === 5) st.lib = [Z(1), Z('-1/2', 0)]; // x³ − 1: radici 1, −1/2 ± (√3/2)i non sono sulla griglia: si mostra con 1 e la coppia più vicina
   upd();
  });
  var chk = h('input', { type: 'checkbox' }); chk.checked = st.reale; chk.onchange = function () { st.reale = chk.checked; if (st.reale) st.lib = st.lib.filter(function (z, i) { return zreale(z) || !st.lib.slice(0, i).some(function (w) { return zeq(w, zconj(z)); }); }); upd(); };

@@ -181,7 +181,7 @@ function scena(cv, dati, m, opz) {
   if (spazio) { x.globalAlpha = svan; if (d.figura) via(d.figura.map(function (j) { return posto(P[j]); }), LUCE[0], 2.4, null, true, 'rgba(255,210,74,0.3)'); (d.lati || []).forEach(function (l) { via(l.map(function (j) { return mot(P[j].P); }), LUCE[0], 3); }); P.forEach(function (p) { pall(posto(p), LUCE[0], 4.5); }); x.globalAlpha = 1; }
   // i nomi per ultimi, sopra a tutto e dove c'è posto
   (d.segni || []).forEach(function (e) { pall(suPianoI(e, th), e.col, 4.5); });
-  if (spazio) { x.globalAlpha = svan; P.forEach(function (p) { N.metti(p.n, T(posto(p)), LUCE[0], { px: 15 }); }); x.globalAlpha = 1; }
+  if (spazio && svan > 0.6) { x.globalAlpha = svan; P.forEach(function (p) { N.metti(p.n, T(posto(p)), LUCE[0], { px: 15 }); }); x.globalAlpha = 1; } // più sbiaditi di così non si leggono
   if (!d.muto) P.forEach(function (p) { VI.forEach(function (i) { N.metti(p.n + '_' + i, T(aperto(p.P, i, th)), LUCE[i]); }); });
   (d.segni || []).forEach(function (e) { if (e.n) N.metti(e.n, T(suPianoI(e, th)), e.col); });
   if (d.piano) VI.forEach(function (i) { var t = traccia(d.piano, i, m); if (t) { var A = t.map(function (q) { return T(aperto(i === 1 ? [-q[0], -q[1], 0] : i === 2 ? [-q[0], 0, q[1]] : [0, q[0], q[1]], i, th)); }); N.metti('t_' + i, [(A[0][0] + A[1][0]) / 2, (A[0][1] + A[1][1]) / 2], LUCE[i]); } });

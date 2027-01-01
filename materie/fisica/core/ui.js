@@ -163,9 +163,9 @@ function grafico(cv, serie, opz) {
 /* testo su canvas con i pedici veri: "v_cm", "I_cm", "f_{t}/m" */
 function pezzi(s) { return String(s).split(/(_\{[^}]*\}|_[A-Za-z0-9]+)/).filter(Boolean).map(function (p) { return p[0] === '_' && p.length > 1 ? { t: p.replace(/[_{}]/g, ''), giu: true } : { t: p }; }); }
 function larghezza(ctx, s) { return scrivi(ctx, s, null, 0); }
-function scrivi(ctx, s, x, y) {
+function scrivi(ctx, s, x, y, bordo) { // bordo = colore del contorno, per leggere anche sopra frecce e linee
  var P = pezzi(s), f0 = ctx.font, px = parseFloat((/([\d.]+)px/.exec(f0) || [0, 12])[1]), dx = 0;
- P.forEach(function (p) { ctx.font = p.giu ? f0.replace(/[\d.]+px/, Math.round(px * 0.78 * 10) / 10 + 'px') : f0; if (x !== null) ctx.fillText(p.t, x + dx, y + (p.giu ? px * 0.28 : 0)); dx += ctx.measureText(p.t).width; });
+ P.forEach(function (p) { ctx.font = p.giu ? f0.replace(/[\d.]+px/, Math.round(px * 0.78 * 10) / 10 + 'px') : f0; if (x !== null) { if (bordo && ctx.strokeText) { var lw = ctx.lineWidth, lj = ctx.lineJoin, ss = ctx.strokeStyle; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = bordo; ctx.strokeText(p.t, x + dx, y + (p.giu ? px * 0.28 : 0)); ctx.lineWidth = lw; ctx.lineJoin = lj; ctx.strokeStyle = ss; } ctx.fillText(p.t, x + dx, y + (p.giu ? px * 0.28 : 0)); } dx += ctx.measureText(p.t).width; });
  ctx.font = f0; return dx;
 }
 /* freccia su un contesto 2d; la scritta sta oltre la punta, nella direzione della freccia (così due frecce con la stessa punta non la sovrappongono) */
