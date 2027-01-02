@@ -1,71 +1,9 @@
 /* Generato da strumenti/calendario.js: impegni di studio dal calendario (solo argomenti). Non modificare a mano. */
 window.CALENDARIO = {
- "aggiornato": "2027-01-01T08:05:50.699Z",
- "da": "2027-01-01",
- "a": "2027-01-07",
+ "aggiornato": "2027-01-02T12:33:20.208Z",
+ "da": "2027-01-02",
+ "a": "2027-01-08",
  "eventi": [
-  {
-   "d": "2027-01-01",
-   "fascia": "mattina",
-   "tipo": "Recupero attivo",
-   "materia": "chimica",
-   "titolo": "Termodinamica e soluzioni",
-   "testo": "A libro chiuso: i quattro casi di segno di H e S, Hess, differenza tra molarita, molalita e frazione molare.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2027-01-01",
-   "fascia": "mattina",
-   "tipo": "Esercizi",
-   "materia": "chimica",
-   "titolo": "Blocco 5 (pretest + problemi)",
-   "testo": "Sezione Esercizi e domande da esame del blocco 5 (pag. 206 degli appunti). Senza guardare le soluzioni.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": [
-    "b5"
-   ]
-  },
-  {
-   "d": "2027-01-01",
-   "fascia": "pomeriggio",
-   "tipo": "Ripasso",
-   "materia": "chimica",
-   "titolo": "Misti blocchi 1-4",
-   "testo": "Quesiti misti su mole, stechiometria con gas, Lewis, interazioni e stati. Segna cosa e sicuro e cosa da rivedere.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": [
-    "b1",
-    "b2",
-    "b3",
-    "b4"
-   ]
-  },
-  {
-   "d": "2027-01-01",
-   "fascia": "pomeriggio",
-   "tipo": "Fisica",
-   "materia": "fisica",
-   "titolo": "Recupero Cap. 4-7",
-   "testo": "Domande di recupero Cap. 4-7 a libro chiuso, poi v dv = a dx e il teorema dell'energia cinetica a memoria.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
-  {
-   "d": "2027-01-01",
-   "fascia": "sera",
-   "tipo": "Revisione",
-   "materia": "chimica",
-   "titolo": "Da rivedere (slot serale)",
-   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
-   "voci": [],
-   "dispense": [],
-   "blocchi": []
-  },
   {
    "d": "2027-01-02",
    "fascia": "mattina",
@@ -395,6 +333,50 @@ window.CALENDARIO = {
   },
   {
    "d": "2027-01-07",
+   "fascia": "sera",
+   "tipo": "Revisione",
+   "materia": "chimica",
+   "titolo": "Da rivedere (slot serale)",
+   "testo": "A libro chiuso, senza appunti né soluzioni: rifai i punti 'da rivedere' in scadenza (di ieri, di qualche giorno fa, di una settimana fa). Priorità a mole e composizione finché non sono 'sicuro'. Segna ogni punto 'sicuro' o 'da rivedere' e annota gli errori ricorrenti (segni, unità, approssimazioni). Se non c'è nulla in scadenza, salta lo slot.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-08",
+   "fascia": "mattina",
+   "tipo": "Recupero attivo",
+   "materia": "chimica",
+   "titolo": "Errori della simulazione",
+   "testo": "A libro chiuso: rispiega a parole i tre errori piu importanti di ieri e come li eviteresti.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-08",
+   "fascia": "mattina",
+   "tipo": "Rifacimento",
+   "materia": "chimica",
+   "titolo": "Errori della simulazione",
+   "testo": "Rifai da zero gli esercizi sbagliati, senza guardare la soluzione, poi ripassa la teoria dei punti deboli.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-08",
+   "fascia": "pomeriggio",
+   "tipo": "Controllo di prontezza",
+   "materia": "chimica",
+   "titolo": "",
+   "testo": "Checklist: protoni e neutroni da simbolo, numeri quantici, Lewis e polarita, n.o., limitante, PV=nRT con unita, segni di H e S, Q contro K, pH, Kps, E cella. Un esercizio nuovo per ogni voce.",
+   "voci": [],
+   "dispense": [],
+   "blocchi": []
+  },
+  {
+   "d": "2027-01-08",
    "fascia": "sera",
    "tipo": "Revisione",
    "materia": "chimica",
