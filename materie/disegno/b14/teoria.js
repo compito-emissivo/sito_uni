@@ -77,7 +77,7 @@ function figScan() {
 }
 
 SITO.teoria('disegno', 'b14', D.V({
-'d14': { filo: 'Questo blocco è <b>fuori dal parziale</b> del 26 febbraio: se sei stretto con i tempi, saltalo. Vale la pena leggerlo quando un esploso ti mette davanti una linguetta e vuoi sapere che cosa stai disegnando. L’idea è una sola: far girare insieme un albero e un mozzo. Ci sono due modi, spingere sui <b>fianchi</b> o stringere come un <b>cuneo</b>, e tutto il resto ne discende.' },
+'d14': { filo: 'Questo blocco è <b>fuori dal parziale</b> del 25 febbraio: se sei stretto con i tempi, saltalo. Vale la pena leggerlo quando un esploso ti mette davanti una linguetta e vuoi sapere che cosa stai disegnando. L’idea è una sola: far girare insieme un albero e un mozzo. Ci sono due modi, spingere sui <b>fianchi</b> o stringere come un <b>cuneo</b>, e tutto il resto ne discende.' },
 'd14-1': { domanda: 'Come può un tassello grande come un dito trascinare una puleggia?', pezzi: [
  ['p', 'Metti una matita tra le dita di due mani unite, metà in una e metà nell’altra. Se provi a far scivolare una mano sull’altra, la matita si oppone: per passare dovresti <b>tranciarla</b>. La linguetta fa questo. Metà sta in una cava dell’albero, metà in una cava del mozzo, e finché non si trancia i due girano insieme.'],
  ['h', 'Chi tocca e chi no'],
@@ -173,7 +173,7 @@ SITO.teoria('disegno', 'b14', D.V({
  ['ul', ['Sezione <b>lungo</b> l’asse: linguetta <b>bianca</b>, albero intero con la finestra, mozzo tratteggiato.', 'Sezione <b>di traverso</b>: linguetta <b>tratteggiata</b>, come albero e mozzo, ciascuno a modo suo.', 'Sopra la linguetta <b>due linee</b>: il gioco si esagera un po’.', 'Ai fianchi <b>una linea</b>: lì c’è contatto.']],
  ['h', 'Le tolleranze'],
  ['p', 'La linguetta si compra, quindi la sua larghezza è fissa: <b>h9</b>. È un caso di albero base: si sceglie la cava. Più stretta se deve stare ferma, più larga se il mozzo deve scorrere.'],
- ['tab', ['Accoppiamento', 'Cava albero', 'Cava mozzo'], [['libero', 'H9', 'D10'], ['normale', 'N9', 'J9'], ['bloccato', 'P9', 'P9']]],
+ ['tab', ['Accoppiamento', 'Cava albero', 'Cava mozzo'], [['libero', 'H9', 'D10'], ['normale', 'N9', 'JS9'], ['bloccato', 'P9', 'P9']]],
  ['idea', 'Quota quello che un calibro può toccare. Il resto si calcola.'],
  ['err', 'Quotare nel mozzo la profondità t₂ da sola. Il punto da cui parte non esiste più.'],
  ['ricorda', ['Fronte con finestra, alto, traverso.', 'Albero: t₁. Mozzo: d + t₂.', 'Lungo l’asse bianca, di traverso tratteggiata.', 'Sopra due linee, ai fianchi una.', 'Linguetta h9, si sceglie la cava.']],
