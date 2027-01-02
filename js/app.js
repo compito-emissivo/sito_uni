@@ -398,7 +398,16 @@ function prossimaUnita(m, b) {
  }); });
  return out;
 }
-/* riquadro in cima a Oggi: cosa fare adesso, in tre pulsanti */
+/* pulsante dell'impegno principale: la teoria della dispensa, gli esercizi del blocco se è uno solo, altrimenti la pagina della materia */
+function azPrincipale(e) {
+ var m = SITO.byMateria[e.materia], D = null, B = (e.blocchi || []).length === 1 && m ? blocco(m, e.blocchi[0]) : null, az = function (h, t, s) { return '<a class="az pri" href="#' + esc(h) + '"><span class="t">' + ico('▶') + esc(t) + '</span><span class="s">' + esc(s) + '</span></a>'; };
+ if (!m) return '';
+ if (e.tipo === 'Teoria') (e.dispense || []).forEach(function (id) { m.blocchi.forEach(function (b) { b.dispense.forEach(function (d) { if (!D && d.id === id && haTeoria(b, d)) D = { b: b, d: d }; }); }); });
+ if (D) return az('m/' + m.id + '/' + D.b.id + '/teoria/' + D.d.id, 'Apri la teoria', D.d.nome);
+ if (B) return az('m/' + m.id + '/' + B.id + '/tipo', 'Apri gli esercizi', titoloBlocco(B));
+ return az('m/' + m.id, 'Apri ' + breve(m), 'tutti i blocchi della materia');
+}
+/* riquadro in cima a Oggi: cosa fare adesso, in tre pulsanti. Se oggi c'è un impegno in calendario comanda quello, altrimenti il piano */
 function vHero(nDue) {
  var t = R.today(), C = window.CALENDARIO;
  var m = SITO.materie.filter(function (x) { var d = giorni(x); return d !== null && d >= 0; }).sort(function (a, b) { return giorni(a) - giorni(b); })[0] || ANNI.materie()[0] || SITO.materie[0];
@@ -406,18 +415,22 @@ function vHero(nDue) {
  var b = P && P.oggi ? m.blocchi.filter(function (x) { return x.id === P.oggi; })[0] : null;
  var x = b ? P.blocchi.filter(function (y) { return y.id === b.id; })[0] : null;
  var ev = C && C.eventi ? C.eventi.filter(function (e) { return e.d === t; }) : [];
- var titolo = b ? 'Oggi: ' + esc(b.titolo) : P && P.fase === 'esame' ? 'Oggi è ' + (m.prova ? 'il ' + esc(m.prova) : 'l\'esame') + ': in bocca al lupo!' : P && P.fase === 'finale' ? 'Oggi: ripasso finale' : 'Oggi';
+ var pr = P && P.fase === 'esame' ? null : PUNTI.principale(C, t, function (id) { return SITO.byMateria[id] ? giorni(SITO.byMateria[id]) : null; }), altri = ev.filter(function (e) { return e !== pr; });
+ var titolo = pr ? 'Oggi: ' + esc(pr.tipo) + (pr.titolo ? ' · ' + esc(pr.titolo) : '') : b ? 'Oggi: ' + esc(b.titolo) : P && P.fase === 'esame' ? 'Oggi è ' + (m.prova ? 'il ' + esc(m.prova) : 'l\'esame') + ': in bocca al lupo!' : P && P.fase === 'finale' ? 'Oggi: ripasso finale' : 'Oggi';
  var sotto = [];
- if (ev.length) sotto.push('Dal calendario: ' + ev.map(function (e) { return esc(e.tipo) + ' (' + esc(e.fascia) + ')'; }).join(' · '));
- if (x && x.mancano) sotto.push('Obiettivo del piano: ' + (x.da === x.a ? 'finire oggi questo blocco (' + quanti(x.mancano, 'voce', 'voci') + ').' : 'circa ' + quanti(Math.ceil(x.mancano / x.giorni), 'voce', 'voci') + ' al giorno su questo blocco, fino a ' + esc(giornoIt(x.a)) + '.'));
- else if (P && P.fase === 'finale') sotto.push('Chiudi i ripassi in scadenza e lavora sui punti deboli.');
- var az = [];
- if (b) {
+ if (pr) sotto.push('Dal calendario, ' + esc(pr.fascia) + '.');
+ if (altri.length) sotto.push((pr ? 'Anche: ' : 'Dal calendario: ') + altri.map(function (e) { return esc(e.tipo) + ' (' + esc(e.fascia) + ')'; }).join(' · '));
+ if (!pr && x && x.mancano) sotto.push('Obiettivo del piano: ' + (x.da === x.a ? 'finire oggi questo blocco (' + quanti(x.mancano, 'voce', 'voci') + ').' : 'circa ' + quanti(Math.ceil(x.mancano / x.giorni), 'voce', 'voci') + ' al giorno su questo blocco, fino a ' + esc(giornoIt(x.a)) + '.'));
+ else if (P && P.fase === 'finale' && (!pr || pr.materia === m.id)) sotto.push('Chiudi i ripassi in scadenza e lavora sui punti deboli.');
+ var az = [], ap = pr ? azPrincipale(pr) : '';
+ if (ap) az.push(ap);
+ else if (b) {
   var u = prossimaUnita(m, b), fatte = x.voci - x.mancano;
   az.push('<a class="az pri" href="#m/' + m.id + '/' + b.id + '/disp' + (u ? '/' + u.id : '') + '"><span class="t">' + ico('▶') + (fatte ? 'Riprendi' : 'Inizia') + ' il Blocco ' + b.n + '</span><span class="s">' + fatte + ' su ' + x.voci + ' sicure' + (u ? ' · prossimo: ' + esc(u.nome.replace(/^\d+ · /, '')) : '') + '</span></a>');
  } else az.push('<a class="az pri" href="#punti"><span class="t">' + ico('▶') + 'Punti deboli</span><span class="s">gli argomenti dove sbagli di più</span></a>');
  az.push(nDue ? '<button class="az" onclick="App.vaiA(\'rivedere\')"><span class="t">' + ico('↻') + 'Da rivedere oggi: ' + nDue + '</span><span class="s">ripassi in scadenza, qui sotto</span></button>' : '<div class="az spento"><span class="t">' + ico('✓') + 'Nessun ripasso in scadenza</span><span class="s">i "da rivedere" tornano qui quando scadono</span></div>');
  az.push('<a class="az" href="#rapido"><span class="t">' + ico('⚡') + 'Ripasso rapido</span><span class="s">domande una alla volta, corrette dal sito</span></a>');
+ if (pr && SITO.byMateria[pr.materia]) m = SITO.byMateria[pr.materia];
  return '<div class="card hero2 si-tinta"' + COPERTINE.stile(m && m.id) + '>' + COPERTINE.di(m && m.id) + '<h1>' + titolo + '</h1>' + (sotto.length ? '<div class="sotto">' + sotto.join('<br>') + '</div>' : '') + '<div class="azioni">' + az.join('') + '</div></div>';
 }
 /* ---------- conto alla rovescia, piano e punti deboli (js/core/punti.js) ---------- */

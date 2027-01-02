@@ -123,6 +123,16 @@ P.sessioni = function (C, SITO, materia, bloccoId, oggi) {
  }).length;
 };
 
+/* Impegno principale del giorno, quello scritto in grande in Oggi. Dal calendario arrivano solo fascia e tipo, non la durata:
+ * vince la materia con la prova più vicina (distanza(materia) in giorni), poi il tipo in questo ordine, poi il primo della giornata. */
+P.PESO = ['Simulazione', 'Teoria', 'Esercizi', 'Correzione', 'Rifacimento', 'Ripasso', 'Controllo di prontezza', '', 'Recupero attivo', 'Revisione'];
+P.principale = function (C, oggi, distanza) {
+ var peso = function (e) { var i = P.PESO.indexOf(e.tipo); return i < 0 ? P.PESO.indexOf('') : i; };
+ var L = ((C && C.eventi) || []).filter(function (e) { return e.d === oggi; }).map(function (e, i) { var d = distanza(e.materia); return { e: e, i: i, d: d === null || d === undefined || d < 0 ? 9999 : d, p: peso(e) }; });
+ L.sort(function (a, b) { return a.d - b.d || a.p - b.p || a.i - b.i; });
+ return L.length ? L[0].e : null;
+};
+
 g.PUNTI = P;
 if (typeof module !== 'undefined') module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);
