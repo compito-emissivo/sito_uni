@@ -157,7 +157,8 @@ SITO.teoria('disegno', 'b6', D.V({
  ['p', 'La sezione fa vedere l’interno, ma cancella l’esterno. Se il pezzo è simmetrico c’è un modo per avere tutti e due: disegni <b>metà fuori e metà dentro</b>. L’altra metà di ciascuna la completa chi legge, perché è uguale e specchiata.'],
  ['fig', figSemi(), 'Una boccola flangiata. Da una parte dell’asse la vista, dall’altra la sezione.'],
  ['h', 'Che taglio è'],
- ['p', 'Immagina di togliere al pezzo un <b>quarto</b>, non una metà: due piani perpendicolari che si incontrano sull’asse. Guardando di fronte vedi l’esterno da una parte e il taglio dall’altra. È il motivo per cui la traccia, quando va indicata, sulla vista dall’alto arriva solo <b>fino al centro</b> e lì gira.'],
+ ['p', 'Immagina di togliere al pezzo un <b>quarto</b>, non una metà: due piani perpendicolari che si incontrano sull’asse. Guardando di fronte vedi l’esterno da una parte e il taglio dall’altra. È il motivo per cui la traccia, quando va indicata, sulla vista dall’alto <b>si ferma all’asse</b>, e non prosegue lungo il secondo piano.'],
+ ['p', 'Anche lì, come all’altra estremità, ci vanno la <b>freccia</b> e la stessa <b>lettera</b>. Il tratto grosso finisce poco prima dell’asse, senza toccarlo: le slide lo mostrano a p. 85.'],
  ['h', 'La linea in mezzo'],
  ['p', 'Le due metà sono divise dall’<b>asse</b>, in mista fine. Mai da una continua grossa. Il motivo lo sai già: il taglio non crea spigoli. Dove il quarto è stato tolto ci sarebbe uno spigolo vivo, ma il quarto in realtà non manca.'],
  ['p', 'E se proprio sull’asse cade uno <b>spigolo vero</b> del pezzo? Succede con un prisma esagonale messo di punta. Lì lo spigolo andrebbe in grossa e l’asse in mista, sullo stesso posto: chi legge non capisce. In quel caso si rinuncia alla semisezione e si usa una sezione parziale, spostando il limite di lato.'],
@@ -177,7 +178,7 @@ SITO.teoria('disegno', 'b6', D.V({
  ['p', 'Con un pezzo di rotazione la semisezione può bastare <b>da sola</b>, senza altre viste. L’asse e il simbolo ⌀ dicono il resto. Le slide lo mostrano a p. 85.'],
  ['idea', 'Copri con un foglio la metà in vista e completa a mente l’altra per simmetria: ottieni la sezione intera. Poi il contrario. Se una delle due letture non funziona, il pezzo non era adatto.'],
  ['err', 'Separare le due metà con una linea grossa, oppure mettere il limite fuori dall’asse. In un pezzo di rotazione la divisione è sempre sull’asse.'],
- ['ricorda', ['Metà vista e metà sezione, solo se simmetrico.', 'In mezzo c’è l’asse, mista fine.', 'Traccia fino al centro, poi gira.', 'Niente linee nascoste nella metà in vista.', 'La quota è quella intera, con una freccia sola.']],
+ ['ricorda', ['Metà vista e metà sezione, solo se simmetrico.', 'In mezzo c’è l’asse, mista fine.', 'Traccia ferma all’asse, con freccia e lettera.', 'Niente linee nascoste nella metà in vista.', 'La quota è quella intera, con una freccia sola.']],
  ['prova', [['In una semisezione l’orlo superiore del foro si disegna?', 'Sì, nella metà in sezione: va dall’asse alla parete. Dall’altra parte la faccia superiore è già in vista.'], ['Quanto del pezzo hai tolto con la fantasia?', 'Un quarto.'], ['Una flangia con tre fori a 120° è adatta?', 'Con cautela: ha una simmetria a tre, quindi se un foro è da una parte dell’asse dall’altra non ce n’è uno uguale di fronte. Il foro si può portare nel piano ruotandolo.']]]
 ] }
 }));

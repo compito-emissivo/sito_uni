@@ -85,6 +85,18 @@ var C = { eventi: [{ d: '2026-12-18', materia: 'prova', blocchi: ['b1'] }, { d: 
 t('sessioni: blocco, dispensa o voce del blocco, da oggi, stessa materia', P.sessioni(C, SITO, 'prova', 'b1', '2026-12-18') === 3);
 t('sessioni: senza calendario 0', P.sessioni(undefined, SITO, 'prova', 'b1', '2026-12-18') === 0);
 
+// --- impegno principale del giorno
+var gg = { chimica: 11, fisica: 41, algebra: 51, vecchia: -3 }, dist = function (m) { return m in gg ? gg[m] : null; };
+var im = function (tipo, materia, d) { return { d: d || '2027-01-02', tipo: tipo, materia: materia || 'chimica' }; };
+var pri = function (L) { var e = P.principale({ eventi: L }, '2027-01-02', dist); return e && e.tipo + ' ' + e.materia; };
+t('principale: la teoria prima di recupero, esercizi e altre materie', pri([im('Recupero attivo'), im('Teoria'), im('Esercizi'), im('Fisica', 'fisica')]) === 'Teoria chimica');
+t('principale: una simulazione prima di tutto', pri([im('Recupero attivo'), im('Teoria'), im('Simulazione')]) === 'Simulazione chimica');
+t('principale: senza teoria gli esercizi', pri([im('Recupero attivo'), im('Esercizi'), im('Ripasso'), im('Revisione')]) === 'Esercizi chimica');
+t('principale: prima la materia con la prova più vicina', pri([im('Algebra lineare', 'algebra'), im('Fisica', 'fisica')]) === 'Fisica fisica');
+t('principale: una prova passata o senza data va in fondo', pri([im('Teoria', 'vecchia'), im('Teoria', 'ignota'), im('Algebra lineare', 'algebra')]) === 'Algebra lineare algebra');
+t('principale: a parità vince il primo', P.principale({ eventi: [{ d: 'x', tipo: 'Simulazione', materia: 'chimica', titolo: 'A' }, { d: 'x', tipo: 'Simulazione', materia: 'chimica', titolo: 'B' }] }, 'x', dist).titolo === 'A');
+t('principale: solo gli impegni di oggi, e niente senza calendario', pri([im('Teoria', 'chimica', '2027-01-03')]) === null && P.principale(undefined, '2027-01-02', dist) === null);
+
 // --- sui contenuti veri di chimica
 var html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), rs = /src="(materie\/[^"]*(?:materia|dati)\.js)"/g, mm;
 while ((mm = rs.exec(html))) require(path.join(root, mm[1]));
