@@ -25,8 +25,9 @@ function per(A, B) { return A.map(function (R) { return B[0].map(function (_, j)
 /* P T P⁻¹ con P intera di determinante 1; T = T0 + t·T1 */
 var PP = [[[[1, 1, 0], [0, 1, 0], [0, 1, 1]], [[1, -1, 0], [0, 1, 0], [0, -1, 1]]], [[[1, 0, 0], [1, 1, 0], [0, 0, 1]], [[1, 0, 0], [-1, 1, 0], [0, 0, 1]]], [[[1, 0, 1], [0, 1, 0], [0, 1, 1]], [[1, 1, -1], [0, 1, 0], [0, -1, 1]]], [[[1, 0, 0], [0, 1, 0], [1, -1, 1]], [[1, 0, 0], [0, 1, 0], [-1, 1, 1]]]];
 function coniuga(r, T0, T1) { var P = pick(r, PP), A = per(per(P[0], T0), P[1]), B = per(per(P[0], T1), P[1]); return A.map(function (R, i) { return R.map(function (x, j) { return somma([[B[i][j], 't'], [x, '']]); }); }); }
-function segn(L) { return '(' + L.filter(function (x) { return x > 0; }).length + ', ' + L.filter(function (x) { return x < 0; }).length + ', ' + L.filter(function (x) { return x === 0; }).length + ')'; }
-var SEG = ['(3, 0, 0)', '(2, 1, 0)', '(1, 2, 0)', '(2, 0, 1)', '(0, 3, 0)', '(1, 1, 1)'], TT = function (L) { return L.map(function (x) { return 't = ' + x; }).join(', '); };
+/* segnatura nell'ordine delle note: (n₀, n₊, n₋) = (nulli, positivi, negativi), come nel blocco 13 */
+function segn(L) { return '(' + L.filter(function (x) { return x === 0; }).length + ', ' + L.filter(function (x) { return x > 0; }).length + ', ' + L.filter(function (x) { return x < 0; }).length + ')'; }
+var SEG = ['(0, 3, 0)', '(0, 2, 1)', '(0, 1, 2)', '(1, 2, 0)', '(0, 0, 3)', '(1, 1, 1)'], TT = function (L) { return L.map(function (x) { return 't = ' + x; }).join(', '); };
 
 /* ================= matrici con un parametro ================= */
 var F1 = {
@@ -43,7 +44,7 @@ var F1 = {
     dom(r, 'Per quali t la matrice non ha tre autovalori distinti?', TT(N), [TT(N.slice(0, 2)), TT(N.slice(1)), TT(ne), TT([N[0], N[2]]), 'per nessun t'], 'Il vettore ' + vet(ej) + ' è autovettore con autovalore ' + fraz(c) + '. Nel blocco che resta le righe hanno somma ' + S + ' (autovettore ' + e(1, 1) + ') e differenza ' + D + ' (autovettore ' + e(1, -1) + '). Si uguagliano a due a due: ' + S + ' = ' + fraz(c) + ' dà t = ' + fraz(T[0][0], T[0][1]) + '; ' + D + ' = ' + fraz(c) + ' dà t = ' + fraz(T[1][0], T[1][1]) + '; ' + S + ' = ' + D + ' dà t = ' + fraz(T[2][0], T[2][1]) + '.'),
     dom(r, 'Per quali t A non è diagonalizzabile?', 'per nessun t', [TT(N), TT(N.slice(0, 1)), TT(N.slice(1)), 't = 0'], 'La matrice è simmetrica per ogni t: per il teorema spettrale A è sempre diagonalizzabile. Autovalori coincidenti non vogliono dire non diagonalizzabile.'),
     dom(r, 'Per quali t esiste una base ortonormale di autovettori, e quale?', 'per ogni t: ' + base, ['solo per t diverso da ' + N.join(', ') + ': ' + base, 'per ogni t: ' + vet(ej) + ', ' + e(1, 1) + ', ' + e(1, -1), 'solo per t = 0: ' + base], 'I tre autovettori non dipendono da t e sono ortogonali tra loro. Si dividono per la norma: ' + e(1, 1) + ' ha norma √2. La base ' + e(1, 1) + ', ' + e(1, -1) + ' senza dividere è ortogonale ma non ortonormale.'),
-    dom(r, 'Segnatura (positivi, negativi, nulli) della forma quadratica associata per t = ' + fraz(t0), se, SEG, 'Autovalori per t = ' + fraz(t0) + ': ' + [p * t0 + q, u * t0 + s, c].map(function (x) { return fraz(x); }).join(', ') + '. Si contano i segni.')] };
+    dom(r, 'Segnatura (n₀, n₊, n₋), cioè nulli, positivi, negativi, della forma quadratica associata per t = ' + fraz(t0), se, SEG, 'Autovalori per t = ' + fraz(t0) + ': ' + [p * t0 + q, u * t0 + s, c].map(function (x) { return fraz(x); }).join(', ') + '. Si contano i segni.')] };
   }
  },
  triangolare: function (r) {
@@ -86,8 +87,8 @@ var F2 = {
   var pr = function (p, q) { return 't' + (p < q ? p + q : q + p); }, Q = somma([[k, x + '²'], [a, y + '²'], [k, z + '²'], [2, pr(x, y)], [2, pr(y, z)]]), alt = ke.map(function (c, i) { return i === O ? -c : c; });
   return { testo: 'Al variare di t reale si consideri su R³ la forma quadratica\nq(x, y, z) = ' + Q + '.', dati: {}, domande: [
    dom(r, 'Per quali t la forma è definita positiva?', '|t| < ' + m, ['|t| < ' + 2 * m, '|t| ≤ ' + m, '|t| > ' + m, '0 < t < ' + m, 'per ogni t'], 'Si riordinano le variabili ' + [x, y, z].join(', ') + ': minori principali ' + k + ', ' + k * a + ' − t², e determinante ' + (k === 1 ? '' : k) + '(' + k * a + ' − 2t²). Il più esigente è l\'ultimo: 2t² < ' + k * a + ', cioè |t| < ' + m + '.'),
-   dom(r, 'Segnatura (positivi, negativi, nulli) per t = ' + fraz(t0), '(2, 1, 0)', SEG, 'Il determinante è negativo, quindi i negativi sono 1 o 3. Il coefficiente di ' + x + '² è positivo, quindi non possono essere 3: segnatura (2, 1, 0).'),
-   dom(r, 'Per t = ' + m + ' la forma è', 'semidefinita positiva, con segnatura (2, 0, 1)', ['definita positiva', 'indefinita, con segnatura (1, 1, 1)', 'semidefinita negativa, con segnatura (0, 2, 1)'], 'Il determinante è zero e il minore di ordine 2 nelle variabili ' + x + ', ' + z + ' è ' + k * k + ' > 0: due segni positivi e uno nullo.'),
+   dom(r, 'Segnatura (n₀, n₊, n₋), cioè nulli, positivi, negativi, per t = ' + fraz(t0), '(0, 2, 1)', SEG, 'Il determinante è negativo, quindi i negativi sono 1 o 3. Il coefficiente di ' + x + '² è positivo, quindi non possono essere 3: segnatura (0, 2, 1).'),
+   dom(r, 'Per t = ' + m + ' la forma è (segnatura: nulli, positivi, negativi)', 'semidefinita positiva, con segnatura (1, 2, 0)', ['definita positiva', 'indefinita, con segnatura (1, 1, 1)', 'semidefinita negativa, con segnatura (1, 0, 2)'], 'Il determinante è zero e il minore di ordine 2 nelle variabili ' + x + ', ' + z + ' è ' + k * k + ' > 0: due segni positivi e uno nullo.'),
    dom(r, 'Per t = ' + m + ', quale vettore (x, y, z) sta nel radicale (il nucleo della matrice)?', vet(ke), [vet(alt), vet([1, 1, 1]), vet([1, 0, -1]), vet([0, 1, 0])], 'Le righe di ' + x + ' e di ' + z + ' danno ' + (k === 1 ? '' : k) + x + ' = −' + (m === 1 ? '' : m) + y + ' = ' + (k === 1 ? '' : k) + z + '. Si controlla la riga di ' + y + '.')] };
  }
 };

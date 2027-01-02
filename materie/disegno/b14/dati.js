@@ -6,7 +6,7 @@ SITO.blocco({
  n: 14,
  titolo: 'Blocco 14 – Linguette e chiavette',
  atlante: ['AtlasDisB14'],
- nota: 'Fuori dal parziale del 26/02: è materiale extra, puoi saltarlo. Serve per capire due delle tre prove in itinere vere, che hanno una linguetta, e più avanti nel corso. Pagine del PDF del libro. Le norme UNI 6604, 6606 e 6607 sono ritirate, ma le prove usano ancora le loro sigle.',
+ nota: 'Fuori dal parziale del 25/02: è materiale extra, puoi saltarlo. Serve per capire due delle tre prove in itinere vere, che hanno una linguetta, e più avanti nel corso. Pagine del PDF del libro. Le norme UNI 6604, 6606 e 6607 sono ritirate, ma le prove usano ancora le loro sigle.',
  dispense: [
   { id: 'd14', nome: 'Libro, capitolo 10 – Collegamenti albero–mozzo', nota: 'PDF del libro, p. 580–612', unita: [
    { id: 'd14-1', nome: '1 · Come lavora una linguetta', rif: 'libro p. 593–594' },
@@ -73,7 +73,7 @@ SITO.blocco({
   'b14-Q4.2': { t: 'E nella sezione trasversale, attraverso la linguetta?', o: ['a) Resta bianca, come nell\'altra sezione', 'b) Si tratteggia solo il mozzo', 'c) Si annerisce insieme all\'albero', 'd) Si tratteggia, come albero e mozzo'], a: 3, f: 'La regola di non sezionare vale per il taglio lungo l\'asse. Tagliata di traverso si tratteggia, in modo diverso dai pezzi vicini.' },
   'b14-Q4.3': { t: 'Come si mostra al meglio larghezza e profondità della cava sull\'albero?', o: ['a) Con una vista di fronte', 'b) Con una vista dall\'alto', 'c) Con una sezione trasversale sulla cava', 'd) Con una semisezione'], a: 2, f: 'Nella sezione si vedono b e t₁ nella loro grandezza vera. La vista dall\'alto dà forma e lunghezza.' },
   'b14-Q4.4': { t: 'Vista dall\'alto di una cava per linguetta A 8 × 7 × 32: che contorno ha?', o: ['a) Un cerchio ⌀32', 'b) Un\'asola lunga 32 con raggi 4', 'c) Un\'asola lunga 40 con raggi 4', 'd) Un rettangolo 32 × 8'], a: 1, f: 'La lunghezza totale comprende le estremità tonde. I raggi sono metà della larghezza.' },
-  'b14-Q4.5': { t: 'Quale tolleranza ha di solito la larghezza della linguetta?', o: ['a) h9', 'b) D10', 'c) H7', 'd) P9'], a: 0, f: 'La linguetta ha sempre b in h9. A cambiare è la cava: H9–D10 per un accoppiamento libero, N9–J9 normale, P9–P9 bloccato (albero–mozzo).' },
+  'b14-Q4.5': { t: 'Quale tolleranza ha di solito la larghezza della linguetta?', o: ['a) h9', 'b) D10', 'c) H7', 'd) P9'], a: 0, f: 'La linguetta ha sempre b in h9. A cambiare è la cava: H9–D10 per un accoppiamento libero, N9–JS9 normale, P9–P9 bloccato (albero–mozzo).' },
   'b14-Q5.1': { t: 'Come trasmette il momento una chiavetta?', o: ['a) Con i fianchi, come la linguetta', 'b) Con le viti che la fissano', 'c) Per attrito, perché è forzata', 'd) Con le estremità contro le cave'], a: 2, f: 'È un cuneo inclinato dell\'1%: preme sul fondo delle cave e genera attrito tra albero e mozzo.' },
   'b14-Q5.2': { t: 'Perché le chiavette non si usano con le ruote dentate?', o: ['a) Non reggono l\'olio', 'b) Fanno scorrere la ruota', 'c) Richiedono un albero cavo', 'd) Spostano il mozzo dal centro'], a: 3, f: 'Il forzamento crea un\'eccentricità e l\'interasse tra le ruote varierebbe durante la rotazione.' },
   'b14-Q5.3': { t: 'Dove resta il gioco in una chiavetta incassata?', o: ['a) Ai fianchi', 'b) Alle estremità soltanto', 'c) Sotto', 'd) Sopra'], a: 0, f: 'È il contrario della linguetta: qui lavorano le facce sopra e sotto.' },

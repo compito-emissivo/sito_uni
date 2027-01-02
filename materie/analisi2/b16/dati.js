@@ -127,7 +127,7 @@ SITO.blocco({
   'b16-P23': { t: 'x_{n+1} = 6/(x_n + 1), x₀ = 1. Il limite è:', o: ['a) 3', 'b) 2', 'c) 6', 'd) 1'], a: 1, f: 'l² + l − 6 = 0, l > 0.' },
   'b16-P24': { t: 'x_{n+1} = (x_n + n)/(5n + 4), x₁ = 2026. Il limite è:', o: ['a) 0', 'b) 1/4', 'c) 1', 'd) 1/5'], a: 3, f: 'x_n è limitata, quindi x_n/n → 0.' },
   'b16-P25': { t: 'x_{n+1} = x_n/(2n + 4), x₁ = 2026. Il limite è:', o: ['a) 0', 'b) 2026', 'c) 1/2', 'd) 1'], a: 0, f: 'Rapporto 1/(2n + 4) → 0.' },
-  'b16-P26': { t: 'x_{n+1} = (3n·x_n + 1)/(4n), x₁ = 1. Il limite di x_{n+1}/x_n vale 3/4 e quello di n·x_n è:', o: ['a) 3/4', 'b) 4', 'c) 1', 'd) 0'], a: 2, f: 'Se x_n è circa c/n: c = (3/4)·c + 1/4.' },
+  'b16-P26': { t: 'x_{n+1} = (3n·x_n + 1)/(4n), x₁ = 1. La successione tende a 0. Il limite di n·x_n è:', o: ['a) 3/4', 'b) 4', 'c) 1', 'd) 0'], a: 2, f: 'Se x_n è circa c/n: c = (3/4)·c + 1/4.' },
   'b16-P27': { t: 'x_{n+1} = arctg(n·x_n), x₁ = π/2. Il limite è:', o: ['a) π/4', 'b) π/2', 'c) +∞', 'd) 0'], a: 1, f: 'x_n ≥ π/4, quindi n·x_n → +∞.' },
   'b16-P28': { t: 'x_{n+1} = (3x_n + 100)^{1/n}, x₁ = 0. Quanto vale x₃?', o: ['a) 100', 'b) 10', 'c) 400', 'd) 20'], a: 3, f: 'x₂ = 100, x₃ = √400.' },
   'b16-P29': { t: 'Con la stessa regola (3x_n + 100) elevato a 1/n, il limite è:', o: ['a) 1', 'b) 0', 'c) 100', 'd) 3'], a: 0, f: 'Fra 100^{1/n} e 3100^{1/n}.' },

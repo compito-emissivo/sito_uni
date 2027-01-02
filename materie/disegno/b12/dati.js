@@ -1,4 +1,4 @@
-/* Disegno tecnico · Blocco 12: SIMULATORE DEL PRIMO PARZIALE (a mano, 26/02/2027, slide 1–10).
+/* Disegno tecnico · Blocco 12: SIMULATORE DEL PRIMO PARZIALE (a mano, 25/02/2027, slide 1–10).
  * Struttura ricavata dalle tre prove in itinere che abbiamo: quattro o cinque esercizi grafici; in tutte ci sono un complessivo
  * dall'esploso e un accoppiamento ISO. Durata circa 4 ore, tabelle fornite con la prova, niente linguette (Edoardo, 24/12/2026). Nessuna voce propria: gli esiti
  * vanno alle unità qui sotto, una per tipo di esercizio. Strumenti: AtlasDisB12 (simulatore.js, prove.js). */
